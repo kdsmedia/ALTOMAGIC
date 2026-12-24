@@ -26,7 +26,15 @@ class Preset(
 
     fun setValue(moduleId: String, index: Int, value: Float) {
         val def = Modules.byId(moduleId)
-        val arr = values.getOrPut(moduleId) { FloatArray(def.params.size) { def.params[it].default } }
+        val stored = values[moduleId]
+        val arr = if (stored == null || stored.size < def.params.size) {
+            // Presets saved before a module gained parameters keep working: pad with
+            // the defaults instead of dropping writes to the new knobs.
+            FloatArray(def.params.size) { i -> stored?.getOrNull(i) ?: def.params[i].default }
+                .also { values[moduleId] = it }
+        } else {
+            stored
+        }
         if (index in arr.indices) arr[index] = value.coerceIn(def.params[index].min, def.params[index].max)
     }
 

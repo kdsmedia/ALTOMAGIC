@@ -128,12 +128,16 @@ class PanelView @JvmOverloads constructor(
     private class LegendHit(val moduleId: String, val index: Int, val rect: RectF)
 
     private val knobs = ArrayList<KnobHit>()
+
+    /** Deck index used by knobs that belong to the gate strip instead of a deck plate. */
+    private val GATE_DECK = -1
     private val feet = ArrayList<FootHit>()
     private val navs = ArrayList<NavHit>()
     private val legends = ArrayList<LegendHit>()
     private val panels = ArrayList<RectF>()
     private val lcdRect = RectF()
     private val meterRect = RectF()
+    private val gateRect = RectF()
     private var encCx = 0f
     private var encCy = 0f
     private var ctrlCx = 0f
@@ -232,6 +236,34 @@ class PanelView @JvmOverloads constructor(
             navs.add(NavHit(action, RectF(lcdRect.right + MENU_GAP, top, lcdRect.right + MENU_GAP + MENU_W, top + MENU_H)))
         }
         navs.add(NavHit("exit", RectF(20f, 196f, 240f, 252f)))
+
+        // Gate potentiometers sit right under POWER: the gate never leaves the chain,
+        // so its three controls belong next to the switch, not in a deck page.
+        gateRect.set(20f, 260f, 240f, 368f)
+        val gate = Modules.byId(Modules.ALWAYS_ON_ID)
+        val gateIndex = Modules.indexOf(gate.id)
+        // Attack, hold and depth stay in the module console behind the chevron; the
+        // strip keeps the three knobs a player reaches for mid-song.
+        navs.add(
+            NavHit(
+                "settings:${gate.id}",
+                RectF(gateRect.right - 30f, gateRect.top + 8f, gateRect.right - 10f, gateRect.top + 30f),
+            ),
+        )
+        val gateKnobs = gate.primaryParams
+        val gateStep = (gateRect.width() - 12f) / gateKnobs.size
+        gateKnobs.forEachIndexed { pi, _ ->
+            knobs.add(
+                KnobHit(
+                    GATE_DECK,
+                    gateIndex,
+                    pi,
+                    gateRect.left + 6f + gateStep * (pi + 0.5f),
+                    gateRect.top + 52f,
+                    18f,
+                ),
+            )
+        }
 
         meterRect.set(designW - 346f, 158f, designW - 100f, 186f)
         encCx = designW - 300f
@@ -332,6 +364,7 @@ class PanelView @JvmOverloads constructor(
         drawNavStatic(c)
         drawBrand(c)
         drawMeterFrame(c)
+        drawGateStripStatic(c)
         drawPanelsStatic(c)
         drawDeckPager(c)
         drawFootStatic(c)
@@ -816,6 +849,7 @@ class PanelView @JvmOverloads constructor(
             drawStatusDynamic(canvas)
             drawLcdDynamic(canvas)
             drawKnobs(canvas)
+            drawGateStripDynamic(canvas)
             drawLegends(canvas)
             drawMeter(canvas)
             drawFootDynamic(canvas)
@@ -997,6 +1031,83 @@ class PanelView @JvmOverloads constructor(
         drawText(c, "PAGE ${lcdPage + 1}/4", right, lcdRect.bottom - 14f, 9f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
     }
 
+    /** Plate, ticks and labels for the gate strip under POWER. */
+    private fun drawGateStripStatic(c: Canvas) {
+        val r = gateRect
+        val gate = Modules.byId(Modules.ALWAYS_ON_ID)
+        fill.shader = null
+        fill.color = 0x66000000
+        c.drawRoundRect(RectF(r.left + 3f, r.top + 6f, r.right + 3f, r.bottom + 6f), 8f, 8f, fill)
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(Palette.PANEL_HI, Palette.PANEL, 0xFF13161A.toInt()),
+            floatArrayOf(0f, 0.35f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, 7f, 7f, fill)
+        fill.shader = null
+        stroke.color = 0xFF000000.toInt()
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(r, 7f, 7f, stroke)
+
+        val plate = RectF(r.left + 10f, r.top + 8f, r.right - 10f, r.top + 28f)
+        fill.shader = LinearGradient(
+            plate.left, plate.top, plate.left, plate.bottom,
+            intArrayOf(Palette.PLATE_TOP, Palette.PLATE_BOTTOM),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(plate, 4f, 4f, fill)
+        fill.shader = null
+        fill.color = gate.accent
+        c.drawCircle(plate.left + 10f, plate.centerY(), 3f, fill)
+        drawSettingsButton(c, plate, gate, plate.right - 14f, plate.centerY())
+        drawText(
+            c,
+            gate.title,
+            plate.centerX() + 5f,
+            plate.centerY() + 4.5f,
+            10.5f,
+            Palette.PLATE_TEXT,
+            Paint.Align.CENTER,
+            spacing = 0.06f,
+        )
+
+        knobs.filter { it.deckIndex == GATE_DECK }.forEach { knob ->
+            drawKnobTicks(c, knob)
+            drawText(
+                c,
+                gate.params[knob.paramIndex].label,
+                knob.cx,
+                r.top + 86f,
+                7.5f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.10f,
+            )
+        }
+    }
+
+    /** Live gate knob positions and values. */
+    private fun drawGateStripDynamic(c: Canvas) {
+        val gate = Modules.byId(Modules.ALWAYS_ON_ID)
+        knobs.filter { it.deckIndex == GATE_DECK }.forEach { knob ->
+            val param = gate.params[knob.paramIndex]
+            val value = preset.value(gate.id, knob.paramIndex)
+            drawKnob(c, knob, param.toNorm(value), true, gate.accent)
+            drawText(
+                c,
+                param.format(value),
+                knob.cx,
+                gateRect.top + 99f,
+                8f,
+                Palette.CYAN,
+                Paint.Align.CENTER,
+                spacing = 0.06f,
+            )
+        }
+    }
+
     private fun drawKnobs(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
             val enabled = preset.isOn(module.id)
@@ -1007,9 +1118,13 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
-    private fun drawSettingsButton(c: Canvas, plate: RectF, module: ModuleDef) {
-        val cx = plate.right - 20f
-        val cy = plate.top + 22f
+    private fun drawSettingsButton(
+        c: Canvas,
+        plate: RectF,
+        module: ModuleDef,
+        cx: Float = plate.right - 20f,
+        cy: Float = plate.top + 22f,
+    ) {
         fill.color = 0xFF1A1E24.toInt()
         c.drawCircle(cx, cy, 9f, fill)
         stroke.color = 0xFF333941.toInt()

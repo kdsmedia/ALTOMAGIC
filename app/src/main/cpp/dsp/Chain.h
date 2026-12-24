@@ -99,15 +99,41 @@ class PitchDetector {
   float freq_ = 0.0f, confidence_ = 0.0f;
 };
 
+/**
+ * Plucked string for the demo source, used when no guitar is connected.
+ *
+ * Karplus-Strong, with the three things the first version got wrong fixed:
+ * the excitation is a pick-shaped burst instead of raw white noise, the loop
+ * carries a one-pole damping filter so the highs die before the fundamental
+ * (that is what used to leave a hiss hanging on the tail), and the note ends on
+ * its own exponential decay instead of being switched off inside one sample.
+ */
+/**
+ * Plucked string for the demo source, used when no guitar is connected.
+ *
+ * Karplus-Strong, with the three things the first version got wrong fixed:
+ * the excitation is a pick-shaped burst instead of raw white noise, the loop
+ * carries a one-pole damping filter so the highs die before the fundamental
+ * (that is what used to leave a hiss hanging on the tail), and the note ends on
+ * its own exponential decay instead of being switched off inside one sample.
+ * The loop keeps an integer period on purpose: the fractional-delay variant
+ * locks into a slow subharmonic beat that never dies.
+ */
 class DemoString {
  public:
   void prepare(float sr) {
     sr_ = sr;
-    buffer_.assign(static_cast<size_t>(sr * 0.06f), 0.0f);
+    size_ = static_cast<int>(sr / 40.0f) + 4;  // room for a low B string
+    buffer_.assign(static_cast<size_t>(size_), 0.0f);
+    reset();
+  }
+
+  void reset() {
     std::fill(buffer_.begin(), buffer_.end(), 0.0f);
     index_ = 0;
-    period_ = 200;
-    level_ = 0.0f;
+    period_ = 400;
+    lp_ = 0.0f;
+    ring_ = false;
   }
 
   void pluck(float freq) {
@@ -116,31 +142,67 @@ class DemoString {
   }
 
   inline float next() {
-    if (trigger_.exchange(false)) {
-      const float f = clampf(pendingFreq_.load(), 50.0f, 900.0f);
-      period_ = std::max(8, static_cast<int>(sr_ / f));
-      index_ = 0;
-      float lp = 0.0f;
-      for (int i = 0; i < period_; ++i) {
-        lp = lp * 0.55f + noise_.next() * 0.45f;
-        buffer_[i] = lp * 0.9f;
-      }
-      level_ = 1.0f;
-    }
-    if (level_ <= 0.0001f) return 0.0f;
-    const int next = (index_ + 1) % period_;
+    if (trigger_.exchange(false)) excite(pendingFreq_.load());
+    if (!ring_) return 0.0f;
+
+    const int nextIndex = index_ + 1 < period_ ? index_ + 1 : 0;
     const float out = buffer_[index_];
-    buffer_[index_] = (out + buffer_[next]) * 0.5f * 0.996f;
-    index_ = next;
-    level_ *= 0.99985f;
-    return out * 0.5f;
+    // Damping inside the loop: every round trip costs the highs more than the
+    // fundamental, so the tail darkens the way a real string does.
+    lp_ += kDamp * (out - lp_);
+    buffer_[index_] = 0.5f * (lp_ + buffer_[nextIndex]) * loopGain_;
+    index_ = nextIndex;
+
+    if (--stopCountdown_ <= 0) {
+      stopCountdown_ = period_;
+      float peak = 0.0f;
+      for (int i = 0; i < period_; ++i) peak = std::max(peak, std::fabs(buffer_[i]));
+      if (peak < 1.0e-4f) reset();  // -80 dB: clearing cannot click
+    }
+    return out;
   }
 
  private:
+  void excite(float freq) {
+    const float f = clampf(freq, 40.0f, 1200.0f);
+    period_ = std::max(8, static_cast<int>(std::lround(sr_ / f)));
+    // One round trip is one multiply, so the decay has to be expressed per pass.
+    loopGain_ = std::exp(-6.9f * (static_cast<float>(period_) / sr_) / kT60Seconds);
+    std::fill(buffer_.begin(), buffer_.end(), 0.0f);
+
+    float lp1 = 0.0f, lp2 = 0.0f, peak = 0.0f, mean = 0.0f;
+    for (int i = 0; i < period_; ++i) {
+      // A pick, not a noise burst: two poles of lowpass leave the loop with
+      // something that decays, instead of white noise circulating forever.
+      lp1 += kPickCoef * (noise_.next() - lp1);
+      lp2 += kPickCoef * (lp1 - lp2);
+      buffer_[i] = lp2;
+      peak = std::max(peak, std::fabs(lp2));
+      mean += lp2;
+    }
+    const float norm = peak > 1.0e-6f ? 0.85f / peak : 0.0f;
+    mean = mean / static_cast<float>(period_) * norm;
+    for (int i = 0; i < period_; ++i) buffer_[i] = buffer_[i] * norm - mean;
+
+    // Plucking away from the bridge notches the harmonics a pick excites there.
+    const int pick = std::max(1, static_cast<int>(period_ * 0.16f));
+    for (int i = period_ - 1; i >= pick; --i) buffer_[i] -= 0.55f * buffer_[i - pick];
+
+    index_ = 0;
+    lp_ = 0.0f;
+    stopCountdown_ = period_;
+    ring_ = true;
+  }
+
+  static constexpr float kT60Seconds = 2.5f;
+  static constexpr float kDamp = 0.30f;      // loop lowpass, ~2 kHz at 48 kHz
+  static constexpr float kPickCoef = 0.25f;  // pick burst, ~2 kHz
+
   float sr_ = 48000.0f;
   std::vector<float> buffer_;
-  int index_ = 0, period_ = 200;
-  float level_ = 0.0f;
+  int size_ = 1204, period_ = 400, index_ = 0, stopCountdown_ = 400;
+  float lp_ = 0.0f, loopGain_ = 0.99f;
+  bool ring_ = false;
   Noise noise_;
   std::atomic<bool> trigger_{false};
   std::atomic<float> pendingFreq_{110.0f};
@@ -247,7 +309,9 @@ class Chain {
     // ---- mono modules with click-free bypass crossfades
     runMono(kGate, [&](float* buf) {
       gate_.process(buf, n, params_->get(GateThreshold),
-                    params_->get(GateDecay) * 0.001f, params_->get(GateSens) / 100.0f);
+                    params_->get(GateDecay) * 0.001f, params_->get(GateSens) / 100.0f,
+                    params_->get(GateAttack), params_->get(GateHold),
+                    params_->get(GateDepth) / 100.0f);
     });
     runMono(kComp, [&](float* buf) {
       comp_.process(buf, n, params_->get(CompThreshold), params_->get(CompRatio),

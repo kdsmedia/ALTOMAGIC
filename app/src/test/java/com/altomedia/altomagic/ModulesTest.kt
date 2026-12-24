@@ -15,16 +15,18 @@ class ModulesTest {
     @Test
     fun deckPagesCoverEveryFxBlock() {
         assertEquals(25, Modules.ALL.size)
-        assertEquals(24, Modules.FX_MODULES.size)
+        assertEquals(23, Modules.FX_MODULES.size)
         assertEquals(3, Modules.PAGE_COUNT)
-        Modules.PAGES.forEach { assertEquals(8, it.size) }
+        // The gate no longer takes a deck plate (its knobs live under POWER), so the
+        // last page carries one plate fewer.
+        assertEquals(listOf(8, 8, 7), Modules.PAGES.map { it.size })
         assertEquals(Modules.FX_MODULES, Modules.PAGES.flatten())
         assertEquals(Modules.FX_MODULES.size, Modules.fxFoot(0).size + Modules.fxFoot(1).size + Modules.fxFoot(2).size)
     }
 
     @Test
     fun knobCountMatchesDspParamCount() {
-        assertEquals(126, Modules.ALL.sumOf { it.params.size })
+        assertEquals(129, Modules.ALL.sumOf { it.params.size })
     }
 
     @Test

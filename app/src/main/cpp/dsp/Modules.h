@@ -16,8 +16,10 @@ class Gate {
  public:
   void prepare(float sr) {
     sr_ = sr;
-    hp1_.setHighpass(sr, 110.0f, 0.707f);
-    hp2_.setHighpass(sr, 110.0f, 0.707f);
+    // 40 Hz, not 110: a highpass that high pulled the detector down on low notes,
+    // so the gate closed early and chopped the tail of every low E.
+    hp1_.setHighpass(sr, 40.0f, 0.707f);
+    hp2_.setHighpass(sr, 40.0f, 0.707f);
     hp1_.reset();
     hp2_.reset();
     env_ = 0.0f;
@@ -26,16 +28,21 @@ class Gate {
     open_ = false;
   }
 
-  void process(float* b, int n, float thresholdDb, float releaseSeconds, float sensNorm) {
+  void process(float* b, int n, float thresholdDb, float releaseSeconds, float sensNorm,
+               float attackMs, float holdMs, float depthNorm) {
     const float openThr = dbToLin(thresholdDb);
     const float closeThr = openThr * 0.72f;
     const float release = std::max(0.03f, releaseSeconds);
     const float relCoef = std::exp(-1.0f / (release * sr_));
-    const float atkCoef = std::exp(-1.0f / (0.0015f * sr_));
-    const float openCoef = std::exp(-1.0f / (0.004f * sr_));
+    const float attack = std::max(0.0002f, attackMs * 0.001f);
+    const float atkCoef = std::exp(-1.0f / (attack * sr_));
+    const float openCoef = atkCoef;
     const float closeCoef = std::exp(-1.0f / (release * 0.6f * sr_));
     const float sens = 0.9f + sensNorm * 3.4f;
-    const int holdSamples = static_cast<int>(0.05f * sr_);
+    const int holdSamples = std::max(1, static_cast<int>(holdMs * 0.001f * sr_));
+    // Depth is how far the gate ducks when closed: 100 % mutes, 0 % never touches
+    // the signal.
+    const float floorGain = clampf(1.0f - depthNorm, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
@@ -49,7 +56,7 @@ class Gate {
       } else if (open_) {
         if (--hold_ <= 0) open_ = false;
       }
-      const float target = open_ ? 1.0f : 0.0f;
+      const float target = open_ ? 1.0f : floorGain;
       const float coef = target > gain_ ? openCoef : closeCoef;
       gain_ = target + coef * (gain_ - target);
       b[i] = x * gain_;

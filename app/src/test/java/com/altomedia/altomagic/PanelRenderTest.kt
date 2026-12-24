@@ -38,6 +38,59 @@ class PanelRenderTest {
         assertEquals(7, generated.bank)
     }
 
+    /**
+     * The gate never leaves the chain, so its potentiometers live in the strip under
+     * POWER. They must be hittable there and must write through to the preset.
+     */
+    @Test
+    fun gatePotentiometersSitUnderPowerAndRespond() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        val gate = Modules.byId(Modules.ALWAYS_ON_ID)
+        val before = view.preset.value(gate.id, 0)
+        val touched = mutableListOf<Int>()
+        view.listener = object : PanelView.Listener {
+            override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) {
+                touched.add(paramIndex)
+            }
+            override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
+            override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
+            override fun onNav(action: String) = Unit
+            override fun onType(moduleId: String, typeIndex: Int) = Unit
+            override fun onEncoder(delta: Float) = Unit
+            override fun onLcdTap() = Unit
+            override fun onSettings(moduleId: String) = Unit
+        }
+
+        // Strip geometry: 20..240 wide, knobs on the row 62 px below its top.
+        val knobX = 20f + 6f + ((240f - 20f - 12f) / gate.primaryParams.size) * 0.5f
+        val knobY = 260f + 52f
+        val now = android.os.SystemClock.uptimeMillis()
+        val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
+        val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, knobX, knobY - 70f, 0)
+        val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, knobX, knobY - 70f, 0)
+        view.onTouchEvent(down)
+        view.onTouchEvent(move)
+        view.onTouchEvent(up)
+
+        assertTrue("the gate threshold knob did not receive the drag", touched.contains(0))
+        assertTrue(
+            "dragging up must raise the gate threshold",
+            view.preset.value(gate.id, 0) > before,
+        )
+        down.recycle()
+        move.recycle()
+        up.recycle()
+    }
+
     private fun render(view: PanelView, name: String, w: Int = 1920, h: Int = 1080) {
         view.measure(
             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
