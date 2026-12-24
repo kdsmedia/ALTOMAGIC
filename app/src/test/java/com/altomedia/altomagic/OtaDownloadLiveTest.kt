@@ -38,6 +38,7 @@ class OtaDownloadLiveTest {
             // The release URL 404s until a GitHub release exists: the mirrors must cover it.
             listOf(
                 UpdateManager.RELEASE_APK_URL,
+                UpdateManager.API_APK_URL,
                 UpdateManager.RAW_APK_URL,
                 UpdateManager.GITHUB_APK_URL,
                 UpdateManager.CDN_APK_URL,
@@ -61,7 +62,9 @@ class OtaDownloadLiveTest {
         val info = context.packageManager.getPackageArchiveInfo(file.file.absolutePath, 0)
         assertEquals("com.altomedia.altomagic", info?.packageName)
         assertNotNull("no version in the served apk", info?.versionName)
-        assertTrue("the 404 mirror was skipped", attempts.get() >= 2)
+        assertTrue("a dead mirror must not stop the chain", attempts.get() >= 2)
+        // Whatever served it must be a real package, not an error page.
+        assertNotNull(ApkUpdater.versionNameOf(context, file.file))
     }
 
     @Test
