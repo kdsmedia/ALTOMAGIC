@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -15,6 +16,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -33,6 +35,8 @@ import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import com.altomedia.altomagic.ui.SplashView
 import com.altomedia.altomagic.ui.TunerView
+import org.json.JSONArray
+import org.json.JSONObject
 import kotlin.math.roundToInt
 
 class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener {
@@ -54,6 +58,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var tuner: TunerView? = null
     private var started = false
     private var updateManager: UpdateManager? = null
+
+    private val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        uri?.let { writePatchFile(it) }
+    }
+
+    private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { readPatchFile(it) }
+    }
 
     private val headsetReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -429,6 +441,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             override fun onCheckUpdates() {
                 updateManager?.check { info -> runOnUiThread { showOta(info) } }
             }
+
+            override fun onExportPresets() {
+                exportLauncher.launch("altomagic-${System.currentTimeMillis()}.altopatch")
+            }
+
+            override fun onImportPresets() {
+                importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+            }
         }).show()
     }
 
@@ -436,6 +456,48 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         PresetManagerSheet(this, repo, preset) { selected ->
             loadPreset(selected.bank, selected.slot)
         }.show()
+    }
+
+    private fun writePatchFile(uri: Uri) {
+        runCatching {
+            val presets = JSONArray()
+            repo.all().forEach { presets.put(it.toJson()) }
+            val root = JSONObject().apply {
+                put("format", "altopatch")
+                put("version", 1)
+                put("presets", presets)
+            }
+            contentResolver.openOutputStream(uri)?.use { stream ->
+                stream.write(root.toString(2).toByteArray())
+            }
+        }.onSuccess {
+            toast("PRESET DIEKSPOR · ${repo.all().size} PATCH")
+        }.onFailure {
+            toast("EKSPOR GAGAL · ${it.message}")
+        }
+    }
+
+    private fun readPatchFile(uri: Uri) {
+        runCatching {
+            val raw = contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                ?: error("file kosong")
+            val trimmed = raw.trim()
+            val array = if (trimmed.startsWith("[")) {
+                JSONArray(trimmed)
+            } else {
+                JSONObject(trimmed).optJSONArray("presets") ?: JSONArray()
+            }
+            var imported = 0
+            for (i in 0 until array.length()) {
+                val preset = Preset.fromJson(array.getJSONObject(i))
+                repo.saveUser(preset)
+                imported++
+            }
+            loadPreset(bank, slot, quiet = true)
+            toast("$imported PRESET DIIMPOR")
+        }.onFailure {
+            toast("IMPOR GAGAL · ${it.message}")
+        }
     }
 
     private fun showOta(info: UpdateManager.UpdateInfo?) {

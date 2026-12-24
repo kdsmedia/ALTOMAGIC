@@ -40,6 +40,8 @@ class SettingsSheet(
         fun onBackgroundAudio(enabled: Boolean)
         fun onCalibration()
         fun onCheckUpdates()
+        fun onExportPresets()
+        fun onImportPresets()
     }
 
     init {
@@ -117,6 +119,30 @@ class SettingsSheet(
             })
         }
 
+        val backup = UiKit.card(ctx).apply {
+            addView(UiKit.label(ctx, "Backup & presets"))
+            addView(
+                UiKit.text(ctx, "Ekspor / impor seluruh preset sebagai file .altopatch (JSON).", 12f, UiKit.MUTED)
+                    .apply { setPadding(0, UiKit.dp(ctx, 6f), 0, UiKit.dp(ctx, 10f)) },
+            )
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+            row.addView(UiKit.button(ctx, "EXPORT .ALTOPATCH").apply {
+                setOnClickListener {
+                    dismiss()
+                    callback.onExportPresets()
+                }
+            })
+            row.addView(UiKit.button(ctx, "IMPORT").apply {
+                setOnClickListener {
+                    dismiss()
+                    callback.onImportPresets()
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = UiKit.dp(ctx, 8f)
+            })
+            addView(row)
+        }
+
         val system = UiKit.card(ctx).apply {
             addView(UiKit.label(ctx, "System & OTA"))
             addView(
@@ -131,7 +157,7 @@ class SettingsSheet(
             })
         }
 
-        for (card in listOf(audio, hardware, control, system)) {
+        for (card in listOf(audio, hardware, control, backup, system)) {
             column.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = UiKit.dp(ctx, 12f)
             })

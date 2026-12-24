@@ -881,7 +881,7 @@ class PanelView @JvmOverloads constructor(
             when (module.id) {
                 "gate" -> {
                     val open = AudioEngine.gateOpen
-                    fill.color = if (open) Palette.GREEN else 0xFF1B1F24.toInt()
+                    fill.color = if (open) Palette.GREEN else Palette.RED
                     c.drawCircle(panel.left + 18f, panel.bottom - 16f, 3.4f, fill)
                     drawText(
                         c,

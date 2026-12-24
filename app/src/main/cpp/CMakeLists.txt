@@ -14,6 +14,10 @@ target_include_directories(altomagic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_compile_options(altomagic PRIVATE -O3 -ffast-math -funroll-loops)
 
+if (ANDROID_ABI STREQUAL "armeabi-v7a")
+    target_compile_options(altomagic PRIVATE -mfpu=neon -mfloat-abi=softfp)
+endif ()
+
 target_link_libraries(altomagic PRIVATE
         oboe::oboe
         android
