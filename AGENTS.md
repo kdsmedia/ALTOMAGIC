@@ -54,8 +54,8 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
   (`kBase` / `kParamCount` in Params.h) so JNI maps `(module, param)` without a table.
 * `ParamDef` carries unit, range, default, log scaling and `primary`. Plates show only
   primary knobs (max 8 cells); the console popup shows every knob.
-* Two decks of 8 FX blocks (`Modules.PAGES`); `Modules.GLOBAL` is pinned next to the deck
-  on every page. `PanelView.deckPage` rebuilds geometry and the static layer, and
+* Three decks of 8 FX plates (`Modules.PAGES`, 23 blocks after the gate moved under
+  POWER); `Modules.GLOBAL` is pinned next to the deck on every page. `PanelView.deckPage` rebuilds geometry and the static layer, and
   `Modules.bottomFoot(page)` remaps the 8 FX footswitches to the visible deck.
 * Each plate header has a small console button (`navs` entry `settings:<id>`); it opens
   `ui/ModuleSheet.kt` (big `KnobView`s, mode chips, ON/BYPASS pill, MIX highlight).
@@ -137,6 +137,26 @@ Inspect those after any layout change.
   request (public repo — treat the key as compromised and rotate before Play).
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
+
+## 1.3.5 gate strip and demo string (2026-12-24)
+* The gate is `alwaysOn` in `Modules.kt`, so it has **no deck plate and no footswitch**;
+  its three primary potentiometers (threshold, decay, sens) are drawn in `gateRect`
+  directly under POWER, and the chevron on that strip header opens the full console
+  (`settings:gate`) where attack, hold and depth live. `PanelView.GATE_DECK` (-2) keeps
+  those knobs out of the deck's `KnobHit` space.
+* `Gate` (`dsp/Modules.h`) detects through a **40 Hz** highpass. The old 110 Hz sidechain
+  pulled the envelope down on low notes, so the gate closed early and chopped the tail.
+  Attack, hold and depth are real parameters; depth sets the closed-gain floor
+  (`1 - depth`), so 100 % mutes and 0 % is transparent.
+* `DemoString` (`dsp/Chain.h`) is a Karplus-Strong whose excitation is a pick-shaped
+  burst, not white noise: noise is what made every plucked note end in a hiss. Inside the
+  loop: one-pole damping (highs die first), a DC blocker, per-pass decay gain and pitch
+  compensation, `period_ = lround(sr/f)`. It stops at -80 dBFS, so no click.
+* `Preset.setValue` grows a short parameter array with defaults, so a preset stored before
+  a module gained knobs still accepts writes to the new ones.
+* `ApkUpdater` uses a 30 s socket-inactivity read timeout: a dead mirror fails over in
+  half a minute, while a slow-but-alive download never trips it. `OtaDownloadLiveTest`
+  waits 300 s for that reason.
 
 ## 1.3.1 sound and OTA fixes (2026-12-24)
 
