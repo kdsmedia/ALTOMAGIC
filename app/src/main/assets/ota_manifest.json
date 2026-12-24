@@ -1,18 +1,16 @@
 {
   "channel": "stable",
-  "latest": "1.3.3",
+  "latest": "1.3.4",
   "mode": "flexible",
   "apk": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
   "url": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
   "notes": [
-    "SUARA: master kembali unity seperti build pertama — boost 2.5x yang membuat semua efek pecah dihapus",
-    "Limiter baru dengan knee 0.8: transparan di bawah -2 dBFS, hanya menahan puncak",
-    "Oversampling 4x 8-pole untuk drive, distorsi, fuzz dan amp — aliasing turun dari 10 % ke 3 %",
-    "Gain panggung default 0 dB / volume 72 % supaya tidak menabrak limiter",
-    "Buffer audio menyesuaikan sendiri saat XRUN muncul, jadi tidak crackle di HP lambat",
-    "Unduhan update lewat API GitHub (tanpa cache) lalu mirror raw/jsDelivr/release",
-    "Tombol UNDUH & PASANG: 4 mirror (raw, github, jsDelivr, release) + retry + BUKA DI BROWSER",
-    "SETING menampilkan latensi, sample rate dan jumlah XRUN untuk diagnosa"
+    "DAWAI DEMO: eksitasi pick menggantikan white noise, peredam lup satu-pole — ekor nada menggelap, bukan mendesis",
+    "Nada demo tidak lagi dipotong mati: berakhir dengan decay alami sampai -80 dB, tanpa klik",
+    "GATE: detektor 40 Hz (dulu 110 Hz) jadi senar E rendah tidak lagi ditutup terlalu awal",
+    "GATE: potensiometer THRESHOLD / DECAY / SENS sekarang tepat di bawah tombol POWER",
+    "GATE: ATTACK, HOLD dan DEPTH baru — buka panel lewat chevron di header NOISE GATE",
+    "Preset lama tetap aman: parameter baru terisi nilai default saat dibuka"
   ],
   "packs": [
     {
