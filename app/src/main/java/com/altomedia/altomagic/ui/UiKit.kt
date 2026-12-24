@@ -1,0 +1,143 @@
+package com.altomedia.altomagic.ui
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.Window
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.Switch
+import android.widget.TextView
+
+/** Small helpers that give the native dialogs the same industrial dark styling. */
+object UiKit {
+
+    const val BG = 0xFF0E1115.toInt()
+    const val CARD = 0xFF14181D.toInt()
+    const val STROKE = 0xFF262C33.toInt()
+    const val TEXT = 0xFFE7EDF3.toInt()
+    const val MUTED = 0xFF8B959F.toInt()
+    const val AMBER = 0xFFFF7B00.toInt()
+    const val CYAN = 0xFF00E5FF.toInt()
+
+    fun dp(context: Context, value: Float): Int =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, context.resources.displayMetrics).toInt()
+
+    fun rounded(color: Int, radius: Float, strokeColor: Int? = null, strokeWidth: Float = 1f): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius
+            if (strokeColor != null) setStroke(strokeWidth.toInt().coerceAtLeast(1), strokeColor)
+        }
+
+    fun text(context: Context, value: String, size: Float, color: Int = TEXT, bold: Boolean = false): TextView =
+        TextView(context).apply {
+            text = value
+            setTextColor(color)
+            textSize = size
+            if (bold) setTypeface(Typeface.create("sans-serif-condensed", Typeface.BOLD))
+            includeFontPadding = false
+        }
+
+    fun label(context: Context, value: String): TextView =
+        text(context, value.uppercase(), 11f, MUTED, bold = true).apply { letterSpacing = 0.16f }
+
+    fun card(context: Context): LinearLayout =
+        LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(CARD, dp(context, 10f).toFloat(), STROKE)
+            setPadding(dp(context, 16f), dp(context, 14f), dp(context, 16f), dp(context, 14f))
+        }
+
+    fun button(context: Context, label: String, primary: Boolean = false): Button =
+        Button(context).apply {
+            text = label
+            isAllCaps = false
+            setTextColor(if (primary) Color.BLACK else TEXT)
+            textSize = 12f
+            typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
+            letterSpacing = 0.12f
+            background = if (primary) {
+                rounded(AMBER, dp(context, 8f).toFloat())
+            } else {
+                rounded(0xFF1A1F25.toInt(), dp(context, 8f).toFloat(), STROKE)
+            }
+            minHeight = dp(context, 40f)
+            setPadding(dp(context, 18f), dp(context, 8f), dp(context, 18f), dp(context, 8f))
+        }
+
+    fun toggleRow(context: Context, title: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(context, 10f), 0, dp(context, 10f))
+        }
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        column.addView(text(context, title, 14f))
+        if (hint != null) column.addView(text(context, hint, 11f, MUTED).apply { setPadding(0, dp(context, 2f), 0, 0) })
+        row.addView(column)
+        val switch = Switch(context).apply {
+            isChecked = checked
+            setOnCheckedChangeListener { _, value -> onChange(value) }
+        }
+        row.addView(switch)
+        return row
+    }
+
+    fun sheet(context: Context, title: String, content: View, widthFraction: Float = 0.88f, onClose: () -> Unit): View {
+        val root = FrameLayout(context).apply {
+            setBackgroundColor(0xD9050709.toInt())
+            setPadding(dp(context, 24f), dp(context, 18f), dp(context, 24f), dp(context, 18f))
+        }
+        val sheet = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = rounded(BG, dp(context, 14f).toFloat(), STROKE, 1.5f)
+            setPadding(dp(context, 22f), dp(context, 18f), dp(context, 22f), dp(context, 18f))
+        }
+        val header = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(
+            text(context, title.uppercase(), 18f, TEXT, bold = true).apply {
+                letterSpacing = 0.14f
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            },
+        )
+        header.addView(
+            text(context, "✕", 20f, MUTED).apply {
+                setPadding(dp(context, 14f), 0, dp(context, 4f), 0)
+                setOnClickListener { onClose() }
+            },
+        )
+        sheet.addView(header)
+        sheet.addView(
+            content,
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                topMargin = dp(context, 14f)
+            },
+        )
+        val params = FrameLayout.LayoutParams(
+            (context.resources.displayMetrics.widthPixels * widthFraction).toInt(),
+            (context.resources.displayMetrics.heightPixels * 0.9f).toInt(),
+        ).apply { gravity = Gravity.CENTER }
+        root.addView(sheet, params)
+        return root
+    }
+
+    fun scroll(context: Context, child: View): ScrollView =
+        ScrollView(context).apply {
+            isFillViewport = true
+            addView(child)
+        }
+}

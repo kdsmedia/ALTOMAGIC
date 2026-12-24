@@ -1,0 +1,345 @@
+// Full signal chain: trim/hum/crosstalk -> gate -> comp -> wah -> drive -> amp
+// -> mod -> delay -> reverb -> blend/master/limiter, with metering and a tuner tap.
+#pragma once
+
+#include <atomic>
+
+#include "Common.h"
+#include "Modules.h"
+#include "Params.h"
+#include "TimeFx.h"
+
+namespace am {
+
+class PitchDetector {
+ public:
+  void prepare(float sr) {
+    sr_ = sr;
+    buffer_.assign(kWindow, 0.0f);
+    write_ = 0;
+    filled_ = 0;
+    freq_ = 0.0f;
+    confidence_ = 0.0f;
+  }
+
+  void push(const float* in, int n) {
+    for (int i = 0; i < n; ++i) {
+      buffer_[write_] = in[i];
+      write_ = (write_ + 1) % kWindow;
+      if (filled_ < kWindow) ++filled_;
+    }
+    if (filled_ >= kWindow && (++blocks_ % 3) == 0) analyse();
+  }
+
+  float frequency() const { return freq_; }
+  float confidence() const { return confidence_; }
+
+ private:
+  static constexpr int kWindow = 2048;
+
+  void analyse() {
+    // Copy the ring into chronological order.
+    for (int i = 0; i < kWindow; ++i) tmp_[i] = buffer_[(write_ + i) % kWindow];
+
+    float mean = 0.0f;
+    for (int i = 0; i < kWindow; ++i) mean += tmp_[i];
+    mean /= kWindow;
+    float energy = 0.0f;
+    for (int i = 0; i < kWindow; ++i) {
+      tmp_[i] -= mean;
+      energy += tmp_[i] * tmp_[i];
+    }
+    if (energy < 1e-6f) {
+      freq_ = 0.0f;
+      confidence_ = 0.0f;
+      return;
+    }
+
+    const int minLag = static_cast<int>(sr_ / 1200.0f);
+    const int maxLag = std::min(kWindow / 2, static_cast<int>(sr_ / 55.0f));
+    float best = 0.0f;
+    int bestLag = -1;
+    for (int lag = minLag; lag < maxLag; ++lag) {
+      float sum = 0.0f;
+      for (int i = 0; i < kWindow - lag; i += 2) sum += tmp_[i] * tmp_[i + lag];
+      if (sum > best) {
+        best = sum;
+        bestLag = lag;
+      }
+    }
+    if (bestLag < 0) {
+      freq_ = 0.0f;
+      confidence_ = 0.0f;
+      return;
+    }
+    // Parabolic refinement around the best lag.
+    float refined = static_cast<float>(bestLag);
+    if (bestLag > minLag && bestLag < maxLag - 1) {
+      float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f;
+      for (int i = 0; i < kWindow - bestLag; i += 2) {
+        s0 += tmp_[i] * tmp_[i + bestLag - 1];
+        s1 += tmp_[i] * tmp_[i + bestLag];
+        s2 += tmp_[i] * tmp_[i + bestLag + 1];
+      }
+      const float denom = (s0 - 2.0f * s1 + s2);
+      if (std::fabs(denom) > 1e-9f) refined += 0.5f * (s0 - s2) / denom;
+    }
+    confidence_ = best / (energy * 0.5f);
+    freq_ = (confidence_ > 0.25f) ? sr_ / refined : 0.0f;
+  }
+
+  float sr_ = 48000.0f;
+  std::vector<float> buffer_;
+  float tmp_[kWindow] = {0.0f};
+  int write_ = 0, filled_ = 0, blocks_ = 0;
+  float freq_ = 0.0f, confidence_ = 0.0f;
+};
+
+class DemoString {
+ public:
+  void prepare(float sr) {
+    sr_ = sr;
+    buffer_.assign(static_cast<size_t>(sr * 0.06f), 0.0f);
+    std::fill(buffer_.begin(), buffer_.end(), 0.0f);
+    index_ = 0;
+    period_ = 200;
+    level_ = 0.0f;
+  }
+
+  void pluck(float freq) {
+    pendingFreq_.store(freq);
+    trigger_.store(true);
+  }
+
+  inline float next() {
+    if (trigger_.exchange(false)) {
+      const float f = clampf(pendingFreq_.load(), 50.0f, 900.0f);
+      period_ = std::max(8, static_cast<int>(sr_ / f));
+      index_ = 0;
+      float lp = 0.0f;
+      for (int i = 0; i < period_; ++i) {
+        lp = lp * 0.55f + noise_.next() * 0.45f;
+        buffer_[i] = lp * 0.9f;
+      }
+      level_ = 1.0f;
+    }
+    if (level_ <= 0.0001f) return 0.0f;
+    const int next = (index_ + 1) % period_;
+    const float out = buffer_[index_];
+    buffer_[index_] = (out + buffer_[next]) * 0.5f * 0.996f;
+    index_ = next;
+    level_ *= 0.99985f;
+    return out * 0.5f;
+  }
+
+ private:
+  float sr_ = 48000.0f;
+  std::vector<float> buffer_;
+  int index_ = 0, period_ = 200;
+  float level_ = 0.0f;
+  Noise noise_;
+  std::atomic<bool> trigger_{false};
+  std::atomic<float> pendingFreq_{110.0f};
+};
+
+class Chain {
+ public:
+  void prepare(float sr, int maxBlock) {
+    sr_ = sr;
+    maxBlock_ = maxBlock;
+    a_.assign(maxBlock, 0.0f);
+    b_.assign(maxBlock, 0.0f);
+    dry_.assign(maxBlock, 0.0f);
+    modL_.assign(maxBlock, 0.0f);
+    modR_.assign(maxBlock, 0.0f);
+    dlyL_.assign(maxBlock, 0.0f);
+    dlyR_.assign(maxBlock, 0.0f);
+
+    gate_.prepare(sr);
+    comp_.prepare(sr);
+    wah_.prepare(sr);
+    drive_.prepare(sr);
+    amp_.prepare(sr);
+    mod_.prepare(sr);
+    delay_.prepare(sr);
+    reverb_.prepare(sr);
+    pitch_.prepare(sr);
+    demo_.prepare(sr);
+    hum1_.reset();
+    hum2_.reset();
+    xDelay_.prepare(sr, 0.01f);
+
+    for (int i = 0; i < kModuleCount; ++i) bypass_[i].reset(0.0f, 0.02f, sr);
+    mixMod_.reset(0.0f, 0.2f, sr);
+    mixDelay_.reset(0.0f, 0.2f, sr);
+    mixReverb_.reset(0.0f, 0.2f, sr);
+    masterGain_.reset(0.0f, 0.05f, sr);
+    muteGain_.reset(1.0f, 0.01f, sr);
+    inputPeak_ = 0.0f;
+    outputPeak_ = 0.0f;
+  }
+
+  void process(const float* in, int n, float* outL, float* outR) {
+    if (n > maxBlock_) n = maxBlock_;
+    curN_ = n;
+    const float trim = dbToLin(params_->get(InputTrim));
+    const bool hum = params_->humNotch.load(std::memory_order_relaxed);
+    const float humFreq = params_->humFreq.load(std::memory_order_relaxed);
+    if (hum) {
+      hum1_.setNotch(sr_, humFreq, 12.0f);
+      hum2_.setNotch(sr_, humFreq * 2.0f, 14.0f);
+    }
+    const bool crosstalk = params_->crosstalk.load(std::memory_order_relaxed);
+
+    // ---- input stage
+    for (int i = 0; i < n; ++i) {
+      float x = in[i] * trim;
+      if (params_->demoSource.load(std::memory_order_relaxed)) x += demo_.next();
+      if (hum) {
+        x = hum1_.process(x);
+        x = hum2_.process(x);
+      }
+      if (crosstalk) {
+        const float cancel = xDelay_.readInterp(28.0f) * 0.12f;
+        x -= cancel;
+      }
+      xDelay_.write(x);
+      a_[i] = x;
+      dry_[i] = x;
+      const float abs = std::fabs(x);
+      if (abs > inputPeak_) inputPeak_ = abs;
+    }
+    if (params_->tunerActive.load(std::memory_order_relaxed)) pitch_.push(a_.data(), n);
+
+    // ---- mono modules with click-free bypass crossfades
+    runMono(kGate, [&](float* buf) {
+      gate_.process(buf, n, params_->get(GateThreshold),
+                    params_->get(GateDecay) * 0.001f, params_->get(GateSens) / 100.0f);
+    });
+    runMono(kComp, [&](float* buf) {
+      comp_.process(buf, n, params_->get(CompThreshold), params_->get(CompRatio),
+                    params_->get(CompAttack), params_->get(CompRelease),
+                    params_->get(CompLevel) / 100.0f);
+    });
+    runMono(kWah, [&](float* buf) {
+      wah_.process(buf, n, params_->get(WahSens) / 100.0f, params_->get(WahAttack),
+                   params_->get(WahDecay), params_->get(WahFreq), params_->get(WahReso));
+    });
+    runMono(kDrive, [&](float* buf) {
+      drive_.updateTone(params_->get(DriveBass), params_->get(DriveMiddle), params_->get(DriveTreble),
+                        params_->get(DrivePresence));
+      drive_.process(buf, n, params_->getType(kTypeDrive), params_->get(DriveGain) / 100.0f,
+                     params_->get(DriveVolume) / 100.0f);
+    });
+    runMono(kAmp, [&](float* buf) {
+      amp_.updateTone(params_->get(AmpBass), params_->get(AmpMid), params_->get(AmpTreble));
+      amp_.process(buf, n, params_->getType(kTypeAmp), params_->get(AmpDrive) / 100.0f,
+                   params_->get(AmpMaster) / 100.0f, params_->get(AmpSag) / 100.0f,
+                   params_->get(AmpBias) / 100.0f);
+    });
+
+    // ---- stereo time-based effects (dry always passes, wet trails out on bypass)
+    mixMod_.setTarget(params_->isOn(kMod) ? params_->get(ModMix) / 100.0f : 0.0f,
+                      params_->isOn(kMod) ? 0.25f : 0.8f, sr_);
+    mixDelay_.setTarget(params_->isOn(kDelay) ? params_->get(DelayMix) / 100.0f : 0.0f,
+                        params_->isOn(kDelay) ? 0.25f : 1.2f, sr_);
+    mixReverb_.setTarget(params_->isOn(kReverb) ? params_->get(ReverbMix) / 100.0f : 0.0f,
+                         params_->isOn(kReverb) ? 0.25f : 1.2f, sr_);
+
+    mod_.process(a_.data(), n, params_->getType(kTypeMod), params_->get(ModSpeed),
+                 params_->get(ModDepth) / 100.0f, params_->get(ModWidth) / 100.0f,
+                 params_->get(ModRegen) / 100.0f, mixMod_.target(), modL_.data(), modR_.data());
+
+    delay_.process(modL_.data(), modR_.data(), n, params_->getType(kTypeDelay),
+                   params_->get(DelayTime), params_->get(DelayFeedback) / 100.0f,
+                   params_->get(DelayTone) / 100.0f, params_->get(DelayMod) / 100.0f,
+                   mixDelay_.target(), dlyL_.data(), dlyR_.data());
+
+    reverb_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeReverb),
+                    params_->get(ReverbDecay), params_->get(ReverbPreDelay),
+                    params_->get(ReverbTone) / 100.0f, mixReverb_.target(), modL_.data(),
+                    modR_.data());
+
+    // ---- blend, master, limiter
+    const float blend = params_->get(MixBlend) / 100.0f;
+    const float master = params_->get(MasterVol) / 100.0f;
+    const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 1.1f;
+    masterGain_.setTarget(master * phones, 0.05f, sr_);
+    const bool muted = params_->muted.load(std::memory_order_relaxed);
+    muteGain_.setTarget(muted ? 0.0f : 1.0f, 0.01f, sr_);
+
+    for (int i = 0; i < n; ++i) {
+      const float wetL = modL_[i] * blend + dry_[i] * (1.0f - blend);
+      const float wetR = modR_[i] * blend + dry_[i] * (1.0f - blend);
+      const float g = masterGain_.next() * muteGain_.next();
+      float l = std::tanh(wetL * g * 1.15f) * 0.92f;
+      float r = std::tanh(wetR * g * 1.15f) * 0.92f;
+      outL[i] = l;
+      outR[i] = r;
+      const float abs = std::max(std::fabs(l), std::fabs(r));
+      if (abs > outputPeak_) outputPeak_ = abs;
+    }
+  }
+
+  void resetMeters() {
+    inputPeak_ = 0.0f;
+    outputPeak_ = 0.0f;
+  }
+
+  float inputPeak() const { return inputPeak_; }
+  float outputPeak() const { return outputPeak_; }
+  bool gateOpen() const { return gate_.isOpen(); }
+  float gainReductionDb() const { return comp_.gainReductionDb(); }
+  float pitchHz() const { return pitch_.frequency(); }
+  float pitchConfidence() const { return pitch_.confidence(); }
+  void pluck(float freq) { demo_.pluck(freq); }
+
+  ParamStore* params_ = nullptr;
+
+ private:
+  template <typename Fn>
+  void runMono(int module, Fn&& fn) {
+    const bool on = params_->isOn(module);
+    bypass_[module].setTarget(on ? 1.0f : 0.0f, 0.02f, sr_);
+    const float target = on ? 1.0f : 0.0f;
+    std::copy(a_.begin(), a_.begin() + curN_, b_.begin());
+    fn(b_.data());
+    SmoothedValue& g = bypass_[module];
+    if (g.value() == target && g.target() == target) {
+      if (target >= 0.999f) std::copy(b_.begin(), b_.begin() + curN_, a_.begin());
+      return;
+    }
+    for (int i = 0; i < curN_; ++i) {
+      const float m = g.next();
+      a_[i] = a_[i] * (1.0f - m) + b_[i] * m;
+    }
+  }
+
+ private:
+  float sr_ = 48000.0f;
+  int maxBlock_ = 512;
+  int curN_ = 0;
+
+  std::vector<float> a_, b_, dry_, modL_, modR_, dlyL_, dlyR_;
+
+  Gate gate_;
+  Compressor comp_;
+  Wah wah_;
+  Drive drive_;
+  Amp amp_;
+  Modulation mod_;
+  Delay delay_;
+  Reverb reverb_;
+  PitchDetector pitch_;
+  DemoString demo_;
+
+  Biquad hum1_, hum2_;
+  DelayLine xDelay_;
+
+  SmoothedValue bypass_[kModuleCount];
+  SmoothedValue mixMod_, mixDelay_, mixReverb_, masterGain_, muteGain_;
+
+  float inputPeak_ = 0.0f, outputPeak_ = 0.0f;
+};
+
+}  // namespace am

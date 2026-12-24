@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="chassis">#0B0D10</color>
+    <color name="amber">#FF7B00</color>
+    <color name="cyan">#00E5FF</color>
+    <color name="ic_launcher_background">#0A0C10</color>
+</resources>

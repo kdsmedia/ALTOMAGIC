@@ -1,0 +1,469 @@
+package com.altomedia.altomagic
+
+import android.Manifest
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.view.View
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.altomedia.altomagic.audio.AudioEngine
+import com.altomedia.altomagic.audio.AudioService
+import com.altomedia.altomagic.model.FootDef
+import com.altomedia.altomagic.model.FootKind
+import com.altomedia.altomagic.model.Modules
+import com.altomedia.altomagic.model.Preset
+import com.altomedia.altomagic.model.PresetRepository
+import com.altomedia.altomagic.ota.UpdateManager
+import com.altomedia.altomagic.ui.CalibrationSheet
+import com.altomedia.altomagic.ui.OtaSheet
+import com.altomedia.altomagic.ui.PanelView
+import com.altomedia.altomagic.ui.PresetManagerSheet
+import com.altomedia.altomagic.ui.SettingsSheet
+import com.altomedia.altomagic.ui.SplashView
+import com.altomedia.altomagic.ui.TunerView
+import kotlin.math.roundToInt
+
+class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener {
+
+    private lateinit var root: FrameLayout
+    private lateinit var panel: PanelView
+    private lateinit var splash: SplashView
+    private lateinit var repo: PresetRepository
+    private lateinit var prefs: SharedPreferences
+
+    private var preset: Preset = Preset.blank()
+    private var bank = 1
+    private var slot = 0
+    private var lcdPage = 0
+    private var activeScene = -1
+    private val ctrlOn = BooleanArray(4)
+    private val tapTimes = ArrayDeque<Long>()
+    private var a4 = 440f
+    private var tuner: TunerView? = null
+    private var started = false
+    private var updateManager: UpdateManager? = null
+
+    private val headsetReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val plugged = intent?.getIntExtra("state", 0) == 1
+            if (!plugged && AudioEngine.running) {
+                AudioEngine.setMute(true)
+                toast("JACK LEPAS · OUTPUT DIMUTE")
+            } else if (plugged) {
+                AudioEngine.setMute(false)
+                toast("JACK TRRS TERDETEKSI · INPUT AKTIF")
+            }
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        enterImmersive()
+
+        prefs = getSharedPreferences("altomagic", Context.MODE_PRIVATE)
+        repo = PresetRepository(this)
+        a4 = prefs.getFloat("a4", 440f)
+
+        root = FrameLayout(this)
+        panel = PanelView(this)
+        splash = SplashView(this)
+        panel.visibility = View.GONE
+
+        val match = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT,
+        )
+        root.addView(panel, match)
+        root.addView(splash, FrameLayout.LayoutParams(match))
+        setContentView(root)
+
+        panel.listener = this
+        splash.onPowerOn = { startEngine() }
+
+        AudioEngine.setHumNotch(prefs.getBoolean("hum", true), prefs.getFloat("humFreq", 50f))
+        AudioEngine.setCrosstalk(prefs.getBoolean("crosstalk", false))
+
+        registerReceiver(headsetReceiver, IntentFilter(Intent.ACTION_HEADSET_PLUG))
+        updateManager = UpdateManager(this)
+
+        loadPreset(1, 0, quiet = true)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        runCatching { unregisterReceiver(headsetReceiver) }
+        if (isFinishing) {
+            AudioEngine.setTunerActive(false)
+            AudioEngine.release()
+            AudioService.stop(this)
+        }
+    }
+
+    private fun enterImmersive() {
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = (
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                View.SYSTEM_UI_FLAG_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            )
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) enterImmersive()
+    }
+
+    // ------------------------------------------------------------------ engine
+
+    private fun startEngine() {
+        if (started) return
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), REQ_MIC)
+            return
+        }
+        launchEngine(wantInput = true)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQ_MIC) return
+        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
+        launchEngine(wantInput = granted)
+        if (!granted) toast("MIC DITOLAK · DEMO MODE AKTIF (TAP LCD UNTUK PLUCK)")
+    }
+
+    private fun launchEngine(wantInput: Boolean) {
+        started = true
+        val ok = AudioEngine.start(this, wantInput)
+        if (!ok) {
+            toast("ENGINE GAGAL DIBUKA · COBA LAGI")
+            started = false
+            return
+        }
+        panel.powered = true
+        panel.visibility = View.VISIBLE
+        splash.visibility = View.GONE
+        AudioEngine.applyPreset(preset)
+        if (prefs.getBoolean("backgroundAudio", false)) AudioService.start(this)
+        toast(
+            if (AudioEngine.hasInput) {
+                "INPUT AKTIF · %.1f kHz · %d ms".format(
+                    AudioEngine.sampleRate / 1000f,
+                    AudioEngine.latencyMs.roundToInt(),
+                )
+            } else {
+                "DEMO MODE · TAP LCD UNTUK PLUCK GITAR SINTETIS"
+            },
+        )
+        updateManager?.checkOnLaunch { info -> runOnUiThread { showOta(info) } }
+    }
+
+    // ------------------------------------------------------------------ presets
+
+    private fun loadPreset(newBank: Int, newSlot: Int, quiet: Boolean = false) {
+        bank = newBank.coerceIn(1, Modules.BANK_COUNT)
+        slot = newSlot.coerceIn(0, 5)
+        preset = repo.preset(bank, slot).copy()
+        activeScene = -1
+        ctrlOn.fill(false)
+        panel.preset = preset
+        panel.bank = bank
+        panel.slot = slot
+        panel.activeScene = activeScene
+        panel.ctrlOn = ctrlOn
+        panel.bankNames = repo.bank(bank).map { it.name }
+        AudioEngine.applyPreset(preset)
+        if (!quiet) toast("PRESET ${preset.slotLabel} · ${preset.name}")
+    }
+
+    // ------------------------------------------------------------ panel events
+
+    override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) {
+        val module = Modules.ALL[moduleIndex]
+        preset.setValue(module.id, paramIndex, value)
+        AudioEngine.setParam(moduleIndex, paramIndex, value)
+    }
+
+    override fun onParamCommit(moduleIndex: Int, paramIndex: Int) {
+        haptic(4)
+    }
+
+    override fun onFoot(foot: FootDef) {
+        haptic(10)
+        when (foot.kind) {
+            FootKind.BANK_DOWN -> loadPreset(bank - 1, slot)
+            FootKind.BANK_UP -> loadPreset(bank + 1, slot)
+            FootKind.TUNER -> toggleTuner()
+            FootKind.TAP -> tapTempo()
+            FootKind.SCENE -> {
+                activeScene = if (activeScene == foot.index) -1 else foot.index
+                if (activeScene >= 0) preset.applyScene(activeScene)
+                panel.activeScene = activeScene
+                panel.preset = preset
+                AudioEngine.applyPreset(preset)
+                toast(if (activeScene >= 0) "SCENE ${activeScene + 1} · ${preset.name}" else "SCENE OFF")
+            }
+            FootKind.CTRL -> toggleCtrl(foot.index)
+            FootKind.FX -> {
+                val module = Modules.byId(foot.moduleId!!)
+                val index = Modules.ALL.indexOf(module)
+                val on = !preset.isOn(module.id)
+                preset.setOn(module.id, on)
+                panel.preset = preset
+                AudioEngine.setEnabled(index, on)
+                toast("${module.title} ${if (on) "ON" else "OFF"}")
+            }
+            FootKind.PRESET -> loadPreset(bank, foot.index)
+        }
+    }
+
+    override fun onNav(action: String) {
+        haptic(6)
+        when (action) {
+            "menu" -> showSettings()
+            "edit" -> {
+                lcdPage = (lcdPage + 1) % 4
+                panel.lcdPage = lcdPage
+            }
+            "exit" -> standby()
+            "preset" -> showPresetManager()
+            "pageDown" -> {
+                lcdPage = (lcdPage + 3) % 4
+                panel.lcdPage = lcdPage
+            }
+            "pageUp" -> {
+                lcdPage = (lcdPage + 1) % 4
+                panel.lcdPage = lcdPage
+            }
+            "save" -> savePreset()
+        }
+    }
+
+    override fun onType(moduleId: String, typeIndex: Int) {
+        preset.setType(moduleId, typeIndex)
+        panel.preset = preset
+        AudioEngine.setType(moduleId, typeIndex)
+        haptic(5)
+        toast("${Modules.byId(moduleId).title} · ${preset.typeName(moduleId)}")
+    }
+
+    override fun onEncoder(delta: Float) {
+        val index = Modules.ALL.indexOfFirst { it.id == "global" }
+        val param = Modules.byId("global").params[1]
+        val value = (preset.value("global", 1) + delta * 100f).coerceIn(param.min, param.max)
+        preset.setValue("global", 1, value)
+        panel.preset = preset
+        AudioEngine.setParam(index, 1, value)
+    }
+
+    override fun onLcdTap() {
+        if (AudioEngine.isDemoMode()) {
+            AudioEngine.pluck(listOf(82.41f, 110f, 146.83f, 196f, 246.94f, 329.63f).random())
+            return
+        }
+        lcdPage = (lcdPage + 1) % 4
+        panel.lcdPage = lcdPage
+    }
+
+    private fun toggleCtrl(index: Int) {
+        ctrlOn[index] = !ctrlOn[index]
+        panel.ctrlOn = ctrlOn
+        val on = ctrlOn[index]
+        when (index) {
+            0 -> {
+                val driveIndex = Modules.ALL.indexOfFirst { it.id == "drive" }
+                val gain = preset.value("drive", 0)
+                val next = if (on) (gain + 22f).coerceAtMost(100f) else (gain - 22f).coerceAtLeast(0f)
+                preset.setValue("drive", 0, next)
+                AudioEngine.setParam(driveIndex, 0, next)
+            }
+            1 -> {
+                val delayIndex = Modules.ALL.indexOfFirst { it.id == "delay" }
+                val feedback = if (on) 92f else preset.value("delay", 1)
+                AudioEngine.setParam(delayIndex, 1, feedback)
+                if (on) AudioEngine.setEnabled(delayIndex, true)
+            }
+            2 -> {
+                val modIndex = Modules.ALL.indexOfFirst { it.id == "mod" }
+                AudioEngine.setParam(modIndex, 4, if (on) 85f else preset.value("mod", 4))
+                if (on) AudioEngine.setEnabled(modIndex, true)
+            }
+            3 -> {
+                val type = if (on) (preset.type("amp") + 1) % 4 else preset.type("amp")
+                AudioEngine.setType("amp", type)
+            }
+        }
+        panel.preset = preset
+        toast("${PanelView.CTRL_LABELS[index]} ${if (on) "ON" else "OFF"}")
+    }
+
+    private fun tapTempo() {
+        val now = System.currentTimeMillis()
+        tapTimes.addLast(now)
+        while (tapTimes.size > 4) tapTimes.removeFirst()
+        if (tapTimes.size >= 2) {
+            val intervals = tapTimes.zipWithNext { a, b -> b - a }
+            val avg = intervals.average().toFloat()
+            if (avg > 150f) {
+                preset.tempo = (60000f / avg).coerceIn(40f, 300f)
+                AudioEngine.setTempo(preset.tempo)
+                panel.preset = preset
+            }
+        }
+        toast("TAP TEMPO · %.0f BPM".format(preset.tempo))
+    }
+
+    private fun standby() {
+        closeTuner()
+        AudioEngine.stop()
+        started = false
+        panel.powered = false
+        panel.visibility = View.GONE
+        splash.visibility = View.VISIBLE
+        toast("STANDBY · ENGINE DIMATIKAN")
+    }
+
+    private fun savePreset() {
+        repo.saveUser(preset)
+        panel.bankNames = repo.bank(bank).map { it.name }
+        toast("PRESET ${preset.slotLabel} DISIMPAN")
+    }
+
+    // ------------------------------------------------------------------ tuner
+
+    private fun toggleTuner() {
+        if (tuner != null) closeTuner() else showTuner()
+    }
+
+    private fun showTuner() {
+        if (tuner != null) return
+        val view = TunerView(this)
+        view.a4 = a4
+        view.listener = this
+        tuner = view
+        root.addView(
+            view,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
+        AudioEngine.setTunerActive(true)
+        AudioEngine.setMute(true)
+    }
+
+    private fun closeTuner() {
+        val view = tuner ?: return
+        root.removeView(view)
+        tuner = null
+        AudioEngine.setTunerActive(false)
+        AudioEngine.setMute(false)
+    }
+
+    override fun onClose() = closeTuner()
+
+    override fun onReferenceChanged(a4: Float) {
+        this.a4 = a4
+        prefs.edit().putFloat("a4", a4).apply()
+        tuner?.a4 = a4
+    }
+
+    // ---------------------------------------------------------------- overlays
+
+    private fun showSettings() {
+        SettingsSheet(this, prefs, object : SettingsSheet.Callback {
+            override fun onHum(enabled: Boolean, freq: Float) {
+                AudioEngine.setHumNotch(enabled, freq)
+                prefs.edit().putBoolean("hum", enabled).putFloat("humFreq", freq).apply()
+            }
+
+            override fun onCrosstalk(enabled: Boolean) {
+                AudioEngine.setCrosstalk(enabled)
+                prefs.edit().putBoolean("crosstalk", enabled).apply()
+            }
+
+            override fun onBackgroundAudio(enabled: Boolean) {
+                prefs.edit().putBoolean("backgroundAudio", enabled).apply()
+                if (enabled) AudioService.start(this@MainActivity) else AudioService.stop(this@MainActivity)
+            }
+
+            override fun onCalibration() {
+                CalibrationSheet(this@MainActivity, object : CalibrationSheet.Callback {
+                    override fun onApply(gateThreshold: Float, inputTrim: Float, crosstalk: Boolean) {
+                        val gateIndex = Modules.ALL.indexOfFirst { it.id == "gate" }
+                        val globalIndex = Modules.ALL.indexOfFirst { it.id == "global" }
+                        preset.setValue("gate", 0, gateThreshold)
+                        preset.setValue("global", 0, inputTrim)
+                        AudioEngine.setParam(gateIndex, 0, gateThreshold)
+                        AudioEngine.setParam(globalIndex, 0, inputTrim)
+                        AudioEngine.setCrosstalk(crosstalk)
+                        prefs.edit().putBoolean("crosstalk", crosstalk).apply()
+                        panel.preset = preset
+                        toast("KALIBRASI DITERAPKAN · GATE %.0f dB".format(gateThreshold))
+                    }
+                }).show()
+            }
+
+            override fun onCheckUpdates() {
+                updateManager?.check { info -> runOnUiThread { showOta(info) } }
+            }
+        }).show()
+    }
+
+    private fun showPresetManager() {
+        PresetManagerSheet(this, repo, preset) { selected ->
+            loadPreset(selected.bank, selected.slot)
+        }.show()
+    }
+
+    private fun showOta(info: UpdateManager.UpdateInfo?) {
+        if (info == null) {
+            toast("SISTEM SUDAH TERBARU · v${BuildConfig.VERSION_NAME}")
+            return
+        }
+        OtaSheet(this, info, updateManager).show()
+    }
+
+    // ------------------------------------------------------------------ utils
+
+    private fun toast(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun haptic(ms: Long) {
+        if (!prefs.getBoolean("haptics", true)) return
+        val vibrator = getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            vibrator.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(ms)
+        }
+    }
+
+    companion object {
+        private const val REQ_MIC = 101
+    }
+}

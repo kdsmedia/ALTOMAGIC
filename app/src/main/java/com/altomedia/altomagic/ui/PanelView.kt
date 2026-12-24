@@ -1,0 +1,1280 @@
+package com.altomedia.altomagic.ui
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RadialGradient
+import android.graphics.RectF
+import android.graphics.Shader
+import android.os.SystemClock
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+import com.altomedia.altomagic.audio.AudioEngine
+import com.altomedia.altomagic.model.FootDef
+import com.altomedia.altomagic.model.FootKind
+import com.altomedia.altomagic.model.ModuleDef
+import com.altomedia.altomagic.model.Modules
+import com.altomedia.altomagic.model.Preset
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.min
+import kotlin.math.sin
+
+/**
+ * The hardware panel drawn on a single canvas in a fixed 1920x1080 design space.
+ * The chassis is cached in a bitmap; knobs, LEDs, LCD and meters repaint on a tick.
+ */
+class PanelView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+) : View(context, attrs) {
+
+    interface Listener {
+        fun onParam(moduleIndex: Int, paramIndex: Int, value: Float)
+        fun onParamCommit(moduleIndex: Int, paramIndex: Int)
+        fun onFoot(foot: FootDef)
+        fun onNav(action: String)
+        fun onType(moduleId: String, typeIndex: Int)
+        fun onEncoder(delta: Float)
+        fun onLcdTap()
+    }
+
+    var listener: Listener? = null
+
+    var preset: Preset = Preset.blank()
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var bank: Int = 1
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var slot: Int = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var lcdPage: Int = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var powered: Boolean = false
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    var activeScene: Int = -1
+    var ctrlOn: BooleanArray = BooleanArray(4)
+
+    var bankNames: List<String> = emptyList()
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    private class KnobHit(
+        val moduleIndex: Int,
+        val paramIndex: Int,
+        val cx: Float,
+        val cy: Float,
+        val r: Float,
+    )
+
+    private class FootHit(val foot: FootDef, val cx: Float, val cy: Float, val rect: RectF)
+    private class NavHit(val action: String, val rect: RectF)
+    private class LegendHit(val moduleId: String, val index: Int, val rect: RectF)
+
+    private val knobs = ArrayList<KnobHit>()
+    private val feet = ArrayList<FootHit>()
+    private val navs = ArrayList<NavHit>()
+    private val legends = ArrayList<LegendHit>()
+    private val panels = ArrayList<RectF>()
+
+    private var scale = 1f
+    private var offX = 0f
+    private var offY = 0f
+    private var staticLayer: Bitmap? = null
+    private var noiseShader: Shader? = null
+
+    private var dragKnob: KnobHit? = null
+    private var dragStartY = 0f
+    private var dragStartNorm = 0f
+    private var dragMoved = false
+    private var bubbleText: String? = null
+    private var bubbleUntil = 0L
+    private var bubbleKnob: KnobHit? = null
+    private var pressedFoot: FootHit? = null
+    private var pressedNav: NavHit? = null
+    private var pressedLegend: LegendHit? = null
+    private var lastTapKnob: KnobHit? = null
+    private var lastTapAt = 0L
+    private var encoderDragY = 0f
+    private var encoderActive = false
+
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Palette.labelType }
+    private val rect = RectF()
+
+    private val animator = object : Runnable {
+        override fun run() {
+            invalidate()
+            postDelayed(this, 33)
+        }
+    }
+
+    init {
+        isClickable = true
+        buildNoise()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        post(animator)
+    }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(animator)
+        super.onDetachedFromWindow()
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        scale = min(w / DESIGN_W, h / DESIGN_H)
+        offX = (w - DESIGN_W * scale) / 2f
+        offY = (h - DESIGN_H * scale) / 2f
+        buildGeometry()
+        renderStatic()
+    }
+
+    // ---------------------------------------------------------------- geometry
+
+    private fun buildGeometry() {
+        knobs.clear()
+        feet.clear()
+        navs.clear()
+        legends.clear()
+        panels.clear()
+
+        val rowTop = 250f
+        val rowBottom = 512f
+        val gap = 6f
+        val totalWeight = Modules.ALL.sumOf { it.weight.toDouble() }.toFloat()
+        val usable = DESIGN_W - 32f - gap * (Modules.ALL.size - 1)
+        var x = 16f
+        Modules.ALL.forEachIndexed { mi, module ->
+            val w = usable * (module.weight / totalWeight)
+            val panelRect = RectF(x, rowTop, x + w, rowBottom)
+            panels.add(panelRect)
+
+            val cols = module.cols
+            val rows = ceil(module.params.size / cols.toFloat()).toInt()
+            val bodyTop = rowTop + 42f
+            val bodyBottom = rowBottom - 50f
+            val cellW = w / cols
+            val cellH = (bodyBottom - bodyTop) / rows
+            module.params.forEachIndexed { pi, _ ->
+                val c = pi % cols
+                val r = pi / cols
+                val cx = panelRect.left + cellW * (c + 0.5f)
+                val cy = bodyTop + cellH * (r + 0.5f) - 4f
+                val radius = min(min(cellW * 0.29f, cellH * 0.30f), 29f)
+                knobs.add(KnobHit(mi, pi, cx, cy, radius))
+            }
+            module.types?.forEachIndexed { ti, _ ->
+                val ly = rowBottom - 40f + ti * 10.5f
+                legends.add(
+                    LegendHit(module.id, ti, RectF(panelRect.left + 12f, ly - 9f, panelRect.right - 10f, ly + 1f))
+                )
+            }
+            x += w + gap
+        }
+
+        val deckTop = 523f
+        val rowH = (DESIGN_H - deckTop - 10f) / 2f
+        listOf(Modules.TOP_FOOT, Modules.BOTTOM_FOOT).forEachIndexed { row, list ->
+            val top = deckTop + 6f + row * rowH
+            val cellW = (DESIGN_W - 24f) / list.size
+            val contentTop = top + (rowH - 206f) / 2f
+            list.forEachIndexed { i, foot ->
+                val cx = 12f + cellW * (i + 0.5f)
+                val cy = contentTop + 106f
+                feet.add(
+                    FootHit(
+                        foot,
+                        cx,
+                        cy,
+                        RectF(12f + cellW * i + 3f, contentTop, 12f + cellW * (i + 1) - 3f, contentTop + 206f),
+                    )
+                )
+            }
+        }
+
+        navs.add(NavHit("menu", RectF(788f, 30f, 930f, 76f)))
+        navs.add(NavHit("edit", RectF(938f, 30f, 1080f, 76f)))
+        navs.add(NavHit("exit", RectF(788f, 84f, 930f, 130f)))
+        navs.add(NavHit("preset", RectF(938f, 84f, 1080f, 130f)))
+        navs.add(NavHit("pageDown", RectF(788f, 138f, 930f, 184f)))
+        navs.add(NavHit("pageUp", RectF(938f, 138f, 1080f, 184f)))
+        navs.add(NavHit("save", RectF(788f, 192f, 1080f, 236f)))
+    }
+
+    private fun buildNoise() {
+        val size = 96
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint()
+        val random = java.util.Random(7)
+        for (y in 0 until size) {
+            paint.color = Color.argb(6 + random.nextInt(8), 255, 255, 255)
+            canvas.drawLine(0f, y.toFloat(), size.toFloat(), y.toFloat(), paint)
+        }
+        for (i in 0 until 2200) {
+            paint.color = Color.argb(4 + random.nextInt(10), 255, 255, 255)
+            canvas.drawPoint(random.nextInt(size).toFloat(), random.nextInt(size).toFloat(), paint)
+        }
+        noiseShader = BitmapShader(bitmap, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+    }
+
+    // ------------------------------------------------------------- static layer
+
+    private fun renderStatic() {
+        val bitmap = Bitmap.createBitmap(DESIGN_W.toInt(), DESIGN_H.toInt(), Bitmap.Config.ARGB_8888)
+        val c = Canvas(bitmap)
+        drawChassis(c)
+        drawRail(c)
+        drawStatusStatic(c)
+        drawLcdFrame(c)
+        drawNavStatic(c)
+        drawBrand(c)
+        drawMeterFrame(c)
+        drawPanelsStatic(c)
+        drawFootStatic(c)
+        staticLayer = bitmap
+    }
+
+    private fun drawChassis(c: Canvas) {
+        fill.shader = LinearGradient(
+            0f, 0f, 0f, DESIGN_H,
+            intArrayOf(Palette.CHASSIS_HI, Palette.CHASSIS, 0xFF080A0D.toInt()),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(0f, 0f, DESIGN_W, DESIGN_H, fill)
+        noiseShader?.let {
+            fill.shader = it
+            c.drawRect(0f, 0f, DESIGN_W, DESIGN_H, fill)
+        }
+        fill.shader = null
+
+        fill.shader = LinearGradient(
+            0f, 46f, 0f, 523f,
+            intArrayOf(0xFF14171B.toInt(), 0xFF0E1114.toInt(), 0xFF121519.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(0f, 46f, DESIGN_W, 523f, fill)
+        fill.shader = null
+        stroke.color = 0xFF23272D.toInt()
+        stroke.strokeWidth = 1.2f
+        c.drawLine(0f, 46f, DESIGN_W, 46f, stroke)
+        c.drawLine(0f, 523f, DESIGN_W, 523f, stroke)
+
+        stroke.color = Palette.AMBER
+        stroke.strokeWidth = 1.6f
+        stroke.alpha = 200
+        c.drawLine(14f, 162f, 330f, 162f, stroke)
+        stroke.alpha = 255
+
+        fill.shader = LinearGradient(
+            0f, 523f, 0f, DESIGN_H,
+            intArrayOf(0xFF0F1216.toInt(), 0xFF0A0C0F.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(0f, 523f, DESIGN_W, DESIGN_H, fill)
+        fill.shader = null
+
+        for ((sx, sy) in listOf(18f to 18f, 1902f to 18f, 18f to 1062f, 1902f to 1062f)) {
+            fill.color = 0xFF1B1E23.toInt()
+            c.drawCircle(sx, sy, 6f, fill)
+            stroke.color = 0xFF2E333A.toInt()
+            stroke.strokeWidth = 1.2f
+            c.drawCircle(sx, sy, 6f, stroke)
+            stroke.color = 0xFF3C424A.toInt()
+            c.drawLine(sx - 4f, sy, sx + 4f, sy, stroke)
+        }
+    }
+
+    private fun drawRail(c: Canvas) {
+        fill.color = 0xFF0A0C0F.toInt()
+        c.drawRect(0f, 0f, DESIGN_W, 44f, fill)
+        stroke.color = 0xFF1E2227.toInt()
+        stroke.strokeWidth = 1f
+        c.drawLine(0f, 44f, DESIGN_W, 44f, stroke)
+
+        drawText(c, "INPUT · TRRS 3.5 mm", 16f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        fill.color = if (AudioEngine.hasInput) Palette.GREEN else Palette.AMBER
+        c.drawCircle(196f, 23f, 4.5f, fill)
+        drawText(c, if (AudioEngine.hasInput) "MIC IN" else "DEMO MODE", 208f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+
+        drawText(
+            c,
+            "ALTOMAGIC  ·  CYBER-INDUSTRIAL AUDIO PLATFORM  ·  OTA READY",
+            DESIGN_W / 2f,
+            27f,
+            10f,
+            Palette.LABEL_DIM,
+            Paint.Align.CENTER,
+            spacing = 0.16f,
+        )
+        drawText(c, "USB OTG", 1738f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(c, "DC 9V", 1818f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(c, "v1.0.0", 1876f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+    }
+
+    private fun drawStatusStatic(c: Canvas) {
+        val labels = listOf("SIGNAL", "PEAK", "CLIP", "BYPASS")
+        labels.forEachIndexed { i, label ->
+            val cx = 26f + i * 76f
+            stroke.color = 0xFF23282F.toInt()
+            stroke.strokeWidth = 1f
+            c.drawCircle(cx, 66f, 7f, stroke)
+            drawText(c, label, cx + 12f, 70f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.12f)
+        }
+        val rows = listOf(
+            "DSP CORE" to "WDF · 4× OS",
+            "ENGINE" to "OBOE · NDK",
+            "LATENCY" to "",
+            "RATE / BUF" to "",
+        )
+        rows.forEachIndexed { i, row ->
+            val y = 96f + i * 17f
+            drawText(c, row.first, 20f, y, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.12f)
+            if (row.second.isNotEmpty()) {
+                drawText(c, row.second, 320f, y, 9f, Palette.LABEL, Paint.Align.RIGHT, mono = true)
+            }
+        }
+    }
+
+    private fun drawLcdFrame(c: Canvas) {
+        rect.set(340f, 28f, 762f, 240f)
+        fill.shader = LinearGradient(
+            340f, 28f, 762f, 240f,
+            intArrayOf(0xFF07171F.toInt(), 0xFF03101A.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(rect, 8f, 8f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(Palette.CYAN, 40)
+        stroke.strokeWidth = 5f
+        c.drawRoundRect(rect, 9f, 9f, stroke)
+        stroke.color = 0xFF0E5A72.toInt()
+        stroke.strokeWidth = 1.6f
+        c.drawRoundRect(rect, 8f, 8f, stroke)
+        fill.color = Palette.withAlpha(Palette.CYAN, 9)
+        var y = 34f
+        while (y < 236f) {
+            c.drawRect(344f, y, 758f, y + 1f, fill)
+            y += 4f
+        }
+    }
+
+    private fun drawNavStatic(c: Canvas) {
+        navs.forEach { nav -> drawButton(c, nav.rect, navLabel(nav.action)) }
+        val cx = 1128f
+        val cy = 186f
+        fill.color = 0xFF0A0C0F.toInt()
+        c.drawCircle(cx, cy, 34f, fill)
+        stroke.color = 0xFF262B31.toInt()
+        stroke.strokeWidth = 1.2f
+        c.drawCircle(cx, cy, 34f, stroke)
+        drawText(c, "ENCODER", cx, cy + 50f, 8.5f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.14f)
+    }
+
+    private fun navLabel(action: String): String = when (action) {
+        "menu" -> "MENU"
+        "edit" -> "EDIT"
+        "exit" -> "EXIT"
+        "preset" -> "PRESET"
+        "pageDown" -> "‹  PAGE"
+        "pageUp" -> "PAGE  ›"
+        "save" -> "SAVE"
+        else -> action.uppercase()
+    }
+
+    private fun drawButton(c: Canvas, r: RectF, label: String) {
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(0xFF1B1F24.toInt(), 0xFF101317.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, 5f, 5f, fill)
+        fill.shader = null
+        stroke.color = 0xFF2A2F36.toInt()
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(r, 5f, 5f, stroke)
+        drawText(c, label, r.centerX(), r.centerY() + 4f, 12f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.16f)
+    }
+
+    private fun drawBrand(c: Canvas) {
+        drawText(c, "ALTOMAGIC", 1896f, 100f, 58f, 0xFFF2F6FA.toInt(), Paint.Align.RIGHT, spacing = 0.14f)
+        drawText(
+            c,
+            "MULTI-FX PROCESSOR · PROFESSIONAL GUITAR ENGINE",
+            1896f,
+            126f,
+            10f,
+            Palette.LABEL,
+            Paint.Align.RIGHT,
+            spacing = 0.20f,
+        )
+        drawText(c, "IN / OUT LEVEL", 1190f, 150f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "CTRLS", 1772f, 150f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "PEAK", 1772f, 214f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+    }
+
+    private fun drawMeterFrame(c: Canvas) {
+        fill.color = 0xFF0A0D10.toInt()
+        rect.set(1190f, 158f, 1740f, 194f)
+        c.drawRoundRect(rect, 4f, 4f, fill)
+        stroke.color = 0xFF232830.toInt()
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(rect, 4f, 4f, stroke)
+        val labels = listOf("-60", "-40", "-30", "-20", "-12", "-6", "0")
+        labels.forEachIndexed { i, label ->
+            val x = 1196f + (1734f - 1196f) * (i / (labels.size - 1f))
+            drawText(c, label, x, 208f, 8f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
+        }
+        val cx = 1866f
+        val cy = 182f
+        fill.color = 0xFF0A0C0F.toInt()
+        c.drawCircle(cx, cy, 36f, fill)
+        stroke.color = 0xFF262B31.toInt()
+        stroke.strokeWidth = 1.2f
+        c.drawCircle(cx, cy, 36f, stroke)
+    }
+
+    private fun drawPanelsStatic(c: Canvas) {
+        Modules.ALL.forEachIndexed { mi, module ->
+            val r = panels[mi]
+            fill.shader = LinearGradient(
+                r.left, r.top, r.left, r.bottom,
+                intArrayOf(Palette.PANEL_HI, Palette.PANEL, 0xFF13161A.toInt()),
+                floatArrayOf(0f, 0.35f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRoundRect(r, 7f, 7f, fill)
+            fill.shader = null
+            stroke.color = 0xFF000000.toInt()
+            stroke.strokeWidth = 1f
+            c.drawRoundRect(r, 7f, 7f, stroke)
+
+            val plate = RectF(r.left + 10f, r.top + 8f, r.right - 10f, r.top + 34f)
+            fill.shader = LinearGradient(
+                plate.left, plate.top, plate.left, plate.bottom,
+                intArrayOf(Palette.PLATE_TOP, Palette.PLATE_BOTTOM),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRoundRect(plate, 4f, 4f, fill)
+            fill.shader = null
+            fill.color = module.accent
+            c.drawCircle(plate.left + 10f, plate.centerY(), 3f, fill)
+            drawText(
+                c,
+                module.title,
+                plate.centerX() + 6f,
+                plate.centerY() + 4.5f,
+                11f,
+                Palette.PLATE_TEXT,
+                Paint.Align.CENTER,
+                spacing = 0.10f,
+            )
+
+            module.params.forEachIndexed { pi, param ->
+                val knob = knobs.first { it.moduleIndex == mi && it.paramIndex == pi }
+                drawKnobTicks(c, knob)
+                drawText(
+                    c,
+                    param.label,
+                    knob.cx,
+                    knob.cy + knob.r + 18f,
+                    8.5f,
+                    Palette.LABEL_DIM,
+                    Paint.Align.CENTER,
+                    spacing = 0.08f,
+                )
+            }
+
+            stroke.color = 0xFF23272D.toInt()
+            stroke.strokeWidth = 1f
+            c.drawLine(r.left + 12f, r.bottom - 46f, r.right - 12f, r.bottom - 46f, stroke)
+        }
+    }
+
+    private fun drawKnobTicks(c: Canvas, knob: KnobHit) {
+        val tickCount = 11
+        for (i in 0 until tickCount) {
+            val a = Math.toRadians((-135f + 270f * i / (tickCount - 1f)).toDouble())
+            val r1 = knob.r + 6f
+            val r2 = knob.r + 10f
+            stroke.color = if (i == 0 || i == tickCount - 1) Palette.LABEL_DIM else 0xFF3A4048.toInt()
+            stroke.strokeWidth = 1f
+            c.drawLine(
+                knob.cx + (cos(a) * r1).toFloat(),
+                knob.cy + (sin(a) * r1).toFloat(),
+                knob.cx + (cos(a) * r2).toFloat(),
+                knob.cy + (sin(a) * r2).toFloat(),
+                stroke,
+            )
+        }
+    }
+
+    private fun drawFootStatic(c: Canvas) {
+        feet.forEach { foot ->
+            val r = foot.rect
+            val scribble = RectF(r.left + 6f, r.top + 2f, r.right - 6f, r.top + 46f)
+            fill.color = 0xFF0B0E12.toInt()
+            c.drawRoundRect(scribble, 3f, 3f, fill)
+            stroke.color = 0xFF252A31.toInt()
+            stroke.strokeWidth = 1f
+            c.drawRoundRect(scribble, 3f, 3f, stroke)
+
+            fill.shader = RadialGradient(
+                foot.cx - 10f, foot.cy - 14f, 52f,
+                intArrayOf(0xFFE4E9EF.toInt(), 0xFFA8B0B8.toInt(), 0xFF4A5058.toInt(), 0xFF1B1E22.toInt()),
+                floatArrayOf(0f, 0.42f, 0.82f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(foot.cx, foot.cy, 46f, fill)
+            fill.shader = null
+            stroke.color = 0xFF0A0B0D.toInt()
+            stroke.strokeWidth = 2f
+            c.drawCircle(foot.cx, foot.cy, 46f, stroke)
+            fill.shader = RadialGradient(
+                foot.cx, foot.cy - 8f, 26f,
+                intArrayOf(0xFF3A4046.toInt(), 0xFF1A1D21.toInt()),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(foot.cx, foot.cy - 1f, 29f, fill)
+            fill.shader = null
+
+            drawText(
+                c,
+                captionFor(foot.foot),
+                foot.cx,
+                foot.cy + 70f,
+                9f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.10f,
+            )
+        }
+
+        if (feet.size > 1) {
+            val a = feet[0]
+            val b = feet[1]
+            stroke.color = 0xFF3A4048.toInt()
+            stroke.strokeWidth = 1.5f
+            c.drawLine(a.cx, a.cy - 40f, b.cx, b.cy - 40f, stroke)
+        }
+    }
+
+    private fun captionFor(foot: FootDef): String = when (foot.kind) {
+        FootKind.BANK_DOWN -> "BANK DOWN"
+        FootKind.BANK_UP -> "BANK UP"
+        FootKind.TUNER -> "TUNER"
+        FootKind.TAP -> "TAP TEMPO"
+        FootKind.SCENE -> "SCENE ${foot.index + 1}"
+        FootKind.CTRL -> "CTRL ${foot.index + 1}"
+        FootKind.FX -> "FX ${foot.index + 1} (${SHORT_NAMES[foot.moduleId] ?: "FX"})"
+
+        FootKind.PRESET -> "PRESET ${Modules.SLOTS[foot.index]}"
+    }
+
+    // ------------------------------------------------------------ dynamic layer
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawColor(Color.BLACK)
+        canvas.save()
+        canvas.translate(offX, offY)
+        canvas.scale(scale, scale)
+        staticLayer?.let { canvas.drawBitmap(it, 0f, 0f, null) }
+        if (powered) {
+            drawStatusDynamic(canvas)
+            drawLcdDynamic(canvas)
+            drawKnobs(canvas)
+            drawLegends(canvas)
+            drawMeter(canvas)
+            drawFootDynamic(canvas)
+            drawEncoder(canvas)
+            drawControlKnob(canvas)
+            drawBubble(canvas)
+        } else {
+            drawStandby(canvas)
+        }
+        canvas.restore()
+    }
+
+    private fun drawStandby(c: Canvas) {
+        fill.color = 0xC0080A0C.toInt()
+        c.drawRect(0f, 0f, DESIGN_W, DESIGN_H, fill)
+        drawText(c, "STANDBY", DESIGN_W / 2f, DESIGN_H / 2f, 46f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.40f)
+    }
+
+    private fun drawStatusDynamic(c: Canvas) {
+        val signal = AudioEngine.inLevel
+        val peak = AudioEngine.peakLevel
+        val leds = listOf(
+            signal > 0.0015f,
+            peak > 0.72f,
+            peak > 0.97f,
+            Modules.ALL.none { !it.alwaysOn && preset.isOn(it.id) },
+        )
+        val colors = listOf(Palette.GREEN, Palette.AMBER, Palette.RED, Palette.CYAN)
+        leds.forEachIndexed { i, on ->
+            val cx = 26f + i * 76f
+            val color = colors[i]
+            if (on) {
+                fill.shader = RadialGradient(
+                    cx, 66f, 22f,
+                    intArrayOf(Palette.withAlpha(color, 200), Palette.withAlpha(color, 0)),
+                    null,
+                    Shader.TileMode.CLAMP,
+                )
+                c.drawCircle(cx, 66f, 22f, fill)
+                fill.shader = null
+            }
+            fill.color = if (on) color else 0xFF1B1F24.toInt()
+            c.drawCircle(cx, 66f, 5.5f, fill)
+        }
+
+        drawText(c, "%.0f ms".format(AudioEngine.latencyMs), 320f, 130f, 9f, Palette.LABEL, Paint.Align.RIGHT, mono = true)
+        drawText(
+            c,
+            "%.1f kHz / %s".format(AudioEngine.sampleRate / 1000f, if (AudioEngine.xruns > 0) "XR" else "LOW"),
+            320f,
+            147f,
+            9f,
+            Palette.LABEL,
+            Paint.Align.RIGHT,
+            mono = true,
+        )
+    }
+
+    private fun drawLcdDynamic(c: Canvas) {
+        val left = 352f
+        val right = 750f
+        drawText(c, "BANK %02d".format(bank), left, 50f, 11f, Palette.LCD_TEXT, Paint.Align.LEFT, spacing = 0.16f)
+        drawText(c, "PRESET %s".format(preset.slotLabel), right, 50f, 11f, Palette.LCD_TEXT, Paint.Align.RIGHT, spacing = 0.16f)
+        drawText(c, preset.name, left, 84f, 26f, Palette.LCD_BRIGHT, Paint.Align.LEFT, spacing = 0.06f)
+        drawText(c, "%.0f BPM".format(preset.tempo), right, 82f, 13f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+
+        if (lcdPage == 0) {
+            val modules = Modules.ALL
+            val cellW = (right - left) / modules.size
+            modules.forEachIndexed { i, m ->
+                val cellX = left + cellW * i
+                val on = preset.isOn(m.id)
+                rect.set(cellX + 2f, 96f, cellX + cellW - 3f, 132f)
+                fill.color = if (on) Palette.withAlpha(m.accent, 38) else 0x33000000
+                c.drawRoundRect(rect, 3f, 3f, fill)
+                stroke.color = if (on) Palette.withAlpha(m.accent, 190) else 0xFF1D3A46.toInt()
+                stroke.strokeWidth = 1f
+                c.drawRoundRect(rect, 3f, 3f, stroke)
+                val short = when (m.id) {
+                    "gate" -> "GATE"
+                    "comp" -> "COMP"
+                    "drive" -> "DRIVE"
+                    "amp" -> "AMP"
+                    "mod" -> "MOD"
+                    "delay" -> "DLY"
+                    "reverb" -> "REV"
+                    "wah" -> "WAH"
+                    else -> "MIX"
+                }
+                drawText(
+                    c,
+                    short,
+                    cellX + cellW / 2f - 1f,
+                    111f,
+                    8f,
+                    if (on) Palette.LCD_BRIGHT else Palette.LCD_TEXT,
+                    Paint.Align.CENTER,
+                    spacing = 0.06f,
+                )
+                val subtitle = if (m.types == null) (if (on) "ON" else "OFF") else preset.typeName(m.id).take(9)
+                drawText(
+                    c,
+                    subtitle,
+                    cellX + cellW / 2f - 1f,
+                    125f,
+                    6.5f,
+                    if (on) Palette.LCD_TEXT else 0xFF3F6A78.toInt(),
+                    Paint.Align.CENTER,
+                )
+            }
+            val chain = Modules.ALL.joinToString(" › ") { m ->
+                if (preset.isOn(m.id)) m.id.uppercase() else m.id.lowercase()
+            }
+            drawText(c, chain, left, 150f, 8f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
+        } else {
+            val module = Modules.ALL[(lcdPage * 3 - 1).coerceIn(0, Modules.ALL.size - 1)]
+            val params = module.params
+            val cellW = (right - left) / params.size
+            params.forEachIndexed { i, p ->
+                val cellX = left + cellW * i
+                val value = preset.value(module.id, i)
+                rect.set(cellX + 2f, 96f, cellX + cellW - 3f, 148f)
+                fill.color = 0x33000000
+                c.drawRoundRect(rect, 3f, 3f, fill)
+                stroke.color = 0xFF1D3A46.toInt()
+                stroke.strokeWidth = 1f
+                c.drawRoundRect(rect, 3f, 3f, stroke)
+                drawText(c, p.label, cellX + cellW / 2f - 1f, 108f, 7f, Palette.LCD_TEXT, Paint.Align.CENTER)
+                drawText(
+                    c,
+                    p.format(value),
+                    cellX + cellW / 2f - 1f,
+                    128f,
+                    11f,
+                    Palette.LCD_BRIGHT,
+                    Paint.Align.CENTER,
+                    mono = true,
+                )
+                val norm = p.toNorm(value)
+                rect.set(cellX + 6f, 138f, cellX + cellW - 7f, 142f)
+                fill.color = 0xFF10303C.toInt()
+                c.drawRoundRect(rect, 2f, 2f, fill)
+                rect.right = rect.left + rect.width() * norm
+                fill.color = module.accent
+                c.drawRoundRect(rect, 2f, 2f, fill)
+            }
+            drawText(c, module.title, left, 168f, 9f, Palette.LCD_BRIGHT, Paint.Align.LEFT, spacing = 0.10f)
+        }
+
+        drawText(
+            c,
+            "CHAIN ▸ %s".format(Modules.ALL.filter { preset.isOn(it.id) }.joinToString(" · ") { it.id.uppercase() }),
+            left,
+            224f,
+            8f,
+            Palette.LCD_TEXT,
+            Paint.Align.LEFT,
+            mono = true,
+        )
+        drawText(c, "PAGE ${lcdPage + 1}/4", right, 224f, 8f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+    }
+
+    private fun drawKnobs(c: Canvas) {
+        Modules.ALL.forEachIndexed { mi, module ->
+            val enabled = preset.isOn(module.id)
+            module.params.forEachIndexed { pi, param ->
+                val knob = knobs.first { it.moduleIndex == mi && it.paramIndex == pi }
+                drawKnob(c, knob, param.toNorm(preset.value(module.id, pi)), enabled, module.accent)
+            }
+        }
+    }
+
+    private fun drawKnob(c: Canvas, knob: KnobHit, norm: Float, enabled: Boolean, accent: Int) {
+        val cx = knob.cx
+        val cy = knob.cy
+        val r = knob.r
+        val alpha = if (enabled) 255 else 130
+
+        fill.color = Palette.withAlpha(0xFF05060A.toInt(), alpha)
+        c.drawCircle(cx, cy, r + 3f, fill)
+
+        fill.shader = RadialGradient(
+            cx - r * 0.35f, cy - r * 0.45f, r * 1.6f,
+            intArrayOf(
+                Palette.withAlpha(0xFFDDE3EA.toInt(), alpha),
+                Palette.withAlpha(0xFF8E959D.toInt(), alpha),
+                Palette.withAlpha(0xFF3A3F45.toInt(), alpha),
+                Palette.withAlpha(0xFF16191D.toInt(), alpha),
+            ),
+            floatArrayOf(0f, 0.42f, 0.78f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, r, fill)
+        fill.shader = null
+
+        fill.shader = RadialGradient(
+            cx, cy - r * 0.3f, r * 0.9f,
+            intArrayOf(Palette.withAlpha(0xFF2A2E34.toInt(), alpha), Palette.withAlpha(0xFF101317.toInt(), alpha)),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, r * 0.78f, fill)
+        fill.shader = null
+
+        rect.set(cx - r - 4f, cy - r - 4f, cx + r + 4f, cy + r + 4f)
+        stroke.color = Palette.withAlpha(0xFF2B3037.toInt(), alpha)
+        stroke.strokeWidth = 3f
+        c.drawArc(rect, 135f, 270f, false, stroke)
+        if (enabled) {
+            stroke.color = Palette.withAlpha(accent, 235)
+            stroke.strokeWidth = 3f
+            c.drawArc(rect, 135f, 270f * norm, false, stroke)
+        }
+
+        val angle = Math.toRadians((135f + 270f * norm).toDouble())
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), alpha)
+        stroke.strokeWidth = 2.6f
+        stroke.strokeCap = Paint.Cap.ROUND
+        c.drawLine(
+            cx + (cos(angle) * (r * 0.30f)).toFloat(),
+            cy + (sin(angle) * (r * 0.30f)).toFloat(),
+            cx + (cos(angle) * (r * 0.80f)).toFloat(),
+            cy + (sin(angle) * (r * 0.80f)).toFloat(),
+            stroke,
+        )
+        stroke.strokeCap = Paint.Cap.BUTT
+    }
+
+    private fun drawLegends(c: Canvas) {
+        for (mi in Modules.ALL.indices) {
+            val module: ModuleDef = Modules.ALL[mi]
+            val types = module.types
+            if (types != null) {
+                val active = preset.type(module.id)
+                for (ti in types.indices) {
+                    val hit = legends.firstOrNull { it.moduleId == module.id && it.index == ti } ?: continue
+                    val on = ti == active && preset.isOn(module.id)
+                    fill.color = if (on) module.typeColors?.getOrNull(ti) ?: module.accent else 0xFF3A4048.toInt()
+                    c.drawCircle(hit.rect.left + 4f, hit.rect.centerY(), 2.6f, fill)
+                    drawText(
+                        c,
+                        types[ti],
+                        hit.rect.left + 12f,
+                        hit.rect.bottom - 1f,
+                        7.5f,
+                        if (on) Palette.LABEL else 0xFF5A626B.toInt(),
+                        Paint.Align.LEFT,
+                        spacing = 0.06f,
+                    )
+                }
+            }
+
+            val panel = panels[mi]
+            when (module.id) {
+                "gate" -> {
+                    val open = AudioEngine.gateOpen
+                    fill.color = if (open) Palette.GREEN else 0xFF1B1F24.toInt()
+                    c.drawCircle(panel.left + 18f, panel.bottom - 16f, 3.4f, fill)
+                    drawText(
+                        c,
+                        "GATE OPEN",
+                        panel.left + 27f,
+                        panel.bottom - 13f,
+                        7.5f,
+                        if (open) Palette.GREEN else Palette.LABEL_DIM,
+                        Paint.Align.LEFT,
+                        spacing = 0.08f,
+                    )
+                }
+                "comp" -> {
+                    drawText(c, "GR", panel.left + 14f, panel.bottom - 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.LEFT)
+                    val gr = AudioEngine.gainReductionDb.coerceIn(0f, 18f)
+                    for (i in 0 until 10) {
+                        val lit = gr / 18f * 10 > i
+                        fill.color = if (lit) Palette.AMBER else 0xFF232830.toInt()
+                        val bx = panel.left + 30f + i * 5.5f
+                        c.drawRect(bx, panel.bottom - 20f, bx + 4f, panel.bottom - 12f, fill)
+                    }
+                }
+                "wah" -> {
+                    val x0 = panel.left + 14f
+                    val x1 = panel.right - 14f
+                    val y = panel.bottom - 16f
+                    stroke.color = 0xFF232830.toInt()
+                    stroke.strokeWidth = 2f
+                    c.drawLine(x0, y, x1, y, stroke)
+                    val norm = Modules.byId("wah").params[3].toNorm(preset.value("wah", 3))
+                    fill.color = Palette.AMBER
+                    c.drawCircle(x0 + (x1 - x0) * norm, y, 3.5f, fill)
+                    drawText(c, "SWEEP", x0, y - 6f, 7f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.10f)
+                }
+                "global" -> {
+                    fill.color = if (AudioEngine.hasInput) Palette.GREEN else Palette.LABEL_DIM
+                    c.drawCircle(panel.left + 18f, panel.bottom - 16f, 3.4f, fill)
+                    drawText(
+                        c,
+                        "PHONES",
+                        panel.left + 27f,
+                        panel.bottom - 13f,
+                        7.5f,
+                        Palette.LABEL_DIM,
+                        Paint.Align.LEFT,
+                        spacing = 0.08f,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun drawMeter(c: Canvas) {
+        val left = 1194f
+        val right = 1736f
+        val top = 162f
+        val bottom = 190f
+        val segments = 28
+        val segW = (right - left) / segments
+        val level = AudioEngine.meterFraction(AudioEngine.outLevel)
+        for (i in 0 until segments) {
+            val x = left + i * segW
+            val lit = level * segments > i
+            val color = when {
+                i >= segments - 3 -> Palette.RED
+                i >= segments - 8 -> Palette.AMBER
+                else -> Palette.GREEN
+            }
+            fill.color = if (lit) color else 0xFF1A1E23.toInt()
+            c.drawRect(x + 1f, top, x + segW - 1.5f, bottom, fill)
+        }
+        val peakX = left + (right - left) * AudioEngine.meterFraction(AudioEngine.peakLevel)
+        fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 200)
+        c.drawRect(peakX - 1f, top - 2f, peakX + 1f, bottom + 2f, fill)
+        drawText(
+            c,
+            "%.1f dB".format(AudioEngine.linearToDb(AudioEngine.peakLevel)),
+            1748f,
+            184f,
+            9f,
+            Palette.LABEL,
+            Paint.Align.LEFT,
+            mono = true,
+        )
+    }
+
+    private fun drawEncoder(c: Canvas) {
+        val cx = 1128f
+        val cy = 186f
+        val volume = preset.value("global", 1) / 100f
+        fill.shader = RadialGradient(
+            cx - 8f, cy - 10f, 32f,
+            intArrayOf(0xFFC7CED6.toInt(), 0xFF848C95.toInt(), 0xFF2B2F34.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, 24f, fill)
+        fill.shader = null
+        val angle = Math.toRadians((135f + 270f * volume).toDouble())
+        stroke.color = 0xFFFFFFFF.toInt()
+        stroke.strokeWidth = 2.4f
+        stroke.strokeCap = Paint.Cap.ROUND
+        c.drawLine(
+            cx + (cos(angle) * 8).toFloat(),
+            cy + (sin(angle) * 8).toFloat(),
+            cx + (cos(angle) * 20).toFloat(),
+            cy + (sin(angle) * 20).toFloat(),
+            stroke,
+        )
+        stroke.strokeCap = Paint.Cap.BUTT
+    }
+
+    private fun drawControlKnob(c: Canvas) {
+        val cx = 1866f
+        val cy = 182f
+        val volume = preset.value("global", 1) / 100f
+        fill.shader = RadialGradient(
+            cx - 10f, cy - 12f, 40f,
+            intArrayOf(0xFFC7CED6.toInt(), 0xFF848C95.toInt(), 0xFF2B2F34.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, 28f, fill)
+        fill.shader = null
+        stroke.color = 0xFF0A0B0D.toInt()
+        stroke.strokeWidth = 1.6f
+        c.drawCircle(cx, cy, 28f, stroke)
+        val angle = Math.toRadians((135f + 270f * volume).toDouble())
+        stroke.color = 0xFFFFFFFF.toInt()
+        stroke.strokeWidth = 2.6f
+        stroke.strokeCap = Paint.Cap.ROUND
+        c.drawLine(
+            cx + (cos(angle) * 8).toFloat(),
+            cy + (sin(angle) * 8).toFloat(),
+            cx + (cos(angle) * 22).toFloat(),
+            cy + (sin(angle) * 22).toFloat(),
+            stroke,
+        )
+        stroke.strokeCap = Paint.Cap.BUTT
+    }
+
+    private fun drawFootDynamic(c: Canvas) {
+        feet.forEach { foot ->
+            val on = when (foot.foot.kind) {
+                FootKind.FX -> preset.isOn(foot.foot.moduleId!!)
+                FootKind.PRESET -> foot.foot.index == slot
+                FootKind.SCENE -> foot.foot.index == activeScene
+                FootKind.CTRL -> ctrlOn[foot.foot.index]
+                else -> false
+            }
+            val accent = when (foot.foot.kind) {
+                FootKind.FX -> Modules.byId(foot.foot.moduleId!!).accent
+                FootKind.PRESET -> Palette.CYAN
+                FootKind.SCENE -> Palette.AMBER
+                FootKind.CTRL -> Palette.GREEN
+                else -> Palette.CYAN
+            }
+            if (on) {
+                fill.shader = RadialGradient(
+                    foot.cx, foot.cy, 78f,
+                    intArrayOf(Palette.withAlpha(accent, 115), Palette.withAlpha(accent, 0)),
+                    null,
+                    Shader.TileMode.CLAMP,
+                )
+                c.drawCircle(foot.cx, foot.cy, 78f, fill)
+                fill.shader = null
+                stroke.color = Palette.withAlpha(accent, 235)
+                stroke.strokeWidth = 3.4f
+                c.drawCircle(foot.cx, foot.cy, 49f, stroke)
+            } else {
+                stroke.color = 0xFF20252B.toInt()
+                stroke.strokeWidth = 2.2f
+                c.drawCircle(foot.cx, foot.cy, 49f, stroke)
+            }
+
+            val label = when (foot.foot.kind) {
+                FootKind.FX -> preset.typeName(foot.foot.moduleId!!)
+                FootKind.PRESET ->
+                    if (foot.foot.index == slot) preset.name else bankNames.getOrElse(foot.foot.index) { "PRESET ${Modules.SLOTS[foot.foot.index]}" }
+                FootKind.TAP -> "%.0f BPM".format(preset.tempo)
+                FootKind.TUNER -> "TUNER"
+                FootKind.SCENE -> "SCENE ${foot.foot.index + 1}"
+                FootKind.CTRL -> CTRL_LABELS[foot.foot.index] + if (ctrlOn[foot.foot.index]) " ON" else ""
+                FootKind.BANK_DOWN -> "BANK DOWN"
+                FootKind.BANK_UP -> "BANK UP"
+            }
+            drawText(
+                c,
+                label.take(15),
+                foot.cx,
+                foot.rect.top + 30f,
+                8.5f,
+                if (on) Palette.LCD_BRIGHT else Palette.LABEL,
+                Paint.Align.CENTER,
+                spacing = 0.04f,
+            )
+        }
+        drawText(
+            c,
+            "BANK %02d · 6 SLOT".format(bank),
+            16f,
+            DESIGN_H - 10f,
+            9f,
+            Palette.LABEL_DIM,
+            Paint.Align.LEFT,
+            spacing = 0.12f,
+        )
+    }
+
+    private fun drawBubble(c: Canvas) {
+        val text = bubbleText ?: return
+        if (SystemClock.uptimeMillis() > bubbleUntil) {
+            bubbleText = null
+            return
+        }
+        val knob = dragKnob ?: bubbleKnob ?: return
+        textPaint.typeface = Palette.monoType
+        textPaint.textSize = 13f
+        val w = textPaint.measureText(text) + 20f
+        val x = (knob.cx - w / 2f).coerceIn(6f, DESIGN_W - w - 6f)
+        val y = knob.cy - knob.r - 42f
+        rect.set(x, y, x + w, y + 26f)
+        fill.color = 0xF205080B.toInt()
+        c.drawRoundRect(rect, 5f, 5f, fill)
+        stroke.color = Palette.AMBER
+        stroke.strokeWidth = 1.2f
+        c.drawRoundRect(rect, 5f, 5f, stroke)
+        textPaint.color = Palette.AMBER
+        textPaint.textAlign = Paint.Align.CENTER
+        c.drawText(text, rect.centerX(), rect.centerY() + 5f, textPaint)
+    }
+
+    // ------------------------------------------------------------------ touch
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!powered) return false
+        val x = (event.x - offX) / scale
+        val y = (event.y - offY) / scale
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                val knob = knobs.firstOrNull { hypot(x - it.cx, y - it.cy) <= it.r + 24f }
+                if (knob != null) {
+                    val module = Modules.ALL[knob.moduleIndex]
+                    val param = module.params[knob.paramIndex]
+                    val now = SystemClock.uptimeMillis()
+                    if (lastTapKnob == knob && now - lastTapAt < 320) {
+                        val def = param.default
+                        preset.setValue(module.id, knob.paramIndex, def)
+                        listener?.onParam(knob.moduleIndex, knob.paramIndex, def)
+                        listener?.onParamCommit(knob.moduleIndex, knob.paramIndex)
+                        showBubble(knob, param.format(def))
+                        lastTapAt = 0L
+                        return true
+                    }
+                    lastTapKnob = knob
+                    lastTapAt = now
+                    dragKnob = knob
+                    bubbleKnob = knob
+                    dragStartY = y
+                    dragStartNorm = param.toNorm(preset.value(module.id, knob.paramIndex))
+                    dragMoved = false
+                    showBubble(knob, param.format(preset.value(module.id, knob.paramIndex)))
+                    return true
+                }
+                pressedFoot = feet.firstOrNull { it.rect.contains(x, y) }
+                pressedNav = navs.firstOrNull { it.rect.contains(x, y) }
+                pressedLegend = legends.firstOrNull { it.rect.contains(x, y) }
+                if (pressedNav == null && pressedFoot == null && pressedLegend == null &&
+                    hypot(x - 1128f, y - 186f) < 42f
+                ) {
+                    encoderActive = true
+                    encoderDragY = y
+                    return true
+                }
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                dragKnob?.let { knob ->
+                    val module = Modules.ALL[knob.moduleIndex]
+                    val param = module.params[knob.paramIndex]
+                    val delta = (dragStartY - y) / 210f
+                    if (abs(delta) > 0.008f) dragMoved = true
+                    val norm = (dragStartNorm + delta).coerceIn(0f, 1f)
+                    val value = param.fromNorm(norm)
+                    preset.setValue(module.id, knob.paramIndex, value)
+                    listener?.onParam(knob.moduleIndex, knob.paramIndex, value)
+                    showBubble(knob, param.format(value))
+                    return true
+                }
+                if (encoderActive) {
+                    val delta = (encoderDragY - y) / 300f
+                    encoderDragY = y
+                    listener?.onEncoder(delta)
+                    return true
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                dragKnob?.let { knob ->
+                    if (dragMoved) listener?.onParamCommit(knob.moduleIndex, knob.paramIndex)
+                    dragKnob = null
+                    bubbleUntil = SystemClock.uptimeMillis() + 800
+                    return true
+                }
+                if (encoderActive) {
+                    encoderActive = false
+                    return true
+                }
+                val foot = feet.firstOrNull { it.rect.contains(x, y) }
+                if (foot != null && foot === pressedFoot) {
+                    pressedFoot = null
+                    performClick()
+                    listener?.onFoot(foot.foot)
+                    return true
+                }
+                val nav = navs.firstOrNull { it.rect.contains(x, y) }
+                if (nav != null && nav === pressedNav) {
+                    pressedNav = null
+                    listener?.onNav(nav.action)
+                    return true
+                }
+                val legend = legends.firstOrNull { it.rect.contains(x, y) }
+                if (legend != null && legend === pressedLegend) {
+                    pressedLegend = null
+                    listener?.onType(legend.moduleId, legend.index)
+                    return true
+                }
+                if (x in 340f..762f && y in 28f..240f) {
+                    listener?.onLcdTap()
+                    return true
+                }
+                pressedFoot = null
+                pressedNav = null
+                pressedLegend = null
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                dragKnob = null
+                encoderActive = false
+                pressedFoot = null
+                pressedNav = null
+                pressedLegend = null
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        return true
+    }
+
+    private fun showBubble(knob: KnobHit, text: String) {
+        bubbleKnob = knob
+        bubbleText = text
+        bubbleUntil = SystemClock.uptimeMillis() + 1200
+    }
+
+    private fun drawText(
+        c: Canvas,
+        text: String,
+        x: Float,
+        y: Float,
+        size: Float,
+        color: Int,
+        align: Paint.Align = Paint.Align.LEFT,
+        mono: Boolean = false,
+        spacing: Float = 0f,
+    ) {
+        textPaint.typeface = if (mono) Palette.monoType else Palette.labelType
+        textPaint.textSize = size
+        textPaint.color = color
+        textPaint.textAlign = align
+        textPaint.letterSpacing = spacing
+        c.drawText(text, x, y, textPaint)
+    }
+
+    companion object {
+        const val DESIGN_W = 1920f
+        const val DESIGN_H = 1080f
+        val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
+        val SHORT_NAMES = mapOf(
+            "gate" to "GATE",
+            "comp" to "COMP",
+            "drive" to "DRIVE",
+            "amp" to "AMP",
+            "mod" to "MOD",
+            "delay" to "DLY",
+            "reverb" to "REV",
+            "wah" to "WAH",
+            "global" to "MIX",
+        )
+    }
+}

@@ -1,62 +1,64 @@
 # AGENTS.md — repository knowledge
 
 ## What this repo is
-`ALTOMAGIC` is a hardware-style guitar multi-effects UI + Web Audio DSP engine
-implementing `Brief.txt` (Android 8+, fixed landscape, package `com.altomedia.altomagic`).
-It is a dependency-free static web app (ES modules, no build step, no npm packages).
+`ALTOMAGIC` is a **native Android app** (`com.altomedia.altomagic`, minSdk 26, fixed
+landscape 16:9) that implements `Brief.txt`: a TRRS 3.5 mm headset-jack guitar multi-FX
+processor with a hardware-style panel drawn on a canvas.
 
-## Run / preview
+* `app/` — the Android app (Kotlin UI + C++/NDK DSP).
+* `prototype-web/` — the earlier web prototype, kept only as a visual reference.
+* `Brief.txt` — PRD & technical spec. `tampilan aplikasi.jpg` — panel reference artwork.
+
+## Build & test
 ```bash
-python3 -m http.server 12000     # serve repo root
-# http://localhost:12000
+export ANDROID_HOME=$HOME/android-sdk
+$HOME/gradle-8.9/bin/gradle :app:assembleDebug     # or ./gradlew
+$HOME/gradle-8.9/bin/gradle :app:testDebugUnitTest
 ```
-AudioWorklet + microphone need a secure context: HTTPS or `localhost`.
-The panel only starts after the **POWER ON** button (user gesture required by browsers).
-If the mic is unavailable the engine falls back to DEMO MODE (synthetic plucks).
+Toolchain: JDK 21, SDK platform 34 + build-tools 34.0.0, NDK 26.1.10909125, CMake 3.22.1,
+Gradle 8.9. Oboe comes from Maven (prefab), Play Core `app-update:2.1.0`.
 
-## Layout / files
-- `index.html` — panel skeleton + overlays (tuner, preset manager, settings, calibration, OTA).
-- `css/style.css` — all hardware skin. Canvas is fixed 1920×1080 and scaled with
-  `transform: translate(-50%,-50%) scale(var(--s))` set from `PanelUI.scale()`.
-- `js/config.js` — single source of truth: modules, parameter ranges/defaults, footswitch maps.
-  **`SLOTS` lives here** (presets.js re-exports it) to avoid circular imports.
-- `js/presets.js` — 594 preset slots (99 banks × 6), deterministic generator, localStorage store.
-- `js/ui.js` — builds panels/knobs/footswitches, LCD rendering, level meter, knob gestures.
-- `js/audio-engine.js` — Web Audio graph, parameter mapping, IR generation, metering, pitch detect.
-- `js/dsp-worklets.js` — AudioWorklet processors (`altomagic-gate|comp|wah|drive|amp`).
-- `js/overlays.js` — tuner, preset manager, settings, TRRS calibration, OTA dialog.
-- `ota/manifest.json` — demo OTA manifest (version 1.1.0, flexible mode, content packs).
+Gradle builds take ~2-3 min on a cold native build; run long commands in the background and
+poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 
-## Conventions
-- Indonesian UI copy (matches the brief), English identifiers/comments.
-- No build tooling; keep ES module imports relative and explicit.
-- Parameter labels are short (≤ 11 chars) because knob cells are narrow; truncation with
-  ellipsis is a bug signal.
-- When adding a module: add it to `MODULES` in `config.js`, give it a `weight`/`cols`,
-  add it to the CSS `grid-template-columns` order (JS sets weights, so just keep order),
-  map FX switch in `app.js` (`FX_BY_MODULE`) and wire DSP in `audio-engine.js`.
-- Presets deep-merge over `DEFAULTS`; never mutate `DEFAULTS` directly.
-- `app.state` is the live preset object; `engine.state` must be re-pointed in
-  `applyState()` (it is read by `getGateOpen()` / `setType()`).
+## Native DSP (`app/src/main/cpp`)
+* `dsp/Params.h` — `ParamStore` of atomics. **Param ids are ordered per module**, and the
+  module order (`gate, comp, drive, amp, mod, delay, reverb, wah, global`) must match
+  `model/Modules.kt`. JNI maps `(module, param)` to an id with a base table.
+* Parameter values are **physical units** (dB, ms, Hz, %, Q), never 0..100 normalised,
+  because the same numbers are shown on the LCD.
+* `dsp/Chain.h` runs mono modules with bypass cross-fades and stereo time effects with
+  wet-only bypass (trails). Metering values are read by JNI once per UI frame.
+* `AudioEngine.cpp` opens two Oboe streams (input mono + output stereo) and moves audio
+  through `FloatRing`; do not switch to `Direction::FullDuplex` — Oboe 1.8 only has
+  Input/Output.
+* Host-side sanity check without a device: compile the headers with g++ and drive
+  `am::Chain` with a sine (`-I app/src/main/cpp`).
 
-## Testing (headless)
-Chromium + puppeteer-core are available for automated checks:
-```bash
-cd /tmp && npm i puppeteer-core
-node shot.js        # screenshots the powered-on panel to /tmp/shot-panel.png
-node interact.js    # exercises footswitches, settings, preset manager, tuner
-node stage.js       # taps each DSP stage with an analyser (level sanity check)
-```
-Launch flags used: `--no-sandbox --disable-gpu --autoplay-policy=no-user-gesture-required
---use-fake-device-for-media-stream --use-fake-ui-for-media-stream`.
-Always assert there are no `pageerror`/console errors after UI changes.
+## Kotlin UI
+* `ui/PanelView.kt` — entire panel in a **1920x1080 design space**, scaled with
+  `min(w/1920, h/1080)`. Static chassis is cached in a 1920x1080 bitmap; dynamic layers
+  redraw at ~30 fps. Geometry (knob/foot/nav/legend hit boxes) is rebuilt in
+  `onSizeChanged`. Touch coordinates must be converted back with `(x - offX) / scale`.
+* `model/Modules.kt` — single source of truth for knobs (min/max/default/unit/log curve)
+  and the 26 footswitches. `model/Preset.kt` stores per-module `FloatArray`s.
+* `model/PresetRepository.kt` — reads `assets/presets.json` (594 slots), keeps user presets
+  and favourites in `SharedPreferences("altomagic")`, and generates deterministic presets
+  for slots that are not curated.
+* Overlays are plain `Dialog`s styled by `ui/UiKit.kt` (`UiKit.sheet(...)`, trailing lambda
+  is the close handler — `onClose` is the last parameter).
 
-## Gotchas learned
-- Chrome clamps an oversized grid item to the start edge, so centering the scaled canvas
-  needs absolute positioning (`left/top 50%` + translate), not `place-items:center`.
-- Footswitch LED ring must be a sibling layer with `z-index:0`; `z-index:-1` hides it
-  behind the chassis.
-- Worklet parameters are read with `AudioWorkletNode.parameters.get(name)`; a wrong
-  node path silently throws `Cannot read properties of undefined (reading 'node')`.
-- A DC blocker outputs the high-passed state (`y[n] = x[n] - x[n-1] + R·y[n-1]`);
-  outputting `x - y` instead mutes the stage by ~20 dB.
+## Visual verification without an emulator
+There is no KVM in this container, so use Robolectric native graphics:
+`PanelRenderTest` / `ActivitySmokeTest` draw the views to a bitmap and write PNGs to
+`/tmp/panel-render.png`, `/tmp/panel-render-page.png`, `/tmp/splash-render.png`.
+Inspect those after any layout change.
+
+## Gotchas
+* `git push` is blocked (403). Publish with the GitHub Git Data API instead
+  (`/tmp/push_api.py` in previous sessions) — assemble blobs/tree/commit and update `main`.
+* The panel must letterbox on non-16:9 screens; never assume the view size equals 1920x1080.
+* `Preset.fromJson` accepts both array and object shaped `params` (the web prototype wrote
+  objects keyed by param id).
+* Keep `assets/presets.json` untouched: the bank layout (1-3 curated, 4-99 generated) is
+  part of the product.

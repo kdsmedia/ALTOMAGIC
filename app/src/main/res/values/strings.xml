@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ALTOMAGIC</string>
+    <string name="app_tagline">MULTI-FX PROCESSOR · PROFESSIONAL GUITAR ENGINE</string>
+    <string name="notification_channel_audio">Audio engine</string>
+    <string name="notification_engine_running">DSP engine running in background</string>
+    <string name="power_on">POWER ON</string>
+    <string name="rotate_title">PUTAR PERANGKAT</string>
+    <string name="rotate_body">ALTOMAGIC dirancang untuk orientasi lanskap penuh.</string>
+</resources>

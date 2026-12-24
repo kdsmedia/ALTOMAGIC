@@ -1,0 +1,6 @@
+{
+  "name": "altomagic-web-prototype",
+  "private": true,
+  "type": "module",
+  "description": "Visual prototype of the ALTOMAGIC panel (reference for the native Android app)."
+}

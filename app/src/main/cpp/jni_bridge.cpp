@@ -1,0 +1,115 @@
+// JNI surface for the Kotlin layer. Param ids follow dsp/Params.h ordering.
+#include <jni.h>
+
+#include "AudioEngine.h"
+#include "dsp/Params.h"
+
+using am::AudioEngine;
+
+namespace {
+
+AudioEngine* engine(jlong handle) { return reinterpret_cast<AudioEngine*>(handle); }
+
+int paramIdFor(int module, int param) {
+  static const int kBase[am::kModuleCount] = {
+      am::GateThreshold, am::CompThreshold, am::DriveGain, am::AmpDrive, am::ModSpeed,
+      am::DelayTime,     am::ReverbDecay,   am::WahSens,   am::InputTrim,
+  };
+  if (module < 0 || module >= am::kModuleCount) return -1;
+  const int id = kBase[module] + param;
+  if (id < 0 || id >= am::ParamCount) return -1;
+  return id;
+}
+
+}  // namespace
+
+extern "C" {
+
+JNIEXPORT jlong JNICALL
+Java_com_altomedia_altomagic_audio_NativeEngine_nativeCreate(JNIEnv*, jobject) {
+  return reinterpret_cast<jlong>(new AudioEngine());
+}
+
+JNIEXPORT void JNICALL
+Java_com_altomedia_altomagic_audio_NativeEngine_nativeDestroy(JNIEnv*, jobject, jlong handle) {
+  delete engine(handle);
+}
+
+JNIEXPORT jint JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeStart(
+    JNIEnv*, jobject, jlong handle, jint sampleRate, jint framesPerBurst, jboolean wantInput) {
+  return engine(handle)->start(sampleRate, framesPerBurst, wantInput == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL
+Java_com_altomedia_altomagic_audio_NativeEngine_nativeStop(JNIEnv*, jobject, jlong handle) {
+  engine(handle)->stop();
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetParam(
+    JNIEnv*, jobject, jlong handle, jint module, jint param, jfloat value) {
+  const int id = paramIdFor(module, param);
+  if (id >= 0) engine(handle)->params.value[id].store(value, std::memory_order_relaxed);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetEnabled(
+    JNIEnv*, jobject, jlong handle, jint module, jboolean enabled) {
+  if (module >= 0 && module < am::kModuleCount) {
+    engine(handle)->params.enabled[module].store(enabled == JNI_TRUE);
+  }
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetType(
+    JNIEnv*, jobject, jlong handle, jint slot, jint type) {
+  if (slot >= 0 && slot < 5) engine(handle)->params.type[slot].store(type);
+}
+
+JNIEXPORT void JNICALL
+Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetTempo(JNIEnv*, jobject, jlong handle,
+                                                               jfloat bpm) {
+  engine(handle)->params.tempo.store(bpm);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetMute(
+    JNIEnv*, jobject, jlong handle, jboolean muted) {
+  engine(handle)->params.muted.store(muted == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHum(
+    JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq) {
+  engine(handle)->params.humNotch.store(enabled == JNI_TRUE);
+  engine(handle)->params.humFreq.store(freq);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetCrosstalk(
+    JNIEnv*, jobject, jlong handle, jboolean enabled) {
+  engine(handle)->params.crosstalk.store(enabled == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetDemoSource(
+    JNIEnv*, jobject, jlong handle, jboolean enabled) {
+  engine(handle)->params.demoSource.store(enabled == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetTuner(
+    JNIEnv*, jobject, jlong handle, jboolean active) {
+  engine(handle)->params.tunerActive.store(active == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativePluck(
+    JNIEnv*, jobject, jlong handle, jfloat freq) {
+  engine(handle)->chain.pluck(freq);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetMeters(
+    JNIEnv* env, jobject, jlong handle, jfloatArray out) {
+  AudioEngine* e = engine(handle);
+  const float values[10] = {
+      e->chain.inputPeak(),  e->chain.outputPeak(), e->chain.gainReductionDb(),
+      e->chain.gateOpen() ? 1.0f : 0.0f, e->chain.pitchHz(), e->chain.pitchConfidence(),
+      e->latencyMs(), static_cast<float>(e->sampleRate()), static_cast<float>(e->xruns()),
+      e->hasInput() ? 1.0f : 0.0f,
+  };
+  env->SetFloatArrayRegion(out, 0, 10, values);
+}
+
+}  // extern "C"
