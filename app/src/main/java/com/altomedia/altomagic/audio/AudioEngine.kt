@@ -43,6 +43,8 @@ object AudioEngine {
         private set
 
     var muted = false
+    var presetTrimDb = 0f
+        private set
     private var humEnabled = true
     private var humFreq = 50f
     private var humDepth = 1f
@@ -147,6 +149,7 @@ object AudioEngine {
             }
         }
         NativeEngine.nativeSetTempo(handle, preset.tempo)
+        setPresetTrim(preset.trimDb)
     }
 
     fun setParam(moduleIndex: Int, paramIndex: Int, value: Float) {
@@ -168,6 +171,13 @@ object AudioEngine {
     fun setTempo(bpm: Float) {
         if (handle == 0L) return
         NativeEngine.nativeSetTempo(handle, bpm)
+    }
+
+    /** Level trim of the loaded preset (dB), matched by measurement across the library. */
+    fun setPresetTrim(db: Float) {
+        presetTrimDb = db
+        if (handle == 0L) return
+        NativeEngine.nativeSetPresetTrim(handle, db)
     }
 
     fun setMute(value: Boolean) {

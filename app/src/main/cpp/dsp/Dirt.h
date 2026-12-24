@@ -95,18 +95,16 @@ class Fuzz {
     const float gainBase[3] = {18.0f, 34.0f, 52.0f};
     const float gain = gainBase[type] * (0.35f + gainNorm * 2.2f);
     const float bias = (biasNorm - 0.5f) * 0.9f;
-    const float biasTanh = std::tanh(bias);
+    // The fuzz curve is asymmetric (0.85 on the down stroke), so its resting value
+    // is not tanh(bias). Measuring it here keeps silence silent.
+    const float biasOffset = fuzzCurve(bias, type);
     const float level = 0.4f + levelNorm * 1.0f;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
       const float shaped = os_.process(dry * gain, [&](float u) {
-        u += bias;
-        // Starve the transistor a little: the positive rail clips earlier.
-        const float up = std::tanh(u);
-        const float dn = std::tanh(u * (type == kMuff ? 0.7f : 0.55f)) * 0.85f;
-        const float s = (u > 0.0f ? up : dn) - biasTanh;
+        const float s = fuzzCurve(u + bias, type) - biasOffset;
         return s * 0.9f + 0.1f * s * s * s;
       });
       float y = tone_.process(shaped) * level;
@@ -116,6 +114,13 @@ class Fuzz {
   }
 
  private:
+  /** Starve the transistor: the positive rail clips earlier than the negative. */
+  static inline float fuzzCurve(float u, int type) {
+    const float up = std::tanh(u);
+    const float dn = std::tanh(u * (type == kMuff ? 0.7f : 0.55f)) * 0.85f;
+    return u > 0.0f ? up : dn;
+  }
+
   float sr_ = 48000.0f;
   float z_ = 0.0f;
   Oversample4 os_;

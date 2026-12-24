@@ -503,7 +503,10 @@ class Chain {
     // saturation and made every patch sound crushed.
     const float master = clampf(params_->get(MasterVol) / 100.0f, 0.0f, 1.0f);
     const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 1.1f;
-    masterGain_.setTarget(master * phones, 0.05f, sr_);
+    // Preset trim: measured per patch so ROCK and CLEAN arrive at the same level.
+    const float presetTrim = dbToLin(
+        clampf(params_->presetTrimDb.load(std::memory_order_relaxed), -24.0f, 18.0f));
+    masterGain_.setTarget(master * phones * presetTrim, 0.05f, sr_);
     const bool limiter = params_->limiter.load(std::memory_order_relaxed);
     const bool muted = params_->muted.load(std::memory_order_relaxed);
     muteGain_.setTarget(muted ? 0.0f : 1.0f, 0.01f, sr_);

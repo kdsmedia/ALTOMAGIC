@@ -64,6 +64,7 @@ object CuratedPresets {
             tags = listOf(theme.genre.lowercase(), "bank ${"%02d".format(bank)}"),
             tempo = 70f + ((bank - 1) * 13 + slot * 9) % 120,
             curated = true,
+            trimDb = PresetLevels.trimDb(bank, slot),
         )
         Modules.ALL.forEach { module ->
             preset.values[module.id] = FloatArray(module.params.size) { module.params[it].default }
@@ -138,7 +139,7 @@ object CuratedPresets {
         set("chorus", "rate" to 0.25f + drift, "depth" to 0.45f, "mix" to 0.35f)
         set("reverb", "decay" to 0.45f + drift, "tone" to 0.45f, "mix" to 0.32f)
         cabIr(0, 0.0f, 0.78f, 0.75f)
-        limiter(0, 0.78f, 0.92f, 0.45f, 0.55f)
+        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.blues(slot: Int) {
@@ -151,7 +152,7 @@ object CuratedPresets {
         set("spring", "dwell" to 0.45f, "tone" to 0.55f, "mix" to 0.28f, "splash" to 0.30f)
         type("spring", slot % 3)
         cabIr(1, 0.0f, 0.70f, 0.75f)
-        limiter(0, 0.76f, 0.92f, 0.45f, 0.55f)
+        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.rock(slot: Int) {
@@ -168,7 +169,7 @@ object CuratedPresets {
         )
         type("tapeecho", slot % 3)
         cabIr(2, 0.0f, 0.68f, 0.76f)
-        limiter(0, 0.75f, 0.92f, 0.45f, 0.55f)
+        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.metal(slot: Int) {
@@ -184,7 +185,7 @@ object CuratedPresets {
             "b25k" to 0.58f, "b63k" to 0.66f, "b12k" to 0.55f,
         )
         cabIr(2, 0.0f, 0.64f, 0.76f)
-        limiter(2, 0.72f, 0.90f, 0.40f, 0.56f)
+        limiter(2, 0.88f, 0.90f, 0.40f, 0.10f)
     }
 
     private fun Voice.lead(slot: Int) {
@@ -201,7 +202,7 @@ object CuratedPresets {
         )
         type("pingpong", slot % 3)
         cabIr(2, 0.0f, 0.70f, 0.76f)
-        limiter(1, 0.76f, 0.92f, 0.45f, 0.55f)
+        limiter(1, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.funk(slot: Int) {
@@ -215,7 +216,7 @@ object CuratedPresets {
             "freq" to 0.44f, "reso" to 0.65f,
         )
         cabIr(0, 0.0f, 0.74f, 0.75f)
-        limiter(0, 0.78f, 0.92f, 0.45f, 0.55f)
+        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.modulation(slot: Int) {
@@ -234,7 +235,7 @@ object CuratedPresets {
             "tremolo", "rate" to 0.45f, "depth" to 0.55f,
             "shape" to 0.35f + slot * 0.04f,
         )
-        limiter(0, 0.78f, 0.92f, 0.45f, 0.55f)
+        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.shoegaze(slot: Int) {
@@ -252,7 +253,7 @@ object CuratedPresets {
             "tapeecho", "time" to 0.56f, "flutter" to 0.35f,
             "feedback" to 0.48f, "mix" to 0.40f,
         )
-        limiter(1, 0.75f, 0.92f, 0.45f, 0.55f)
+        limiter(1, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.bassAcoustic(slot: Int) {
@@ -265,7 +266,7 @@ object CuratedPresets {
             "b25k" to 0.54f, "b63k" to 0.62f, "b12k" to 0.58f,
         )
         cabIr(1, 0.12f, 0.68f, 0.78f)
-        limiter(0, 0.78f, 0.92f, 0.45f, 0.55f)
+        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.experimental(slot: Int) {
@@ -292,6 +293,6 @@ object CuratedPresets {
             "middle" to 0.48f, "treble" to 0.55f, "level" to 0.62f,
         )
         type("preamp", slot % 3)
-        limiter(2, 0.72f, 0.90f, 0.45f, 0.55f)
+        limiter(2, 0.88f, 0.90f, 0.45f, 0.10f)
     }
 }

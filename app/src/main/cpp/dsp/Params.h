@@ -192,6 +192,9 @@ struct ParamStore {
   std::atomic<float> humDepth{1.0f};
   std::atomic<bool> rumble{true};
   std::atomic<bool> limiter{true};
+  /** Level trim of the loaded preset, in dB. Matched by measurement so switching
+   *  presets does not jump 12 dB louder or quieter. */
+  std::atomic<float> presetTrimDb{0.0f};
 
   ParamStore() {
     static const float kDefaults[ParamCount] = {

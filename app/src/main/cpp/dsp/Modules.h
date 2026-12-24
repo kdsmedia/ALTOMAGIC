@@ -177,13 +177,17 @@ class Drive {
     const float drive = gainBase[type] * (0.35f + gainNorm * 1.9f);
     const float volume = 0.55f + volumeNorm * 1.1f;
     const float bias = type == kTubeOd ? 0.18f : (type == kFuzz ? -0.35f : 0.0f);
-    const float biasTanh = std::tanh(bias);
+    // Cancel the offset the *shaper* makes at rest, not tanh(bias): the fuzz curve
+    // has 2.4x gain and a 0.85 scale, so subtracting tanh left -0.25 of DC on the
+    // output. That offset thumped on every preset change and rode the cab/EQ as a
+    // constant push, which is what made the distorted patches hum and rasp.
+    const float biasOffset = shape(bias, type);
     const float makeup = type == kFuzz ? 0.55f : 1.0f;
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
       const float acc = os_.process(x * drive, [&](float u) {
-        return shape(u + bias, type) - biasTanh;
+        return shape(u + bias, type) - biasOffset;
       });
       float y = acc * makeup;
       dcY_ = y - dcX_ + 0.9995f * dcY_;
@@ -249,7 +253,8 @@ class Amp {
     const float master = 0.5f + masterNorm * 1.3f;
     const float sag = sagNorm * 0.55f;
     const float bias = (biasNorm - 0.5f) * 0.5f;
-    const float biasTanh = std::tanh(bias);
+    // Same rule as Drive: the resting point of the shaper is the offset to remove.
+    const float biasOffset = std::tanh(bias);
     const float envCoef = std::exp(-1.0f / (0.012f * sr_ * 4.0f));
 
     for (int i = 0; i < n; ++i) {
@@ -257,7 +262,7 @@ class Amp {
       float out = os_.process(x * gain, [&](float u) {
         env_ = std::fabs(u) + envCoef * (env_ - std::fabs(u));
         const float supply = 1.0f - sag * clampf(env_ * 2.4f, 0.0f, 1.0f);
-        const float shaped = std::tanh(u * supply + bias) - biasTanh;
+        const float shaped = std::tanh(u * supply + bias) - biasOffset;
         return shaped / (1.0f + 0.35f * std::fabs(shaped));
       });
       dc_ = out - hp_ + 0.9995f * dc_;

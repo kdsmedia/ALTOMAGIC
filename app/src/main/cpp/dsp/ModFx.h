@@ -193,6 +193,7 @@ class Octaver {
   void reset() {
     toggled_ = false;
     z_ = 0.0f;
+    env_ = 0.0f;
     tone_.reset();
   }
 
@@ -203,14 +204,26 @@ class Octaver {
     const float up = clampf(oct2Norm, 0.0f, 1.0f);
     const float dryLevel = clampf(dryNorm, 0.0f, 1.0f);
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
+    // 4 ms attack, 90 ms release: fast enough to follow a pick, slow enough that
+    // the flip-flop does not chatter between cycles of a low note.
+    const float atk = std::exp(-1.0f / (0.004f * sr_));
+    const float rel = std::exp(-1.0f / (0.090f * sr_));
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
-      // Sub octave: toggle on every positive-going zero crossing.
+      const float rect = std::fabs(x);
+      env_ = rect + (rect > env_ ? atk : rel) * (env_ - rect);
+      // The sub follows the string's envelope. A flip-flop that only switches on
+      // zero crossings has no idea the note stopped: it used to hold a +-0.55
+      // square for ever (a constant DC after the last crossing), which is the
+      // drone that rang on after every bass and octave preset.
+      const float amp = clampf(env_ * 5.0f, 0.0f, 1.0f);
+      if (amp <= 0.0f) toggled_ = false;
       if (x > 0.0f && z_ <= 0.0f) toggled_ = !toggled_;
       z_ = x;
-      const float subWave = toggled_ ? 0.55f : -0.55f;
-      const float upWave = std::fabs(x) * 2.0f - 0.25f;
+      const float subWave = (toggled_ ? 0.45f : -0.45f) * amp;
+      // Rectified octave-up, referenced to the envelope so it carries no DC.
+      const float upWave = (rect - env_) * 2.0f * amp;
       float wet = dryLevel * x;
       if (type == kSub || type == kBoth) wet += subWave * sub;
       if (type == kUp || type == kBoth) wet += tone_.process(upWave) * up;
@@ -221,6 +234,7 @@ class Octaver {
  private:
   float sr_ = 48000.0f;
   float z_ = 0.0f;
+  float env_ = 0.0f;
   bool toggled_ = false;
   Biquad tone_;
 };

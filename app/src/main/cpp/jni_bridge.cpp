@@ -69,6 +69,11 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
   engine(handle)->params.muted.store(muted == JNI_TRUE);
 }
 
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetPresetTrim(
+    JNIEnv*, jobject, jlong handle, jfloat db) {
+  engine(handle)->params.presetTrimDb.store(db, std::memory_order_relaxed);
+}
+
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHum(
     JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq, jfloat depth) {
   engine(handle)->params.humNotch.store(enabled == JNI_TRUE);

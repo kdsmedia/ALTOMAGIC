@@ -15,6 +15,7 @@ internal object NativeEngine {
     external fun nativeSetType(handle: Long, slot: Int, type: Int)
     external fun nativeSetTempo(handle: Long, bpm: Float)
     external fun nativeSetMute(handle: Long, muted: Boolean)
+    external fun nativeSetPresetTrim(handle: Long, db: Float)
     external fun nativeSetHum(handle: Long, enabled: Boolean, freq: Float, depth: Float)
     external fun nativeSetRumble(handle: Long, enabled: Boolean)
     external fun nativeSetLimiter(handle: Long, enabled: Boolean)

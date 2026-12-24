@@ -12,6 +12,8 @@ class Preset(
     var tags: List<String> = emptyList(),
     var tempo: Float = 96f,
     var curated: Boolean = false,
+    /** Master trim for this patch, in dB (see [PresetLevels]). */
+    var trimDb: Float = 0f,
     val values: MutableMap<String, FloatArray> = HashMap(),
     val on: MutableMap<String, Boolean> = HashMap(),
     val types: MutableMap<String, Int> = HashMap(),
@@ -68,6 +70,7 @@ class Preset(
         tags = tags.toList(),
         tempo = tempo,
         curated = curated,
+        trimDb = trimDb,
         values = values.mapValues { it.value.copyOf() }.toMutableMap(),
         on = on.toMutableMap(),
         types = types.toMutableMap(),
@@ -85,6 +88,7 @@ class Preset(
         scenes.clear()
         scenes.addAll(other.scenes.map { it.copyOf() })
         tempo = other.tempo
+        trimDb = other.trimDb
         name = other.name
         genre = other.genre
         tags = other.tags.toList()
@@ -113,6 +117,7 @@ class Preset(
         put("tags", JSONArray(tags))
         put("tempo", tempo.toDouble())
         put("curated", curated)
+        put("trimDb", trimDb.toDouble())
         put("params", JSONObject().apply {
             values.forEach { (id, arr) ->
                 put(id, JSONArray().apply { arr.forEach { put(it.toDouble()) } })
@@ -155,6 +160,7 @@ class Preset(
                 genre = obj.optString("genre", ""),
                 tempo = obj.optDouble("tempo", 96.0).toFloat(),
                 curated = obj.optBoolean("curated", false),
+                trimDb = obj.optDouble("trimDb", 0.0).toFloat(),
             )
             // Every module starts at its factory values so presets written before a
             // module (or a new knob) existed still load with a complete value map.
