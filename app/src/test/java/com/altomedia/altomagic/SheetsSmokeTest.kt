@@ -46,10 +46,27 @@ class SheetsSmokeTest {
         }
     }
 
+    private fun settingsCallback() = object : SettingsSheet.Callback {
+        override fun onHum(enabled: Boolean, freq: Float) = Unit
+        override fun onCrosstalk(enabled: Boolean) = Unit
+        override fun onBackgroundAudio(enabled: Boolean) = Unit
+        override fun onCalibration() = Unit
+        override fun onCheckUpdates() = Unit
+        override fun onExportPresets() = Unit
+        override fun onImportPresets() = Unit
+        override fun onAbout() = Unit
+        override fun onPrivacy() = Unit
+        override fun onDisclaimer() = Unit
+        override fun onContact() = Unit
+        override fun onRate() = Unit
+        override fun onVersion() = Unit
+    }
+
     @Test
     fun aboutAndLegalSheetsRender() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
+        render(SettingsSheet.create(activity, prefs, settingsCallback()) {}, "/tmp/settings-sheet.png")
         render(AboutSheet.build(activity) {}, "/tmp/about-sheet.png")
         render(LegalSheet.build(activity, "Privacy policy", LegalText.PRIVACY) {}, "/tmp/privacy-sheet.png")
         controller.pause().stop().destroy()
@@ -59,21 +76,7 @@ class SheetsSmokeTest {
     fun settingsSheetShows() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        val sheet = SettingsSheet(activity, prefs, object : SettingsSheet.Callback {
-            override fun onHum(enabled: Boolean, freq: Float) = Unit
-            override fun onCrosstalk(enabled: Boolean) = Unit
-            override fun onBackgroundAudio(enabled: Boolean) = Unit
-            override fun onCalibration() = Unit
-            override fun onCheckUpdates() = Unit
-            override fun onExportPresets() = Unit
-            override fun onImportPresets() = Unit
-            override fun onAbout() = Unit
-            override fun onPrivacy() = Unit
-            override fun onDisclaimer() = Unit
-            override fun onContact() = Unit
-            override fun onRate() = Unit
-            override fun onVersion() = Unit
-        })
+        val sheet = SettingsSheet(activity, prefs, settingsCallback())
         sheet.show()
         sheet.dismiss()
         controller.pause().stop().destroy()
