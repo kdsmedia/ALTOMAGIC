@@ -80,10 +80,10 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 | --- | --- |
 | Nama aplikasi | ALTOMAGIC |
 | Package name | `com.altomedia.altomagic` |
-| Version | 1.3.3 (build 13) |
+| Version | 1.4.3 (build 20) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Karawang, Jawa Barat, Indonesia |
-| Keystore | `ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days |
+| Keystore | `ALTOMEDIA/ALTOMAGIC-keystore.jks`, alias `kdsmedia`, validity 10000 days |
 | Certificate | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 
 ### Signing
@@ -92,14 +92,15 @@ Release signing credentials live in `keystore.properties` (committed at the owne
 request — the key is public, so rotate it before a Play release):
 
 ```properties
-storeFile=ALTOMEDIA.jks
+storeFile=ALTOMEDIA/ALTOMAGIC-keystore.jks
 storePassword=…
 keyAlias=kdsmedia
 keyPassword=…
 ```
 
-`ALTOMEDIA.jks` itself is also git-ignored — keep a private backup, because Play Store
-updates must be signed with the same key. `keystore.properties.example` documents the
+The keystore lives in `ALTOMEDIA/ALTOMAGIC-keystore.jks` (`.gitignore` re-includes exactly
+that path). Keep a private backup as well: Play Store updates must be signed with the same
+key. `keystore.properties.example` documents the
 format. Without the properties file the release build falls back to the debug key.
 
 ```bash
@@ -246,5 +247,6 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 ## Notes
 
 * Landscape only; the panel is letterboxed on unusual aspect ratios.
-* Never commit `ALTOMEDIA.jks` or `keystore.properties` to a public repository — a leaked
-  signing key allows third parties to sign updates for the same package.
+* The keystore and `keystore.properties` are committed at the owner's request; anyone can
+  read the private key and sign builds Android accepts as ALTOMAGIC. Rotate it before a
+  Play release.

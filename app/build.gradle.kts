@@ -9,8 +9,8 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-// Release signing lives in keystore.properties (never committed). The keystore
-// itself (ALTOMEDIA.jks) is kept outside version control as well.
+// Release signing lives in keystore.properties; the key it points at is
+// ALTOMEDIA/ALTOMAGIC-keystore.jks.
 val keystorePropsFile = rootProject.file("keystore.properties")
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.exists()) FileInputStream(keystorePropsFile).use { load(it) }

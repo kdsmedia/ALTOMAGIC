@@ -12,7 +12,7 @@ captures/
 *.keystore
 !debug.keystore
 *.jks
-!ALTOMEDIA.jks
+!ALTOMEDIA/ALTOMAGIC-keystore.jks
 keystore.properties
 !keystore.properties
 

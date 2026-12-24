@@ -112,9 +112,9 @@ Inspect those after any layout change.
 
 ## Signing & identity
 * `keystore.properties` (git-ignored) holds `storeFile/storePassword/keyAlias/keyPassword`
-  for `ALTOMEDIA.jks` (alias `kdsmedia`, DN `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA,
-  L=Karawang, ST=Jawa Barat, C=ID`, 10000 days). Both files must stay out of git; the
-  release build falls back to the debug key when the properties file is missing.
+  for `ALTOMEDIA/ALTOMAGIC-keystore.jks` (alias `kdsmedia`, DN `CN=ALTOMEDIA, OU=Developer,
+  O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID`, 10000 days). The build falls back to the
+  debug key when the properties file is missing.
 * `BuildConfig.VERSION_NAME/VERSION_CODE/BUILD_TIME/APP_VENDOR/APP_CITY` feed the rail
   version label, the splash build line and the About sheet.
 
@@ -158,8 +158,9 @@ Inspect those after any layout change.
   points at) and `ALTOMAGIC-release.apk` (the name the mirror URLs use), byte-identical.
   Old versions, debug APKs and AABs are deleted, not archived; `.gitignore` re-includes
   `!ALTOMEDIA/*.apk` and `!ALTOMEDIA/*.aab` for the next release.
-- `ALTOMEDIA.jks` + `keystore.properties` are committed at the owner's explicit
-  request (public repo — treat the key as compromised and rotate before Play).
+- `ALTOMEDIA/ALTOMAGIC-keystore.jks` + `keystore.properties` are committed at the owner's
+  explicit request (public repo — treat the key as compromised and rotate before Play).
+  `.gitignore` ignores `*.jks` but re-includes that exact path.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
