@@ -38,13 +38,13 @@ class PanelRenderTest {
         assertEquals(7, generated.bank)
     }
 
-    private fun render(view: PanelView, name: String) {
+    private fun render(view: PanelView, name: String, w: Int = 1920, h: Int = 1080) {
         view.measure(
-            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
         )
-        view.layout(0, 0, 1920, 1080)
-        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        view.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
         val out = File(name)
         FileOutputStream(out).use { stream ->
@@ -61,6 +61,7 @@ class PanelRenderTest {
         view.bank = 1
         view.slot = 0
         view.powered = true
+        view.presetActive = true
         view.bankNames = repo.bank(1).map { it.name }
         render(view, "/tmp/panel-render.png")
     }
@@ -76,6 +77,32 @@ class PanelRenderTest {
         view.powered = true
         view.bankNames = repo.bank(1).map { it.name }
         render(view, "/tmp/panel-deck2.png")
+    }
+
+    @Test
+    fun manualModeRenders() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.bank = 3
+        view.slot = 1
+        view.powered = true
+        view.presetActive = false
+        view.bankNames = repo.bank(3).map { it.name }
+        render(view, "/tmp/panel-manual.png")
+    }
+
+    @Test
+    fun panelFillsWidePhoneAspect() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(2, 3).copy()
+        view.bank = 2
+        view.slot = 3
+        view.powered = true
+        view.presetActive = true
+        view.bankNames = repo.bank(2).map { it.name }
+        render(view, "/tmp/panel-wide.png", w = 2400, h = 1080)
     }
 
     @Test

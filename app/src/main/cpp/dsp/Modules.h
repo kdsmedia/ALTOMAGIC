@@ -6,41 +6,64 @@
 
 namespace am {
 
+/**
+ * Noise gate: detection runs on a high-passed copy of the input so mains hum and
+ * handling rumble cannot hold the gate open, and the gain ramps smoothly with a
+ * hold stage, so a noisy jack is silenced instead of machine-gunning.
+ */
 class Gate {
  public:
   void prepare(float sr) {
     sr_ = sr;
+    hp1_.setHighpass(sr, 110.0f, 0.707f);
+    hp2_.setHighpass(sr, 110.0f, 0.707f);
+    hp1_.reset();
+    hp2_.reset();
     env_ = 0.0f;
     gain_ = 0.0f;
+    hold_ = 0;
     open_ = false;
   }
 
   void process(float* b, int n, float thresholdDb, float releaseSeconds, float sensNorm) {
     const float openThr = dbToLin(thresholdDb);
-    const float closeThr = openThr * 0.55f;
-    const float relCoef = std::exp(-1.0f / (std::max(0.01f, releaseSeconds) * sr_));
-    const float sens = 0.6f + sensNorm * 2.6f;
-    const float openCoef = std::exp(-1.0f / (0.0015f * sr_));
+    const float closeThr = openThr * 0.72f;
+    const float release = std::max(0.03f, releaseSeconds);
+    const float relCoef = std::exp(-1.0f / (release * sr_));
+    const float atkCoef = std::exp(-1.0f / (0.0015f * sr_));
+    const float openCoef = std::exp(-1.0f / (0.004f * sr_));
+    const float closeCoef = std::exp(-1.0f / (release * 0.6f * sr_));
+    const float sens = 0.9f + sensNorm * 3.4f;
+    const int holdSamples = static_cast<int>(0.05f * sr_);
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
-      const float rect = std::fabs(x) * sens;
-      env_ = rect > env_ ? rect + openCoef * (env_ - rect) : rect + relCoef * (env_ - rect);
-      if (!open_ && env_ > openThr) open_ = true;
-      else if (open_ && env_ < closeThr) open_ = false;
+      float detect = hp2_.process(hp1_.process(x));
+      const float rect = std::fabs(detect) * sens;
+      env_ = rect > env_ ? atkCoef * env_ + (1.0f - atkCoef) * rect
+                         : relCoef * env_ + (1.0f - relCoef) * rect;
+      if (env_ > openThr) {
+        open_ = true;
+        hold_ = holdSamples;
+      } else if (open_) {
+        if (--hold_ <= 0) open_ = false;
+      }
       const float target = open_ ? 1.0f : 0.0f;
-      const float coef = target > gain_ ? 0.45f : (1.0f - relCoef) * 0.85f;
-      gain_ += (target - gain_) * coef;
+      const float coef = target > gain_ ? openCoef : closeCoef;
+      gain_ = target + coef * (gain_ - target);
       b[i] = x * gain_;
     }
   }
 
   bool isOpen() const { return open_; }
   float gain() const { return gain_; }
+  float envDbg() const { return env_; }
 
  private:
   float sr_ = 48000.0f;
+  Biquad hp1_, hp2_;
   float env_ = 0.0f, gain_ = 0.0f;
+  int hold_ = 0;
   bool open_ = false;
 };
 

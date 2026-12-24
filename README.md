@@ -2,9 +2,36 @@
 
 ALTOMAGIC is a **native Android app** (`com.altomedia.altomagic`, API 26+, fixed landscape
 16:9) that turns a phone plus a **TRRS 3.5 mm headset jack** into a guitar multi-FX
-processor: 16 stompable FX blocks plus a global mixer, 26 footswitches, 594 presets, a
-per-module console popup, chromatic tuner, TRRS calibration and OTA updates. The whole hardware panel is drawn on a canvas that matches the reference
-artwork (`tampilan aplikasi.jpg`).
+processor: 24 stompable FX blocks plus a global mixer, 25 footswitches, 594 presets, a
+per-module console popup, chromatic tuner, TRRS calibration and OTA updates. The whole
+hardware panel is drawn on a canvas that matches the reference artwork
+(`tampilan aplikasi.jpg`).
+
+## Panel controls
+
+* **Preset transport** — `◀ OFF ▶` in its own bay at the right of the bottom row is the
+  only place a preset is chosen. `◀`/`▶` scroll the six slots of the current bank
+  (A→F→A); `OFF` drops the preset and leaves every FX block dark. Presets never share a
+  switch with an effect, so an FX switch can no longer be mistaken for a preset.
+* **Preset vs manual** — only one source drives the chain at a time. Tapping any FX
+  switch releases the preset first, and loading a preset re-arms it.
+* **POWER** — red switch under MENU; powers the engine down to standby. The splash
+  screen's power switch starts it again.
+* **Per-pedal MIX** — every pedal plate opens a console popup whose first card is
+  `MIX / OUTPUT`; the mix pot blends the pedal with the signal that arrives at that
+  pedal (not with the raw guitar).
+* **BANK DOWN / BANK UP** change bank, the transport scrolls slots inside it.
+
+## Audio engine
+
+* **Latency** — the capture ring is pinned to two bursts and the input stream buffer is
+  held to two bursts, so the guitar answers immediately instead of trailing.
+* **Noise gate** — detection runs on a high-passed copy of the input with a hold stage
+  and a smooth gain ramp: mains hum and jack noise are silenced without machine-gunning.
+* **Hum / grounding** — 16 Hz DC blocker, notches at f, 2f and 3f, and NaN/inf guards on
+  both input and output so a bad driver frame can never turn into a burst.
+* **Level** — master taper adds ~8 dB before the tanh limiter; `MASTER VOL` at 100 % is
+  the loudest the chain can go without clipping.
 
 The earlier web prototype is kept only as a visual reference in `prototype-web/`.
 
@@ -41,7 +68,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 | --- | --- |
 | Nama aplikasi | ALTOMAGIC |
 | Package name | `com.altomedia.altomagic` |
-| Version | 1.1.0 (build 2) |
+| Version | 1.2.1 (build 4) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Karawang, Jawa Barat, Indonesia |
 | Keystore | `ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days |
@@ -49,7 +76,8 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 ### Signing
 
-Release signing credentials live in `keystore.properties` (git-ignored):
+Release signing credentials live in `keystore.properties` (committed at the owner's
+request — the key is public, so rotate it before a Play release):
 
 ```properties
 storeFile=ALTOMEDIA.jks

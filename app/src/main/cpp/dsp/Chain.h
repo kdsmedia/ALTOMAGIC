@@ -187,6 +187,9 @@ class Chain {
     demo_.prepare(sr);
     hum1_.reset();
     hum2_.reset();
+    hum3_.reset();
+    dc_.setHighpass(sr, 16.0f, 0.707f);
+    dc_.reset();
     xDelay_.prepare(sr, 0.01f);
 
     for (int i = 0; i < kModuleCount; ++i) bypass_[i].reset(0.0f, 0.02f, sr);
@@ -205,8 +208,9 @@ class Chain {
     const bool hum = params_->humNotch.load(std::memory_order_relaxed);
     const float humFreq = params_->humFreq.load(std::memory_order_relaxed);
     if (hum) {
-      hum1_.setNotch(sr_, humFreq, 12.0f);
-      hum2_.setNotch(sr_, humFreq * 2.0f, 14.0f);
+      hum1_.setNotch(sr_, humFreq, 22.0f);
+      hum2_.setNotch(sr_, humFreq * 2.0f, 24.0f);
+      hum3_.setNotch(sr_, humFreq * 3.0f, 26.0f);
     }
     const bool crosstalk = params_->crosstalk.load(std::memory_order_relaxed);
 
@@ -214,9 +218,13 @@ class Chain {
     for (int i = 0; i < n; ++i) {
       float x = in[i] * trim;
       if (params_->demoSource.load(std::memory_order_relaxed)) x += demo_.next();
+      // A bad frame from the driver must never poison the chain with NaN/inf.
+      if (!std::isfinite(x)) x = 0.0f;
+      x = dc_.process(x);
       if (hum) {
         x = hum1_.process(x);
         x = hum2_.process(x);
+        x = hum3_.process(x);
       }
       if (crosstalk) {
         const float cancel = xDelay_.readInterp(28.0f) * 0.12f;
@@ -365,8 +373,10 @@ class Chain {
 
     // ---- blend, master, limiter
     const float blend = params_->get(MixBlend) / 100.0f;
-    const float master = params_->get(MasterVol) / 100.0f;
-    const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 1.1f;
+    // Loudness curve: a linear 0..1 gain left the pedal far too quiet on a phone,
+    // so the taper adds ~8 dB of headroom before the limiter.
+    const float master = std::pow(clampf(params_->get(MasterVol) / 100.0f, 0.0f, 1.0f), 1.35f) * 2.5f;
+    const float phones = 0.6f + params_->get(PhoneVol) / 100.0f * 0.9f;
     masterGain_.setTarget(master * phones, 0.05f, sr_);
     const bool muted = params_->muted.load(std::memory_order_relaxed);
     muteGain_.setTarget(muted ? 0.0f : 1.0f, 0.01f, sr_);
@@ -377,6 +387,8 @@ class Chain {
       const float g = masterGain_.next() * muteGain_.next();
       float l = std::tanh(wetL * g * 1.15f) * 0.92f;
       float r = std::tanh(wetR * g * 1.15f) * 0.92f;
+      if (!std::isfinite(l)) l = 0.0f;
+      if (!std::isfinite(r)) r = 0.0f;
       outL[i] = l;
       outR[i] = r;
       const float abs = std::max(std::fabs(l), std::fabs(r));
@@ -392,6 +404,7 @@ class Chain {
   float inputPeak() const { return inputPeak_; }
   float outputPeak() const { return outputPeak_; }
   bool gateOpen() const { return gate_.isOpen(); }
+  float gateEnvDbg() const { return gate_.envDbg(); }
   float gainReductionDb() const { return comp_.gainReductionDb(); }
   float pitchHz() const { return pitch_.frequency(); }
   float pitchConfidence() const { return pitch_.confidence(); }
@@ -400,11 +413,13 @@ class Chain {
   ParamStore* params_ = nullptr;
 
  private:
-  // Crossfades a processed block back towards its dry copy for modules whose mix
-  // knob is handled outside the DSP block.
+  // Crossfades a processed block back towards *its own* input (a_), so a MIX pot
+  // blends the pedal with the signal arriving at that pedal, not with the raw
+  // guitar. Blending with the raw input made every mix knob sound broken.
   void blendWet(float* buf, int n, float mix) {
-    if (mix >= 0.999f) return;
-    for (int i = 0; i < n; ++i) buf[i] = dry_[i] * (1.0f - mix) + buf[i] * mix;
+    const float m = clampf(mix, 0.0f, 1.0f);
+    if (m >= 0.999f) return;
+    for (int i = 0; i < n; ++i) buf[i] = a_[i] * (1.0f - m) + buf[i] * m;
   }
 
   template <typename Fn>
@@ -459,7 +474,7 @@ class Chain {
   PitchDetector pitch_;
   DemoString demo_;
 
-  Biquad hum1_, hum2_;
+  Biquad hum1_, hum2_, hum3_, dc_;
   DelayLine xDelay_;
 
   SmoothedValue bypass_[kModuleCount];

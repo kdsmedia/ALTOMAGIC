@@ -17,6 +17,7 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.VisibleForTesting
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -62,6 +63,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var a4 = 440f
     private var tuner: TunerView? = null
     private var started = false
+    /** Preset drives the chain; manual mode (FX switches) turns it off so both never run. */
+    private var presetActive = false
     private var updateManager: UpdateManager? = null
     private var pendingOta: UpdateManager.UpdateInfo? = null
     private var otaSheet: OtaSheet? = null
@@ -204,6 +207,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             return
         }
         panel.powered = true
+        panel.presetActive = presetActive
         panel.visibility = View.VISIBLE
         splash.visibility = View.GONE
         AudioEngine.applyPreset(preset)
@@ -234,8 +238,43 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         panel.activeScene = activeScene
         panel.ctrlOn = ctrlOn
         panel.bankNames = repo.bank(bank).map { it.name }
+        presetActive = true
+        panel.presetActive = true
         AudioEngine.applyPreset(preset)
         if (!quiet) toast("PRESET ${preset.slotLabel} · ${preset.name}")
+    }
+
+    /**
+     * Scrolls the preset slots with the transport switches, wrapping A..F inside the
+     * current bank. BANK DOWN / BANK UP stay the only way to change bank.
+     */
+    private fun stepPreset(delta: Int) {
+        val count = Modules.SLOTS.size
+        loadPreset(bank, ((slot + delta) % count + count) % count)
+    }
+
+    /** Preset OFF: the preset stops driving the chain and every FX block goes dark. */
+    private fun presetOff() {
+        presetActive = false
+        panel.presetActive = false
+        Modules.FX_MODULES.forEach { module ->
+            preset.setOn(module.id, false)
+            AudioEngine.setEnabled(Modules.ALL.indexOf(module), false)
+        }
+        panel.preset = preset
+        toast("PRESET OFF · MANUAL MODE")
+    }
+
+    @VisibleForTesting
+    internal fun isPresetActive(): Boolean = presetActive
+
+    @VisibleForTesting
+    internal fun currentPresetLabel(): String = preset.slotLabel
+
+    private fun releasePreset() {
+        if (!presetActive) return
+        presetActive = false
+        panel.presetActive = false
     }
 
     // ------------------------------------------------------------ panel events
@@ -267,15 +306,21 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             }
             FootKind.CTRL -> toggleCtrl(foot.index)
             FootKind.FX -> {
+                // Touching an FX switch hands control to the player: the preset lets go
+                // first, so a preset and a manual switch can never both be in charge.
+                releasePreset()
                 val module = Modules.byId(foot.moduleId!!)
                 val index = Modules.ALL.indexOf(module)
                 val on = !preset.isOn(module.id)
                 preset.setOn(module.id, on)
                 panel.preset = preset
                 AudioEngine.setEnabled(index, on)
-                toast("${module.title} ${if (on) "ON" else "OFF"}")
+                toast("${module.title} ${if (on) "ON" else "OFF"} · MANUAL")
             }
             FootKind.PRESET -> loadPreset(bank, foot.index)
+            FootKind.PRESET_PREV -> stepPreset(-1)
+            FootKind.PRESET_NEXT -> stepPreset(1)
+            FootKind.PRESET_OFF -> presetOff()
         }
     }
 

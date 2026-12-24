@@ -121,3 +121,19 @@ Inspect those after any layout change.
   request (public repo — treat the key as compromised and rotate before Play).
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
+
+## 1.2.1 behaviour (2026-12-24)
+
+- Preset transport `PRESET_TRANSPORT` (prev/off/next) is the only preset selector; the
+  bottom row is 8 FX switches + 3 transport switches. `MainActivity.stepPreset` wraps
+  slots inside the bank, `presetOff()` clears every FX module, `releasePreset()` runs
+  before any FX toggle, so preset and manual mode never overlap.
+- `PanelView.designW` widens the 1920x1080 design space on screens wider than 16:9;
+  right-anchored hardware uses `designW - offset` and `encoderCx()`.
+- `Chain::blendWet` crossfades with `a_` (the module input), not `dry_`. Never blend a
+  pedal's wet signal with the raw guitar.
+- `Gate` = band-limited detection (2x HP 110 Hz) + 50 ms hold + smooth gain; hum notches
+  are f/2f/3f at Q 22-26 behind a 16 Hz DC blocker.
+- `AudioEngine` pins ring occupancy to `max(numFrames, 2*burst)` with a 64-sample fade
+  after a resync, and clamps the input buffer to two bursts.
+- Master gain is `pow(vol, 1.35) * 2.5` before `tanh`.

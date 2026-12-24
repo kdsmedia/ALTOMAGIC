@@ -10,7 +10,8 @@ namespace am {
 
 namespace {
 constexpr int32_t kMaxFrames = 4096;
-constexpr int kRingSize = 16384;  // power of two, ~340 ms at 48 kHz
+constexpr int kRingSize = 16384;  // power of two, hard ceiling only
+constexpr int kResyncFade = 64;   // short ramp after the ring is re-aligned
 }  // namespace
 
 AudioEngine::AudioEngine() {
@@ -30,6 +31,8 @@ int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool want
 
   if (!openOutput()) return -1;
   const bool inputOk = wantInput && openInput();
+  ring_.resize(kRingSize);  // drop anything captured while the streams were opening
+  resyncFade_ = kResyncFade;
   hasInput_.store(inputOk);
   params.demoSource.store(!inputOk);
   running_.store(true);
@@ -63,6 +66,7 @@ bool AudioEngine::openOutput() {
   }
 
   const int32_t burst = outputStream_->getFramesPerBurst();
+  burst_ = std::max(1, burst);
   outputStream_->setBufferSizeInFrames(burst * 2);
   sampleRate_.store(outputStream_->getSampleRate());
   capacity_ = std::max(kMaxFrames, burst * 8);
@@ -88,6 +92,7 @@ bool AudioEngine::openInput() {
       ->setSampleRate(sampleRate_.load())
       ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::Medium)
       ->setChannelCount(oboe::ChannelCount::Mono)
+      ->setFramesPerDataCallback(std::max(1, requestedFramesPerBurst_))
       ->setInputPreset(oboe::InputPreset::Unprocessed)
       ->setDataCallback(&inputCallback_)
       ->setErrorCallback(&errorCallback_);
@@ -104,6 +109,9 @@ bool AudioEngine::openInput() {
     LOGW("input stream unavailable: %s", oboe::convertToText(result));
     return false;
   }
+  // A large capture buffer is the usual cause of a guitar that answers late, so
+  // hold the input to two bursts as well.
+  inputStream_->setBufferSizeInFrames(inputStream_->getFramesPerBurst() * 2);
   result = inputStream_->requestStart();
   if (result != oboe::Result::OK) {
     LOGW("input requestStart failed: %s", oboe::convertToText(result));
@@ -149,13 +157,24 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   if (numFrames > capacity_) numFrames = capacity_;
   float* mono = monoBuffer_.get();
 
+  // Latency is the ring occupancy, so pin it: anything above the target is stale
+  // audio that only adds delay. A short ramp hides the jump.
+  const int targetFrames = std::max<int>(numFrames, burst_ * 2);
+  const int available = ring_.available();
+  if (available > targetFrames + burst_) {
+    ring_.drop(available - targetFrames);
+    resyncFade_ = kResyncFade;
+  }
   const int got = ring_.readBlock(mono, numFrames);
   if (got < numFrames) {
     std::fill(mono + got, mono + numFrames, 0.0f);
     xruns_.fetch_add(1);
   }
-  // Keep the buffer near two bursts; drop the excess to limit latency.
-  if (ring_.available() > numFrames * 4) ring_.drop(ring_.available() - numFrames * 2);
+  if (resyncFade_ > 0) {
+    const int fade = std::min(resyncFade_, numFrames);
+    for (int i = 0; i < fade; ++i) mono[i] *= static_cast<float>(i) / fade;
+    resyncFade_ -= fade;
+  }
 
   chain.resetMeters();
   chain.process(mono, numFrames, outL_.get(), outR_.get());

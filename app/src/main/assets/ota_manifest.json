@@ -1,11 +1,15 @@
 {
   "channel": "stable",
-  "latest": "1.2.0",
+  "latest": "1.2.1",
   "mode": "flexible",
   "notes": [
-    "24 blok FX: gate, comp, wah, swell, boost, drive, dist, fuzz, amp, cab, eq, exciter, pitch, chorus, flanger, phaser, vibrato, rotary, tremolo, ring mod, bit crush, delay, reverb, doubler",
-    "Popup modul dengan grup MIX / OUTPUT terpisah",
-    "3 deck modul, 126 potentiometer"
+    "Preset transport baru: tombol ◀ OFF ▶ menggulir preset, OFF mematikan preset",
+    "Preset dan modul manual tidak bisa aktif bersamaan",
+    "MIX tiap pedal kini benar-benar mencampur sinyal pedal itu sendiri",
+    "Noise gate ditulis ulang: dengung dan grounding hilang tanpa pecah",
+    "Latensi input diperkecil, senar merespons seketika",
+    "Master volume lebih keras (+8 dB) dan tombol POWER ada di panel",
+    "Tampilan menyesuaikan layar lebar dan teks menu lebih terang"
   ],
   "packs": [
     {

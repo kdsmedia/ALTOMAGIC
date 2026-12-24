@@ -83,7 +83,7 @@ data class ModuleDef(
     fun indexOfParam(param: ParamDef): Int = params.indexOf(param)
 }
 
-enum class FootKind { BANK_DOWN, BANK_UP, TUNER, TAP, SCENE, CTRL, FX, PRESET }
+enum class FootKind { BANK_DOWN, BANK_UP, TUNER, TAP, SCENE, CTRL, FX, PRESET, PRESET_PREV, PRESET_OFF, PRESET_NEXT }
 
 data class FootDef(
     val id: String,
@@ -454,13 +454,19 @@ object Modules {
         for (i in 1..4) add(FootDef("ctrl$i", FootKind.CTRL, "CTRL $i", index = i - 1))
     }
 
-    val PRESET_FOOT: List<FootDef> = SLOTS.mapIndexed { i, s ->
-        FootDef("preset$s", FootKind.PRESET, "PRESET $s", index = i)
-    }
+    /**
+     * Preset transport: the only place a preset is selected. Presets never share a
+     * switch with an effect, so an FX switch can no longer be mistaken for a preset.
+     */
+    val PRESET_TRANSPORT: List<FootDef> = listOf(
+        FootDef("presetPrev", FootKind.PRESET_PREV, "◀"),
+        FootDef("presetOff", FootKind.PRESET_OFF, "OFF"),
+        FootDef("presetNext", FootKind.PRESET_NEXT, "▶"),
+    )
 
     /** Eight FX switches follow the visible deck page. */
     fun fxFoot(pageIndex: Int): List<FootDef> =
         page(pageIndex).mapIndexed { i, m -> FootDef("fx${i + 1}", FootKind.FX, "FX ${i + 1}", moduleId = m.id, index = i) }
 
-    fun bottomFoot(pageIndex: Int): List<FootDef> = fxFoot(pageIndex) + PRESET_FOOT
+    fun bottomFoot(pageIndex: Int): List<FootDef> = fxFoot(pageIndex) + PRESET_TRANSPORT
 }

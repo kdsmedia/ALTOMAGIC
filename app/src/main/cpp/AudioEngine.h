@@ -126,6 +126,8 @@ class AudioEngine {
   int32_t requestedSampleRate_ = 48000;
   int32_t requestedFramesPerBurst_ = 192;
   int32_t capacity_ = 0;
+  int32_t burst_ = 192;
+  int resyncFade_ = 0;
 
   std::atomic<bool> running_{false};
   std::atomic<bool> hasInput_{false};

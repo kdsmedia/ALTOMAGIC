@@ -91,6 +91,14 @@ class PanelView @JvmOverloads constructor(
     /** Modules shown on the current deck page plus the pinned global block. */
     val deckModules: List<ModuleDef> get() = Modules.page(deckPage) + Modules.GLOBAL
 
+    /** True while a stored preset drives the chain; false in manual mode. */
+    var presetActive: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     var powered: Boolean = false
         set(value) {
             field = value
@@ -126,6 +134,8 @@ class PanelView @JvmOverloads constructor(
     private val panels = ArrayList<RectF>()
 
     private var scale = 1f
+    /** Design-space width for the current screen: 1920 on 16:9, wider on tall phones. */
+    private var designW = DESIGN_W
     private var offX = 0f
     private var offY = 0f
     private var staticLayer: Bitmap? = null
@@ -175,8 +185,13 @@ class PanelView @JvmOverloads constructor(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        scale = min(w / DESIGN_W, h / DESIGN_H)
-        offX = (w - DESIGN_W * scale) / 2f
+        val byWidth = w / DESIGN_W
+        val byHeight = h / DESIGN_H
+        scale = min(byWidth, byHeight)
+        // Wider than 16:9 (20:9 phones): keep the height and widen the design space
+        // instead of leaving bars on both sides.
+        designW = if (byHeight <= byWidth) w / scale else DESIGN_W
+        offX = (w - designW * scale) / 2f
         offY = (h - DESIGN_H * scale) / 2f
         buildGeometry()
         renderStatic()
@@ -196,7 +211,7 @@ class PanelView @JvmOverloads constructor(
         val gap = 6f
         val deck = deckModules
         val totalWeight = deck.sumOf { it.weight.toDouble() }.toFloat()
-        val usable = DESIGN_W - 32f - gap * (deck.size - 1)
+        val usable = designW - 32f - gap * (deck.size - 1)
         var x = 16f
         deck.forEachIndexed { di, module ->
             val w = usable * (module.weight / totalWeight)
@@ -230,24 +245,28 @@ class PanelView @JvmOverloads constructor(
         }
 
         // Deck pager strip between the plates and the footswitch rows.
-        navs.add(NavHit("deckPrev", RectF(1520f, 516f, 1660f, 544f)))
-        navs.add(NavHit("deckNext", RectF(1670f, 516f, 1810f, 544f)))
+        navs.add(NavHit("deckPrev", RectF(designW - 400f, 516f, designW - 260f, 544f)))
+        navs.add(NavHit("deckNext", RectF(designW - 250f, 516f, designW - 110f, 544f)))
 
         val deckTop = 552f
         val rowH = (DESIGN_H - deckTop - 10f) / 2f
         listOf(Modules.TOP_FOOT, Modules.bottomFoot(deckPage)).forEachIndexed { row, list ->
             val top = deckTop + 6f + row * rowH
-            val cellW = (DESIGN_W - 24f) / list.size
+            // The preset transport sits in its own bay, clear of the FX switches.
+            val transport = if (row == 1) PRESET_BAY_GAP else 0f
+            val cellW = (designW - 24f - transport) / list.size
             val contentTop = top + (rowH - 196f) / 2f
             list.forEachIndexed { i, foot ->
-                val cx = 12f + cellW * (i + 0.5f)
+                val shift = if (row == 1 && i >= list.size - Modules.PRESET_TRANSPORT.size) transport else 0f
+                val left = 12f + cellW * i + shift
+                val cx = left + cellW * 0.5f
                 val cy = contentTop + 101f
                 feet.add(
                     FootHit(
                         foot,
                         cx,
                         cy,
-                        RectF(12f + cellW * i + 3f, contentTop, 12f + cellW * (i + 1) - 3f, contentTop + 196f),
+                        RectF(left + 3f, contentTop, left + cellW - 3f, contentTop + 196f),
                     )
                 )
             }
@@ -261,6 +280,8 @@ class PanelView @JvmOverloads constructor(
         navs.add(NavHit("pageUp", RectF(938f, 138f, 1080f, 184f)))
         navs.add(NavHit("save", RectF(788f, 192f, 1080f, 236f)))
     }
+
+    private fun encoderCx(): Float = designW - 730f - 62f
 
     private fun buildNoise() {
         val size = 96
@@ -282,7 +303,7 @@ class PanelView @JvmOverloads constructor(
     // ------------------------------------------------------------- static layer
 
     private fun renderStatic() {
-        val bitmap = Bitmap.createBitmap(DESIGN_W.toInt(), DESIGN_H.toInt(), Bitmap.Config.ARGB_8888)
+        val bitmap = Bitmap.createBitmap(designW.toInt(), DESIGN_H.toInt(), Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
         drawChassis(c)
         drawRail(c)
@@ -304,10 +325,10 @@ class PanelView @JvmOverloads constructor(
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
         )
-        c.drawRect(0f, 0f, DESIGN_W, DESIGN_H, fill)
+        c.drawRect(0f, 0f, designW, DESIGN_H, fill)
         noiseShader?.let {
             fill.shader = it
-            c.drawRect(0f, 0f, DESIGN_W, DESIGN_H, fill)
+            c.drawRect(0f, 0f, designW, DESIGN_H, fill)
         }
         fill.shader = null
 
@@ -317,12 +338,12 @@ class PanelView @JvmOverloads constructor(
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRect(0f, 46f, DESIGN_W, 523f, fill)
+        c.drawRect(0f, 46f, designW, 523f, fill)
         fill.shader = null
         stroke.color = 0xFF23272D.toInt()
         stroke.strokeWidth = 1.2f
-        c.drawLine(0f, 46f, DESIGN_W, 46f, stroke)
-        c.drawLine(0f, 523f, DESIGN_W, 523f, stroke)
+        c.drawLine(0f, 46f, designW, 46f, stroke)
+        c.drawLine(0f, 523f, designW, 523f, stroke)
 
         stroke.color = Palette.AMBER
         stroke.strokeWidth = 1.6f
@@ -336,10 +357,10 @@ class PanelView @JvmOverloads constructor(
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRect(0f, 523f, DESIGN_W, DESIGN_H, fill)
+        c.drawRect(0f, 523f, designW, DESIGN_H, fill)
         fill.shader = null
 
-        for ((sx, sy) in listOf(18f to 18f, 1902f to 18f, 18f to 1062f, 1902f to 1062f)) {
+        for ((sx, sy) in listOf(18f to 18f, designW - 18f to 18f, 18f to 1062f, designW - 18f to 1062f)) {
             fill.color = 0xFF1B1E23.toInt()
             c.drawCircle(sx, sy, 6f, fill)
             stroke.color = 0xFF2E333A.toInt()
@@ -352,10 +373,10 @@ class PanelView @JvmOverloads constructor(
 
     private fun drawRail(c: Canvas) {
         fill.color = 0xFF0A0C0F.toInt()
-        c.drawRect(0f, 0f, DESIGN_W, 44f, fill)
+        c.drawRect(0f, 0f, designW, 44f, fill)
         stroke.color = 0xFF1E2227.toInt()
         stroke.strokeWidth = 1f
-        c.drawLine(0f, 44f, DESIGN_W, 44f, stroke)
+        c.drawLine(0f, 44f, designW, 44f, stroke)
 
         drawText(c, "INPUT · TRRS 3.5 mm", 16f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
         fill.color = if (AudioEngine.hasInput) Palette.GREEN else Palette.AMBER
@@ -365,19 +386,19 @@ class PanelView @JvmOverloads constructor(
         drawText(
             c,
             "ALTOMAGIC  ·  CYBER-INDUSTRIAL AUDIO PLATFORM  ·  OTA READY",
-            DESIGN_W / 2f,
+            designW / 2f,
             27f,
             10f,
             Palette.LABEL_DIM,
             Paint.Align.CENTER,
             spacing = 0.16f,
         )
-        drawText(c, "USB OTG", 1738f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
-        drawText(c, "DC 9V", 1818f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(c, "USB OTG", designW - 182f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(c, "DC 9V", designW - 102f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
         drawText(
             c,
             "v${com.altomedia.altomagic.BuildConfig.VERSION_NAME}",
-            1876f,
+            designW - 44f,
             27f,
             10f,
             Palette.LABEL,
@@ -412,6 +433,14 @@ class PanelView @JvmOverloads constructor(
 
     private fun drawLcdFrame(c: Canvas) {
         rect.set(340f, 28f, 762f, 240f)
+        fill.shader = RadialGradient(
+            rect.centerX(), rect.centerY(), 300f,
+            intArrayOf(Palette.withAlpha(Palette.CYAN, 34), Palette.withAlpha(Palette.CYAN, 0)),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(RectF(rect.left - 18f, rect.top - 18f, rect.right + 18f, rect.bottom + 18f), 16f, 16f, fill)
+        fill.shader = null
         fill.shader = LinearGradient(
             340f, 28f, 762f, 240f,
             intArrayOf(0xFF07171F.toInt(), 0xFF03101A.toInt()),
@@ -435,8 +464,11 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawNavStatic(c: Canvas) {
-        navs.filter { it.action in NAV_ACTIONS }.forEach { nav -> drawButton(c, nav.rect, navLabel(nav.action)) }
-        val cx = 1128f
+        navs.filter { it.action in NAV_ACTIONS }.forEach { nav ->
+            if (nav.action == "exit") drawButton(c, nav.rect, "POWER", accent = Palette.RED)
+            else drawButton(c, nav.rect, navLabel(nav.action))
+        }
+        val cx = encoderCx()
         val cy = 186f
         fill.color = 0xFF0A0C0F.toInt()
         c.drawCircle(cx, cy, 34f, fill)
@@ -449,7 +481,7 @@ class PanelView @JvmOverloads constructor(
     private fun navLabel(action: String): String = when (action) {
         "menu" -> "MENU"
         "edit" -> "EDIT"
-        "exit" -> "EXIT"
+        "exit" -> "POWER"
         "preset" -> "PRESET"
         "pageDown" -> "‹  PAGE"
         "pageUp" -> "PAGE  ›"
@@ -457,7 +489,9 @@ class PanelView @JvmOverloads constructor(
         else -> action.uppercase()
     }
 
-    private fun drawButton(c: Canvas, r: RectF, label: String) {
+    private fun drawButton(c: Canvas, r: RectF, label: String, accent: Int? = null) {
+        fill.color = 0x55000000
+        c.drawRoundRect(RectF(r.left + 1f, r.top + 3f, r.right + 1f, r.bottom + 3f), 5f, 5f, fill)
         fill.shader = LinearGradient(
             r.left, r.top, r.left, r.bottom,
             intArrayOf(0xFF1B1F24.toInt(), 0xFF101317.toInt()),
@@ -466,42 +500,55 @@ class PanelView @JvmOverloads constructor(
         )
         c.drawRoundRect(r, 5f, 5f, fill)
         fill.shader = null
-        stroke.color = 0xFF2A2F36.toInt()
-        stroke.strokeWidth = 1f
+        stroke.color = accent?.let { Palette.withAlpha(it, 170) } ?: 0xFF2A2F36.toInt()
+        stroke.strokeWidth = if (accent != null) 1.4f else 1f
         c.drawRoundRect(r, 5f, 5f, stroke)
-        drawText(c, label, r.centerX(), r.centerY() + 4f, 12f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.16f)
+        if (accent != null) {
+            fill.color = accent
+            c.drawCircle(r.left + 12f, r.centerY(), 3.2f, fill)
+        }
+        drawText(
+            c,
+            label,
+            if (accent != null) r.centerX() + 6f else r.centerX(),
+            r.centerY() + 4f,
+            12f,
+            accent ?: Palette.LABEL,
+            Paint.Align.CENTER,
+            spacing = 0.16f,
+        )
     }
 
     private fun drawBrand(c: Canvas) {
-        drawText(c, "ALTOMAGIC", 1896f, 100f, 58f, 0xFFF2F6FA.toInt(), Paint.Align.RIGHT, spacing = 0.14f)
+        drawText(c, "ALTOMAGIC", designW - 24f, 100f, 58f, 0xFFF2F6FA.toInt(), Paint.Align.RIGHT, spacing = 0.14f)
         drawText(
             c,
             "MULTI-FX PROCESSOR · PROFESSIONAL GUITAR ENGINE",
-            1896f,
+            designW - 24f,
             126f,
             10f,
             Palette.LABEL,
             Paint.Align.RIGHT,
             spacing = 0.20f,
         )
-        drawText(c, "IN / OUT LEVEL", 1190f, 150f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
-        drawText(c, "CTRLS", 1772f, 150f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
-        drawText(c, "PEAK", 1772f, 214f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "IN / OUT LEVEL", designW - 730f, 150f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "CTRLS", designW - 148f, 150f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "PEAK", designW - 148f, 214f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
     }
 
     private fun drawMeterFrame(c: Canvas) {
         fill.color = 0xFF0A0D10.toInt()
-        rect.set(1190f, 158f, 1740f, 194f)
+        rect.set(designW - 730f, 158f, designW - 180f, 194f)
         c.drawRoundRect(rect, 4f, 4f, fill)
         stroke.color = 0xFF232830.toInt()
         stroke.strokeWidth = 1f
         c.drawRoundRect(rect, 4f, 4f, stroke)
         val labels = listOf("-60", "-40", "-30", "-20", "-12", "-6", "0")
         labels.forEachIndexed { i, label ->
-            val x = 1196f + (1734f - 1196f) * (i / (labels.size - 1f))
+            val x = designW - 724f + (designW - 186f - (designW - 724f)) * (i / (labels.size - 1f))
             drawText(c, label, x, 208f, 8f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
         }
-        val cx = 1866f
+        val cx = designW - 54f
         val cy = 182f
         fill.color = 0xFF0A0C0F.toInt()
         c.drawCircle(cx, cy, 36f, fill)
@@ -513,6 +560,9 @@ class PanelView @JvmOverloads constructor(
     private fun drawPanelsStatic(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
             val r = panels[di]
+            fill.shader = null
+            fill.color = 0x66000000
+            c.drawRoundRect(RectF(r.left + 3f, r.top + 6f, r.right + 3f, r.bottom + 6f), 8f, 8f, fill)
             fill.shader = LinearGradient(
                 r.left, r.top, r.left, r.bottom,
                 intArrayOf(Palette.PANEL_HI, Palette.PANEL, 0xFF13161A.toInt()),
@@ -640,6 +690,8 @@ class PanelView @JvmOverloads constructor(
             stroke.strokeWidth = 1f
             c.drawRoundRect(scribble, 3f, 3f, stroke)
 
+            fill.color = 0x77000000
+            c.drawOval(RectF(foot.cx - 42f, foot.cy + 30f, foot.cx + 42f, foot.cy + 56f), fill)
             fill.shader = RadialGradient(
                 foot.cx - 10f, foot.cy - 14f, 52f,
                 intArrayOf(0xFFE4E9EF.toInt(), 0xFFA8B0B8.toInt(), 0xFF4A5058.toInt(), 0xFF1B1E22.toInt()),
@@ -660,16 +712,28 @@ class PanelView @JvmOverloads constructor(
             c.drawCircle(foot.cx, foot.cy - 1f, 29f, fill)
             fill.shader = null
 
-            drawText(
-                c,
-                captionFor(foot.foot),
-                foot.cx,
-                foot.cy + 70f,
-                9f,
-                Palette.LABEL_DIM,
-                Paint.Align.CENTER,
-                spacing = 0.10f,
-            )
+            if (foot.foot.kind == FootKind.FX ||
+                foot.foot.kind == FootKind.PRESET_PREV ||
+                foot.foot.kind == FootKind.PRESET_OFF ||
+                foot.foot.kind == FootKind.PRESET_NEXT
+            ) {
+                drawText(
+                    c,
+                    captionFor(foot.foot),
+                    foot.cx,
+                    foot.cy + 70f,
+                    9.5f,
+                    Palette.LABEL,
+                    Paint.Align.CENTER,
+                    spacing = 0.10f,
+                )
+            }
+        }
+
+        feet.firstOrNull { it.foot.kind == FootKind.PRESET_PREV }?.let { first ->
+            stroke.color = 0xFF2A3038.toInt()
+            stroke.strokeWidth = 1.6f
+            c.drawLine(first.rect.left - 18f, first.rect.top + 6f, first.rect.left - 18f, first.rect.bottom - 6f, stroke)
         }
 
         if (feet.size > 1) {
@@ -688,15 +752,17 @@ class PanelView @JvmOverloads constructor(
         FootKind.TAP -> "TAP TEMPO"
         FootKind.SCENE -> "SCENE ${foot.index + 1}"
         FootKind.CTRL -> "CTRL ${foot.index + 1}"
-        FootKind.FX -> "FX ${foot.index + 1} (${SHORT_NAMES[foot.moduleId] ?: "FX"})"
-
+        FootKind.FX -> "FX ${foot.index + 1} · ${SHORT_NAMES[foot.moduleId] ?: "FX"}"
         FootKind.PRESET -> "PRESET ${Modules.SLOTS[foot.index]}"
+        FootKind.PRESET_PREV -> "PRESET −"
+        FootKind.PRESET_OFF -> "PRESET OFF"
+        FootKind.PRESET_NEXT -> "PRESET +"
     }
 
     // ------------------------------------------------------------ dynamic layer
 
     override fun onDraw(canvas: Canvas) {
-        canvas.drawColor(Color.BLACK)
+        canvas.drawColor(0xFF07090C.toInt())
         canvas.save()
         canvas.translate(offX, offY)
         canvas.scale(scale, scale)
@@ -719,7 +785,7 @@ class PanelView @JvmOverloads constructor(
 
     private fun drawStandby(c: Canvas) {
         fill.color = 0xC0080A0C.toInt()
-        c.drawRect(0f, 0f, DESIGN_W, DESIGN_H, fill)
+        c.drawRect(0f, 0f, designW, DESIGN_H, fill)
         drawText(c, "STANDBY", DESIGN_W / 2f, DESIGN_H / 2f, 46f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.40f)
     }
 
@@ -767,8 +833,26 @@ class PanelView @JvmOverloads constructor(
         val left = 352f
         val right = 750f
         drawText(c, "BANK %02d".format(bank), left, 50f, 11f, Palette.LCD_TEXT, Paint.Align.LEFT, spacing = 0.16f)
-        drawText(c, "PRESET %s".format(preset.slotLabel), right, 50f, 11f, Palette.LCD_TEXT, Paint.Align.RIGHT, spacing = 0.16f)
-        drawText(c, preset.name, left, 84f, 26f, Palette.LCD_BRIGHT, Paint.Align.LEFT, spacing = 0.06f)
+        drawText(
+            c,
+            if (presetActive) "PRESET %s".format(preset.slotLabel) else "PRESET OFF",
+            right,
+            50f,
+            11f,
+            if (presetActive) Palette.LCD_TEXT else Palette.AMBER,
+            Paint.Align.RIGHT,
+            spacing = 0.16f,
+        )
+        drawText(
+            c,
+            if (presetActive) preset.name else "MANUAL MODE",
+            left,
+            84f,
+            26f,
+            Palette.LCD_BRIGHT,
+            Paint.Align.LEFT,
+            spacing = 0.06f,
+        )
         drawText(c, "%.0f BPM".format(preset.tempo), right, 82f, 13f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
 
         if (lcdPage == 0) {
@@ -1034,8 +1118,8 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawMeter(c: Canvas) {
-        val left = 1194f
-        val right = 1736f
+        val left = designW - 726f
+        val right = designW - 184f
         val top = 162f
         val bottom = 190f
         val segments = 28
@@ -1058,7 +1142,7 @@ class PanelView @JvmOverloads constructor(
         drawText(
             c,
             "%.1f dB".format(AudioEngine.linearToDb(AudioEngine.peakLevel)),
-            1748f,
+            designW - 172f,
             184f,
             9f,
             Palette.LABEL,
@@ -1068,7 +1152,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawEncoder(c: Canvas) {
-        val cx = 1128f
+        val cx = encoderCx()
         val cy = 186f
         val volume = preset.value("global", 1) / 100f
         fill.shader = RadialGradient(
@@ -1094,7 +1178,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawControlKnob(c: Canvas) {
-        val cx = 1866f
+        val cx = designW - 54f
         val cy = 182f
         val volume = preset.value("global", 1) / 100f
         fill.shader = RadialGradient(
@@ -1129,13 +1213,15 @@ class PanelView @JvmOverloads constructor(
                 FootKind.PRESET -> foot.foot.index == slot
                 FootKind.SCENE -> foot.foot.index == activeScene
                 FootKind.CTRL -> ctrlOn[foot.foot.index]
+                FootKind.PRESET_OFF -> presetActive
                 else -> false
             }
             val accent = when (foot.foot.kind) {
                 FootKind.FX -> Modules.byId(foot.foot.moduleId!!).accent
-                FootKind.PRESET -> Palette.CYAN
+                FootKind.PRESET, FootKind.PRESET_PREV, FootKind.PRESET_NEXT -> Palette.CYAN
                 FootKind.SCENE -> Palette.AMBER
                 FootKind.CTRL -> Palette.GREEN
+                FootKind.PRESET_OFF -> Palette.AMBER
                 else -> Palette.CYAN
             }
             if (on) {
@@ -1166,6 +1252,9 @@ class PanelView @JvmOverloads constructor(
                 FootKind.CTRL -> CTRL_LABELS[foot.foot.index] + if (ctrlOn[foot.foot.index]) " ON" else ""
                 FootKind.BANK_DOWN -> "BANK DOWN"
                 FootKind.BANK_UP -> "BANK UP"
+                FootKind.PRESET_PREV -> "◀  PREV"
+                FootKind.PRESET_OFF -> if (presetActive) "PRESET ON" else "MANUAL"
+                FootKind.PRESET_NEXT -> "NEXT  ▶"
             }
             drawText(
                 c,
@@ -1180,12 +1269,26 @@ class PanelView @JvmOverloads constructor(
         }
         drawText(
             c,
-            "BANK %02d · 6 SLOT".format(bank),
-            16f,
+            if (presetActive) {
+                "BANK %02d · PRESET %s · %s".format(bank, preset.slotLabel, preset.name)
+            } else {
+                "BANK %02d · MANUAL MODE".format(bank)
+            },
+            42f,
             DESIGN_H - 10f,
-            9f,
-            Palette.LABEL_DIM,
+            10f,
+            if (presetActive) Palette.AMBER else Palette.LABEL,
             Paint.Align.LEFT,
+            spacing = 0.12f,
+        )
+        drawText(
+            c,
+            "PRESET TRANSPORT  ◀  OFF  ▶",
+            designW - 16f,
+            DESIGN_H - 10f,
+            10f,
+            Palette.LABEL,
+            Paint.Align.RIGHT,
             spacing = 0.12f,
         )
     }
@@ -1200,7 +1303,7 @@ class PanelView @JvmOverloads constructor(
         textPaint.typeface = Palette.monoType
         textPaint.textSize = 13f
         val w = textPaint.measureText(text) + 20f
-        val x = (knob.cx - w / 2f).coerceIn(6f, DESIGN_W - w - 6f)
+        val x = (knob.cx - w / 2f).coerceIn(6f, designW - w - 6f)
         val y = knob.cy - knob.r - 42f
         rect.set(x, y, x + w, y + 26f)
         fill.color = 0xF205080B.toInt()
@@ -1250,7 +1353,7 @@ class PanelView @JvmOverloads constructor(
                 pressedNav = navs.firstOrNull { it.rect.contains(x, y) }
                 pressedLegend = legends.firstOrNull { it.rect.contains(x, y) }
                 if (pressedNav == null && pressedFoot == null && pressedLegend == null &&
-                    hypot(x - 1128f, y - 186f) < 42f
+                    hypot(x - encoderCx(), y - 186f) < 42f
                 ) {
                     encoderActive = true
                     encoderDragY = y
@@ -1369,6 +1472,7 @@ class PanelView @JvmOverloads constructor(
     companion object {
         const val DESIGN_W = 1920f
         const val DESIGN_H = 1080f
+        private const val PRESET_BAY_GAP = 34f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         private val NAV_ACTIONS = setOf("menu", "edit", "exit", "preset", "pageDown", "pageUp", "save")
         val SHORT_NAMES: Map<String, String> = Modules.ALL.associate { it.id to it.short }

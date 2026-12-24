@@ -3,7 +3,12 @@ package com.altomedia.altomagic
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
+import com.altomedia.altomagic.model.FootDef
+import com.altomedia.altomagic.model.FootKind
+import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.ui.SplashView
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -44,6 +49,44 @@ class ActivitySmokeTest {
         val out = File("/tmp/splash-render.png")
         FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         assertTrue(out.length() > 10_000)
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun presetTransportStepsAndReleasesOnFxSwitch() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+
+        activity.onFoot(FootDef("presetNext", FootKind.PRESET_NEXT, "\u25B6"))
+        assertTrue(activity.isPresetActive())
+        assertEquals("01-B", activity.currentPresetLabel())
+
+        activity.onFoot(FootDef("presetPrev", FootKind.PRESET_PREV, "\u25C0"))
+        assertEquals("01-A", activity.currentPresetLabel())
+
+        // Touching an FX switch hands control to the player.
+        activity.onFoot(FootDef("fx1", FootKind.FX, "FX 1", moduleId = "gate", index = 0))
+        assertFalse(activity.isPresetActive())
+
+        // Loading a preset again re-arms it.
+        activity.onFoot(FootDef("presetNext", FootKind.PRESET_NEXT, "\u25B6"))
+        assertTrue(activity.isPresetActive())
+
+        // PRESET OFF drops the preset and leaves every FX block dark.
+        activity.onFoot(FootDef("presetOff", FootKind.PRESET_OFF, "OFF"))
+        assertFalse(activity.isPresetActive())
+
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun presetTransportWrapsInsideTheBank() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        repeat(Modules.SLOTS.size) { activity.onFoot(FootDef("presetNext", FootKind.PRESET_NEXT, "\u25B6")) }
+        assertEquals("01-A", activity.currentPresetLabel())
+        activity.onFoot(FootDef("presetPrev", FootKind.PRESET_PREV, "\u25C0"))
+        assertEquals("01-F", activity.currentPresetLabel())
         controller.pause().stop().destroy()
     }
 }
