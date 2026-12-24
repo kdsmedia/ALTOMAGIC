@@ -244,7 +244,7 @@ private fun startDownload(
         )
     } else {
         listOf(primaryUrl)
-    }
+    }.map { ApkUpdater.withCacheBust(it, info.versionName) }
     if (candidates.none { it.startsWith("http") }) {
         status.text = "ALAMAT UNDUHAN TIDAK VALID · $primaryUrl"
         reset()

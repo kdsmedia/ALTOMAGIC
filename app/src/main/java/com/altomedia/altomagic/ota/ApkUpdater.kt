@@ -135,6 +135,17 @@ object ApkUpdater {
         throw IllegalStateException("TERLALU BANYAK REDIRECT")
     }
 
+    /**
+     * Raw GitHub and jsDelivr cache for minutes, so a freshly pushed build is served
+     * stale right when the sheet asks for it. A version query makes each release its
+     * own cache entry.
+     */
+    fun withCacheBust(url: String, version: String?): String {
+        if (version.isNullOrBlank() || url.contains('?')) return url
+        val cached = url.contains("raw.githubusercontent.com") || url.contains("cdn.jsdelivr.net")
+        return if (cached) "$url?v=$version" else url
+    }
+
     /** Host part of [url] for the status line, without the scheme. */
     fun hostOf(url: String): String = runCatching { URL(url).host ?: url }.getOrDefault(url)
 

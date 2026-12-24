@@ -65,6 +65,24 @@ class OtaDownloadLiveTest {
     }
 
     @Test
+    fun aCachedMirrorIsAskedForAFreshCopy() {
+        // GitHub serves the raw file from a 5 minute cache, so a brand new release
+        // must be requested with its version or the sheet downloads the previous one.
+        assertEquals(
+            "${UpdateManager.RAW_APK_URL}?v=1.3.2",
+            ApkUpdater.withCacheBust(UpdateManager.RAW_APK_URL, "1.3.2"),
+        )
+        assertEquals(
+            UpdateManager.RELEASE_APK_URL,
+            ApkUpdater.withCacheBust(UpdateManager.RELEASE_APK_URL, "1.3.2"),
+        )
+        assertEquals(
+            "${UpdateManager.RAW_APK_URL}?x=1",
+            ApkUpdater.withCacheBust("${UpdateManager.RAW_APK_URL}?x=1", "1.3.2"),
+        )
+    }
+
+    @Test
     fun aStaleMirrorIsRejectedBeforeItCanInstall() {
         // Older package than the manifest advertises: the sheet must keep looking.
         assertTrue(ApkUpdater.meetsVersion("1.3.1", "1.3.1"))
