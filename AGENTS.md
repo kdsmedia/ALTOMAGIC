@@ -48,10 +48,26 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * Overlays are plain `Dialog`s styled by `ui/UiKit.kt` (`UiKit.sheet(...)`, trailing lambda
   is the close handler — `onClose` is the last parameter).
 
+## Module system (16 FX blocks + global)
+* `model/Modules.kt` is the single source of truth: module order **must** match
+  `ModuleIndex` in `cpp/dsp/Params.h`, and each module owns a contiguous `ParamId` block
+  (`kBase` / `kParamCount` in Params.h) so JNI maps `(module, param)` without a table.
+* `ParamDef` carries unit, range, default, log scaling and `primary`. Plates show only
+  primary knobs (max 8 cells); the console popup shows every knob.
+* Two decks of 8 FX blocks (`Modules.PAGES`); `Modules.GLOBAL` is pinned next to the deck
+  on every page. `PanelView.deckPage` rebuilds geometry and the static layer, and
+  `Modules.bottomFoot(page)` remaps the 8 FX footswitches to the visible deck.
+* Each plate header has a small console button (`navs` entry `settings:<id>`); it opens
+  `ui/ModuleSheet.kt` (big `KnobView`s, mode chips, ON/BYPASS pill, MIX highlight).
+* `Preset.fromJson` pre-fills every module with factory values, so presets written before
+  a module existed still load; legacy ids are migrated through `ModuleDef.legacyIds`
+  (the old `mod` block became `chorus`).
+
 ## Visual verification without an emulator
 There is no KVM in this container, so use Robolectric native graphics:
 `PanelRenderTest` / `ActivitySmokeTest` draw the views to a bitmap and write PNGs to
-`/tmp/panel-render.png`, `/tmp/panel-render-page.png`, `/tmp/splash-render.png`.
+`/tmp/panel-render.png`, `/tmp/panel-deck2.png`, `/tmp/console-<id>.png`,
+`/tmp/panel-render-page.png`, `/tmp/splash-render.png`.
 Inspect those after any layout change.
 
 ## Signing & identity
@@ -63,8 +79,9 @@ Inspect those after any layout change.
   version label, the splash build line and the About sheet.
 
 ## Gotchas
-* `git push` is blocked (403). Publish with the GitHub Git Data API instead
-  (`/tmp/push_api.py` in previous sessions) — assemble blobs/tree/commit and update `main`.
+* `git push` is blocked (403) and the session token is read-only, so the Git Data API is
+  rejected too (`Resource not accessible by integration`). Commit locally and report; a
+  token with `Contents: write` is required to publish.
 * The panel must letterbox on non-16:9 screens; never assume the view size equals 1920x1080.
 * `Preset.fromJson` accepts both array and object shaped `params` (the web prototype wrote
   objects keyed by param id).

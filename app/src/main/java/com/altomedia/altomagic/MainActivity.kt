@@ -352,12 +352,15 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 if (on) AudioEngine.setEnabled(delayIndex, true)
             }
             2 -> {
-                val modIndex = Modules.ALL.indexOfFirst { it.id == "chorus" }
-                AudioEngine.setParam(modIndex, 4, if (on) 85f else preset.value("mod", 4))
-                if (on) AudioEngine.setEnabled(modIndex, true)
+                val chorusIndex = Modules.indexOf("chorus")
+                val mixIndex = Modules.byId("chorus").mixIndex
+                AudioEngine.setParam(chorusIndex, mixIndex, if (on) 85f else preset.value("chorus", mixIndex))
+                if (on) AudioEngine.setEnabled(chorusIndex, true)
             }
             3 -> {
-                val type = if (on) (preset.type("amp") + 1) % 4 else preset.type("amp")
+                val amp = Modules.byId("amp")
+                val type = if (on) (preset.type("amp") + 1) % (amp.types?.size ?: 4) else preset.type("amp")
+                preset.setType("amp", type)
                 AudioEngine.setType("amp", type)
             }
         }
