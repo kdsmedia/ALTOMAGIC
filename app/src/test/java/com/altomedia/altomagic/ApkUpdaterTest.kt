@@ -53,6 +53,17 @@ class ApkUpdaterTest {
     }
 
     @Test
+    fun staleMirrorPackagesAreRejected() {
+        // A mirror that still serves the old build must not be installed: that would
+        // keep the update popup asking for the same version forever.
+        assertTrue(ApkUpdater.meetsVersion("1.2.4", "1.2.4"))
+        assertTrue(ApkUpdater.meetsVersion("1.2.4", "1.3.0"))
+        assertFalse(ApkUpdater.meetsVersion("1.2.4", "1.2.3"))
+        assertFalse(ApkUpdater.meetsVersion("1.2.4", null))
+        assertTrue(ApkUpdater.meetsVersion(null, "1.0.0"))
+    }
+
+    @Test
     fun contentPacksLandInFilesDir() {
         val zip = zipWith(listOf("presets.json"))
         val saved = ApkUpdater.keepPack(context, zip, "arena-rock")

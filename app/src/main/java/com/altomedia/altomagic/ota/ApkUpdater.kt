@@ -110,6 +110,7 @@ object ApkUpdater {
         context: Context,
         urls: List<String>,
         fileName: String,
+        expectedVersion: String? = null,
         onProgress: (Float) -> Unit,
         onDone: (Downloaded?, String?) -> Unit,
     ) {
@@ -131,7 +132,16 @@ object ApkUpdater {
                 onProgress = onProgress,
                 onDone = { result, error ->
                     if (result != null && result.isPackage) {
-                        onDone(result, null)
+                        val served = versionNameOf(context, result.file)
+                        if (meetsVersion(expectedVersion, served)) {
+                            onDone(result, null)
+                            return@download
+                        }
+                        // A stale mirror must never install an older build: that would
+                        // leave the popup asking for the same update forever.
+                        lastError = "PAKET DI SERVER MASIH v${served ?: "?"}"
+                        result.file.delete()
+                        attempt(index + 1)
                     } else {
                         lastError = error ?: "BERKAS BUKAN APK"
                         result?.file?.delete()
@@ -141,6 +151,19 @@ object ApkUpdater {
             )
         }
         attempt(0)
+    }
+
+    /** Version advertised by a downloaded package, or null when it is not readable. */
+    fun versionNameOf(context: Context, file: File): String? = runCatching {
+        @Suppress("DEPRECATION")
+        context.packageManager.getPackageArchiveInfo(file.absolutePath, 0)?.versionName
+    }.getOrNull()
+
+    /** True when [actual] is at least [expected]; a null [expected] accepts anything. */
+    fun meetsVersion(expected: String?, actual: String?): Boolean {
+        if (expected.isNullOrBlank()) return true
+        if (actual.isNullOrBlank()) return false
+        return UpdateManager.compareVersions(actual, expected) >= 0
     }
 
     /** True when this install is allowed to hand APKs to the package installer. */

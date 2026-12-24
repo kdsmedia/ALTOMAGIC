@@ -138,12 +138,14 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
-## 1.2.3 behaviour (2026-12-24)
+## 1.2.4 behaviour (2026-12-24)
 
 * Every icon and logo is the supplied artwork; splash, panel badge, sheet headers and
   the About sheet all render `altomagic_logo.png` via `Logo.draw`.
 * OTA: popup on every launch while outdated, in-app download with progress bar, then
-  the system installer. Version 1.2.3 / versionCode 6.
+  the system installer. A downloaded package older than `latest` is refused
+  (`ApkUpdater.meetsVersion`) so a stale mirror cannot cause an update loop.
+  Version 1.2.4 / versionCode 7.
 
 ## 1.2.1 behaviour (2026-12-24)
 

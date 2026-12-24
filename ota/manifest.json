@@ -1,14 +1,14 @@
 {
   "channel": "stable",
-  "latest": "1.2.3",
+  "latest": "1.2.4",
   "mode": "flexible",
   "apk": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "notes": [
-    "Ikon, logo splash, logo panel, popup dan halaman About kini memakai gambar ALTOMAGIC yang sama",
-    "Ikon adaptif punya lapisan monokrom untuk ikon bertema Android 13+",
+    "Ikon, logo splash, logo panel, popup dan halaman About memakai gambar ALTOMAGIC yang sama",
     "Popup pembaruan selalu muncul otomatis setiap aplikasi dibuka selama versi belum terbaru",
-    "Saat mengunduh pembaruan tampil progress bar persen, lalu paket dipasang dari dalam aplikasi",
+    "Progress bar persen tampil saat mengunduh, lalu paket dipasang dari dalam aplikasi",
+    "Paket dari server cermin yang masih versi lama ditolak supaya tidak terjadi loop pembaruan",
     "Tombol Update Aplikasi dan GET mengunduh sendiri tanpa membuka browser",
     "Preset transport ◀ OFF ▶, MIX tiap pedal berfungsi, noise gate baru, latensi lebih rendah"
   ],

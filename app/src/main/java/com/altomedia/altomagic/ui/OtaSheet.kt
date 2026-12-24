@@ -225,6 +225,7 @@ private fun startDownload(
         ctx,
         candidates,
         fileName,
+        expectedVersion = if (packId == null) info.versionName else null,
         onProgress = { fraction ->
             handler.post {
                 progress.progress = (fraction * 100).toInt()
