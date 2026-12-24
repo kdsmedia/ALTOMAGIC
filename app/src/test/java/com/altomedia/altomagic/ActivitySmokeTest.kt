@@ -84,13 +84,35 @@ class ActivitySmokeTest {
     }
 
     @Test
-    fun presetTransportWrapsInsideTheBank() {
+    fun presetTransportScrollsTheWholeLibrary() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        repeat(Modules.SLOTS.size) { activity.onFoot(FootDef("presetNext", FootKind.PRESET_NEXT, "\u25B6")) }
-        assertEquals("01-A", activity.currentPresetLabel())
-        activity.onFoot(FootDef("presetPrev", FootKind.PRESET_PREV, "\u25C0"))
+
+        // Six steps leave the bank: the arrows are a single library, not a slot ring.
+        repeat(Modules.SLOTS.size) { activity.onNav("presetNext") }
+        assertEquals("02-A", activity.currentPresetLabel())
+
+        activity.onNav("presetPrev")
         assertEquals("01-F", activity.currentPresetLabel())
+
+        // Stepping back from the first preset lands on the last one in the library.
+        repeat(Modules.SLOTS.size) { activity.onNav("presetPrev") }
+        assertEquals("%02d-F".format(Modules.BANK_COUNT), activity.currentPresetLabel())
+
+        // ... and forward from the last one wraps to the first.
+        activity.onNav("presetNext")
+        assertEquals("01-A", activity.currentPresetLabel())
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun tunerAndTempoKeysAnswerOnThePanel() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        activity.onNav("tuner")
+        activity.onNav("tuner")
+        activity.onNav("tap")
+        activity.onNav("tap")
         controller.pause().stop().destroy()
     }
 }

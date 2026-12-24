@@ -12,6 +12,8 @@ import android.graphics.Path
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -160,6 +162,18 @@ class PanelView @JvmOverloads constructor(
     private var bubbleKnob: KnobHit? = null
     private var pressedFoot: FootHit? = null
     private var pressedNav: NavHit? = null
+    /** Holding a preset arrow scrolls the library instead of needing 594 taps. */
+    private val repeatHandler = Handler(Looper.getMainLooper())
+    private var repeatAction: String? = null
+    private var repeatFired = false
+    private val repeatTick = object : Runnable {
+        override fun run() {
+            val action = repeatAction ?: return
+            repeatFired = true
+            listener?.onNav(action)
+            repeatHandler.postDelayed(this, REPEAT_MS)
+        }
+    }
     private var pressedLegend: LegendHit? = null
     private var lastTapKnob: KnobHit? = null
     private var lastTapAt = 0L
@@ -188,7 +202,24 @@ class PanelView @JvmOverloads constructor(
         post(animator)
     }
 
+    private fun startRepeat(action: String?) {
+        stopRepeat()
+        if (action != "presetPrev" && action != "presetNext") return
+        repeatAction = action
+        repeatHandler.postDelayed(repeatTick, REPEAT_DELAY_MS)
+    }
+
+    /** Cancels the repeat and reports whether it had already stepped. */
+    private fun stopRepeat(): Boolean {
+        repeatHandler.removeCallbacks(repeatTick)
+        val fired = repeatFired
+        repeatAction = null
+        repeatFired = false
+        return fired
+    }
+
     override fun onDetachedFromWindow() {
+        stopRepeat()
         removeCallbacks(animator)
         super.onDetachedFromWindow()
     }
@@ -221,17 +252,19 @@ class PanelView @JvmOverloads constructor(
         val cx = designW / 2f
         lcdRect.set(cx - LCD_W / 2f, 44f, cx + LCD_W / 2f, 306f)
         val transportTop = lcdRect.bottom + 12f
-        val tW = LCD_W / 4f
-        listOf("presetPrev", "presetOff", "presetNext", "pedals").forEachIndexed { i, action ->
+        val tW = LCD_W / 3f
+        // Two arrows and OFF: they walk every preset in the library, bank after bank.
+        listOf("presetPrev", "presetOff", "presetNext").forEachIndexed { i, action ->
             val left = lcdRect.left + tW * i
             navs.add(NavHit(action, RectF(left + 3f, transportTop, left + tW - 3f, transportTop + 46f)))
         }
 
-        listOf("menu", "edit", "save").forEachIndexed { i, action ->
+        // TUNER and TEMPO sit first on each side, right against the display.
+        listOf("tuner", "menu", "edit", "save").forEachIndexed { i, action ->
             val top = lcdRect.top + i * (MENU_H + MENU_GAP)
             navs.add(NavHit(action, RectF(lcdRect.left - MENU_GAP - MENU_W, top, lcdRect.left - MENU_GAP, top + MENU_H)))
         }
-        listOf("preset", "pageDown", "pageUp").forEachIndexed { i, action ->
+        listOf("tap", "pageDown", "pageUp", "pedals").forEachIndexed { i, action ->
             val top = lcdRect.top + i * (MENU_H + MENU_GAP)
             navs.add(NavHit(action, RectF(lcdRect.right + MENU_GAP, top, lcdRect.right + MENU_GAP + MENU_W, top + MENU_H)))
         }
@@ -523,7 +556,8 @@ class PanelView @JvmOverloads constructor(
                 "presetPrev" -> drawTransport(c, nav.rect, "◀")
                 "presetOff" -> drawTransport(c, nav.rect, "OFF")
                 "presetNext" -> drawTransport(c, nav.rect, "▶")
-                "pedals" -> drawTransport(c, nav.rect, "O", caption = "PILIH PEDAL")
+                "tuner" -> drawButton(c, nav.rect, "TUNER", accent = Palette.CYAN)
+                "tap" -> drawButton(c, nav.rect, "TEMPO", accent = Palette.AMBER)
                 else -> drawButton(c, nav.rect, navLabel(nav.action))
             }
         }
@@ -536,7 +570,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     /** Big preset transport key: the three buttons under the LCD. */
-    private fun drawTransport(c: Canvas, r: RectF, label: String, caption: String? = null) {
+    private fun drawTransport(c: Canvas, r: RectF, label: String) {
         fill.color = 0x55000000
         c.drawRoundRect(RectF(r.left + 1f, r.top + 3f, r.right + 1f, r.bottom + 3f), 6f, 6f, fill)
         fill.shader = LinearGradient(
@@ -550,19 +584,16 @@ class PanelView @JvmOverloads constructor(
         stroke.color = Palette.withAlpha(Palette.CYAN, 130)
         stroke.strokeWidth = 1.4f
         c.drawRoundRect(r, 6f, 6f, stroke)
-        if (caption == null) {
-            drawText(c, label, r.centerX(), r.centerY() + 8f, 22f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
-        } else {
-            drawText(c, label, r.centerX(), r.centerY() + 1f, 25f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
-            drawText(c, caption, r.centerX(), r.centerY() + 17f, 7.5f, Palette.CYAN, Paint.Align.CENTER, spacing = 0.14f)
-        }
+        drawText(c, label, r.centerX(), r.centerY() + 8f, 22f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
     }
 
     private fun navLabel(action: String): String = when (action) {
         "menu" -> "MENU"
         "edit" -> "EDIT"
         "exit" -> "POWER"
-        "preset" -> "PRESET"
+        "tuner" -> "TUNER"
+        "tap" -> "TEMPO"
+        "pedals" -> "PEDAL"
         "pageDown" -> "◀  PAGE"
         "pageUp" -> "PAGE  ▶"
         "save" -> "SAVE"
@@ -915,7 +946,15 @@ class PanelView @JvmOverloads constructor(
         drawText(c, "BANK %02d".format(bank), left, top + 30f, 13f, Palette.LCD_TEXT, Paint.Align.LEFT, spacing = 0.16f)
         drawText(
             c,
-            if (presetActive) "PRESET %s".format(preset.slotLabel) else "PRESET OFF",
+            if (presetActive) {
+                "PRESET %s · %03d/%d".format(
+                    preset.slotLabel,
+                    (bank - 1) * Modules.SLOTS.size + slot + 1,
+                    Modules.BANK_COUNT * Modules.SLOTS.size,
+                )
+            } else {
+                "PRESET OFF"
+            },
             right,
             top + 30f,
             13f,
@@ -1501,6 +1540,7 @@ class PanelView @JvmOverloads constructor(
                 }
                 pressedFoot = feet.firstOrNull { it.rect.contains(x, y) }
                 pressedNav = navs.firstOrNull { it.rect.contains(x, y) }
+                startRepeat(pressedNav?.action)
                 pressedLegend = legends.firstOrNull { it.rect.contains(x, y) }
                 if (pressedNav == null && pressedFoot == null && pressedLegend == null &&
                     hypot(x - encCx, y - encCy) < 42f
@@ -1553,11 +1593,15 @@ class PanelView @JvmOverloads constructor(
                 val nav = navs.firstOrNull { it.rect.contains(x, y) }
                 if (nav != null && nav === pressedNav) {
                     pressedNav = null
+                    val heldAction = repeatAction
+                    val repeated = stopRepeat()
                     when {
                         nav.action.startsWith("settings:") ->
                             listener?.onSettings(nav.action.removePrefix("settings:"))
                         nav.action == "deckPrev" -> deckPage -= 1
                         nav.action == "deckNext" -> deckPage += 1
+                        // A held arrow already stepped on its own.
+                        repeated && nav.action == heldAction -> Unit
                         else -> listener?.onNav(nav.action)
                     }
                     return true
@@ -1625,11 +1669,13 @@ class PanelView @JvmOverloads constructor(
         /** Width of the centred LCD; the menu stacks flank it. */
         private const val LCD_W = 860f
         private const val MENU_W = 156f
-        private const val MENU_H = 76f
-        private const val MENU_GAP = 14f
+        private const val MENU_H = 56f
+        private const val MENU_GAP = 12f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
+        private const val REPEAT_DELAY_MS = 420L
+        private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
-            "menu", "edit", "exit", "preset", "pageDown", "pageUp", "save",
+            "menu", "edit", "exit", "tuner", "tap", "pageDown", "pageUp", "save",
             "presetPrev", "presetOff", "presetNext", "pedals",
         )
         val SHORT_NAMES: Map<String, String> = Modules.ALL.associate { it.id to it.short }

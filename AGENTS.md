@@ -138,6 +138,21 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.3.6 panel keys and preset scrolling (2026-12-24)
+* TUNER and TEMPO are **panel keys**, first in the stack on each side of the LCD
+  (`tuner` left, `tap` right). They left the foot row on purpose: `Modules.TOP_FOOT` is
+  now BANK DOWN/UP, SCENE 1-4 and the four CTRL keys.
+* The PRESET popup key is gone (`PresetManagerSheet` deleted with it). Presets are
+  reached only by the three keys under the display: `presetPrev`, `presetOff`,
+  `presetNext`. `MainActivity.stepPreset` walks `BANK_COUNT * SLOTS` as one list, so the
+  arrows cross bank borders and wrap at both ends.
+* Holding either arrow repeats: `PanelView.startRepeat` waits 420 ms, then steps every
+  70 ms until the finger lifts. A repeat suppresses the single step on ACTION_UP.
+* Side stacks hold four keys each (`MENU_H` 56, `MENU_GAP` 12) and span the LCD height
+  exactly; the transport row under the display is three keys of `LCD_W / 3`.
+* `toast()` keeps one Toast instance and cancels it before showing the next, so a held
+  arrow does not queue a minute of messages.
+
 ## 1.3.5 gate strip and demo string (2026-12-24)
 * The gate is `alwaysOn` in `Modules.kt`, so it has **no deck plate and no footswitch**;
   its three primary potentiometers (threshold, decay, sens) are drawn in `gateRect`

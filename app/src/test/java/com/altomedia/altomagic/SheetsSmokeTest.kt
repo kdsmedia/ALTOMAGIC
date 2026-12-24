@@ -15,7 +15,6 @@ import com.altomedia.altomagic.ui.LegalSheet
 import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PedalPickerSheet
-import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -191,18 +190,6 @@ class SheetsSmokeTest {
         val activity = controller.get()
         val sheet = SettingsSheet(activity, prefs, settings, settingsCallback())
         sheet.show()
-        sheet.dismiss()
-        controller.pause().stop().destroy()
-    }
-
-    @Test
-    fun presetManagerShows() {
-        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
-        val activity = controller.get()
-        val sheet = PresetManagerSheet(activity, repo, repo.preset(1, 0)) { }
-        sheet.show()
-        val content = sheet.window!!.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
-        render(content.getChildAt(0), "/tmp/preset-manager.png")
         sheet.dismiss()
         controller.pause().stop().destroy()
     }

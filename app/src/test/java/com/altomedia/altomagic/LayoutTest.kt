@@ -1,5 +1,6 @@
 package com.altomedia.altomagic
 
+import android.os.Looper
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -13,8 +14,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
 
 /** Panel layout: centred display, menu keys on both sides, transport under the LCD. */
 @RunWith(RobolectricTestRunner::class)
@@ -65,28 +68,50 @@ class LayoutTest {
     @Test
     fun presetTransportSitsUnderTheCentredLcd() {
         val (view, recorder) = panel()
-        // Four keys under the 860-wide display (y 318..364), 215 units each.
-        tap(view, 637f, 341f)
-        tap(view, 852f, 341f)
-        tap(view, 1067f, 341f)
-        tap(view, 1282f, 341f)
-        assertEquals(listOf("presetPrev", "presetOff", "presetNext", "pedals"), recorder.navs)
+        // Three keys under the 860-wide display (y 318..364), 286 units each: the two
+        // arrows scroll the library, OFF drops it.
+        tap(view, 673f, 341f)
+        tap(view, 960f, 341f)
+        tap(view, 1246f, 341f)
+        assertEquals(listOf("presetPrev", "presetOff", "presetNext"), recorder.navs)
     }
 
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left stack: MENU / EDIT / SAVE. Right stack: PRESET / PAGE / PAGE.
-        tap(view, 478f, 84f)
-        tap(view, 478f, 174f)
-        tap(view, 478f, 264f)
-        tap(view, 1442f, 84f)
-        tap(view, 1442f, 174f)
-        tap(view, 1442f, 264f)
+        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO / PAGE / PAGE / PEDAL.
+        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 440f, it) }
+        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 1480f, it) }
         assertEquals(
-            listOf("menu", "edit", "save", "preset", "pageDown", "pageUp"),
+            listOf("tuner", "menu", "edit", "save", "tap", "pageDown", "pageUp", "pedals"),
             recorder.navs,
         )
+    }
+
+    @Test
+    fun holdingAnArrowScrollsTheLibrary() {
+        val (view, recorder) = panel()
+        val now = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 1246f, 341f, 0)
+        view.dispatchTouchEvent(down)
+        // Past the 420 ms delay the key repeats on its own, so a hold crosses banks.
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
+        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, 1246f, 341f, 0)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        up.recycle()
+        val steps = recorder.navs.count { it == "presetNext" }
+        assertTrue("holding ▶ should step more than once, was $steps", steps > 3)
+    }
+
+    @Test
+    fun noPresetMenuKeyRemainsOnThePanel() {
+        val (view, recorder) = panel()
+        // Every key on the chassis, tapped in one pass: the old PRESET popup key is gone
+        // and nothing else took its place.
+        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 440f, it) }
+        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 1480f, it) }
+        assertFalse("preset" in recorder.navs)
     }
 
     @Test

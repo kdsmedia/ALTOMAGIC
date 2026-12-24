@@ -453,18 +453,20 @@ object Modules {
 
     const val BANK_COUNT = 99
 
+    /**
+     * Upper foot row. TUNER and TEMPO are not here: they are panel keys beside the
+     * display, where they are reachable without bending down.
+     */
     val TOP_FOOT: List<FootDef> = buildList {
         add(FootDef("bankDown", FootKind.BANK_DOWN, "BANK DOWN"))
         add(FootDef("bankUp", FootKind.BANK_UP, "BANK UP"))
-        add(FootDef("tuner", FootKind.TUNER, "TUNER"))
-        add(FootDef("tap", FootKind.TAP, "TAP TEMPO"))
         for (i in 1..4) add(FootDef("scene$i", FootKind.SCENE, "SCENE $i", index = i - 1))
         for (i in 1..4) add(FootDef("ctrl$i", FootKind.CTRL, "CTRL $i", index = i - 1))
     }
 
     /**
-     * Preset transport: the only place a preset is selected. Presets never share a
-     * switch with an effect, so an FX switch can no longer be mistaken for a preset.
+     * Preset transport: the only place a preset is selected. The arrows walk the whole
+     * library - every slot of every bank - so hundreds of presets scroll with two keys.
      */
     /** Noise gate: always processed, it must never be bypassed. */
     const val ALWAYS_ON_ID = "gate"

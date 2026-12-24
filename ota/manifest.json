@@ -1,17 +1,17 @@
 {
   "channel": "stable",
-  "latest": "1.3.5",
+  "latest": "1.3.6",
   "mode": "flexible",
   "apk": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
   "url": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
   "notes": [
-    "DAWAI DEMO: eksitasi pick menggantikan white noise, peredam lup satu-pole — ekor nada menggelap, bukan mendesis",
-    "Nada demo tidak lagi dipotong mati: berakhir dengan decay alami sampai -80 dB, tanpa klik",
-    "GATE: detektor 40 Hz (dulu 110 Hz) jadi senar E rendah tidak lagi ditutup terlalu awal",
-    "GATE: potensiometer THRESHOLD / DECAY / SENS sekarang tepat di bawah tombol POWER",
-    "GATE: ATTACK, HOLD dan DEPTH baru — buka panel lewat chevron di header NOISE GATE",
-    "Preset lama tetap aman: parameter baru terisi nilai default saat dibuka",
-    "Mirror mati kini gagal dalam 30 detik, jadi unduhan pindah jalur lebih cepat"
+    "TUNER dan TEMPO pindah ke samping LCD: TUNER di kiri, TEMPO di kanan, sejajar dengan layar",
+    "Tombol PRESET yang membuka popup dihapus; preset sekarang hanya lewat tombol < OFF > di bawah LCD",
+    "Tombol < dan > menggulir seluruh pustaka: 99 bank x 6 slot = 594 preset, tembus antar bank",
+    "Tahan tombol < atau > untuk menggulir cepat (mulai 0,4 detik lalu 14 preset per detik)",
+    "LCD menampilkan posisi preset, contoh PRESET 07-D · 042/594",
+    "PILIH PEDAL pindah ke kolom kanan, jadi baris bawah LCD tinggal tiga tombol besar",
+    "Baris footswitch atas kini 10 saklar: BANK DOWN/UP, SCENE 1-4, LEAD BOOST, DLY FREEZE, MOD SWELL, AMP CH"
   ],
   "packs": [
     {

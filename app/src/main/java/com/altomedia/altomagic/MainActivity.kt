@@ -40,7 +40,6 @@ import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PanelView
 import com.altomedia.altomagic.ui.PedalPickerSheet
-import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import com.altomedia.altomagic.ui.SplashView
 import com.altomedia.altomagic.ui.TunerView
@@ -63,6 +62,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var lcdPage = 0
     private var activeScene = -1
     private val ctrlOn = BooleanArray(4)
+    private var toastView: Toast? = null
     private val tapTimes = ArrayDeque<Long>()
     private var a4 = 440f
     private var tuner: TunerView? = null
@@ -254,12 +254,16 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     /**
-     * Scrolls the preset slots with the transport switches, wrapping A..F inside the
-     * current bank. BANK DOWN / BANK UP stay the only way to change bank.
+     * Walks the whole library one preset at a time: the arrows cross bank borders, so
+     * every one of the [Modules.BANK_COUNT] banks x [Modules.SLOTS] slots is reachable
+     * without leaving the display. BANK DOWN / BANK UP still jump a bank at a time.
      */
     private fun stepPreset(delta: Int) {
-        val count = Modules.SLOTS.size
-        loadPreset(bank, ((slot + delta) % count + count) % count)
+        val perBank = Modules.SLOTS.size
+        val total = Modules.BANK_COUNT * perBank
+        val current = (bank - 1) * perBank + slot
+        val next = ((current + delta) % total + total) % total
+        loadPreset(next / perBank + 1, next % perBank)
     }
 
     /** Preset OFF: the preset stops driving the chain and every FX block goes dark. */
@@ -346,7 +350,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 panel.lcdPage = lcdPage
             }
             "exit" -> standby()
-            "preset" -> showPresetManager()
             "pageDown" -> {
                 lcdPage = (lcdPage + 3) % 4
                 panel.lcdPage = lcdPage
@@ -360,6 +363,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             "presetNext" -> stepPreset(1)
             "presetOff" -> presetOff()
             "pedals" -> showPedalPicker()
+            "tuner" -> toggleTuner()
+            "tap" -> tapTempo()
         }
     }
 
@@ -683,12 +688,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         panel.preset = preset
     }
 
-    private fun showPresetManager() {
-        PresetManagerSheet(this, repo, preset) { selected ->
-            loadPreset(selected.bank, selected.slot)
-        }.show()
-    }
-
     private fun writePatchFile(uri: Uri) {
         runCatching {
             val presets = JSONArray()
@@ -760,8 +759,10 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     // ------------------------------------------------------------------ utils
 
+    /** One reusable toast: holding a preset arrow fires a dozen messages a second. */
     private fun toast(message: String) {
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        toastView?.cancel()
+        toastView = Toast.makeText(this, message, Toast.LENGTH_SHORT).also { it.show() }
     }
 
     private fun haptic(ms: Long) {
