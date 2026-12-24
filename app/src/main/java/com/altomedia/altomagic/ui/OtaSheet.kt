@@ -67,7 +67,7 @@ fun buildOtaSheet(
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = UiKit.rounded(0xFF12171C.toInt(), UiKit.dp(ctx, 8f).toFloat(), UiKit.STROKE)
+                background = UiKit.rounded(0xFF242B34.toInt(), UiKit.dp(ctx, 8f).toFloat(), UiKit.STROKE)
                 setPadding(UiKit.dp(ctx, 12f), UiKit.dp(ctx, 10f), UiKit.dp(ctx, 12f), UiKit.dp(ctx, 10f))
             }
             val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -121,14 +121,26 @@ fun buildOtaSheet(
             onClose()
         }
     })
-    val primary = UiKit.button(ctx, "Update Aplikasi", primary = true).apply {
+    val primary = UiKit.button(ctx, "UNDUH & PASANG v${info.versionName}", primary = true).apply {
+        textSize = 15f
+        minHeight = UiKit.dp(ctx, 58f)
         setOnClickListener {
-            startDownload(ctx, info, manager, this, status, progress, info.downloadUrl, "altomagic-${info.versionName}.apk")
+            startDownload(
+                ctx,
+                info,
+                manager,
+                this,
+                status,
+                progress,
+                info.downloadUrl,
+                "altomagic-${info.versionName}.apk",
+                onClose = onClose,
+            )
         }
     }
     actions.addView(
         primary,
-        LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
             marginStart = UiKit.dp(ctx, 8f)
         },
     )
@@ -140,7 +152,7 @@ fun buildOtaSheet(
                 ctx,
                 info,
                 manager,
-                primary,
+                button,
                 status,
                 progress,
                 url = pack?.url?.takeIf { it.isNotBlank() } ?: info.downloadUrl,
@@ -166,8 +178,10 @@ private fun startDownload(
     url: String?,
     fileName: String,
     packId: String? = null,
+    onClose: () -> Unit = {},
 ) {
     val handler = Handler(Looper.getMainLooper())
+    val idleLabel = primary.text?.toString().orEmpty()
     progress.visibility = ProgressBar.VISIBLE
     progress.progress = 0
     primary.isEnabled = false
@@ -228,8 +242,10 @@ private fun startDownload(
         expectedVersion = if (packId == null) info.versionName else null,
         onProgress = { fraction ->
             handler.post {
-                progress.progress = (fraction * 100).toInt()
-                status.text = "MENGUNDUH… ${(fraction * 100).toInt()}%"
+                val percent = (fraction * 100).toInt()
+                progress.progress = percent
+                status.text = "MENGUNDUH… $percent%"
+                primary.text = "MENGUNDUH $percent%"
             }
         },
         onDone = { result, error ->
@@ -237,7 +253,7 @@ private fun startDownload(
                 if (result == null) {
                     progress.visibility = ProgressBar.GONE
                     status.text = "UNDUHAN GAGAL · ${error ?: "COBA LAGI"}"
-                    reset()
+                    reset(if (idleLabel.isBlank()) "COBA LAGI" else idleLabel)
                     return@post
                 }
                 progress.progress = 100
@@ -248,14 +264,14 @@ private fun startDownload(
                     } else {
                         "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
                     }
-                    primary.text = "PASANG"
+                    primary.text = "PASANG SEKARANG"
                     primary.isEnabled = true
                     primary.alpha = 1f
                     primary.setOnClickListener {
-                        if (!ApkUpdater.install(ctx, result.file)) {
-                            status.text = "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
-                        }
+                        if (ApkUpdater.install(ctx, result.file)) onClose()
+                        else status.text = "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
                     }
+                    if (started) handler.postDelayed({ onClose() }, 900)
                 } else if (packId != null) {
                     val saved = ApkUpdater.keepPack(ctx, result.file, packId)
                     status.text = "PAKET TERSIMPAN · ${saved.name}"

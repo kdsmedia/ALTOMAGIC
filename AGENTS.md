@@ -138,6 +138,22 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.2.5 behaviour (2026-12-24)
+
+* Panel layout: the display owns the centre of the panel (`LCD_W = 860` in the 1920
+  design space, y 44..306). Menu keys flank it — MENU/EDIT/SAVE on the left,
+  PRESET/◀PAGE/PAGE▶ on the right — and the preset transport (◀ OFF ▶) sits directly
+  under it, so the foot rows are FX switches only (`Modules.bottomFoot` no longer
+  appends `PRESET_TRANSPORT`; the transport is a `navs` action now).
+  `LayoutTest` taps the real coordinates, so moving anything breaks loudly.
+* Surfaces are lifted one step (`Palette.CHASSIS/DECK/PANEL`, `UiKit.BG/CARD/STROKE`)
+  because the old near-black chassis made labels unreadable.
+* `Modules.ALWAYS_ON_ID = "gate"`: `Preset.isOn` always reports true for the gate and
+  `setOn` ignores it, so no preset, footswitch or module sheet can bypass the noise
+  gate; the UI says "ALWAYS ON" and the footswitch explains itself with a toast.
+* OTA primary action is a full-width "UNDUH & PASANG vX" button that shows the live
+  percentage and closes the sheet once the system installer opens.
+
 ## 1.2.4 behaviour (2026-12-24)
 
 * Every icon and logo is the supplied artwork; splash, panel badge, sheet headers and

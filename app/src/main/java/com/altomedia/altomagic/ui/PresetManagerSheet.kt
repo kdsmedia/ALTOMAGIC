@@ -134,7 +134,7 @@ class PresetManagerSheet(
             card.removeAllViews()
             val active = preset.bank == current.bank && preset.slot == current.slot
             card.background = UiKit.rounded(
-                0xFF12171C.toInt(),
+                0xFF242B34.toInt(),
                 UiKit.dp(ctx, 10f).toFloat(),
                 if (active) UiKit.AMBER else UiKit.STROKE,
                 if (active) 2f else 1f,

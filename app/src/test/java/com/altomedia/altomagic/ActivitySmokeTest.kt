@@ -64,8 +64,12 @@ class ActivitySmokeTest {
         activity.onFoot(FootDef("presetPrev", FootKind.PRESET_PREV, "\u25C0"))
         assertEquals("01-A", activity.currentPresetLabel())
 
-        // Touching an FX switch hands control to the player.
+        // The gate is locked on, so its switch never hands control to the player.
         activity.onFoot(FootDef("fx1", FootKind.FX, "FX 1", moduleId = "gate", index = 0))
+        assertTrue(activity.isPresetActive())
+
+        // Touching any other FX switch hands control to the player.
+        activity.onFoot(FootDef("fx2", FootKind.FX, "FX 2", moduleId = "comp", index = 1))
         assertFalse(activity.isPresetActive())
 
         // Loading a preset again re-arms it.

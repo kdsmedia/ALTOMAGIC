@@ -262,7 +262,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         panel.presetActive = false
         Modules.FX_MODULES.forEach { module ->
             preset.setOn(module.id, false)
-            AudioEngine.setEnabled(Modules.ALL.indexOf(module), false)
+            AudioEngine.setEnabled(Modules.ALL.indexOf(module), preset.isOn(module.id))
         }
         panel.preset = preset
         toast("PRESET OFF · MANUAL MODE")
@@ -309,10 +309,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             }
             FootKind.CTRL -> toggleCtrl(foot.index)
             FootKind.FX -> {
+                val module = Modules.byId(foot.moduleId!!)
+                if (Modules.isAlwaysOn(module.id)) {
+                    toast("${module.title} SELALU AKTIF · PENGHILANG NOISE")
+                    return
+                }
                 // Touching an FX switch hands control to the player: the preset lets go
                 // first, so a preset and a manual switch can never both be in charge.
                 releasePreset()
-                val module = Modules.byId(foot.moduleId!!)
                 val index = Modules.ALL.indexOf(module)
                 val on = !preset.isOn(module.id)
                 preset.setOn(module.id, on)
@@ -346,6 +350,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 panel.lcdPage = lcdPage
             }
             "save" -> savePreset()
+            "presetPrev" -> stepPreset(-1)
+            "presetNext" -> stepPreset(1)
+            "presetOff" -> presetOff()
         }
     }
 
@@ -387,10 +394,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
             override fun onToggle(moduleId: String, enabled: Boolean) {
                 val index = Modules.indexOf(moduleId)
-                preset.setOn(moduleId, enabled)
+                val effective = Modules.isAlwaysOn(moduleId) || enabled
+                preset.setOn(moduleId, effective)
                 panel.preset = preset
-                AudioEngine.setEnabled(index, enabled)
-                toast("${Modules.byId(moduleId).title} ${if (enabled) "ON" else "OFF"}")
+                AudioEngine.setEnabled(index, effective)
+                toast("${Modules.byId(moduleId).title} ${if (effective) "ON" else "OFF"}")
             }
         }).show()
     }

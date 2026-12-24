@@ -458,6 +458,11 @@ object Modules {
      * Preset transport: the only place a preset is selected. Presets never share a
      * switch with an effect, so an FX switch can no longer be mistaken for a preset.
      */
+    /** Noise gate: always processed, it must never be bypassed. */
+    const val ALWAYS_ON_ID = "gate"
+
+    fun isAlwaysOn(moduleId: String): Boolean = moduleId == ALWAYS_ON_ID
+
     val PRESET_TRANSPORT: List<FootDef> = listOf(
         FootDef("presetPrev", FootKind.PRESET_PREV, "◀"),
         FootDef("presetOff", FootKind.PRESET_OFF, "OFF"),
@@ -468,5 +473,9 @@ object Modules {
     fun fxFoot(pageIndex: Int): List<FootDef> =
         page(pageIndex).mapIndexed { i, m -> FootDef("fx${i + 1}", FootKind.FX, "FX ${i + 1}", moduleId = m.id, index = i) }
 
-    fun bottomFoot(pageIndex: Int): List<FootDef> = fxFoot(pageIndex) + PRESET_TRANSPORT
+    /**
+     * The preset transport lives under the LCD now, so the foot rows only carry the FX
+     * switches. [PRESET_TRANSPORT] stays as the single source of the transport ids.
+     */
+    fun bottomFoot(pageIndex: Int): List<FootDef> = fxFoot(pageIndex)
 }

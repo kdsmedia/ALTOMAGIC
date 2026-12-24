@@ -21,11 +21,11 @@ import com.altomedia.altomagic.R
 /** Small helpers that give the native dialogs the same industrial dark styling. */
 object UiKit {
 
-    const val BG = 0xFF0E1115.toInt()
-    const val CARD = 0xFF14181D.toInt()
-    const val STROKE = 0xFF262C33.toInt()
-    const val TEXT = 0xFFE7EDF3.toInt()
-    const val MUTED = 0xFF8B959F.toInt()
+    const val BG = 0xFF171C22.toInt()
+    const val CARD = 0xFF222932.toInt()
+    const val STROKE = 0xFF3B444F.toInt()
+    const val TEXT = 0xFFF0F5FA.toInt()
+    const val MUTED = 0xFFB4C0CC.toInt()
     const val AMBER = 0xFFFF7B00.toInt()
     const val CYAN = 0xFF00E5FF.toInt()
 
@@ -69,7 +69,7 @@ object UiKit {
             background = if (primary) {
                 rounded(AMBER, dp(context, 8f).toFloat())
             } else {
-                rounded(0xFF1A1F25.toInt(), dp(context, 8f).toFloat(), STROKE)
+                rounded(0xFF2C343D.toInt(), dp(context, 8f).toFloat(), STROKE)
             }
             minHeight = dp(context, 40f)
             setPadding(dp(context, 18f), dp(context, 8f), dp(context, 18f), dp(context, 8f))

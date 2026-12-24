@@ -49,7 +49,7 @@ class CalibrationSheet(
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = UiKit.rounded(0xFF12171C.toInt(), UiKit.dp(ctx, 10f).toFloat(), UiKit.STROKE)
+                background = UiKit.rounded(0xFF242B34.toInt(), UiKit.dp(ctx, 10f).toFloat(), UiKit.STROKE)
                 setPadding(UiKit.dp(ctx, 14f), UiKit.dp(ctx, 12f), UiKit.dp(ctx, 14f), UiKit.dp(ctx, 12f))
             }
             val number = UiKit.text(ctx, "${index + 1}", 12f, UiKit.AMBER, bold = true).apply {

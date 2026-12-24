@@ -106,7 +106,7 @@ class OtaTest {
         val bar = findProgress(view)
         assertNotNull("sheet must carry a download progress bar", bar)
         assertEquals(android.view.View.GONE, bar!!.visibility)
-        findButton(view, "Update Aplikasi")!!.performClick()
+        findButton(view, "UNDUH & PASANG v${info.versionName}")!!.performClick()
         assertEquals("progress bar must appear while downloading", android.view.View.VISIBLE, bar.visibility)
     }
 
@@ -152,7 +152,10 @@ class OtaTest {
         assertTrue(java.io.File("/tmp/ota-sheet.png").length() > 10_000)
 
         val labels = labelsOf(view)
-        assertTrue("popup must offer the Update Aplikasi button", "Update Aplikasi" in labels)
+        assertTrue(
+            "popup must offer the download button",
+            labels.any { it.startsWith("UNDUH & PASANG") },
+        )
         assertTrue("popup must offer a postpone button", "NANTI" in labels)
     }
 

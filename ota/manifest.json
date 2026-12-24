@@ -1,16 +1,16 @@
 {
   "channel": "stable",
-  "latest": "1.2.4",
+  "latest": "1.2.5",
   "mode": "flexible",
   "apk": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "notes": [
-    "Ikon, logo splash, logo panel, popup dan halaman About memakai gambar ALTOMAGIC yang sama",
-    "Popup pembaruan selalu muncul otomatis setiap aplikasi dibuka selama versi belum terbaru",
-    "Progress bar persen tampil saat mengunduh, lalu paket dipasang dari dalam aplikasi",
-    "Paket dari server cermin yang masih versi lama ditolak supaya tidak terjadi loop pembaruan",
-    "Tombol Update Aplikasi dan GET mengunduh sendiri tanpa membuka browser",
-    "Preset transport ◀ OFF ▶, MIX tiap pedal berfungsi, noise gate baru, latensi lebih rendah"
+    "LCD kini tepat di tengah, lebih besar dan jelas seperti layar aplikasi organ",
+    "Tombol menu ada di kiri dan kanan LCD: MENU/EDIT/SAVE dan PRESET/PAGE",
+    "Tombol < OFF > untuk preset pindah tepat di bawah LCD",
+    "Warna panel, popup dan splash lebih terang supaya semua tulisan mudah dibaca",
+    "NOISE GATE selalu aktif di semua preset, pedal dan modul",
+    "Tombol UPDATE diperbesar: UNDUH & PASANG dengan persen unduhan di tombol"
   ],
   "packs": [
     {

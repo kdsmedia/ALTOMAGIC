@@ -17,8 +17,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import com.altomedia.altomagic.model.ModuleDef
 import com.altomedia.altomagic.model.ParamDef
+import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import kotlin.math.abs
 import kotlin.math.cos
@@ -254,9 +256,18 @@ class ModuleSheet(
                     background = if (preset.isOn(module.id)) {
                         UiKit.rounded(module.accent, UiKit.dp(context, 18f).toFloat())
                     } else {
-                        UiKit.rounded(0xFF1A1F25.toInt(), UiKit.dp(context, 18f).toFloat(), UiKit.STROKE)
+                        UiKit.rounded(0xFF2C343D.toInt(), UiKit.dp(context, 18f).toFloat(), UiKit.STROKE)
+                    }
+                    if (Modules.isAlwaysOn(module.id)) {
+                        text = "ALWAYS ON"
+                        setTextColor(android.graphics.Color.BLACK)
+                        background = UiKit.rounded(module.accent, UiKit.dp(context, 18f).toFloat())
                     }
                     setOnClickListener {
+                        if (Modules.isAlwaysOn(module.id)) {
+                            Toast.makeText(context, "GATE selalu aktif untuk menghilangkan noise", Toast.LENGTH_SHORT).show()
+                            return@setOnClickListener
+                        }
                         val next = !preset.isOn(module.id)
                         preset.setOn(module.id, next)
                         callback.onToggle(module.id, next)
@@ -265,7 +276,7 @@ class ModuleSheet(
                         background = if (next) {
                             UiKit.rounded(module.accent, UiKit.dp(context, 18f).toFloat())
                         } else {
-                            UiKit.rounded(0xFF1A1F25.toInt(), UiKit.dp(context, 18f).toFloat(), UiKit.STROKE)
+                            UiKit.rounded(0xFF2C343D.toInt(), UiKit.dp(context, 18f).toFloat(), UiKit.STROKE)
                         }
                     }
                 }

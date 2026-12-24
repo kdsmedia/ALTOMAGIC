@@ -83,7 +83,7 @@ class ApkUpdaterTest {
             downloadUrl = "https://example.invalid/altomagic.apk",
         )
         val view = buildOtaSheet(context, info, null) {}
-        val button = findButton(view, "Update Aplikasi")
+        val button = findButton(view, "UNDUH & PASANG v9.9.9")
         assertNotNull(button)
         button!!.performClick()
         ShadowLooper.idleMainLooper()

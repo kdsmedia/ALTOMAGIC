@@ -30,10 +30,12 @@ class Preset(
         if (index in arr.indices) arr[index] = value.coerceIn(def.params[index].min, def.params[index].max)
     }
 
-    fun isOn(moduleId: String): Boolean = on[moduleId] ?: (moduleId == "global")
+    /** The global block and the noise gate are always in the chain. */
+    fun isOn(moduleId: String): Boolean =
+        moduleId == "global" || Modules.isAlwaysOn(moduleId) || (on[moduleId] ?: false)
 
     fun setOn(moduleId: String, enabled: Boolean) {
-        if (moduleId == "global") return
+        if (moduleId == "global" || Modules.isAlwaysOn(moduleId)) return
         on[moduleId] = enabled
     }
 

@@ -100,12 +100,13 @@ class BrandingTest {
         panel.layout(0, 0, 1920, 1080)
         val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
         panel.draw(Canvas(bitmap))
-        val region = vividPixels(bitmap, 1380, 44, 1480, 144)
+        // The badge sits in the right column, next to the wordmark.
+        val region = vividPixels(bitmap, 1536, 18, 1620, 102)
         java.io.FileOutputStream(java.io.File("/tmp/panel-full.png")).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         java.io.FileOutputStream(java.io.File("/tmp/panel-badge.png")).use {
-            Bitmap.createBitmap(bitmap, 1380, 44, 100, 100).compress(Bitmap.CompressFormat.PNG, 100, it)
+            Bitmap.createBitmap(bitmap, 1536, 18, 84, 84).compress(Bitmap.CompressFormat.PNG, 100, it)
         }
         assertTrue("panel badge must be the artwork (vivid=$region)", region > 30)
     }

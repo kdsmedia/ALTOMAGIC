@@ -42,7 +42,7 @@ class SplashView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         fill.shader = RadialGradient(
             960f, 420f, 900f,
-            intArrayOf(0xFF141A21.toInt(), 0xFF07090C.toInt()),
+            intArrayOf(0xFF232A33.toInt(), 0xFF151A20.toInt()),
             null,
             Shader.TileMode.CLAMP,
         )
@@ -56,7 +56,7 @@ class SplashView @JvmOverloads constructor(
         // brand artwork: exactly the launcher image, never a redrawn stand-in
         rect.set(960f - 150f, 140f, 960f + 150f, 440f)
         if (!Logo.draw(canvas, context, rect)) {
-            fill.color = 0xFF0D1116.toInt()
+            fill.color = 0xFF1B222A.toInt()
             canvas.drawRoundRect(rect, 30f, 30f, fill)
         }
 
@@ -79,7 +79,7 @@ class SplashView @JvmOverloads constructor(
         )
         canvas.drawCircle(cx, cy, 150f, fill)
         fill.shader = null
-        stroke.color = 0xFF2A3038.toInt()
+        stroke.color = 0xFF3F4853.toInt()
         stroke.strokeWidth = 2f
         canvas.drawCircle(cx, cy, 96f, stroke)
         stroke.color = Palette.AMBER
@@ -87,7 +87,7 @@ class SplashView @JvmOverloads constructor(
         rect.set(cx - 96f, cy - 96f, cx + 96f, cy + 96f)
         canvas.drawArc(rect, 130f, 250f, false, stroke)
 
-        fill.color = 0xFF101418.toInt()
+        fill.color = 0xFF242C35.toInt()
         canvas.drawCircle(cx, cy, 86f, fill)
 
         text.textSize = 26f
