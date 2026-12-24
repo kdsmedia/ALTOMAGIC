@@ -203,7 +203,9 @@ class UpdateManager(
                     readTimeout = 5000
                     requestMethod = "GET"
                     setRequestProperty("Cache-Control", "no-cache")
-                    setRequestProperty("Accept", "application/json")
+                    // The contents API only returns the file itself for this header;
+                    // raw/ and jsDelivr ignore it and serve the JSON anyway.
+                    setRequestProperty("Accept", "application/vnd.github.raw")
                 }
                 connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
             }.getOrNull()
@@ -303,6 +305,14 @@ class UpdateManager(
         const val CDN_GUIDE_APK_URL =
             "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/altomagic.apk"
 
+        /**
+         * The contents API is the one GitHub endpoint that is not served from a five
+         * minute edge cache, so it is the only mirror guaranteed to hand out the bytes
+         * that match a manifest published a minute ago.
+         */
+        const val API_GUIDE_APK_URL =
+            "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/altomagic.apk?ref=main"
+
         const val API_MANIFEST_URL =
             "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ota/manifest.json?ref=main"
 
@@ -310,16 +320,17 @@ class UpdateManager(
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
 
         val MANIFEST_URLS = listOf(
+            API_VERSION_JSON_URL,
             VERSION_JSON_URL,
             CDN_VERSION_JSON_URL,
-            API_VERSION_JSON_URL,
-            MANIFEST_URL,
             API_MANIFEST_URL,
+            MANIFEST_URL,
             "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json",
         )
 
         /** Every mirror the sheet may try for the package, best first. */
         val APK_MIRRORS = listOf(
+            API_GUIDE_APK_URL,
             GUIDE_APK_URL,
             CDN_GUIDE_APK_URL,
             RAW_APK_URL,
