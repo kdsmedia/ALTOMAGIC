@@ -296,6 +296,32 @@ Inspect those after any layout change.
 * OTA primary action is a full-width "UNDUH & PASANG vX" button that shows the live
   percentage and closes the sheet once the system installer opens.
 
+## OTA release procedure (version.json + altomagic.apk)
+
+The app reads `ALTOMEDIA/version.json` first (`version_name`, `version_code`,
+`minimum_version_code`, `mandatory`, `apk_url`, `sha256`, `changelog`), then jsDelivr,
+the contents API copy and finally the legacy `ota/manifest.json`. Anything the manifest
+does not allow (non-HTTPS, host outside `OtaManifest.ALLOWED_HOSTS`) is ignored.
+
+Publishing a release:
+
+1. Bump `versionCode`/`versionName` in `app/build.gradle.kts`.
+2. `gradle :app:assembleRelease`, then copy `app/build/outputs/apk/release/app-release.apk`
+   to `ALTOMEDIA/altomagic.apk` (the file `version.json` points at) and to
+   `ALTOMEDIA/ALTOMAGIC-release.apk` (legacy name).
+3. `sha256sum ALTOMEDIA/altomagic.apk` and write that hash into **both**
+   `ALTOMEDIA/version.json` and `ota/manifest.json`.
+4. Commit and push, then check the mirrors: `api.github.com` and `raw.githubusercontent.com`
+   catch up in about a minute, `cdn.jsdelivr.net` can serve the previous file for five
+   minutes. The APK the API serves must hash to the value in `version.json`; until it
+   does, a device download fails on the hash (that is the check working, not a bug).
+
+Do not put `sha256` into `app/src/main/assets/ota_manifest.json`: it travels inside the
+APK, so it cannot hash the APK that contains it. The bundled copy only names the package.
+
+The downloader tries `UpdateManager.APK_MIRRORS` in order and rejects any file whose
+SHA-256 differs from the manifest, so a stale or blocked mirror only costs one attempt.
+
 ## 1.2.4 behaviour (2026-12-24)
 
 * Every icon and logo is the supplied artwork; splash, panel badge, sheet headers and
