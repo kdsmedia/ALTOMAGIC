@@ -132,6 +132,7 @@ class PresetManagerSheet(
             val preset = data[position]
             val card = holder.view
             card.removeAllViews()
+            card.orientation = LinearLayout.HORIZONTAL
             val active = preset.bank == current.bank && preset.slot == current.slot
             card.background = UiKit.rounded(
                 0xFF242B34.toInt(),
@@ -140,33 +141,49 @@ class PresetManagerSheet(
                 if (active) 2f else 1f,
             )
 
+            card.addView(
+                View(ctx).apply {
+                    background = UiKit.rounded(accentFor(preset), UiKit.dp(ctx, 3f).toFloat())
+                },
+                LinearLayout.LayoutParams(UiKit.dp(ctx, 4f), ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                    marginEnd = UiKit.dp(ctx, 12f)
+                },
+            )
+
+            val body = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            }
             val header = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
             header.addView(
-                UiKit.text(ctx, preset.slotLabel, 10f, UiKit.MUTED, bold = true).apply {
-                    letterSpacing = 0.14f
-                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                },
-            )
-            val favourite = repo.isFavourite(preset)
-            header.addView(
-                UiKit.text(ctx, if (favourite) "★" else "☆", 15f, if (favourite) UiKit.AMBER else 0xFF4A535C.toInt()).apply {
-                    setOnClickListener {
-                        repo.toggleFavourite(preset)
-                        notifyItemChanged(position)
-                    }
-                },
-            )
-            card.addView(header)
-            card.addView(
-                UiKit.text(ctx, preset.name, 14f, UiKit.TEXT, bold = true).apply {
-                    setPadding(0, UiKit.dp(ctx, 4f), 0, UiKit.dp(ctx, 2f))
+                UiKit.text(ctx, preset.name, 16f, UiKit.TEXT, bold = true).apply {
+                    letterSpacing = 0.04f
                     maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            header.addView(
+                UiKit.text(ctx, if (repo.isFavourite(preset)) "★" else "☆", 15f, if (repo.isFavourite(preset)) UiKit.AMBER else 0xFF4A535C.toInt())
+                    .apply {
+                        setPadding(UiKit.dp(ctx, 8f), 0, 0, 0)
+                        setOnClickListener {
+                            repo.toggleFavourite(preset)
+                            notifyItemChanged(position)
+                        }
+                    },
+            )
+            body.addView(header)
+            body.addView(
+                UiKit.text(ctx, describe(preset), 11f, UiKit.MUTED).apply {
+                    setPadding(0, UiKit.dp(ctx, 3f), 0, 0)
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
                 },
             )
-            card.addView(UiKit.text(ctx, preset.genre.ifBlank { "—" }, 10f, UiKit.MUTED))
 
             val chain = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -175,22 +192,59 @@ class PresetManagerSheet(
             Modules.ALL.forEach { module ->
                 val dot = View(ctx).apply {
                     background = UiKit.rounded(
-                        if (preset.isOn(module.id)) module.accent else 0xFF232A31.toInt(),
-                        3f,
+                        if (preset.isOn(module.id)) module.accent else 0xFF2C343D.toInt(),
+                        UiKit.dp(ctx, 4f).toFloat(),
                     )
                 }
-                chain.addView(dot, LinearLayout.LayoutParams(0, UiKit.dp(ctx, 4f), 1f).apply {
-                    marginEnd = UiKit.dp(ctx, 2f)
+                chain.addView(dot, LinearLayout.LayoutParams(UiKit.dp(ctx, 8f), UiKit.dp(ctx, 8f)).apply {
+                    marginEnd = UiKit.dp(ctx, 3f)
                 })
             }
-            card.addView(chain)
-            card.addView(
-                UiKit.text(ctx, "${preset.tempo.roundToInt()} BPM", 9f, UiKit.MUTED).apply {
-                    setPadding(0, UiKit.dp(ctx, 6f), 0, 0)
-                },
-            )
+            body.addView(chain)
+            card.addView(body)
+
+            val chip = UiKit.text(ctx, preset.genre.ifBlank { "USER" }.uppercase(), 10f, UiKit.AMBER, bold = true)
+                .apply {
+                    letterSpacing = 0.10f
+                    gravity = Gravity.CENTER
+                    setPadding(UiKit.dp(ctx, 10f), UiKit.dp(ctx, 4f), UiKit.dp(ctx, 10f), UiKit.dp(ctx, 4f))
+                    background = UiKit.rounded(0x1AFF7B00, UiKit.dp(ctx, 9f).toFloat(), 0x66FF7B00, 1f)
+                }
+            card.addView(chip, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { marginStart = UiKit.dp(ctx, 10f) })
 
             card.setOnClickListener { onClick(preset) }
+        }
+
+        /** One line under the name: the genre's character, or the chain when it is custom. */
+        private fun describe(preset: Preset): String {
+            GENRE_LINES[preset.genre.uppercase()]?.let { return it }
+            val active = Modules.ALL.filter { preset.isOn(it.id) && it.id != "global" && it.id != "gate" }
+            if (active.isEmpty()) return "Bypass · tidak ada pedal aktif"
+            return active.joinToString(" → ") { it.title.lowercase().replaceFirstChar { c -> c.uppercase() } }
+        }
+
+        private val GENRE_LINES = mapOf(
+            "CLEAN" to "Bersih, transparan, sedikit chorus dan reverb ruangan.",
+            "BLUES" to "Overdrive hangat ala tube amp, respons dinamis.",
+            "ROCK" to "Distorsi British, chorus lebar, delay tape.",
+            "METAL" to "Hi-gain rapat, mid scoped, gate agresif anti noise.",
+            "FUZZ" to "Fuzz gempat, sustain panjang, sedikit delay.",
+            "AMBIENT" to "Delay panjang dan reverb luas untuk tekstur atmosferik.",
+            "FUNK" to "Auto-wah sensitif, kompresi rapat, ritmis.",
+            "LEAD" to "Distorsi tebal dengan delay dan reverb untuk solo.",
+            "ACOUSTIC" to "Untuk gitar akustik: kompresi lembut, tanpa cab sim.",
+            "AKUSTIK" to "Untuk gitar akustik: kompresi lembut, tanpa cab sim.",
+            "SURF" to "Tremolo klasik dan spring reverb yang basah.",
+            "JAZZ" to "Clean hangat, kompresi ringan, reverb tipis.",
+            "POP" to "Clean cerah dengan chorus halus dan delay pendek.",
+        )
+
+        private fun accentFor(preset: Preset): Int {
+            val first = Modules.ALL.firstOrNull { preset.isOn(it.id) && it.id != "global" && it.id != "gate" }
+            return first?.accent ?: 0xFF37C871.toInt()
         }
 
         override fun getItemCount(): Int = data.size

@@ -48,6 +48,113 @@ object UiKit {
             includeFontPadding = false
         }
 
+    /** Section header that sits above a card, like the SETING page of the mockup. */
+    fun section(context: Context, value: String): TextView =
+        text(context, value.uppercase(), 12f, AMBER, bold = true).apply {
+            letterSpacing = 0.14f
+            setPadding(dp(context, 4f), dp(context, 10f), 0, dp(context, 8f))
+        }
+
+    /**
+     * Title + live value on one line, slider underneath. The callback fires while the
+     * thumb moves so the engine follows the finger.
+     */
+    fun slider(
+        context: Context,
+        title: String,
+        value: String,
+        min: Float,
+        max: Float,
+        initial: Float,
+        steps: Int = 0,
+        hint: String? = null,
+        onChange: (Float) -> Unit,
+    ): LinearLayout {
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        val head = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        head.addView(text(context, title.uppercase(), 14f, TEXT, bold = true).apply { letterSpacing = 0.06f },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val valueView = text(context, value, 14f, AMBER, bold = true)
+        head.addView(valueView)
+        column.addView(head)
+        val bar = android.widget.SeekBar(context, null, android.R.attr.seekBarStyle).apply {
+            this.max = if (steps > 0) steps else 100
+            progress = if (steps > 0) {
+                (((initial - min) / (max - min)) * steps).toInt().coerceIn(0, steps)
+            } else {
+                (((initial - min) / (max - min)) * 100f).toInt().coerceIn(0, 100)
+            }
+            setPadding(0, dp(context, 4f), 0, 0)
+            progressTintList = android.content.res.ColorStateList.valueOf(AMBER)
+            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(0xFF39414B.toInt())
+            thumbTintList = android.content.res.ColorStateList.valueOf(AMBER)
+            setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seek: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                    val fraction = if (steps > 0) progress.toFloat() / steps else progress / 100f
+                    val current = min + (max - min) * fraction
+                    valueView.text = formatValue(current)
+                    onChange(current)
+                }
+                override fun onStartTrackingTouch(seek: android.widget.SeekBar?) = Unit
+                override fun onStopTrackingTouch(seek: android.widget.SeekBar?) = Unit
+            })
+        }
+        column.addView(bar)
+        if (hint != null) {
+            column.addView(
+                text(context, hint, 11f, MUTED).apply { setPadding(0, dp(context, 2f), 0, dp(context, 2f)) },
+            )
+        }
+        return column
+    }
+
+    /** Pill row: one option highlighted, the rest muted. */
+    fun segmented(
+        context: Context,
+        title: String?,
+        options: List<String>,
+        selected: Int,
+        onSelect: (Int) -> Unit,
+    ): LinearLayout {
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        if (title != null) {
+            column.addView(label(context, title).apply { setPadding(0, dp(context, 2f), 0, dp(context, 6f)) })
+        }
+        val track = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = rounded(0xFF2C343D.toInt(), dp(context, 22f).toFloat(), STROKE)
+            setPadding(dp(context, 4f), dp(context, 4f), dp(context, 4f), dp(context, 4f))
+        }
+        val buttons = ArrayList<TextView>()
+        options.forEachIndexed { index, option ->
+            val cell = text(context, option, 12f, if (index == selected) TEXT else MUTED, bold = true).apply {
+                gravity = Gravity.CENTER
+                letterSpacing = 0.06f
+                setPadding(0, dp(context, 8f), 0, dp(context, 8f))
+                background = if (index == selected) {
+                    rounded(AMBER, dp(context, 18f).toFloat())
+                } else {
+                    null
+                }
+                setOnClickListener {
+                    buttons.forEachIndexed { i, view ->
+                        view.background = if (i == index) rounded(AMBER, dp(context, 18f).toFloat()) else null
+                        view.setTextColor(if (i == index) Color.BLACK else MUTED)
+                    }
+                    onSelect(index)
+                }
+                if (index == selected) setTextColor(Color.BLACK)
+            }
+            buttons += cell
+            track.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        column.addView(track)
+        return column
+    }
+
     fun label(context: Context, value: String): TextView =
         text(context, value.uppercase(), 11f, MUTED, bold = true).apply { letterSpacing = 0.16f }
 
@@ -90,6 +197,14 @@ object UiKit {
         row.addView(column)
         val switch = Switch(context).apply {
             isChecked = checked
+            thumbTintList = android.content.res.ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(AMBER, 0xFF6B7480.toInt()),
+            )
+            trackTintList = android.content.res.ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(0x66FF7B00, 0xFF39414B.toInt()),
+            )
             setOnCheckedChangeListener { _, value -> onChange(value) }
         }
         row.addView(switch)
@@ -124,6 +239,13 @@ object UiKit {
         }
         return row
     }
+
+    private fun formatValue(value: Float): String =
+        if (kotlin.math.abs(value - Math.round(value).toFloat()) < 0.05f) {
+            Math.round(value).toString()
+        } else {
+            "%.1f".format(value)
+        }
 
     fun sheet(
         context: Context,

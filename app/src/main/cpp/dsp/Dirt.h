@@ -2,26 +2,24 @@
 #pragma once
 
 #include "Common.h"
+#include "Oversample.h"
 
 namespace am {
 
-// 2x oversampled waveshaper with tone stack and bite (pre-emphasis).
+// 4x oversampled waveshaper with tone stack and bite (pre-emphasis).
 class Distortion {
  public:
   enum Type { kClassic = 0, kModern = 1, kMetal = 2 };
 
   void prepare(float sr) {
     sr_ = sr;
-    const float os = sr_ * 2.0f;
-    up_.setLowpass(os, 0.45f * os, 0.707f);
-    down_.setLowpass(os, 0.45f * os, 0.707f);
+    os_.prepare(sr);
     reset();
     updateTone(55.0f, 45.0f);
   }
 
   void reset() {
-    up_.reset();
-    down_.reset();
+    os_.reset();
     tone_.reset();
     bite_.reset();
     dcX_ = dcY_ = 0.0f;
@@ -41,12 +39,7 @@ class Distortion {
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
       const float x = bite_.process(dry);
-      float y = 0.0f;
-      for (int k = 0; k < 2; ++k) {
-        const float u = (k == 0 ? x * 2.0f : 0.0f);
-        const float shaped = shape(up_.process(u) * gain, type);
-        y = down_.process(shaped);
-      }
+      const float y = os_.process(x, [&](float u) { return shape(u * gain, type); });
       dcY_ = y - dcX_ + 0.9994f * dcY_;
       dcX_ = y;
       float out = tone_.process(dcY_) * level;
@@ -71,7 +64,8 @@ class Distortion {
 
   float sr_ = 48000.0f;
   float dcX_ = 0.0f, dcY_ = 0.0f;
-  Biquad up_, down_, tone_, bite_;
+  Oversample4 os_;
+  Biquad tone_, bite_;
 };
 
 // Germanium-style fuzz: asymmetric clip, starved bias and a low-passed top end.
@@ -81,11 +75,13 @@ class Fuzz {
 
   void prepare(float sr) {
     sr_ = sr;
+    os_.prepare(sr);
     reset();
     updateTone(55.0f);
   }
 
   void reset() {
+    os_.reset();
     tone_.reset();
     hp_.reset();
     hp_.setCutoff(sr_, 70.0f);
@@ -105,12 +101,14 @@ class Fuzz {
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
-      float u = dry * gain + bias;
-      // Starve the transistor a little: the positive rail clips earlier.
-      const float up = std::tanh(u);
-      const float dn = std::tanh(u * (type == kMuff ? 0.7f : 0.55f)) * 0.85f;
-      float shaped = (u > 0.0f ? up : dn) - biasTanh;
-      shaped = shaped * 0.9f + 0.1f * shaped * shaped * shaped;
+      const float shaped = os_.process(dry * gain, [&](float u) {
+        u += bias;
+        // Starve the transistor a little: the positive rail clips earlier.
+        const float up = std::tanh(u);
+        const float dn = std::tanh(u * (type == kMuff ? 0.7f : 0.55f)) * 0.85f;
+        const float s = (u > 0.0f ? up : dn) - biasTanh;
+        return s * 0.9f + 0.1f * s * s * s;
+      });
       float y = tone_.process(shaped) * level;
       y = hp_.hp(y);
       b[i] = dry * (1.0f - mix) + y * mix;
@@ -120,6 +118,7 @@ class Fuzz {
  private:
   float sr_ = 48000.0f;
   float z_ = 0.0f;
+  Oversample4 os_;
   Biquad tone_;
   OnePole hp_;
 };

@@ -172,15 +172,22 @@ class UpdateManager(
         JSONObject(raw)
     }.getOrDefault(JSONObject())
 
-    private fun fetchRemoteManifest(): JSONObject? = if (!useRemoteManifest) null else runCatching {
-        val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
-            connectTimeout = 3000
-            readTimeout = 3000
-            requestMethod = "GET"
-            setRequestProperty("Cache-Control", "no-cache")
+    private fun fetchRemoteManifest(): JSONObject? {
+        if (!useRemoteManifest) return null
+        for (url in MANIFEST_URLS) {
+            val parsed = runCatching {
+                val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    requestMethod = "GET"
+                    setRequestProperty("Cache-Control", "no-cache")
+                }
+                connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
+            }.getOrNull()
+            if (parsed != null) return parsed
         }
-        connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
-    }.getOrNull()
+        return null
+    }
 
     /** Starts a flexible Play Core download, or reports simulated progress otherwise. */
     fun startUpdate(
@@ -240,8 +247,22 @@ class UpdateManager(
         const val RAW_APK_URL =
             "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/ALTOMAGIC-release.apk"
 
+        /** Same file through the GitHub web host, which some networks reach when raw is blocked. */
+        const val GITHUB_APK_URL =
+            "https://github.com/kdsmedia/ALTOMAGIC/raw/main/ALTOMEDIA/ALTOMAGIC-release.apk"
+
+        /** CDN copy, used when both GitHub hosts are unreachable. */
+        const val CDN_APK_URL =
+            "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/ALTOMAGIC-release.apk"
+
         const val DEFAULT_DOWNLOAD_URL = RAW_APK_URL
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
+
+        val MANIFEST_URLS = listOf(
+            MANIFEST_URL,
+            "https://github.com/kdsmedia/ALTOMAGIC/raw/main/ota/manifest.json",
+            "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json",
+        )
         /** Short throttle: the sheet itself is not throttled, only the refresh. */
         private const val CHECK_INTERVAL_MS = 60 * 1000L
         private const val KEY_LAST_CHECK = "ota_last_check"

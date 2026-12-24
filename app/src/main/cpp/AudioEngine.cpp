@@ -161,7 +161,9 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   // audio that only adds delay. A short ramp hides the jump.
   const int targetFrames = std::max<int>(numFrames, burst_ * 2);
   const int available = ring_.available();
-  if (available > targetFrames + burst_) {
+  // Only re-align on a real overflow: a tight margin made the fade fire every
+  // callback, which is heard as a constant warble on top of every effect.
+  if (available > targetFrames + burst_ * 4) {
     ring_.drop(available - targetFrames);
     resyncFade_ = kResyncFade;
   }
@@ -190,7 +192,25 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
 
   if (outputStream_) {
     const auto xruns = outputStream_->getXRunCount();
-    if (xruns) xruns_.store(xruns.value());
+    if (xruns) {
+      xruns_.store(xruns.value());
+      // A device that cannot keep up with the requested buffer would crackle on
+      // every patch, so grow the buffer instead of dropping frames.
+      if (xruns.value() > lastXruns_ + 2 && !growingBuffer_) {
+        lastXruns_ = xruns.value();
+        const int current = outputStream_->getBufferSizeInFrames();
+        const int cap = burst_ * 8;
+        if (current < cap) {
+          growingBuffer_ = true;
+          const int want = std::min(cap, current + burst_ * 2);
+          const auto grown = outputStream_->setBufferSizeInFrames(want);
+          growingBuffer_ = false;
+          if (grown) {
+            LOGW("xruns=%d, buffer %d -> %d frames", lastXruns_, current, grown.value());
+          }
+        }
+      }
+    }
   }
 }
 

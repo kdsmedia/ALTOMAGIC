@@ -70,9 +70,20 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHum(
-    JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq) {
+    JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq, jfloat depth) {
   engine(handle)->params.humNotch.store(enabled == JNI_TRUE);
   engine(handle)->params.humFreq.store(freq);
+  engine(handle)->params.humDepth.store(depth);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetRumble(
+    JNIEnv*, jobject, jlong handle, jboolean enabled) {
+  engine(handle)->params.rumble.store(enabled == JNI_TRUE);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetLimiter(
+    JNIEnv*, jobject, jlong handle, jboolean enabled) {
+  engine(handle)->params.limiter.store(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetCrosstalk(

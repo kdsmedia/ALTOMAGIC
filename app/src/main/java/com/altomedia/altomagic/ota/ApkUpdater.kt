@@ -48,36 +48,31 @@ object ApkUpdater {
     }
 
     /**
-     * Streams [url] into the cache. Progress is reported 0..1 on the calling thread's
-     * looper, and [onDone] receives the file or a human readable error.
+     * Streams [url] into the cache, following redirects by hand (GitHub bounces the
+     * release URL to a signed CDN host, which HttpURLConnection refuses to follow).
+     * Progress is 0..1 when the server sends a length, otherwise null so the sheet can
+     * keep an indeterminate bar instead of freezing at zero.
      */
     fun download(
         context: Context,
         url: String,
         fileName: String,
-        onProgress: (Float) -> Unit,
+        onProgress: (Float?) -> Unit,
         onDone: (Downloaded?, String?) -> Unit,
     ) {
         val app = context.applicationContext
         executor.execute {
             val target = File(updatesDir(app), safeName(fileName))
-            val previous = updatesDir(app).listFiles()?.filter { it != target }
-            previous?.forEach { it.delete() }
             var connection: HttpURLConnection? = null
             try {
-                connection = (URL(url).openConnection() as HttpURLConnection).apply {
-                    instanceFollowRedirects = true
-                    connectTimeout = 15_000
-                    readTimeout = 20_000
-                    setRequestProperty("Accept", "application/octet-stream")
-                    setRequestProperty("User-Agent", "ALTOMAGIC-OTA")
-                }
+                connection = openFollowingRedirects(url)
                 val code = connection.responseCode
                 if (code !in 200..299) {
-                    onDone(null, "SERVER MENJAWAB $code")
+                    onDone(null, "SERVER MENJAWAB $code · ${hostOf(url)}")
                     return@execute
                 }
                 val total = connection.contentLengthLong
+                updatesDir(app).listFiles()?.filter { it != target }?.forEach { it.delete() }
                 connection.inputStream.use { input ->
                     FileOutputStream(target).use { output ->
                         val buffer = ByteArray(64 * 1024)
@@ -86,32 +81,75 @@ object ApkUpdater {
                         while (read > 0) {
                             output.write(buffer, 0, read)
                             written += read
-                            if (total > 0) onProgress((written.toFloat() / total).coerceIn(0f, 1f))
+                            if (total > 0) {
+                                onProgress((written.toFloat() / total).coerceIn(0f, 1f))
+                            } else {
+                                onProgress(null)
+                            }
                             read = input.read(buffer)
                         }
                         output.flush()
                     }
                 }
-                onDone(Downloaded(target, looksLikePackage(target)), null)
+                if (!looksLikePackage(target)) {
+                    target.delete()
+                    onDone(null, "BERKAS BUKAN PAKET APK · ${hostOf(url)}")
+                    return@execute
+                }
+                onDone(Downloaded(target, true), null)
             } catch (error: Exception) {
                 target.delete()
-                onDone(null, error.message ?: "UNDUHAN GAGAL")
+                onDone(null, (error.message ?: error.javaClass.simpleName) + " · " + hostOf(url))
             } finally {
                 connection?.disconnect()
             }
         }
     }
 
+    /** Opens [url], hopping up to five redirects so http→https and CDN hosts work. */
+    private fun openFollowingRedirects(url: String): HttpURLConnection {
+        var current = url
+        repeat(6) {
+            val connection = (URL(current).openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
+                connectTimeout = 20_000
+                readTimeout = 60_000
+                setRequestProperty("Accept", "application/octet-stream")
+                setRequestProperty("User-Agent", "ALTOMAGIC-OTA")
+                setRequestProperty("Cache-Control", "no-cache")
+            }
+            val code = connection.responseCode
+            if (code in 300..399) {
+                val location = connection.getHeaderField("Location")
+                connection.disconnect()
+                if (location.isNullOrBlank()) throw IllegalStateException("REDIRECT TANPA ALAMAT")
+                current = if (location.startsWith("http")) {
+                    location
+                } else {
+                    URL(URL(current), location).toString()
+                }
+                return@repeat
+            }
+            return connection
+        }
+        throw IllegalStateException("TERLALU BANYAK REDIRECT")
+    }
+
+    /** Host part of [url] for the status line, without the scheme. */
+    fun hostOf(url: String): String = runCatching { URL(url).host ?: url }.getOrDefault(url)
+
     /**
-     * Tries each URL in order and stops at the first real package, so a release that
-     * only exists as a repo file still installs instead of dead-ending on a 404.
+     * Tries each URL in order, twice per mirror, and stops at the first real package
+     * whose version is at least [expectedVersion]. A stale mirror must never install an
+     * older build: that would leave the popup asking for the same update forever.
      */
     fun downloadAny(
         context: Context,
         urls: List<String>,
         fileName: String,
         expectedVersion: String? = null,
-        onProgress: (Float) -> Unit,
+        onProgress: (Float?) -> Unit,
+        onAttempt: (Int, Int, String) -> Unit = { _, _, _ -> },
         onDone: (Downloaded?, String?) -> Unit,
     ) {
         val candidates = urls.filter { it.startsWith("http") }.distinct()
@@ -120,37 +158,43 @@ object ApkUpdater {
             return
         }
         var lastError: String? = null
-        fun attempt(index: Int) {
+        fun attempt(index: Int, retry: Int) {
             if (index >= candidates.size) {
                 onDone(null, lastError ?: "UNDUHAN GAGAL")
                 return
             }
+            onAttempt(index + 1, candidates.size, hostOf(candidates[index]))
             download(
                 context,
                 candidates[index],
                 fileName,
                 onProgress = onProgress,
                 onDone = { result, error ->
-                    if (result != null && result.isPackage) {
+                    if (result != null) {
                         val served = versionNameOf(context, result.file)
                         if (meetsVersion(expectedVersion, served)) {
                             onDone(result, null)
                             return@download
                         }
-                        // A stale mirror must never install an older build: that would
-                        // leave the popup asking for the same update forever.
                         lastError = "PAKET DI SERVER MASIH v${served ?: "?"}"
                         result.file.delete()
-                        attempt(index + 1)
+                        attempt(index + 1, 0)
                     } else {
-                        lastError = error ?: "BERKAS BUKAN APK"
-                        result?.file?.delete()
-                        attempt(index + 1)
+                        lastError = error ?: "UNDUHAN GAGAL"
+                        if (retry == 0) {
+                            // A dropped connection is worth one more try on the same mirror.
+                            executor.execute {
+                                Thread.sleep(700)
+                                attempt(index, 1)
+                            }
+                        } else {
+                            attempt(index + 1, 0)
+                        }
                     }
                 },
             )
         }
-        attempt(0)
+        attempt(0, 0)
     }
 
     /** Version advertised by a downloaded package, or null when it is not readable. */

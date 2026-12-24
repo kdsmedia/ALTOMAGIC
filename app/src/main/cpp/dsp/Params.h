@@ -157,6 +157,10 @@ struct ParamStore {
   std::atomic<bool> demoSource{false};
   std::atomic<bool> tunerActive{false};
   std::atomic<float> humFreq{50.0f};
+  /** 0..1 how much of the notch path replaces the dry signal. */
+  std::atomic<float> humDepth{1.0f};
+  std::atomic<bool> rumble{true};
+  std::atomic<bool> limiter{true};
 
   ParamStore() {
     static const float kDefaults[ParamCount] = {

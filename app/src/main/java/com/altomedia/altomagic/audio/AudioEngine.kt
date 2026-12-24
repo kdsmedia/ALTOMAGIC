@@ -45,27 +45,62 @@ object AudioEngine {
     var muted = false
     private var humEnabled = true
     private var humFreq = 50f
+    private var humDepth = 1f
+    private var rumble = true
+    private var limiter = true
     private var crosstalk = false
     private var demoMode = false
+    private var speakerOut = false
 
-    fun start(context: Context, wantInput: Boolean = true): Boolean {
+    var inputName: String = "–"
+        private set
+    var outputName: String = "–"
+        private set
+
+    fun start(
+        context: Context,
+        wantInput: Boolean = true,
+        settings: AudioSettings? = null,
+    ): Boolean {
         if (handle == 0L) handle = NativeEngine.nativeCreate()
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val nativeRate = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000
-        val burst = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull() ?: 192
-        val result = NativeEngine.nativeStart(handle, nativeRate, burst, wantInput)
+        val deviceBurst = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull() ?: 192
+        val rate = settings?.sampleRate?.takeIf { it > 0 } ?: nativeRate
+        val burst = settings?.bufferFrames(deviceBurst) ?: deviceBurst
+        val result = NativeEngine.nativeStart(handle, rate, burst, wantInput)
         running = result == 0
         if (running) {
-            NativeEngine.nativeSetHum(handle, humEnabled, humFreq)
+            settings?.applyTo(this)
+            NativeEngine.nativeSetHum(handle, humEnabled, humFreq, humDepth)
+            NativeEngine.nativeSetRumble(handle, rumble)
+            NativeEngine.nativeSetLimiter(handle, limiter)
             NativeEngine.nativeSetCrosstalk(handle, crosstalk)
             NativeEngine.nativeSetMute(handle, muted)
             poll()
             hasInput = meterScratch[9] > 0.5f
             demoMode = !hasInput
             NativeEngine.nativeSetDemoSource(handle, demoMode)
+            refreshDevices(context)
         }
         return running
     }
+
+    /** Names of the input/output endpoints currently in use, for the settings page. */
+    fun refreshDevices(context: Context) {
+        val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        inputName = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+            .firstOrNull { it.isSource }?.productName?.toString() ?: "–"
+        outputName = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .firstOrNull { it.isSink }?.productName?.toString() ?: "–"
+    }
+
+    /** SPEAKER forces the loudspeaker, HEADSET/AUTO follow whatever is plugged in. */
+    fun setOutputRoute(speaker: Boolean) {
+        speakerOut = speaker
+    }
+
+    fun isSpeakerRoute(): Boolean = speakerOut
 
     fun stop() {
         if (handle == 0L) return
@@ -141,12 +176,31 @@ object AudioEngine {
         NativeEngine.nativeSetMute(handle, value)
     }
 
-    fun setHumNotch(enabled: Boolean, freq: Float = humFreq) {
+    fun setHumNotch(enabled: Boolean, freq: Float = humFreq, depth: Float = humDepth) {
         humEnabled = enabled
         humFreq = freq
+        humDepth = depth.coerceIn(0f, 1f)
         if (handle == 0L) return
-        NativeEngine.nativeSetHum(handle, enabled, freq)
+        NativeEngine.nativeSetHum(handle, enabled, freq, humDepth)
     }
+
+    fun setRumbleFilter(enabled: Boolean) {
+        rumble = enabled
+        if (handle == 0L) return
+        NativeEngine.nativeSetRumble(handle, enabled)
+    }
+
+    fun setLimiter(enabled: Boolean) {
+        limiter = enabled
+        if (handle == 0L) return
+        NativeEngine.nativeSetLimiter(handle, enabled)
+    }
+
+    fun isHumEnabled(): Boolean = humEnabled
+
+    fun humFrequency(): Float = humFreq
+
+    fun notchDepth(): Float = humDepth
 
     fun setCrosstalk(enabled: Boolean) {
         crosstalk = enabled

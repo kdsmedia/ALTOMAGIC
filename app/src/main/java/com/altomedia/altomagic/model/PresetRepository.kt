@@ -65,6 +65,14 @@ class PresetRepository(private val context: Context) {
         persistUser()
     }
 
+    /** Drops every preset the user saved; the shipped banks stay untouched. */
+    fun clearUserPresets(): Int {
+        val removed = userPresets.size
+        userPresets.clear()
+        persistUser()
+        return removed
+    }
+
     fun isFavourite(preset: Preset) = favourites.contains(preset.slotLabel)
 
     fun toggleFavourite(preset: Preset): Boolean {

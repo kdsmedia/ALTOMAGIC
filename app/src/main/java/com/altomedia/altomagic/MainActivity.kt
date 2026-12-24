@@ -22,6 +22,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.altomedia.altomagic.audio.AudioEngine
+import com.altomedia.altomagic.audio.AudioSettings
 import com.altomedia.altomagic.audio.AudioService
 import com.altomedia.altomagic.model.FootDef
 import com.altomedia.altomagic.model.FootKind
@@ -53,6 +54,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private lateinit var panel: PanelView
     private lateinit var splash: SplashView
     private lateinit var repo: PresetRepository
+    private lateinit var audioSettings: AudioSettings
     private lateinit var prefs: SharedPreferences
 
     private var preset: Preset = Preset.blank()
@@ -98,6 +100,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         enterImmersive()
 
         prefs = getSharedPreferences("altomagic", Context.MODE_PRIVATE)
+        audioSettings = AudioSettings.from(this)
         repo = PresetRepository(this)
         a4 = prefs.getFloat("a4", 440f)
 
@@ -204,7 +207,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private fun launchEngine(wantInput: Boolean) {
         started = true
-        val ok = AudioEngine.start(this, wantInput)
+        val ok = AudioEngine.start(this, wantInput, audioSettings)
+        applyGainStaging()
         if (!ok) {
             toast("ENGINE GAGAL DIBUKA · COBA LAGI")
             started = false
@@ -245,6 +249,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         presetActive = true
         panel.presetActive = true
         AudioEngine.applyPreset(preset)
+        applyGainStaging()
         if (!quiet) toast("PRESET ${preset.slotLabel} · ${preset.name}")
     }
 
@@ -528,10 +533,73 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     // ---------------------------------------------------------------- overlays
 
     private fun showSettings() {
-        SettingsSheet(this, prefs, object : SettingsSheet.Callback {
-            override fun onHum(enabled: Boolean, freq: Float) {
-                AudioEngine.setHumNotch(enabled, freq)
-                prefs.edit().putBoolean("hum", enabled).putFloat("humFreq", freq).apply()
+        SettingsSheet(this, prefs, audioSettings, object : SettingsSheet.Callback {
+            override fun onConnect() {
+                if (AudioEngine.running) {
+                    AudioEngine.stop()
+                    started = false
+                    toast("AUDIO TERPUTUS")
+                } else {
+                    launchEngine(wantInput = true)
+                    toast(if (AudioEngine.running) "AUDIO TERHUBUNG" else "GAGAL MENGHUBUNGKAN AUDIO")
+                }
+            }
+
+            override fun onRescanDevices() {
+                AudioEngine.refreshDevices(this@MainActivity)
+                toast("PERANGKAT DIPERIKSA · ${AudioEngine.outputName}")
+            }
+
+            override fun onInputGain(db: Float) {
+                audioSettings.inputGainDb = db
+                applyGainStaging()
+            }
+
+            override fun onOutputVolume(percent: Float) {
+                audioSettings.outputVolume = percent
+                applyGainStaging()
+            }
+
+            override fun onHum(mode: AudioSettings.HumMode, depth: Float) {
+                audioSettings.humMode = mode
+                audioSettings.notchDepth = depth
+                AudioEngine.setHumNotch(
+                    audioSettings.humEnabled(),
+                    audioSettings.resolvedHumHz(),
+                    audioSettings.notchDepth / 100f,
+                )
+                prefs.edit()
+                    .putBoolean("hum", audioSettings.humEnabled())
+                    .putFloat("humFreq", audioSettings.resolvedHumHz())
+                    .apply()
+            }
+
+            override fun onRumble(enabled: Boolean) {
+                audioSettings.rumbleFilter = enabled
+                AudioEngine.setRumbleFilter(enabled)
+            }
+
+            override fun onLimiter(enabled: Boolean) {
+                audioSettings.outputLimiter = enabled
+                AudioEngine.setLimiter(enabled)
+            }
+
+            override fun onRouting(
+                input: AudioSettings.Route,
+                output: AudioSettings.Route,
+                sampleRate: Int,
+                buffer: AudioSettings.Buffer,
+            ) {
+                audioSettings.inputRoute = input
+                audioSettings.outputRoute = output
+                audioSettings.sampleRate = sampleRate
+                audioSettings.buffer = buffer
+                AudioEngine.setOutputRoute(output == AudioSettings.Route.SPEAKER)
+                if (AudioEngine.running) {
+                    AudioEngine.stop()
+                    launchEngine(wantInput = true)
+                }
+                toast("ROUTING %s · %s · %s".format(input.label, output.label, buffer.label))
             }
 
             override fun onCrosstalk(enabled: Boolean) {
@@ -544,17 +612,21 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 if (enabled) AudioService.start(this@MainActivity) else AudioService.stop(this@MainActivity)
             }
 
+            override fun onClearPresets() {
+                val removed = repo.clearUserPresets()
+                toast("$removed PRESET SIMPANAN DIHAPUS · PRESET PABRIK UTUH")
+            }
+
             override fun onCalibration() {
                 CalibrationSheet(this@MainActivity, object : CalibrationSheet.Callback {
                     override fun onApply(gateThreshold: Float, inputTrim: Float, crosstalk: Boolean) {
-                        val gateIndex = Modules.ALL.indexOfFirst { it.id == "gate" }
-                        val globalIndex = Modules.ALL.indexOfFirst { it.id == "global" }
                         preset.setValue("gate", 0, gateThreshold)
                         preset.setValue("global", 0, inputTrim)
-                        AudioEngine.setParam(gateIndex, 0, gateThreshold)
-                        AudioEngine.setParam(globalIndex, 0, inputTrim)
+                        AudioEngine.setParam(Modules.ALL.indexOfFirst { it.id == "gate" }, 0, gateThreshold)
+                        AudioEngine.setParam(Modules.ALL.indexOfFirst { it.id == "global" }, 0, inputTrim)
                         AudioEngine.setCrosstalk(crosstalk)
                         prefs.edit().putBoolean("crosstalk", crosstalk).apply()
+                        audioSettings.inputGainDb = inputTrim
                         panel.preset = preset
                         toast("KALIBRASI DITERAPKAN · GATE %.0f dB".format(gateThreshold))
                     }
@@ -598,6 +670,17 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 AppActions.copyBuildInfo(this@MainActivity)
             }
         }).show()
+    }
+
+    /** Input gain and output volume live in the global block; the settings own them. */
+    private fun applyGainStaging() {
+        val globalIndex = Modules.ALL.indexOfFirst { it.id == "global" }
+        if (globalIndex < 0) return
+        preset.setValue("global", 0, audioSettings.inputGainDb)
+        preset.setValue("global", 1, audioSettings.outputVolume)
+        AudioEngine.setParam(globalIndex, 0, audioSettings.inputGainDb)
+        AudioEngine.setParam(globalIndex, 1, audioSettings.outputVolume)
+        panel.preset = preset
     }
 
     private fun showPresetManager() {

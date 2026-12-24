@@ -1,14 +1,17 @@
 {
   "channel": "stable",
-  "latest": "1.2.6",
+  "latest": "1.3.1",
   "mode": "flexible",
-  "apk": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
-  "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
+  "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/ALTOMAGIC-release.apk",
+  "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/ALTOMAGIC-release.apk",
   "notes": [
-    "Tombol O (PILIH PEDAL) di bawah LCD: seluruh pedalboard dalam satu daftar",
-    "Daftar pedal memakai kode model: NG-9, CP-2, AW-1, OD-1, DS-3, FZ-4, CH-5, FL-6, PH-7, TR-8, EQ-3, DL-4, RV-7, CB-1",
-    "Ketuk pedal di daftar untuk langsung membuka konsol parameternya",
-    "Nama pedal disamakan dengan daftar: TUBE DRIVER, HI-GAIN DIST, VINTAGE FUZZ, ANALOG CHORUS, JET FLANGER, PHASE SHIFTER, STEREO TREMOLO, 3-BAND EQ, ANALOG DELAY, HALL REVERB, SPEAKER CAB"
+    "SUARA: master kembali unity seperti build pertama — boost 2.5x yang membuat semua efek pecah dihapus",
+    "Limiter baru dengan knee 0.8: transparan di bawah -2 dBFS, hanya menahan puncak",
+    "Oversampling 4x 8-pole untuk drive, distorsi, fuzz dan amp — aliasing turun dari 10 % ke 3 %",
+    "Gain panggung default 0 dB / volume 72 % supaya tidak menabrak limiter",
+    "Buffer audio menyesuaikan sendiri saat XRUN muncul, jadi tidak crackle di HP lambat",
+    "Tombol UNDUH & PASANG: 4 mirror (raw, github, jsDelivr, release) + retry + BUKA DI BROWSER",
+    "SETING menampilkan latensi, sample rate dan jumlah XRUN untuk diagnosa"
   ],
   "packs": [
     {

@@ -2,6 +2,8 @@ package com.altomedia.altomagic.ui
 
 import android.app.Dialog
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -168,6 +170,15 @@ fun buildOtaSheet(
     }
 }
 
+/** Last resort: hand the package URL to the browser when every mirror fails. */
+internal fun openInBrowser(ctx: Context, url: String) {
+    runCatching {
+        ctx.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+}
+
 private fun startDownload(
     ctx: Context,
     info: UpdateManager.UpdateInfo,
@@ -223,7 +234,14 @@ private fun startDownload(
 
     val primaryUrl = url?.takeIf { it.isNotBlank() } ?: UpdateManager.DEFAULT_DOWNLOAD_URL
     val candidates = if (packId == null) {
-        listOf(primaryUrl, UpdateManager.RELEASE_APK_URL, UpdateManager.RAW_APK_URL)
+        // Working mirrors first: the release URL only exists once a release is published.
+        listOf(
+            primaryUrl,
+            UpdateManager.RAW_APK_URL,
+            UpdateManager.GITHUB_APK_URL,
+            UpdateManager.CDN_APK_URL,
+            UpdateManager.RELEASE_APK_URL,
+        )
     } else {
         listOf(primaryUrl)
     }
@@ -242,10 +260,21 @@ private fun startDownload(
         expectedVersion = if (packId == null) info.versionName else null,
         onProgress = { fraction ->
             handler.post {
-                val percent = (fraction * 100).toInt()
-                progress.progress = percent
-                status.text = "MENGUNDUH… $percent%"
-                primary.text = "MENGUNDUH $percent%"
+                if (fraction == null) {
+                    status.text = "MENGUNDUH…"
+                    primary.text = "MENGUNDUH…"
+                } else {
+                    val percent = (fraction * 100).toInt()
+                    progress.progress = percent
+                    status.text = "MENGUNDUH… $percent%"
+                    primary.text = "MENGUNDUH $percent%"
+                }
+            }
+        },
+        onAttempt = { index, total, host ->
+            handler.post {
+                progress.progress = 0
+                status.text = "MIRROR $index/$total · $host"
             }
         },
         onDone = { result, error ->
@@ -254,6 +283,14 @@ private fun startDownload(
                     progress.visibility = ProgressBar.GONE
                     status.text = "UNDUHAN GAGAL · ${error ?: "COBA LAGI"}"
                     reset(if (idleLabel.isBlank()) "COBA LAGI" else idleLabel)
+                    if (packId == null) {
+                        // Never dead-end: the browser can always fetch the same package.
+                        val open = UiKit.button(ctx, "BUKA DI BROWSER")
+                        open.setOnClickListener { openInBrowser(ctx, candidates.first()) }
+                        (primary.parent as? ViewGroup)?.let { parent ->
+                            if (open.parent == null) parent.addView(open)
+                        }
+                    }
                     return@post
                 }
                 progress.progress = 100

@@ -207,11 +207,14 @@ class Chain {
     const float trim = dbToLin(params_->get(InputTrim));
     const bool hum = params_->humNotch.load(std::memory_order_relaxed);
     const float humFreq = params_->humFreq.load(std::memory_order_relaxed);
+    const float humDepth = clampf(params_->humDepth.load(std::memory_order_relaxed), 0.0f, 1.0f);
     if (hum) {
       hum1_.setNotch(sr_, humFreq, 22.0f);
       hum2_.setNotch(sr_, humFreq * 2.0f, 24.0f);
       hum3_.setNotch(sr_, humFreq * 3.0f, 26.0f);
     }
+    const bool rumble = params_->rumble.load(std::memory_order_relaxed);
+    if (rumble) rumble_.setHighpass(sr_, 70.0f, 0.707f);
     const bool crosstalk = params_->crosstalk.load(std::memory_order_relaxed);
 
     // ---- input stage
@@ -222,10 +225,13 @@ class Chain {
       if (!std::isfinite(x)) x = 0.0f;
       x = dc_.process(x);
       if (hum) {
-        x = hum1_.process(x);
-        x = hum2_.process(x);
-        x = hum3_.process(x);
+        const float dry = x;
+        float notched = hum1_.process(x);
+        notched = hum2_.process(notched);
+        notched = hum3_.process(notched);
+        x = dry + (notched - dry) * humDepth;
       }
+      if (rumble) x = rumble_.process(x);
       if (crosstalk) {
         const float cancel = xDelay_.readInterp(28.0f) * 0.12f;
         x -= cancel;
@@ -373,11 +379,12 @@ class Chain {
 
     // ---- blend, master, limiter
     const float blend = params_->get(MixBlend) / 100.0f;
-    // Loudness curve: a linear 0..1 gain left the pedal far too quiet on a phone,
-    // so the taper adds ~8 dB of headroom before the limiter.
-    const float master = std::pow(clampf(params_->get(MasterVol) / 100.0f, 0.0f, 1.0f), 1.35f) * 2.5f;
-    const float phones = 0.6f + params_->get(PhoneVol) / 100.0f * 0.9f;
+    // Unity at 100 %: the earlier 2.5x "loudness" boost drove the limiter into
+    // saturation and made every patch sound crushed.
+    const float master = clampf(params_->get(MasterVol) / 100.0f, 0.0f, 1.0f);
+    const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 1.1f;
     masterGain_.setTarget(master * phones, 0.05f, sr_);
+    const bool limiter = params_->limiter.load(std::memory_order_relaxed);
     const bool muted = params_->muted.load(std::memory_order_relaxed);
     muteGain_.setTarget(muted ? 0.0f : 1.0f, 0.01f, sr_);
 
@@ -385,8 +392,9 @@ class Chain {
       const float wetL = modL_[i] * blend + dry_[i] * (1.0f - blend);
       const float wetR = modR_[i] * blend + dry_[i] * (1.0f - blend);
       const float g = masterGain_.next() * muteGain_.next();
-      float l = std::tanh(wetL * g * 1.15f) * 0.92f;
-      float r = std::tanh(wetR * g * 1.15f) * 0.92f;
+      // The limiter is transparent below the knee, so clean patches stay clean.
+      float l = limiter ? softLimit(wetL * g) : clampf(wetL * g, -1.0f, 1.0f);
+      float r = limiter ? softLimit(wetR * g) : clampf(wetR * g, -1.0f, 1.0f);
       if (!std::isfinite(l)) l = 0.0f;
       if (!std::isfinite(r)) r = 0.0f;
       outL[i] = l;
@@ -394,6 +402,16 @@ class Chain {
       const float abs = std::max(std::fabs(l), std::fabs(r));
       if (abs > outputPeak_) outputPeak_ = abs;
     }
+  }
+
+  /** Unity up to the knee, then a tanh shoulder that tops out at 0 dBFS. */
+  static inline float softLimit(float x) {
+    constexpr float kKnee = 0.80f;
+    const float a = std::fabs(x);
+    if (a <= kKnee) return x;
+    const float over = (a - kKnee) / (1.0f - kKnee);
+    const float shaped = kKnee + (1.0f - kKnee) * std::tanh(over);
+    return x < 0.0f ? -shaped : shaped;
   }
 
   void resetMeters() {
@@ -474,7 +492,7 @@ class Chain {
   PitchDetector pitch_;
   DemoString demo_;
 
-  Biquad hum1_, hum2_, hum3_, dc_;
+  Biquad hum1_, hum2_, hum3_, rumble_, dc_;
   DelayLine xDelay_;
 
   SmoothedValue bypass_[kModuleCount];

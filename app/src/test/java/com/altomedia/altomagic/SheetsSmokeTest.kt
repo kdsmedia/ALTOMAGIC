@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
+import com.altomedia.altomagic.audio.AudioSettings
 import com.altomedia.altomagic.model.PresetRepository
 import com.altomedia.altomagic.ota.UpdateManager
 import com.altomedia.altomagic.ui.AboutSheet
@@ -16,6 +17,8 @@ import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PedalPickerSheet
 import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -33,22 +36,62 @@ class SheetsSmokeTest {
     private val repo by lazy { PresetRepository(context) }
     private val prefs by lazy { context.getSharedPreferences("altomagic", Context.MODE_PRIVATE) }
 
-    private fun render(view: View, name: String) {
+    private fun render(view: View, name: String, height: Int = 1080) {
         val decor: View = view
         decor.measure(
             View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
         )
-        decor.layout(0, 0, 1920, 1080)
-        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        decor.layout(0, 0, 1920, height)
+        val bitmap = Bitmap.createBitmap(1920, height, Bitmap.Config.ARGB_8888)
         decor.draw(Canvas(bitmap))
         java.io.FileOutputStream(java.io.File(name)).use {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 
+    private val settings by lazy { AudioSettings.from(context) }
+
+    /** Renders the scrollable content at full height so the whole page can be inspected. */
+    private fun renderColumn(view: View, name: String) {
+        val scroll = findScroll(view) ?: return
+        val column = scroll.getChildAt(0)
+        column.measure(
+            View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+        )
+        val height = column.measuredHeight.coerceAtLeast(1)
+        column.layout(0, 0, 1000, height)
+        val bitmap = Bitmap.createBitmap(1000, height, Bitmap.Config.ARGB_8888)
+        column.draw(Canvas(bitmap))
+        java.io.FileOutputStream(java.io.File(name)).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    private fun findScroll(view: View): android.widget.ScrollView? {
+        if (view is android.widget.ScrollView) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) findScroll(view.getChildAt(i))?.let { return it }
+        }
+        return null
+    }
+
     private fun settingsCallback() = object : SettingsSheet.Callback {
-        override fun onHum(enabled: Boolean, freq: Float) = Unit
+        override fun onConnect() = Unit
+        override fun onRescanDevices() = Unit
+        override fun onInputGain(db: Float) = Unit
+        override fun onOutputVolume(percent: Float) = Unit
+        override fun onHum(mode: AudioSettings.HumMode, depth: Float) = Unit
+        override fun onRumble(enabled: Boolean) = Unit
+        override fun onLimiter(enabled: Boolean) = Unit
+        override fun onRouting(
+            input: AudioSettings.Route,
+            output: AudioSettings.Route,
+            sampleRate: Int,
+            buffer: AudioSettings.Buffer,
+        ) = Unit
+        override fun onClearPresets() = Unit
         override fun onCrosstalk(enabled: Boolean) = Unit
         override fun onBackgroundAudio(enabled: Boolean) = Unit
         override fun onCalibration() = Unit
@@ -67,10 +110,60 @@ class SheetsSmokeTest {
     fun aboutAndLegalSheetsRender() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        render(SettingsSheet.create(activity, prefs, settingsCallback()) {}, "/tmp/settings-sheet.png")
+        render(SettingsSheet.create(activity, prefs, settings, settingsCallback()) {}, "/tmp/settings-sheet.png")
+        renderColumn(
+            SettingsSheet.create(activity, prefs, settings, settingsCallback()) {},
+            "/tmp/settings-tall.png",
+        )
         render(AboutSheet.build(activity) {}, "/tmp/about-sheet.png")
         render(LegalSheet.build(activity, "Privacy policy", LegalText.PRIVACY) {}, "/tmp/privacy-sheet.png")
         controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun settingsPageCarriesEveryRequiredSection() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val page = SettingsSheet.create(activity, prefs, settings, settingsCallback()) {}
+        val texts = ArrayList<String>()
+        fun walk(view: View) {
+            if (view is android.widget.TextView) texts += view.text.toString().uppercase()
+            if (view is android.view.ViewGroup) {
+                for (i in 0 until view.childCount) walk(view.getChildAt(i))
+            }
+        }
+        walk(page)
+        val required = listOf(
+            "KONEKSI AUDIO", "HUBUNGKAN", "INPUT", "OUTPUT", "CEK ULANG PERANGKAT",
+            "ROUTING & LATENCY", "SUMBER INPUT", "SAMPLE RATE", "BUFFER",
+            "GAIN & LEVEL", "INPUT GAIN", "OUTPUT VOLUME",
+            "NOISE & HUM CONTROL", "NOISE GATE MASTER", "FILTER DENGUNG (GROUND LOOP)",
+            "KEDALAMAN NOTCH", "RUMBLE FILTER 70 HZ", "OUTPUT LIMITER",
+            "PANDUAN KONEKSI", "TENTANG APLIKASI", "HAPUS SEMUA PRESET SIMPANAN",
+        )
+        val missing = required.filter { key -> texts.none { it.contains(key) } }
+        assertEquals("missing settings rows: $missing", emptyList<String>(), missing)
+        // The seven wiring steps are all there.
+        (1..7).forEach { step ->
+            assertTrue("guide step $step missing", texts.any { it.startsWith("$step. ") })
+        }
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun noiseRackDefaultsAreOn() {
+        val card = SettingsSheet.create(ApplicationProvider.getApplicationContext(), prefs, settings, settingsCallback()) {}
+        val switches = ArrayList<android.widget.Switch>()
+        fun walk(view: View) {
+            if (view is android.widget.Switch) switches += view
+            if (view is android.view.ViewGroup) {
+                for (i in 0 until view.childCount) walk(view.getChildAt(i))
+            }
+        }
+        walk(card)
+        // Noise gate master (locked on), rumble filter, limiter, haptics are checked.
+        assertTrue(switches.size >= 4)
+        assertTrue(switches.first().isChecked)
     }
 
     @Test
@@ -96,7 +189,7 @@ class SheetsSmokeTest {
     fun settingsSheetShows() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        val sheet = SettingsSheet(activity, prefs, settingsCallback())
+        val sheet = SettingsSheet(activity, prefs, settings, settingsCallback())
         sheet.show()
         sheet.dismiss()
         controller.pause().stop().destroy()
@@ -108,6 +201,8 @@ class SheetsSmokeTest {
         val activity = controller.get()
         val sheet = PresetManagerSheet(activity, repo, repo.preset(1, 0)) { }
         sheet.show()
+        val content = sheet.window!!.decorView.findViewById<android.view.ViewGroup>(android.R.id.content)
+        render(content.getChildAt(0), "/tmp/preset-manager.png")
         sheet.dismiss()
         controller.pause().stop().destroy()
     }

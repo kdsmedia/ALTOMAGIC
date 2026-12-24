@@ -138,6 +138,44 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.3.1 sound and OTA fixes (2026-12-24)
+
+* The master stage is unity again (`MasterVol / 100 * phone taper`). The 1.2.1
+  "loudness curve" (`pow(x, 1.35) * 2.5`) pushed every patch into `tanh`, which is
+  why all effects sounded crushed. The limiter is now a soft knee at 0.80: unity
+  below it, `tanh` shoulder above, so clean patches stay clean.
+* `dsp/Oversample.h` is the only oversampler. Its 8th-order Butterworth filters sit
+  at `0.42 * baseRate`; the old ones sat at `0.42 * oversampledRate` (80 kHz at 48 kHz)
+  and rejected nothing, so the shapers' harmonics folded back as fizz. Drive,
+  Distortion, Fuzz and Amp all use it now; Amp and Fuzz had no oversampling at all.
+* `AudioEngine` grows the Oboe buffer when `getXRunCount()` climbs, and the input ring
+  only re-aligns on a real overflow (the old margin faded every callback).
+* `AudioSettings` defaults to 0 dB input gain and 72 % volume so the stage never
+  hits the limiter; `applyGainStaging()` also runs after `loadPreset`.
+* OTA: `ApkUpdater` follows redirects by hand, retries each mirror once, reports the
+  mirror in the status line and falls back to "BUKA DI BROWSER". Mirrors are
+  raw.githubusercontent, github.com/raw, jsDelivr and the release asset.
+* `tools/dspcheck.cpp` runs the host-side checks: level/THD, aliasing per shaper and
+  chain cost. Run it after touching anything in `cpp/dsp`:
+  `g++ -O2 -std=c++17 -I app/src/main/cpp tools/dspcheck.cpp -o /tmp/dspcheck && /tmp/dspcheck`
+
+## 1.3.0 behaviour (2026-12-24)
+
+* `SettingsSheet` is the full SETING page, in mockup order: Koneksi audio (live status,
+  HUBUNGKAN/PUTUSKAN, INPUT/OUTPUT device names, CEK ULANG PERANGKAT), Routing & latency
+  (input/output route, 44.1/48 kHz, buffer AUTO/LOW/AMAN), Gain & level (input gain dB,
+  output volume %, `LevelMeters`), Noise & hum control (gate master locked on, hum filter
+  OFF/50/60/AUTO, notch depth, rumble 70 Hz, limiter), Panduan koneksi (7 steps),
+  Tentang aplikasi (+ HAPUS SEMUA PRESET SIMPANAN), then Control/Calibration/Backup/
+  Legal/OTA.
+* `audio/AudioSettings` owns those values in `SharedPreferences("altomagic.audio")` and
+  pushes them into `AudioEngine`; input gain maps to the global `InputTrim`, output volume
+  to `MasterVol`, and both are re-applied after every `loadPreset` so the settings win.
+* Native side: `humDepth` (dry/notch mix), `rumble` (70 Hz high-pass) and `limiter`
+  (tanh soft clip vs hard clamp) are real DSP switches, exposed via `nativeSetHum(depth)`,
+  `nativeSetRumble`, `nativeSetLimiter`.
+* Preset rows follow the mockup: accent bar, name, genre sentence, chain dots, genre chip.
+
 ## 1.2.6 behaviour (2026-12-24)
 
 * `PedalPickerSheet` ("PILIH PEDAL") lists every module in chain order as

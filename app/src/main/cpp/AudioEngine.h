@@ -134,6 +134,8 @@ class AudioEngine {
   std::atomic<float> latencyMs_{0.0f};
   std::atomic<int32_t> sampleRate_{48000};
   std::atomic<int32_t> xruns_{0};
+  int32_t lastXruns_ = 0;
+  bool growingBuffer_ = false;
 };
 
 }  // namespace am

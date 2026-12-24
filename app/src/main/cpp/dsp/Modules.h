@@ -3,6 +3,7 @@
 #pragma once
 
 #include "Common.h"
+#include "Oversample.h"
 
 namespace am {
 
@@ -145,20 +146,13 @@ class Drive {
 
   void prepare(float sr) {
     sr_ = sr;
-    const float os = sr_ * 4.0f;
-    up1_.setLowpass(os, 0.42f * os, 0.707f);
-    up2_.setLowpass(os, 0.42f * os, 0.707f);
-    down1_.setLowpass(os, 0.42f * os, 0.707f);
-    down2_.setLowpass(os, 0.42f * os, 0.707f);
+    os_.prepare(sr);
     reset();
     updateTone(50.0f, 50.0f, 50.0f, 50.0f);
   }
 
   void reset() {
-    up1_.reset();
-    up2_.reset();
-    down1_.reset();
-    down2_.reset();
+    os_.reset();
     dcY_ = 0.0f;
     dcX_ = 0.0f;
     prev_ = 0.0f;
@@ -181,13 +175,9 @@ class Drive {
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
-      float acc = 0.0f;
-      for (int k = 0; k < 4; ++k) {
-        float u = (k == 0 ? x * 4.0f : 0.0f);
-        u = up2_.process(up1_.process(u));
-        const float shaped = shape(u * drive + bias, type) - biasTanh;
-        acc = down2_.process(down1_.process(shaped));
-      }
+      const float acc = os_.process(x * drive, [&](float u) {
+        return shape(u + bias, type) - biasTanh;
+      });
       float y = acc * makeup;
       dcY_ = y - dcX_ + 0.9995f * dcY_;
       dcX_ = y;
@@ -217,7 +207,7 @@ class Drive {
 
   float sr_ = 48000.0f;
   float dcX_ = 0.0f, dcY_ = 0.0f, prev_ = 0.0f;
-  Biquad up1_, up2_, down1_, down2_;
+  Oversample4 os_;
   Biquad bass_, mid_, treble_, presence_;
 };
 
@@ -227,11 +217,13 @@ class Amp {
 
   void prepare(float sr) {
     sr_ = sr;
+    os_.prepare(sr);
     reset();
     updateTone(50.0f, 50.0f, 50.0f);
   }
 
   void reset() {
+    os_.reset();
     dc_ = 0.0f;
     hp_ = 0.0f;
     env_ = 0.0f;
@@ -251,14 +243,16 @@ class Amp {
     const float sag = sagNorm * 0.55f;
     const float bias = (biasNorm - 0.5f) * 0.5f;
     const float biasTanh = std::tanh(bias);
-    const float envCoef = std::exp(-1.0f / (0.012f * sr_));
+    const float envCoef = std::exp(-1.0f / (0.012f * sr_ * 4.0f));
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
-      env_ = std::fabs(x) + envCoef * (env_ - std::fabs(x));
-      const float supply = 1.0f - sag * clampf(env_ * 2.4f, 0.0f, 1.0f);
-      float out = std::tanh(x * gain * supply + bias) - biasTanh;
-      out = out / (1.0f + 0.35f * std::fabs(out));
+      float out = os_.process(x * gain, [&](float u) {
+        env_ = std::fabs(u) + envCoef * (env_ - std::fabs(u));
+        const float supply = 1.0f - sag * clampf(env_ * 2.4f, 0.0f, 1.0f);
+        const float shaped = std::tanh(u * supply + bias) - biasTanh;
+        return shaped / (1.0f + 0.35f * std::fabs(shaped));
+      });
       dc_ = out - hp_ + 0.9995f * dc_;
       hp_ = out;
       out = bass_.process(dc_);
@@ -271,6 +265,7 @@ class Amp {
  private:
   float sr_ = 48000.0f;
   float dc_ = 0.0f, hp_ = 0.0f, env_ = 0.0f;
+  Oversample4 os_;
   Biquad bass_, mid_, treble_;
 };
 
