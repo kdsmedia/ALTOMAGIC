@@ -138,6 +138,16 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.2.6 behaviour (2026-12-24)
+
+* `PedalPickerSheet` ("PILIH PEDAL") lists every module in chain order as
+  `NAME · CODE`; `ModuleDef.code` holds the printed model (NG-9, CP-2, AW-1, OD-1,
+  DS-3, FZ-4, CH-5, FL-6, PH-7, TR-8, EQ-3, DL-4, RV-7, CB-1, plus SG-2/BO-1/AM-1/
+  EX-1/OC-2/VB-2/RT-1/RM-1/BC-1/DB-2/MX-0 for our extra blocks). `ModulesTest`
+  pins the fourteen requested pedals, so a rename or a dropped module fails loudly.
+* The transport row under the LCD is four keys: ◀ / OFF / ▶ / O. The `O` key
+  (`navs` action `pedals`) opens the picker; a row tap opens that module's console.
+
 ## 1.2.5 behaviour (2026-12-24)
 
 * Panel layout: the display owns the centre of the panel (`LCD_W = 860` in the 1920

@@ -13,6 +13,7 @@ import com.altomedia.altomagic.ui.CalibrationSheet
 import com.altomedia.altomagic.ui.LegalSheet
 import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.OtaSheet
+import com.altomedia.altomagic.ui.PedalPickerSheet
 import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import org.junit.Test
@@ -69,6 +70,25 @@ class SheetsSmokeTest {
         render(SettingsSheet.create(activity, prefs, settingsCallback()) {}, "/tmp/settings-sheet.png")
         render(AboutSheet.build(activity) {}, "/tmp/about-sheet.png")
         render(LegalSheet.build(activity, "Privacy policy", LegalText.PRIVACY) {}, "/tmp/privacy-sheet.png")
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun pedalPickerRenders() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        render(
+            PedalPickerSheet.build(activity, repo.preset(1, 0), {}) {},
+            "/tmp/pedal-picker.png",
+        )
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun pedalKeyOpensThePicker() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        activity.onNav("pedals")
         controller.pause().stop().destroy()
     }
 

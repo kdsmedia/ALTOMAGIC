@@ -65,13 +65,12 @@ class LayoutTest {
     @Test
     fun presetTransportSitsUnderTheCentredLcd() {
         val (view, recorder) = panel()
-        // Transport row: directly under the 780-wide display, y 306..352.
-        tap(view, 960f, 329f)
-        assertEquals(listOf("presetOff"), recorder.navs)
-
-        tap(view, 700f, 329f)
-        tap(view, 1220f, 329f)
-        assertEquals(listOf("presetOff", "presetPrev", "presetNext"), recorder.navs)
+        // Four keys under the 860-wide display (y 318..364), 215 units each.
+        tap(view, 637f, 341f)
+        tap(view, 852f, 341f)
+        tap(view, 1067f, 341f)
+        tap(view, 1282f, 341f)
+        assertEquals(listOf("presetPrev", "presetOff", "presetNext", "pedals"), recorder.navs)
     }
 
     @Test

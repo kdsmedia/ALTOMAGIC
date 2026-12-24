@@ -1,16 +1,14 @@
 {
   "channel": "stable",
-  "latest": "1.2.5",
+  "latest": "1.2.6",
   "mode": "flexible",
   "apk": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "notes": [
-    "LCD kini tepat di tengah, lebih besar dan jelas seperti layar aplikasi organ",
-    "Tombol menu ada di kiri dan kanan LCD: MENU/EDIT/SAVE dan PRESET/PAGE",
-    "Tombol < OFF > untuk preset pindah tepat di bawah LCD",
-    "Warna panel, popup dan splash lebih terang supaya semua tulisan mudah dibaca",
-    "NOISE GATE selalu aktif di semua preset, pedal dan modul",
-    "Tombol UPDATE diperbesar: UNDUH & PASANG dengan persen unduhan di tombol"
+    "Tombol O (PILIH PEDAL) di bawah LCD: seluruh pedalboard dalam satu daftar",
+    "Daftar pedal memakai kode model: NG-9, CP-2, AW-1, OD-1, DS-3, FZ-4, CH-5, FL-6, PH-7, TR-8, EQ-3, DL-4, RV-7, CB-1",
+    "Ketuk pedal di daftar untuk langsung membuka konsol parameternya",
+    "Nama pedal disamakan dengan daftar: TUBE DRIVER, HI-GAIN DIST, VINTAGE FUZZ, ANALOG CHORUS, JET FLANGER, PHASE SHIFTER, STEREO TREMOLO, 3-BAND EQ, ANALOG DELAY, HALL REVERB, SPEAKER CAB"
   ],
   "packs": [
     {

@@ -217,15 +217,11 @@ class PanelView @JvmOverloads constructor(
         val cx = designW / 2f
         lcdRect.set(cx - LCD_W / 2f, 44f, cx + LCD_W / 2f, 306f)
         val transportTop = lcdRect.bottom + 12f
-        val tW = LCD_W / 3f
-        navs.add(NavHit("presetPrev", RectF(lcdRect.left, transportTop, lcdRect.left + tW - 6f, transportTop + 46f)))
-        navs.add(
-            NavHit(
-                "presetOff",
-                RectF(lcdRect.left + tW + 3f, transportTop, lcdRect.left + 2f * tW - 3f, transportTop + 46f),
-            )
-        )
-        navs.add(NavHit("presetNext", RectF(lcdRect.left + 2f * tW + 6f, transportTop, lcdRect.right, transportTop + 46f)))
+        val tW = LCD_W / 4f
+        listOf("presetPrev", "presetOff", "presetNext", "pedals").forEachIndexed { i, action ->
+            val left = lcdRect.left + tW * i
+            navs.add(NavHit(action, RectF(left + 3f, transportTop, left + tW - 3f, transportTop + 46f)))
+        }
 
         listOf("menu", "edit", "save").forEachIndexed { i, action ->
             val top = lcdRect.top + i * (MENU_H + MENU_GAP)
@@ -494,6 +490,7 @@ class PanelView @JvmOverloads constructor(
                 "presetPrev" -> drawTransport(c, nav.rect, "◀")
                 "presetOff" -> drawTransport(c, nav.rect, "OFF")
                 "presetNext" -> drawTransport(c, nav.rect, "▶")
+                "pedals" -> drawTransport(c, nav.rect, "O", caption = "PILIH PEDAL")
                 else -> drawButton(c, nav.rect, navLabel(nav.action))
             }
         }
@@ -506,7 +503,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     /** Big preset transport key: the three buttons under the LCD. */
-    private fun drawTransport(c: Canvas, r: RectF, label: String) {
+    private fun drawTransport(c: Canvas, r: RectF, label: String, caption: String? = null) {
         fill.color = 0x55000000
         c.drawRoundRect(RectF(r.left + 1f, r.top + 3f, r.right + 1f, r.bottom + 3f), 6f, 6f, fill)
         fill.shader = LinearGradient(
@@ -520,7 +517,12 @@ class PanelView @JvmOverloads constructor(
         stroke.color = Palette.withAlpha(Palette.CYAN, 130)
         stroke.strokeWidth = 1.4f
         c.drawRoundRect(r, 6f, 6f, stroke)
-        drawText(c, label, r.centerX(), r.centerY() + 8f, 22f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
+        if (caption == null) {
+            drawText(c, label, r.centerX(), r.centerY() + 8f, 22f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
+        } else {
+            drawText(c, label, r.centerX(), r.centerY() + 1f, 25f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
+            drawText(c, caption, r.centerX(), r.centerY() + 17f, 7.5f, Palette.CYAN, Paint.Align.CENTER, spacing = 0.14f)
+        }
     }
 
     private fun navLabel(action: String): String = when (action) {
@@ -1513,7 +1515,7 @@ class PanelView @JvmOverloads constructor(
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         private val NAV_ACTIONS = setOf(
             "menu", "edit", "exit", "preset", "pageDown", "pageUp", "save",
-            "presetPrev", "presetOff", "presetNext",
+            "presetPrev", "presetOff", "presetNext", "pedals",
         )
         val SHORT_NAMES: Map<String, String> = Modules.ALL.associate { it.id to it.short }
     }

@@ -60,4 +60,34 @@ class ModulesTest {
             }
         }
     }
+
+    @Test
+    fun pedalListCarriesEveryRequestedModel() {
+        // The "PILIH PEDAL" list must show exactly these pedals with these codes.
+        val expected = listOf(
+            "NOISE GATE" to "NG-9",
+            "COMPRESSOR" to "CP-2",
+            "AUTO WAH" to "AW-1",
+            "TUBE DRIVER" to "OD-1",
+            "HI-GAIN DIST" to "DS-3",
+            "VINTAGE FUZZ" to "FZ-4",
+            "ANALOG CHORUS" to "CH-5",
+            "JET FLANGER" to "FL-6",
+            "PHASE SHIFTER" to "PH-7",
+            "STEREO TREMOLO" to "TR-8",
+            "3-BAND EQ" to "EQ-3",
+            "ANALOG DELAY" to "DL-4",
+            "HALL REVERB" to "RV-7",
+            "SPEAKER CAB" to "CB-1",
+        )
+        val board = Modules.ALL.map { it.title.uppercase() to it.code }
+        expected.forEach { pedal ->
+            assertTrue("pedal ${pedal.first} · ${pedal.second} is missing", pedal in board)
+        }
+        assertEquals(
+            "every pedal needs a unique model code",
+            Modules.ALL.size,
+            Modules.ALL.map { it.code }.distinct().size,
+        )
+    }
 }

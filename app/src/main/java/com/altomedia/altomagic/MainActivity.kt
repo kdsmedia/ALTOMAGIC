@@ -38,6 +38,7 @@ import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PanelView
+import com.altomedia.altomagic.ui.PedalPickerSheet
 import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import com.altomedia.altomagic.ui.SplashView
@@ -353,7 +354,13 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             "presetPrev" -> stepPreset(-1)
             "presetNext" -> stepPreset(1)
             "presetOff" -> presetOff()
+            "pedals" -> showPedalPicker()
         }
+    }
+
+    /** "PILIH PEDAL": the whole board in one list, each row opens its console. */
+    private fun showPedalPicker() {
+        PedalPickerSheet(this, preset) { moduleId -> onSettings(moduleId) }.show()
     }
 
     override fun onType(moduleId: String, typeIndex: Int) {

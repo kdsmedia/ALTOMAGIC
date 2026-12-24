@@ -58,6 +58,8 @@ data class ModuleDef(
     val id: String,
     val title: String,
     val short: String,
+    /** Printed model code shown in the pedal picker ("NG-9", "OD-1", ...). */
+    val code: String,
     val accent: Int,
     val params: List<ParamDef>,
     val types: List<String>? = null,
@@ -117,7 +119,7 @@ object Modules {
     /** Module order == C++ ModuleIndex order in dsp/Params.h. */
     val ALL: List<ModuleDef> = listOf(
         ModuleDef(
-            id = "gate", title = "NOISE GATE", short = "GATE", accent = AMBER, cols = 2, weight = 0.86f,
+            id = "gate", title = "NOISE GATE", short = "GATE", code = "NG-9", accent = AMBER, cols = 2, weight = 0.86f,
             params = listOf(
                 p("threshold", "THRESHOLD", -70f, -20f, -55f, "dB"),
                 p("decay", "DECAY", 10f, 500f, 120f, "ms", log = true),
@@ -125,7 +127,7 @@ object Modules {
             ),
         ),
         ModuleDef(
-            id = "comp", title = "COMPRESSOR", short = "COMP", accent = AMBER, cols = 3, weight = 1f,
+            id = "comp", title = "COMPRESSOR", short = "COMP", code = "CP-2", accent = AMBER, cols = 3, weight = 1f,
             params = listOf(
                 p("threshold", "THRESHOLD", -60f, 0f, -24f, "dB"),
                 p("ratio", "RATIO", 1f, 20f, 4f, ":1", decimals = 1),
@@ -137,7 +139,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "wah", title = "AUTO-WAH", short = "WAH", accent = ORANGE, cols = 3, weight = 1.04f,
+            id = "wah", title = "AUTO WAH", short = "WAH", code = "AW-1", accent = ORANGE, cols = 3, weight = 1.04f,
             params = listOf(
                 p("sens", "SENS", 0f, 100f, 55f, "%"),
                 p("attack", "ATTACK", 1f, 200f, 12f, "ms", log = true),
@@ -149,7 +151,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "swell", title = "SLOW GEAR", short = "SWELL", accent = CYAN, cols = 3, weight = 0.96f,
+            id = "swell", title = "SLOW GEAR", short = "SWELL", code = "SG-2", accent = CYAN, cols = 3, weight = 0.96f,
             params = listOf(
                 p("sens", "SENS", 0f, 100f, 55f, "%"),
                 p("attack", "ATTACK", 5f, 500f, 120f, "ms", log = true),
@@ -160,7 +162,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "booster", title = "CLEAN BOOST", short = "BOOST", accent = YELLOW, cols = 2, weight = 0.86f,
+            id = "booster", title = "CLEAN BOOST", short = "BOOST", code = "BO-1", accent = YELLOW, cols = 2, weight = 0.86f,
             params = listOf(
                 p("gain", "GAIN", -12f, 24f, 12f, "dB", decimals = 1),
                 p("tone", "TONE", 0f, 100f, 50f, "%"),
@@ -170,7 +172,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "drive", title = "OVERDRIVE", short = "DRIVE", accent = ORANGE, cols = 3, weight = 1.1f,
+            id = "drive", title = "TUBE DRIVER", short = "DRIVE", code = "OD-1", accent = ORANGE, cols = 3, weight = 1.1f,
             params = listOf(
                 p("gain", "GAIN", 0f, 100f, 45f, "%"),
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
@@ -186,7 +188,7 @@ object Modules {
             mixIds = listOf("volume", "mix"),
         ),
         ModuleDef(
-            id = "dist", title = "DISTORTION", short = "DIST", accent = ORANGE, cols = 3, weight = 0.96f,
+            id = "dist", title = "HI-GAIN DIST", short = "DIST", code = "DS-3", accent = ORANGE, cols = 3, weight = 0.96f,
             params = listOf(
                 p("gain", "GAIN", 0f, 100f, 60f, "%"),
                 p("tone", "TONE", 0f, 100f, 55f, "%"),
@@ -200,7 +202,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "fuzz", title = "FUZZ", short = "FUZZ", accent = RED, cols = 3, weight = 0.96f,
+            id = "fuzz", title = "VINTAGE FUZZ", short = "FUZZ", code = "FZ-4", accent = RED, cols = 3, weight = 0.96f,
             params = listOf(
                 p("gain", "GAIN", 0f, 100f, 62f, "%"),
                 p("bias", "BIAS", 0f, 100f, 45f, "%"),
@@ -214,7 +216,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "amp", title = "AMP / PREAMP", short = "AMP", accent = ORANGE, cols = 4, weight = 1.3f,
+            id = "amp", title = "AMP / PREAMP", short = "AMP", code = "AM-1", accent = ORANGE, cols = 4, weight = 1.3f,
             params = listOf(
                 p("drive", "DRIVE", 0f, 100f, 48f, "%"),
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
@@ -231,7 +233,7 @@ object Modules {
             mixIds = listOf("master"),
         ),
         ModuleDef(
-            id = "cab", title = "CAB / SPEAKER", short = "CAB", accent = AMBER, cols = 3, weight = 1.04f,
+            id = "cab", title = "SPEAKER CAB", short = "CAB", code = "CB-1", accent = AMBER, cols = 3, weight = 1.04f,
             params = listOf(
                 p("lowcut", "LOW CUT", 40f, 300f, 80f, "Hz", log = true),
                 p("highcut", "HIGH CUT", 2000f, 12000f, 6500f, "Hz", log = true),
@@ -247,7 +249,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "eq", title = "EQUALIZER", short = "EQ", accent = CYAN, cols = 4, weight = 1.16f,
+            id = "eq", title = "3-BAND EQ", short = "EQ", code = "EQ-3", accent = CYAN, cols = 4, weight = 1.16f,
             params = listOf(
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
                 p("lowmid", "LOW MID", 0f, 100f, 50f, "%"),
@@ -261,7 +263,7 @@ object Modules {
             mixIds = listOf("level"),
         ),
         ModuleDef(
-            id = "exciter", title = "EXCITER", short = "EXCITER", accent = VIOLET, cols = 2, weight = 0.86f,
+            id = "exciter", title = "EXCITER", short = "EXCITER", code = "EX-1", accent = VIOLET, cols = 2, weight = 0.86f,
             params = listOf(
                 p("freq", "FREQ", 800f, 8000f, 2500f, "Hz", log = true),
                 p("drive", "DRIVE", 0f, 100f, 45f, "%"),
@@ -271,7 +273,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "pitch", title = "OCTAVER", short = "PITCH", accent = GREEN, cols = 3, weight = 0.98f,
+            id = "pitch", title = "OCTAVER", short = "PITCH", code = "OC-2", accent = GREEN, cols = 3, weight = 0.98f,
             params = listOf(
                 p("oct1", "SUB OCT", 0f, 100f, 55f, "%"),
                 p("oct2", "UP OCT", 0f, 100f, 0f, "%"),
@@ -285,7 +287,7 @@ object Modules {
             mixIds = listOf("dry", "mix"),
         ),
         ModuleDef(
-            id = "chorus", title = "CHORUS", short = "CHORUS", accent = GREEN, cols = 3, weight = 0.98f,
+            id = "chorus", title = "ANALOG CHORUS", short = "CHORUS", code = "CH-5", accent = GREEN, cols = 3, weight = 0.98f,
             legacyIds = listOf("mod"),
             params = listOf(
                 p("rate", "RATE", 0.05f, 8f, 0.8f, "Hz", log = true, decimals = 2),
@@ -297,7 +299,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "flanger", title = "FLANGER", short = "FLANGER", accent = VIOLET, cols = 3, weight = 0.98f,
+            id = "flanger", title = "JET FLANGER", short = "FLANGER", code = "FL-6", accent = VIOLET, cols = 3, weight = 0.98f,
             params = listOf(
                 p("rate", "RATE", 0.05f, 8f, 0.25f, "Hz", log = true, decimals = 2),
                 p("depth", "DEPTH", 0f, 100f, 50f, "%"),
@@ -308,7 +310,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "phaser", title = "PHASER", short = "PHASER", accent = CYAN, cols = 3, weight = 0.98f,
+            id = "phaser", title = "PHASE SHIFTER", short = "PHASER", code = "PH-7", accent = CYAN, cols = 3, weight = 0.98f,
             params = listOf(
                 p("rate", "RATE", 0.05f, 8f, 0.4f, "Hz", log = true, decimals = 2),
                 p("depth", "DEPTH", 0f, 100f, 60f, "%"),
@@ -319,7 +321,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "vibrato", title = "VIBRATO", short = "VIB", accent = GREEN, cols = 3, weight = 0.92f,
+            id = "vibrato", title = "VIBRATO", short = "VIB", code = "VB-2", accent = GREEN, cols = 3, weight = 0.92f,
             params = listOf(
                 p("rate", "RATE", 0.1f, 12f, 4.5f, "Hz", log = true, decimals = 1),
                 p("depth", "DEPTH", 0f, 100f, 40f, "%"),
@@ -329,7 +331,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "rotary", title = "ROTARY", short = "ROTARY", accent = AMBER, cols = 3, weight = 0.92f,
+            id = "rotary", title = "ROTARY", short = "ROTARY", code = "RT-1", accent = AMBER, cols = 3, weight = 0.92f,
             params = listOf(
                 p("rate", "RATE", 0.2f, 8f, 0.9f, "Hz", log = true, decimals = 2),
                 p("depth", "DEPTH", 0f, 100f, 55f, "%"),
@@ -339,7 +341,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "tremolo", title = "TREMOLO", short = "TREM", accent = YELLOW, cols = 3, weight = 0.98f,
+            id = "tremolo", title = "STEREO TREMOLO", short = "TREM", code = "TR-8", accent = YELLOW, cols = 3, weight = 0.98f,
             params = listOf(
                 p("rate", "RATE", 0.1f, 14f, 4f, "Hz", log = true, decimals = 1),
                 p("depth", "DEPTH", 0f, 100f, 55f, "%"),
@@ -350,7 +352,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "ringmod", title = "RING MOD", short = "RING", accent = RED, cols = 2, weight = 0.86f,
+            id = "ringmod", title = "RING MOD", short = "RING", code = "RM-1", accent = RED, cols = 2, weight = 0.86f,
             params = listOf(
                 p("freq", "FREQ", 20f, 4000f, 220f, "Hz", log = true),
                 p("tone", "TONE", 0f, 100f, 50f, "%"),
@@ -359,7 +361,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "bitcrush", title = "BIT CRUSH", short = "CRUSH", accent = VIOLET, cols = 2, weight = 0.86f,
+            id = "bitcrush", title = "BIT CRUSH", short = "CRUSH", code = "BC-1", accent = VIOLET, cols = 2, weight = 0.86f,
             params = listOf(
                 p("bits", "BITS", 3f, 16f, 8f, "ST"),
                 p("rate", "RATE", 1f, 48f, 12f, "kHz", decimals = 1),
@@ -369,7 +371,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "delay", title = "DELAY", short = "DLY", accent = GREEN, cols = 3, weight = 1.04f,
+            id = "delay", title = "ANALOG DELAY", short = "DLY", code = "DL-4", accent = GREEN, cols = 3, weight = 1.04f,
             params = listOf(
                 p("time", "TIME", 20f, 1500f, 380f, "ms", log = true),
                 p("feedback", "FEEDBACK", 0f, 95f, 38f, "%"),
@@ -383,7 +385,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "reverb", title = "REVERB", short = "REV", accent = AMBER, cols = 2, weight = 0.86f,
+            id = "reverb", title = "HALL REVERB", short = "REV", code = "RV-7", accent = AMBER, cols = 2, weight = 0.86f,
             params = listOf(
                 p("decay", "DECAY", 0.3f, 12f, 2.6f, "s", log = true, decimals = 2),
                 p("predelay", "PRE-DELAY", 0f, 200f, 24f, "ms"),
@@ -396,7 +398,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "doubler", title = "DOUBLER", short = "DBL", accent = CYAN, cols = 3, weight = 0.92f,
+            id = "doubler", title = "DOUBLER", short = "DBL", code = "DB-2", accent = CYAN, cols = 3, weight = 0.92f,
             params = listOf(
                 p("time", "TIME", 2f, 60f, 18f, "ms"),
                 p("width", "WIDTH", 0f, 100f, 70f, "%"),
@@ -406,7 +408,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "global", title = "GLOBAL / MIX", short = "GLOBAL", accent = ORANGE, cols = 3,
+            id = "global", title = "GLOBAL / MIX", short = "GLOBAL", code = "MX-0", accent = ORANGE, cols = 3,
             weight = 1.06f, alwaysOn = true,
             params = listOf(
                 p("inputTrim", "INPUT TRIM", -24f, 24f, 0f, "dB", decimals = 1),
