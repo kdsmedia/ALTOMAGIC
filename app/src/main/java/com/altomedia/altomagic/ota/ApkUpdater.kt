@@ -113,7 +113,10 @@ object ApkUpdater {
             val connection = (URL(current).openConnection() as HttpURLConnection).apply {
                 instanceFollowRedirects = false
                 connectTimeout = 20_000
-                readTimeout = 60_000
+                // Socket inactivity, not total time: a slow link that keeps sending
+                // never trips it, while a dead mirror fails in half a minute instead
+                // of holding the queue for a minute.
+                readTimeout = 30_000
                 setRequestProperty(
                     "Accept",
                     if (current.startsWith("https://api.github.com")) {

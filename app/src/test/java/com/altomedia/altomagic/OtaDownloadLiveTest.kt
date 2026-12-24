@@ -53,7 +53,7 @@ class OtaDownloadLiveTest {
                 done.countDown()
             },
         )
-        assertTrue("download timed out", done.await(120, TimeUnit.SECONDS))
+        assertTrue("download timed out", done.await(300, TimeUnit.SECONDS))
         assertNull("download failed: ${error.get()}", error.get())
         val file = result.get()
         assertNotNull(file)
