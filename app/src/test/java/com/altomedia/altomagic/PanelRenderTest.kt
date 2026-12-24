@@ -88,7 +88,7 @@ class PanelRenderTest {
             override fun onType(moduleId: String, typeIndex: Int) = Unit
             override fun onToggle(moduleId: String, enabled: Boolean) = Unit
         }
-        for (id in listOf("drive", "amp", "chorus")) {
+        for (id in listOf("drive", "amp", "chorus", "delay", "gate", "global")) {
             val view = ModuleSheet.create(context, Modules.byId(id), preset, callback) {}
             view.measure(
                 View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),

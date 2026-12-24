@@ -5,6 +5,7 @@
 
 #include <atomic>
 
+#include "Color.h"
 #include "Common.h"
 #include "Dirt.h"
 #include "ModFx.h"
@@ -161,19 +162,27 @@ class Chain {
     gate_.prepare(sr);
     comp_.prepare(sr);
     wah_.prepare(sr);
+    swell_.prepare(sr);
+    booster_.prepare(sr);
     drive_.prepare(sr);
     dist_.prepare(sr);
     fuzz_.prepare(sr);
     amp_.prepare(sr);
     cab_.prepare(sr);
     eq_.prepare(sr);
+    exciter_.prepare(sr);
     chorus_.prepare(sr);
     flanger_.prepare(sr);
     phaser_.prepare(sr);
+    vibrato_.prepare(sr);
+    rotary_.prepare(sr);
     tremolo_.prepare(sr);
+    ringmod_.prepare(sr);
+    crush_.prepare(sr);
     octaver_.prepare(sr);
     delay_.prepare(sr);
     reverb_.prepare(sr);
+    doubler_.prepare(sr);
     pitch_.prepare(sr);
     demo_.prepare(sr);
     hum1_.reset();
@@ -237,6 +246,15 @@ class Chain {
                    params_->get(WahDecay), params_->get(WahFreq), params_->get(WahReso));
       blendWet(buf, n, params_->get(WahMix) / 100.0f);
     });
+    runMono(kSwell, [&](float* buf) {
+      swell_.process(buf, n, params_->get(SwellSens) / 100.0f, params_->get(SwellAttack),
+                     params_->get(SwellCurve) / 100.0f, params_->get(SwellLevel) / 100.0f,
+                     params_->get(SwellMix) / 100.0f);
+    });
+    runMono(kBooster, [&](float* buf) {
+      booster_.process(buf, n, params_->get(BoostGain), params_->get(BoostTone) / 100.0f,
+                       params_->get(BoostLevel) / 100.0f, params_->get(BoostMix) / 100.0f);
+    });
     runMono(kDrive, [&](float* buf) {
       drive_.updateTone(params_->get(DriveBass), params_->get(DriveMiddle), params_->get(DriveTreble),
                         params_->get(DrivePresence));
@@ -274,6 +292,10 @@ class Chain {
                  params_->get(EqQ));
       eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
     });
+    runMono(kExciter, [&](float* buf) {
+      exciter_.process(buf, n, params_->get(ExciterFreq), params_->get(ExciterDrive) / 100.0f,
+                       params_->get(ExciterLevel) / 100.0f, params_->get(ExciterMix) / 100.0f);
+    });
     runMono(kPitch, [&](float* buf) {
       octaver_.process(buf, n, params_->getType(kTypePitch), params_->get(PitchOct1) / 100.0f,
                        params_->get(PitchOct2) / 100.0f, params_->get(PitchDry) / 100.0f,
@@ -294,10 +316,26 @@ class Chain {
                       params_->get(PhaserFeedback) / 100.0f, params_->get(PhaserStages),
                       params_->get(PhaserMix) / 100.0f);
     });
+    runMono(kVibrato, [&](float* buf) {
+      vibrato_.process(buf, n, params_->get(VibratoRate), params_->get(VibratoDepth) / 100.0f,
+                       params_->get(VibratoTone) / 100.0f, params_->get(VibratoMix) / 100.0f);
+    });
+    runMono(kRotary, [&](float* buf) {
+      rotary_.process(buf, n, params_->get(RotaryRate), params_->get(RotaryDepth) / 100.0f,
+                      params_->get(RotaryWidth) / 100.0f, params_->get(RotaryMix) / 100.0f);
+    });
     runMono(kTremolo, [&](float* buf) {
       tremolo_.process(buf, n, params_->get(TremoloRate), params_->get(TremoloDepth) / 100.0f,
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
                        params_->get(TremoloMix) / 100.0f);
+    });
+    runMono(kRingMod, [&](float* buf) {
+      ringmod_.process(buf, n, params_->get(RingFreq), params_->get(RingTone) / 100.0f,
+                       params_->get(RingMix) / 100.0f);
+    });
+    runMono(kBitCrush, [&](float* buf) {
+      crush_.process(buf, n, params_->get(CrushBits), params_->get(CrushRate),
+                     params_->get(CrushTone) / 100.0f, params_->get(CrushMix) / 100.0f);
     });
 
     // ---- stereo time-based effects (dry always passes, wet trails out on bypass)
@@ -319,6 +357,11 @@ class Chain {
                     params_->get(ReverbDecay), params_->get(ReverbPreDelay),
                     params_->get(ReverbTone) / 100.0f, mixReverb_.target(), modL_.data(),
                     modR_.data());
+
+    runMono(kDoubler, [&](float* buf) {
+      doubler_.process(buf, n, params_->get(DoublerTime), params_->get(DoublerWidth) / 100.0f,
+                       params_->get(DoublerLevel) / 100.0f, params_->get(DoublerMix) / 100.0f);
+    });
 
     // ---- blend, master, limiter
     const float blend = params_->get(MixBlend) / 100.0f;
@@ -390,6 +433,8 @@ class Chain {
   std::vector<float> a_, b_, dry_, modL_, modR_, dlyL_, dlyR_;
 
   Gate gate_;
+  Swell swell_;
+  Booster booster_;
   Compressor comp_;
   Wah wah_;
   Drive drive_;
@@ -398,13 +443,19 @@ class Chain {
   Amp amp_;
   Cab cab_;
   Eq eq_;
+  Exciter exciter_;
   Chorus chorus_;
   Flanger flanger_;
   Phaser phaser_;
+  Vibrato vibrato_;
+  Rotary rotary_;
   Tremolo tremolo_;
+  RingMod ringmod_;
+  BitCrusher crush_;
   Octaver octaver_;
   Delay delay_;
   Reverb reverb_;
+  Doubler doubler_;
   PitchDetector pitch_;
   DemoString demo_;
 

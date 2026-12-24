@@ -8,6 +8,10 @@ artwork (`tampilan aplikasi.jpg`).
 
 The earlier web prototype is kept only as a visual reference in `prototype-web/`.
 
+## Artefak
+
+APK, AAB dan aset Play Store ada di folder [`ALTOMEDIA/`](ALTOMEDIA/README.md).
+
 ## Build
 
 Requirements: JDK 21, Android SDK (platform 34, build-tools 34.0.0), NDK 26.1.10909125,
@@ -140,6 +144,10 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
   cancellation.
 * **Scenes and CTRL**: 4 on/off snapshots per preset plus lead boost, delay freeze, mod
   swell and amp channel switches.
+* **24 blok FX** (gate, comp, wah, slow gear, boost, drive, dist, fuzz, amp, cab,
+  eq, exciter, pitch, chorus, flanger, phaser, vibrato, rotary, tremolo, ring mod,
+  bit crush, delay, reverb, doubler) di tiga deck, 126 potentiometer, popup tiap
+  modul dengan grup **MIX / OUTPUT** terpisah sesuai kebutuhan modul.
 * **OTA otomatis**: the update popup appears on its own shortly after launch (and on
   resume, throttled to 6 h) as soon as the channel manifest advertises a newer build.
   Play Core flexible updates are used when installed from Play; sideloaded builds read

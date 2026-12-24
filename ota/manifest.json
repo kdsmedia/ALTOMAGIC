@@ -1,12 +1,11 @@
 {
   "channel": "stable",
-  "latest": "1.1.1",
+  "latest": "1.2.0",
   "mode": "flexible",
   "notes": [
-    "OTA otomatis: popup update muncul sendiri saat aplikasi dibuka",
-    "Konsol modul untuk 16 blok FX + mixer global",
-    "Perbaikan stabilitas engine, gate dan limiter",
-    "Optimasi latensi audio TRRS"
+    "24 blok FX: gate, comp, wah, swell, boost, drive, dist, fuzz, amp, cab, eq, exciter, pitch, chorus, flanger, phaser, vibrato, rotary, tremolo, ring mod, bit crush, delay, reverb, doubler",
+    "Popup modul dengan grup MIX / OUTPUT terpisah",
+    "3 deck modul, 126 potentiometer"
   ],
   "packs": [
     {

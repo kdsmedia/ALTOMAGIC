@@ -26,7 +26,12 @@ class OtaTest {
     private fun manager(): UpdateManager {
         context.getSharedPreferences("altomagic", android.content.Context.MODE_PRIVATE)
             .edit().clear().commit()
-        return UpdateManager(context, usePlayCore = false, useRemoteManifest = false)
+        return UpdateManager(
+            context,
+            usePlayCore = false,
+            useRemoteManifest = false,
+            installedVersionOverride = "1.0.0",
+        )
     }
 
     /** Runs the async channel query while pumping the main looper. */
@@ -49,12 +54,13 @@ class OtaTest {
 
     @Test
     fun channelManifestIsNewerThanInstalledBuild() {
-        val info = query(manager(), force = true)
+        val manager = manager()
+        val info = query(manager, force = true)
         assertNotNull("bundled channel must advertise a newer build", info)
-        assertEquals("1.1.1", info!!.versionName)
+        assertEquals(BuildConfig.VERSION_NAME, info!!.versionName)
         assertTrue(info.notes.isNotEmpty())
         assertEquals(UpdateManager.DEFAULT_DOWNLOAD_URL, info.downloadUrl)
-        assertTrue(UpdateManager.compareVersions(info.versionName, BuildConfig.VERSION_NAME) > 0)
+        assertTrue(UpdateManager.compareVersions(info.versionName, manager.installedVersion()) > 0)
     }
 
     @Test

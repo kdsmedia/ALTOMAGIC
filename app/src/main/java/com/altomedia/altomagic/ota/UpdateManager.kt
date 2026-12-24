@@ -26,6 +26,8 @@ class UpdateManager(
     /** Play Core is unavailable in sideloaded builds and in unit tests. */
     private val usePlayCore: Boolean = true,
     private val useRemoteManifest: Boolean = true,
+    /** Overrides the installed version, so tests can simulate an older build. */
+    installedVersionOverride: String? = null,
 ) {
 
     data class Pack(val id: String, val title: String, val size: String, val type: String)
@@ -101,9 +103,11 @@ class UpdateManager(
         prefs.edit().putString(KEY_DISMISSED, version).apply()
     }
 
-    fun installedVersion(): String = runCatching {
+    private val installed: String = installedVersionOverride ?: runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
     }.getOrDefault(BuildConfig.VERSION_NAME)
+
+    fun installedVersion(): String = installed
 
     /** Reads the remote channel first, then the bundled snapshot, off the UI thread. */
     private fun queryChannel(onResult: (UpdateInfo?) -> Unit) {
@@ -115,8 +119,8 @@ class UpdateManager(
 
     private fun internalUpdate(): UpdateInfo? {
         val source = fetchRemoteManifest() ?: readManifest()
-        val latest = source.optString("latest", BuildConfig.VERSION_NAME)
-        if (compareVersions(latest, BuildConfig.VERSION_NAME) <= 0) return null
+        val latest = source.optString("latest", installed)
+        if (compareVersions(latest, installed) <= 0) return null
         val notes = source.optJSONArray("notes")?.let { arr ->
             (0 until arr.length()).map { arr.optString(it) }
         } ?: emptyList()

@@ -233,7 +233,8 @@ class ModuleSheet(
             titles.addView(
                 UiKit.text(
                     context,
-                    "${module.params.size} POTENTIOMETERS · ${if (module.alwaysOn) "ALWAYS ON" else "STOMPABLE"}",
+                    "${module.params.size} POT · ${module.mixParams.size} MIX · " +
+                        if (module.alwaysOn) "ALWAYS ON" else "STOMPABLE",
                     11f,
                     UiKit.MUTED,
                 ),
@@ -320,74 +321,105 @@ class ModuleSheet(
                 column.addView(chips)
             }
 
-            // ---- knob grid
-            class Cell(val index: Int, val knob: KnobView, val valueLabel: TextView)
+            // ---- knob sections: the MIX group first, then the rest
+            class Cell(val index: Int, val knob: KnobView)
             val cells = ArrayList<Cell>()
-            val grid = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(0, UiKit.dp(context, 16f), 0, 0)
-            }
-            val perRow = when {
-                module.params.size <= 3 -> 3
-                module.params.size == 4 -> 4
-                module.params.size <= 6 -> 3
-                else -> 4
-            }
-            val cellWidth = UiKit.dp(context, 132f)
-            module.params.chunked(perRow).forEach { rowParams ->
-                val row = LinearLayout(context).apply {
+            val cellWidth = UiKit.dp(context, 126f)
+
+            fun sectionHeader(title: String, count: Int, accent: Boolean): View =
+                LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, UiKit.dp(context, 16f), 0, UiKit.dp(context, 6f))
+                    addView(
+                        UiKit.text(context, title, 11f, if (accent) module.accent else UiKit.MUTED, bold = true)
+                            .apply { letterSpacing = 0.16f },
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+                    )
+                    addView(UiKit.text(context, "$count POT", 10f, UiKit.MUTED, bold = true))
                 }
-                rowParams.forEach { param ->
-                    val index = module.params.indexOf(param)
-                    val cell = LinearLayout(context).apply {
-                        orientation = LinearLayout.VERTICAL
-                        gravity = Gravity.CENTER_HORIZONTAL
-                        setPadding(UiKit.dp(context, 4f), UiKit.dp(context, 6f), UiKit.dp(context, 4f), UiKit.dp(context, 10f))
-                    }
-                    val isMix = param.id == "mix"
-                    val knob = KnobView(context, param, module.accent, highlighted = isMix).apply {
-                        value = preset.value(module.id, index)
-                        onValueChange = { newValue ->
-                            preset.setValue(module.id, index, newValue)
-                            callback.onParam(module.id, index, newValue)
-                        }
-                        onCommit = { callback.onParamCommit(module.id, index) }
-                    }
-                    cell.addView(
-                        knob,
-                        LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
-                    )
-                    val labelWidth = cellWidth
-                    cell.addView(
-                        UiKit.text(
-                            context,
-                            if (isMix) "MIX" else param.label,
-                            11f,
-                            if (isMix) module.accent else UiKit.TEXT,
-                            bold = isMix,
-                        ).apply {
-                            gravity = Gravity.CENTER
-                            setPadding(0, UiKit.dp(context, 4f), 0, 0)
-                        },
-                        LinearLayout.LayoutParams(labelWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
-                    )
-                    val valueLabel = UiKit.text(context, param.format(preset.value(module.id, index)), 10f, UiKit.MUTED)
-                        .apply { gravity = Gravity.CENTER }
-                    cell.addView(
-                        valueLabel,
-                        LinearLayout.LayoutParams(labelWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
-                    )
-                    cells.add(Cell(index, knob, valueLabel))
-                    row.addView(
-                        cell,
-                        LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+
+            fun knobCell(param: ParamDef, index: Int, highlighted: Boolean): View {
+                val cell = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPadding(
+                        UiKit.dp(context, 4f), UiKit.dp(context, 6f),
+                        UiKit.dp(context, 4f), UiKit.dp(context, 8f),
                     )
                 }
-                grid.addView(row)
+                val knob = KnobView(context, param, module.accent, highlighted = highlighted).apply {
+                    value = preset.value(module.id, index)
+                    onValueChange = { newValue ->
+                        preset.setValue(module.id, index, newValue)
+                        callback.onParam(module.id, index, newValue)
+                    }
+                    onCommit = { callback.onParamCommit(module.id, index) }
+                }
+                cell.addView(knob, LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT))
+                cell.addView(
+                    UiKit.text(
+                        context,
+                        param.label,
+                        11f,
+                        if (highlighted) module.accent else UiKit.TEXT,
+                        bold = highlighted,
+                    ).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, UiKit.dp(context, 4f), 0, 0)
+                    },
+                    LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+                )
+                cells.add(Cell(index, knob))
+                return cell
             }
-            column.addView(grid)
+
+            fun addGroup(params: List<ParamDef>, mixGroup: Boolean) {
+                if (params.isEmpty()) return
+                column.addView(
+                    sectionHeader(
+                        if (mixGroup) "MIX / OUTPUT" else "PARAMETER",
+                        params.size,
+                        mixGroup,
+                    ),
+                )
+                val card = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    background = if (mixGroup) {
+                        UiKit.rounded(0xFF10161C.toInt(), UiKit.dp(context, 12f).toFloat(), module.accent)
+                    } else {
+                        UiKit.rounded(0xFF10161C.toInt(), UiKit.dp(context, 12f).toFloat(), UiKit.STROKE)
+                    }
+                    setPadding(
+                        UiKit.dp(context, 8f), UiKit.dp(context, 2f),
+                        UiKit.dp(context, 8f), UiKit.dp(context, 6f),
+                    )
+                }
+                val perRow = params.size.coerceAtMost(8)
+                params.chunked(perRow).forEach { rowParams ->
+                    val row = LinearLayout(context).apply {
+                        orientation = LinearLayout.HORIZONTAL
+                        gravity = Gravity.CENTER
+                    }
+                    rowParams.forEach { param ->
+                        row.addView(
+                            knobCell(param, module.indexOfParam(param), mixGroup),
+                            LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+                        )
+                    }
+                    card.addView(row)
+                }
+                column.addView(
+                    card,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ),
+                )
+            }
+
+            addGroup(module.mixParams, mixGroup = true)
+            addGroup(module.otherParams, mixGroup = false)
 
             // ---- footer
             val footer = LinearLayout(context).apply {
@@ -405,7 +437,6 @@ class ModuleSheet(
                         val param = module.params[cell.index]
                         preset.setValue(module.id, cell.index, param.default)
                         cell.knob.value = param.default
-                        cell.valueLabel.text = param.format(param.default)
                         callback.onParam(module.id, cell.index, param.default)
                         callback.onParamCommit(module.id, cell.index)
                     }
