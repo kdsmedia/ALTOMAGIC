@@ -46,12 +46,28 @@ fun buildOtaSheet(
     body.addView(
         UiKit.text(
             ctx,
-            "v${manager?.installedVersion() ?: "1.0.0"}  \u2192  v${info.versionName}",
+            info.title.ifBlank { "Pembaruan ALTOMAGIC" }.uppercase(),
             20f,
             UiKit.TEXT,
             bold = true,
         ),
     )
+    body.addView(
+        UiKit.text(
+            ctx,
+            "v${manager?.installedVersion() ?: "1.0.0"}  \u2192  v${info.versionName}",
+            13f,
+            UiKit.AMBER,
+            bold = true,
+        ).apply { setPadding(0, UiKit.dp(ctx, 4f), 0, 0) },
+    )
+    if (info.description.isNotBlank()) {
+        body.addView(
+            UiKit.text(ctx, info.description, 12f, UiKit.MUTED).apply {
+                setPadding(0, UiKit.dp(ctx, 6f), 0, 0)
+            },
+        )
+    }
     val notes = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(0, UiKit.dp(ctx, 10f), 0, UiKit.dp(ctx, 12f))
@@ -258,15 +274,9 @@ private fun startDownload(
 
     val primaryUrl = url?.takeIf { it.isNotBlank() } ?: UpdateManager.DEFAULT_DOWNLOAD_URL
     val candidates = if (packId == null) {
-        // Working mirrors first: the release URL only exists once a release is published.
-        listOf(
-            primaryUrl,
-            UpdateManager.API_APK_URL,
-            UpdateManager.RAW_APK_URL,
-            UpdateManager.GITHUB_APK_URL,
-            UpdateManager.CDN_APK_URL,
-            UpdateManager.RELEASE_APK_URL,
-        )
+        // The manifest's own package first, then every published mirror: one blocked
+        // host must never leave the update undownloadable.
+        (listOf(primaryUrl) + UpdateManager.APK_MIRRORS).distinct()
     } else {
         listOf(primaryUrl)
     }.map { ApkUpdater.withCacheBust(it, info.versionName) }
@@ -283,6 +293,7 @@ private fun startDownload(
         candidates,
         fileName,
         expectedVersion = if (packId == null) info.versionName else null,
+        expectedSha256 = if (packId == null) info.sha256 else "",
         onProgress = { fraction ->
             handler.post {
                 if (fraction == null) {
@@ -322,7 +333,11 @@ private fun startDownload(
                 if (result.isPackage) {
                     val started = ApkUpdater.install(ctx, result.file)
                     status.text = if (started) {
-                        "PAKET SIAP · SETUJUI INSTALASI DI LAYAR BERIKUT"
+                        if (info.sha256.isNotBlank()) {
+                            "SHA-256 COCOK · SETUJUI INSTALASI DI LAYAR BERIKUT"
+                        } else {
+                            "PAKET SIAP · SETUJUI INSTALASI DI LAYAR BERIKUT"
+                        }
                     } else {
                         "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
                     }

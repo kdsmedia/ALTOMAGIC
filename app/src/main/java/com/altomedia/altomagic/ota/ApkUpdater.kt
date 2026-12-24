@@ -10,6 +10,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 import java.util.zip.ZipFile
 
@@ -26,7 +27,7 @@ object ApkUpdater {
     private val executor = Executors.newSingleThreadExecutor()
     private var pending: File? = null
 
-    fun authority(context: Context): String = "${context.packageName}.updates"
+    fun authority(context: Context): String = "${context.packageName}.provider"
 
     fun updatesDir(context: Context): File =
         File(context.cacheDir, "updates").apply { mkdirs() }
@@ -36,6 +37,27 @@ object ApkUpdater {
         if (!file.isFile || file.length() < 1024) return false
         val info = context.packageManager.getPackageArchiveInfo(file.absolutePath, 0) ?: return false
         return info.packageName == packageName
+    }
+
+    /** SHA-256 of [file] as 64 lowercase hex characters, or null when unreadable. */
+    fun sha256Of(file: File): String? = runCatching {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            var read = input.read(buffer)
+            while (read > 0) {
+                digest.update(buffer, 0, read)
+                read = input.read(buffer)
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    }.getOrNull()
+
+    /** True when [expected] is a well formed hash and [file] matches it exactly. */
+    fun verifySha256(file: File, expected: String): Boolean {
+        val want = OtaManifest.normalizeSha256(expected)
+        if (want.isEmpty()) return false
+        return sha256Of(file) == want
     }
 
     fun looksLikePackage(file: File): Boolean {
@@ -169,6 +191,7 @@ object ApkUpdater {
         urls: List<String>,
         fileName: String,
         expectedVersion: String? = null,
+        expectedSha256: String = "",
         onProgress: (Float?) -> Unit,
         onAttempt: (Int, Int, String) -> Unit = { _, _, _ -> },
         onDone: (Downloaded?, String?) -> Unit,
@@ -192,6 +215,19 @@ object ApkUpdater {
                 onProgress = onProgress,
                 onDone = { result, error ->
                     if (result != null) {
+                        // A published hash is the contract: the bytes must match it
+                        // exactly. Only manifests without a hash fall back to reading
+                        // the package metadata.
+                        if (OtaManifest.normalizeSha256(expectedSha256).isNotEmpty()) {
+                            if (verifySha256(result.file, expectedSha256)) {
+                                onDone(result, null)
+                                return@download
+                            }
+                            lastError = "SHA-256 TIDAK COCOK · ${hostOf(candidates[index])}"
+                            result.file.delete()
+                            attempt(index + 1, 0)
+                            return@download
+                        }
                         val served = versionNameOf(context, result.file)
                         if (meetsVersion(expectedVersion, served)) {
                             onDone(result, null)

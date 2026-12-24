@@ -46,6 +46,10 @@ class UpdateManager(
         val viaPlayCore: Boolean,
         val downloadUrl: String? = null,
         val progressOnly: Boolean = false,
+        /** SHA-256 of the published package, empty when the manifest carries none. */
+        val sha256: String = "",
+        val title: String = "",
+        val description: String = "",
     )
 
     private val playCore: AppUpdateManager? = if (usePlayCore) {
@@ -127,6 +131,12 @@ class UpdateManager(
 
     fun installedVersion(): String = installed
 
+    /** Installed versionCode; 0 when the package manager cannot answer. */
+    fun installedCode(): Int = runCatching {
+        @Suppress("DEPRECATION")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+    }.getOrDefault(BuildConfig.VERSION_CODE)
+
     /** Reads the remote channel first, then the cached and bundled snapshots. */
     private fun queryChannel(onResult: (UpdateInfo?) -> Unit) {
         executor.execute {
@@ -146,31 +156,19 @@ class UpdateManager(
     private fun internalUpdate(remote: Boolean): UpdateInfo? {
         val fetched = if (remote) fetchRemoteManifest()?.also { cacheManifest(it) } else null
         val source = fetched ?: cachedManifest() ?: readManifest()
-        val latest = source.optString("latest", installed)
-        if (compareVersions(latest, installed) <= 0) return null
-        val notes = source.optJSONArray("notes")?.let { arr ->
-            (0 until arr.length()).map { arr.optString(it) }
-        } ?: emptyList()
-        val packs = source.optJSONArray("packs")?.let { arr ->
-            (0 until arr.length()).map { i ->
-                val obj = arr.getJSONObject(i)
-                Pack(
-                    id = obj.optString("id"),
-                    title = obj.optString("title"),
-                    size = obj.optString("size"),
-                    type = obj.optString("type"),
-                    url = obj.optString("url"),
-                )
-            }
-        } ?: emptyList()
+        val manifest = OtaManifest.parse(source) ?: return null
+        if (!manifest.isNewerThan(installedCode(), installed)) return null
         return UpdateInfo(
-            versionName = latest,
-            notes = notes,
-            packs = packs,
-            immediate = source.optString("mode", "flexible") == "immediate",
+            versionName = manifest.versionName,
+            notes = manifest.changelog,
+            packs = manifest.packs.map { Pack(it.id, it.title, it.size, it.type, it.url) },
+            // A minimum version the install no longer meets makes the update mandatory.
+            immediate = manifest.mandatory || manifest.forcesUpdate(installedCode()),
             viaPlayCore = false,
-            downloadUrl = source.optString("apk", source.optString("url", DEFAULT_DOWNLOAD_URL))
-                .ifBlank { DEFAULT_DOWNLOAD_URL },
+            downloadUrl = manifest.apkUrl,
+            sha256 = manifest.sha256,
+            title = manifest.title,
+            description = manifest.description,
         )
     }
 
@@ -200,7 +198,7 @@ class UpdateManager(
                     readTimeout = 5000
                     requestMethod = "GET"
                     setRequestProperty("Cache-Control", "no-cache")
-                    setRequestProperty("Accept", "application/vnd.github.raw")
+                    setRequestProperty("Accept", "application/json")
                 }
                 connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
             }.getOrNull()
@@ -283,6 +281,23 @@ class UpdateManager(
         const val API_APK_URL =
             "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main"
 
+        /** Release manifest from the OTA guide: `ALTOMEDIA/version.json`. */
+        const val VERSION_JSON_URL =
+            "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/version.json"
+
+        const val API_VERSION_JSON_URL =
+            "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/version.json?ref=main"
+
+        const val CDN_VERSION_JSON_URL =
+            "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/version.json"
+
+        /** Package committed next to version.json, named as the guide documents it. */
+        const val GUIDE_APK_URL =
+            "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"
+
+        const val CDN_GUIDE_APK_URL =
+            "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/altomagic.apk"
+
         const val API_MANIFEST_URL =
             "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ota/manifest.json?ref=main"
 
@@ -290,10 +305,23 @@ class UpdateManager(
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
 
         val MANIFEST_URLS = listOf(
-            API_MANIFEST_URL,
+            VERSION_JSON_URL,
+            CDN_VERSION_JSON_URL,
+            API_VERSION_JSON_URL,
             MANIFEST_URL,
-            "https://github.com/kdsmedia/ALTOMAGIC/raw/main/ota/manifest.json",
+            API_MANIFEST_URL,
             "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json",
+        )
+
+        /** Every mirror the sheet may try for the package, best first. */
+        val APK_MIRRORS = listOf(
+            GUIDE_APK_URL,
+            CDN_GUIDE_APK_URL,
+            RAW_APK_URL,
+            GITHUB_APK_URL,
+            CDN_APK_URL,
+            API_APK_URL,
+            RELEASE_APK_URL,
         )
         /** Short throttle: the sheet itself is not throttled, only the refresh. */
         private const val CHECK_INTERVAL_MS = 60 * 1000L

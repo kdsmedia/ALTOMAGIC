@@ -1,36 +1,30 @@
 {
   "channel": "stable",
-  "latest": "1.4.1",
+  "latest": "1.4.2",
   "mode": "flexible",
-  "apk": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
-  "url": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
+  "version_name": "1.4.2",
+  "version_code": 19,
+  "minimum_version_code": 1,
+  "mandatory": false,
+  "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
+  "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
+  "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
+  "sha256": "ed0c1354a7f3d89544acea8a7b948d7deb59e806d95ddcc4a734db27ed833018",
+  "title": "Pembaruan ALTOMAGIC 1.4.2",
+  "description": "Perbaikan unduhan OTA dan pembersihan suara engine.",
   "notes": [
-    "Popup update kini selalu menampilkan tombol UNDUH & PASANG; catatan rilis digulir, tombol tidak terdorong keluar layar",
-    "Cek update manual tidak diam lagi: kalau sudah terbaru muncul pesan SISTEM SUDAH TERBARU beserta versinya",
-    "Cek update tidak menggantung di perangkat tanpa Google Play Services: manifes kanal menjawab dalam 2,5 detik",
-    "30 blok FX dan 200 preset kurasi dari 1.4.0 tetap sama"
+    "Tombol GET/UNDUH diperbaiki: manifes ALTOMEDIA/version.json, verifikasi SHA-256, dan 7 mirror otomatis",
+    "Suara dibersihkan: bias DC pada drive, fuzz, dan preamp dihilangkan (dengung/hum hilang)",
+    "Octaver tidak lagi berbunyi terus setelah senar berhenti (drone dan getaran hilang)",
+    "Level 200 preset disamakan: selisih maksimum 4 dB, sebelumnya sampai 25 dB",
+    "Pemasang APK memakai FileProvider .provider sesuai panduan OTA"
   ],
-  "packs": [
-    {
-      "id": "alt-ir-4x12",
-      "title": "ALT 4×12 IR COLLECTION",
-      "size": "12.4 MB",
-      "type": "MODULAR CONTENT",
-      "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/alt-ir-4x12.zip"
-    },
-    {
-      "id": "arena-rock",
-      "title": "ARENA ROCK PRESET PACK",
-      "size": "1.8 MB",
-      "type": "MODULAR CONTENT",
-      "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/arena-rock.zip"
-    },
-    {
-      "id": "tube-vol2",
-      "title": "TUBE AMP MODELS VOL. 2",
-      "size": "8.1 MB",
-      "type": "MODULAR CONTENT",
-      "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/tube-vol2.zip"
-    }
-  ]
+  "changelog": [
+    "Tombol GET/UNDUH diperbaiki: manifes ALTOMEDIA/version.json, verifikasi SHA-256, dan 7 mirror otomatis",
+    "Suara dibersihkan: bias DC pada drive, fuzz, dan preamp dihilangkan (dengung/hum hilang)",
+    "Octaver tidak lagi berbunyi terus setelah senar berhenti (drone dan getaran hilang)",
+    "Level 200 preset disamakan: selisih maksimum 4 dB, sebelumnya sampai 25 dB",
+    "Pemasang APK memakai FileProvider .provider sesuai panduan OTA"
+  ],
+  "packs": []
 }

@@ -1,0 +1,788 @@
+PANDUAN KODE OTA ANDROID - ALTOMAGIC / ALTOMEDIA
+=================================================
+
+CATATAN PENTING
+---------------
+File ini adalah kerangka integrasi OTA (Over-The-Air Update) untuk aplikasi
+Android berbasis WebView. Sesuaikan package name, nama APK, versi aplikasi,
+lokasi file, dan integrasikan bagian Java ke MainActivity yang SUDAH ADA.
+
+JANGAN mengganti seluruh MainActivity atau index.html aplikasi lama tanpa
+menggabungkan kode ini dengan kode yang sudah ada. Pertahankan semua fitur
+ALTOMAGIC/ALTOMEDIA, termasuk modul DSP, preset, navigasi, audio engine,
+dan pengaturan yang sudah berjalan.
+
+STRUKTUR YANG DISARANKAN
+------------------------
+ALTOMEDIA/
+  version.json
+
+app/
+  src/main/
+    assets/
+      ota.js
+      ota.css
+    java/com/altomagic/app/
+      MainActivity.java
+    res/xml/
+      file_paths.xml
+
+Tambahkan panel OTA ke halaman pengaturan aplikasi yang sudah ada.
+
+1. FILE GITHUB: ALTOMEDIA/version.json
+--------------------------------------
+Simpan file berikut di:
+https://github.com/kdsmedia/ALTOMAGIC/tree/main/ALTOMEDIA
+
+URL RAW:
+https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/version.json
+
+Isi version.json:
+
+{
+  "app_name": "ALTOMAGIC",
+  "version_name": "1.0.1",
+  "version_code": 2,
+  "minimum_version_code": 1,
+  "mandatory": false,
+  "apk_file": "altomagic.apk",
+  "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
+  "sha256": "GANTI_DENGAN_SHA256_APK_64_KARAKTER",
+  "release_date": "2026-12-25",
+  "title": "Pembaruan ALTOMAGIC",
+  "description": "Pembaruan aplikasi ALTOMAGIC.",
+  "changelog": [
+    "Peningkatan stabilitas aplikasi.",
+    "Perbaikan beberapa masalah.",
+    "Penyempurnaan sistem."
+  ]
+}
+
+PENTING:
+- version_code harus selalu lebih besar untuk setiap rilis baru.
+- apk_url harus mengarah ke file APK yang benar-benar tersedia.
+- sha256 wajib diganti dengan SHA-256 APK yang sebenarnya.
+- mandatory true berarti versi lama harus diarahkan untuk memperbarui.
+- Jangan menggunakan nama file atau hash contoh untuk rilis produksi.
+
+2. FILE: app/src/main/assets/ota.js
+-----------------------------------
+Kode JavaScript berikut mengelola pemeriksaan versi, changelog,
+notifikasi, progres unduhan, percobaan ulang, dan pemasangan APK.
+
+(() => {
+  "use strict";
+
+  const OTA_CONFIG = {
+    manifestUrl:
+      "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/version.json",
+    checkIntervalMs: 6 * 60 * 60 * 1000
+  };
+
+  const state = {
+    manifest: null,
+    checking: false,
+    downloading: false,
+    lastCheck: 0
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function setText(id, value) {
+    const el = $(id);
+    if (el) el.textContent = value == null ? "" : String(value);
+  }
+
+  function show(id, visible = true) {
+    const el = $(id);
+    if (el) el.hidden = !visible;
+  }
+
+  function getInstalledVersion() {
+    try {
+      if (window.AndroidOTA &&
+          typeof window.AndroidOTA.getVersionCode === "function") {
+        return Number(window.AndroidOTA.getVersionCode()) || 0;
+      }
+    } catch (e) {
+      console.error("Tidak dapat membaca versi aplikasi:", e);
+    }
+    return 0;
+  }
+
+  function getInstalledVersionName() {
+    try {
+      if (window.AndroidOTA &&
+          typeof window.AndroidOTA.getVersionName === "function") {
+        return String(window.AndroidOTA.getVersionName());
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    return "Tidak diketahui";
+  }
+
+  function renderChangelog(items) {
+    const list = $("otaChangelog");
+    if (!list) return;
+
+    list.replaceChildren();
+
+    (Array.isArray(items) ? items : []).forEach((item) => {
+      const li = document.createElement("li");
+      li.textContent = String(item);
+      list.appendChild(li);
+    });
+  }
+
+  function renderManifest(manifest) {
+    setText("otaTitle", manifest.title || "Pembaruan tersedia");
+    setText("otaDescription", manifest.description || "");
+    setText("otaLatestVersion", manifest.version_name || "-");
+    setText("otaCurrentVersion", getInstalledVersionName());
+    renderChangelog(manifest.changelog);
+    show("otaUpdatePanel", true);
+  }
+
+  async function fetchManifest() {
+    const response = await fetch(
+      OTA_CONFIG.manifestUrl + "?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    if (!response.ok) {
+      throw new Error("Server pembaruan merespons HTTP " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (!data || !Number.isInteger(Number(data.version_code))) {
+      throw new Error("Format version.json tidak valid.");
+    }
+
+    if (!data.apk_url || !/^https:\/\/raw\.githubusercontent\.com\//i.test(data.apk_url)) {
+      throw new Error("URL APK tidak valid atau bukan dari host yang diizinkan.");
+    }
+
+    return data;
+  }
+
+  async function checkForUpdate(manual = false) {
+    if (state.checking) return;
+
+    state.checking = true;
+    setText("otaStatus", "Memeriksa pembaruan...");
+    show("otaRetryButton", false);
+
+    try {
+      const manifest = await fetchManifest();
+      state.manifest = manifest;
+      state.lastCheck = Date.now();
+
+      const installed = getInstalledVersion();
+      const latest = Number(manifest.version_code);
+      const minimum = Number(manifest.minimum_version_code || 0);
+
+      if (latest > installed) {
+        renderManifest(manifest);
+        setText("otaStatus", "Versi baru tersedia.");
+
+        if (manifest.mandatory === true || installed < minimum) {
+          show("otaMandatoryNotice", true);
+          document.documentElement.classList.add("ota-update-required");
+        } else {
+          show("otaMandatoryNotice", false);
+        }
+
+        if ("Notification" in window &&
+            Notification.permission === "granted") {
+          new Notification("Pembaruan ALTOMAGIC tersedia", {
+            body: "Versi " + (manifest.version_name || latest) + " siap diunduh."
+          });
+        }
+      } else {
+        show("otaUpdatePanel", false);
+        show("otaMandatoryNotice", false);
+        setText("otaStatus", manual
+          ? "Aplikasi sudah menggunakan versi terbaru."
+          : "Aplikasi dalam versi terbaru.");
+        document.documentElement.classList.remove("ota-update-required");
+      }
+    } catch (error) {
+      console.error("OTA check error:", error);
+      setText("otaStatus", "Pemeriksaan gagal: " + error.message);
+      show("otaRetryButton", true);
+    } finally {
+      state.checking = false;
+    }
+  }
+
+  function requestNotificationPermission() {
+    if ("Notification" in window &&
+        Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+  }
+
+  function startDownload() {
+    if (!state.manifest || state.downloading) return;
+
+    if (!window.AndroidOTA ||
+        typeof window.AndroidOTA.downloadApk !== "function") {
+      setText("otaStatus", "Fitur unduh memerlukan dukungan Android.");
+      return;
+    }
+
+    state.downloading = true;
+    show("otaDownloadButton", false);
+    show("otaRetryButton", false);
+    show("otaProgressWrap", true);
+    setText("otaStatus", "Menyiapkan unduhan...");
+
+    try {
+      window.AndroidOTA.downloadApk(
+        state.manifest.apk_url,
+        state.manifest.sha256 || ""
+      );
+      pollDownload();
+    } catch (error) {
+      state.downloading = false;
+      setText("otaStatus", "Gagal memulai unduhan: " + error.message);
+      show("otaRetryButton", true);
+      show("otaDownloadButton", true);
+    }
+  }
+
+  function pollDownload() {
+    if (!state.downloading) return;
+
+    try {
+      const raw = window.AndroidOTA.getDownloadStatus();
+      const status = JSON.parse(raw || "{}");
+
+      const progress = Math.max(0, Math.min(100, Number(status.progress) || 0));
+      const bar = $("otaProgressBar");
+      if (bar) bar.style.width = progress + "%";
+
+      setText("otaProgressText", progress + "%");
+      setText("otaStatus", status.message || "Mengunduh pembaruan...");
+
+      if (status.state === "SUCCESS") {
+        state.downloading = false;
+        setText("otaStatus", "Unduhan selesai. Memulai pemeriksaan dan pemasangan...");
+        show("otaInstallButton", true);
+        show("otaDownloadButton", false);
+        return;
+      }
+
+      if (status.state === "FAILED") {
+        state.downloading = false;
+        setText("otaStatus", status.message || "Unduhan gagal.");
+        show("otaRetryButton", true);
+        show("otaDownloadButton", true);
+        return;
+      }
+
+      window.setTimeout(pollDownload, 700);
+    } catch (error) {
+      state.downloading = false;
+      setText("otaStatus", "Tidak dapat membaca status unduhan.");
+      show("otaRetryButton", true);
+      show("otaDownloadButton", true);
+    }
+  }
+
+  function installUpdate() {
+    if (!window.AndroidOTA ||
+        typeof window.AndroidOTA.installApk !== "function") {
+      setText("otaStatus", "Fitur pemasangan tidak tersedia.");
+      return;
+    }
+
+    try {
+      window.AndroidOTA.installApk();
+      setText("otaStatus", "Silakan ikuti petunjuk pemasangan Android.");
+    } catch (error) {
+      setText("otaStatus", "Gagal membuka pemasang: " + error.message);
+    }
+  }
+
+  function retryDownload() {
+    if (state.manifest) {
+      state.downloading = false;
+      startDownload();
+    } else {
+      checkForUpdate(true);
+    }
+  }
+
+  function bindEvents() {
+    $("otaCheckButton")?.addEventListener("click", () => checkForUpdate(true));
+    $("otaDownloadButton")?.addEventListener("click", startDownload);
+    $("otaInstallButton")?.addEventListener("click", installUpdate);
+    $("otaRetryButton")?.addEventListener("click", retryDownload);
+    $("otaNotifyButton")?.addEventListener("click", requestNotificationPermission);
+  }
+
+  function init() {
+    bindEvents();
+    checkForUpdate(false);
+
+    window.setInterval(() => {
+      if (Date.now() - state.lastCheck >= OTA_CONFIG.checkIntervalMs) {
+        checkForUpdate(false);
+      }
+    }, 60 * 1000);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+
+3. FILE: app/src/main/assets/ota.css
+------------------------------------
+Tambahkan CSS ini ke stylesheet aplikasi:
+
+#otaUpdatePanel {
+  margin: 16px;
+  padding: 18px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px;
+  background: rgba(25, 30, 42, .92);
+  color: #fff;
+}
+
+#otaUpdatePanel[hidden],
+[hidden] {
+  display: none !important;
+}
+
+#otaUpdatePanel button {
+  min-height: 42px;
+  margin: 6px 6px 6px 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#otaProgressWrap {
+  margin-top: 14px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255,255,255,.16);
+}
+
+#otaProgressBar {
+  width: 0;
+  height: 100%;
+  background: #31c48d;
+  transition: width .2s linear;
+}
+
+#otaChangelog {
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+#otaMandatoryNotice {
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: rgba(220, 60, 60, .18);
+}
+
+4. PANEL HTML OTA
+-----------------
+Masukkan panel ini ke halaman Pengaturan aplikasi yang sudah ada.
+Jangan menghapus isi index.html lama.
+
+<section id="otaUpdatePanel" hidden>
+  <h3 id="otaTitle">Pembaruan aplikasi</h3>
+  <p id="otaDescription"></p>
+
+  <p>Versi terpasang: <strong id="otaCurrentVersion">-</strong></p>
+  <p>Versi terbaru: <strong id="otaLatestVersion">-</strong></p>
+
+  <div id="otaMandatoryNotice" hidden>
+    Pembaruan wajib diperlukan untuk melanjutkan penggunaan aplikasi.
+  </div>
+
+  <h4>Catatan pembaruan</h4>
+  <ul id="otaChangelog"></ul>
+
+  <p id="otaStatus" aria-live="polite">Belum memeriksa pembaruan.</p>
+
+  <div id="otaProgressWrap" hidden>
+    <div id="otaProgressBar"></div>
+  </div>
+  <p id="otaProgressText"></p>
+
+  <button id="otaCheckButton" type="button">Periksa Pembaruan</button>
+  <button id="otaDownloadButton" type="button">Unduh APK</button>
+  <button id="otaInstallButton" type="button" hidden>Pasang Pembaruan</button>
+  <button id="otaRetryButton" type="button" hidden>Coba Lagi</button>
+  <button id="otaNotifyButton" type="button">Aktifkan Notifikasi</button>
+</section>
+
+Tambahkan sebelum penutup body pada halaman HTML:
+<link rel="stylesheet" href="ota.css">
+<script src="ota.js" defer></script>
+
+Jika CSS utama aplikasi berada di file lain, boleh gabungkan isi ota.css
+ke file CSS utama. Pastikan path asset sesuai dengan struktur proyek.
+
+5. INTEGRASI ANDROID JAVA
+-------------------------
+PENTING: Kode Java berikut adalah contoh bridge. Gabungkan ke MainActivity
+yang sudah ada. Jangan membuat Activity baru yang menggantikan Activity
+utama aplikasi tanpa memeriksa kode proyek.
+
+Contoh implementasi dasar:
+
+package com.altomagic.app;
+
+import android.Manifest;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.InputStream;
+import java.security.MessageDigest;
+
+public class OtaBridge {
+    private final Context context;
+    private final DownloadManager downloadManager;
+    private long downloadId = -1;
+    private File apkFile;
+    private String expectedSha256 = "";
+    private String state = "IDLE";
+    private String message = "Siap";
+    private int progress = 0;
+
+    public OtaBridge(Context context) {
+        this.context = context.getApplicationContext();
+        this.downloadManager =
+            (DownloadManager) context.getSystemService(Context.DOWNLOAD_SERVICE);
+    }
+
+    @JavascriptInterface
+    public int getVersionCode() {
+        try {
+            PackageInfo info = context.getPackageManager()
+                .getPackageInfo(context.getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= 28) return (int) info.getLongVersionCode();
+            return info.versionCode;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    @JavascriptInterface
+    public String getVersionName() {
+        try {
+            return context.getPackageManager()
+                .getPackageInfo(context.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "Unknown";
+        }
+    }
+
+    @JavascriptInterface
+    public synchronized void downloadApk(String url, String sha256) {
+        try {
+            if (url == null ||
+                !url.startsWith("https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/")) {
+                throw new IllegalArgumentException("URL unduhan tidak diizinkan.");
+            }
+
+            if (downloadId != -1 && state.equals("DOWNLOADING")) {
+                message = "Unduhan sedang berjalan.";
+                return;
+            }
+
+            expectedSha256 = sha256 == null ? "" : sha256.trim().toLowerCase();
+            File dir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dir == null) throw new IllegalStateException("Folder unduhan tidak tersedia.");
+
+            if (!dir.exists() && !dir.mkdirs()) {
+                throw new IllegalStateException("Tidak dapat membuat folder unduhan.");
+            }
+
+            apkFile = new File(dir, "altomagic-update.apk");
+            if (apkFile.exists()) apkFile.delete();
+
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle("Pembaruan ALTOMAGIC");
+            request.setDescription("Mengunduh pembaruan aplikasi...");
+            request.setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationUri(Uri.fromFile(apkFile));
+            request.setAllowedOverMetered(true);
+            request.setAllowedOverRoaming(false);
+
+            downloadId = downloadManager.enqueue(request);
+            state = "DOWNLOADING";
+            message = "Mengunduh pembaruan...";
+            progress = 0;
+        } catch (Exception e) {
+            state = "FAILED";
+            message = e.getMessage();
+        }
+    }
+
+    @JavascriptInterface
+    public synchronized String getDownloadStatus() {
+        try {
+            if (downloadId == -1) return statusJson();
+
+            DownloadManager.Query query = new DownloadManager.Query();
+            query.setFilterById(downloadId);
+
+            try (android.database.Cursor cursor =
+                     downloadManager.query(query)) {
+                if (cursor != null && cursor.moveToFirst()) {
+                    int statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                    int totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+                    int downloadedIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+
+                    int status = cursor.getInt(statusIndex);
+                    long total = cursor.getLong(totalIndex);
+                    long downloaded = cursor.getLong(downloadedIndex);
+
+                    if (total > 0) progress = (int) (downloaded * 100 / total);
+
+                    if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                        if (verifySha256()) {
+                            state = "SUCCESS";
+                            message = "Unduhan selesai dan hash cocok.";
+                        } else {
+                            state = "FAILED";
+                            message = "Verifikasi SHA-256 gagal.";
+                            if (apkFile != null) apkFile.delete();
+                        }
+                    } else if (status == DownloadManager.STATUS_FAILED) {
+                        state = "FAILED";
+                        message = "Unduhan gagal. Periksa jaringan lalu coba lagi.";
+                    } else {
+                        state = "DOWNLOADING";
+                        message = "Mengunduh pembaruan...";
+                    }
+                }
+            }
+        } catch (Exception e) {
+            state = "FAILED";
+            message = "Gagal membaca status: " + e.getMessage();
+        }
+        return statusJson();
+    }
+
+    private String statusJson() {
+        try {
+            JSONObject obj = new JSONObject();
+            obj.put("state", state);
+            obj.put("message", message);
+            obj.put("progress", progress);
+            return obj.toString();
+        } catch (Exception e) {
+            return "{\"state\":\"FAILED\",\"message\":\"Status error\",\"progress\":0}";
+        }
+    }
+
+    private boolean verifySha256() {
+        if (apkFile == null || !apkFile.exists() || expectedSha256.length() != 64) {
+            return false;
+        }
+
+        try (InputStream input = new java.io.FileInputStream(apkFile)) {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) > 0) {
+                digest.update(buffer, 0, read);
+            }
+
+            StringBuilder result = new StringBuilder();
+            for (byte b : digest.digest()) {
+                result.append(String.format("%02x", b));
+            }
+            return result.toString().equals(expectedSha256);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public synchronized void installApk() {
+        try {
+            if (!"SUCCESS".equals(state) ||
+                apkFile == null || !apkFile.exists()) {
+                throw new IllegalStateException("APK belum selesai diverifikasi.");
+            }
+
+            Uri uri = FileProvider.getUriForFile(
+                context,
+                context.getPackageName() + ".provider",
+                apkFile
+            );
+
+            Intent intent = new Intent(Intent.ACTION_VIEW);
+            intent.setDataAndType(uri, "application/vnd.android.package-archive");
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            context.startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(context, "Tidak dapat membuka pemasang: " +
+                e.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+}
+
+6. PASANG BRIDGE PADA WEBVIEW YANG SUDAH ADA
+--------------------------------------------
+Di MainActivity lama, setelah WebView dibuat dan sebelum memuat halaman:
+
+webView.getSettings().setJavaScriptEnabled(true);
+webView.addJavascriptInterface(
+    new OtaBridge(this),
+    "AndroidOTA"
+);
+
+Jangan membuat WebView kedua jika aplikasi sudah memilikinya.
+Pastikan konfigurasi WebView lama tetap dipertahankan.
+
+7. FILE: AndroidManifest.xml
+----------------------------
+Tambahkan permission berikut di luar tag application:
+
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+Di dalam tag application, tambahkan provider berikut. Sesuaikan authority
+dengan applicationId proyek:
+
+<provider
+    android:name="androidx.core.content.FileProvider"
+    android:authorities="${applicationId}.provider"
+    android:exported="false"
+    android:grantUriPermissions="true">
+    <meta-data
+        android:name="android.support.FILE_PROVIDER_PATHS"
+        android:resource="@xml/file_paths" />
+</provider>
+
+8. FILE: app/src/main/res/xml/file_paths.xml
+--------------------------------------------
+Buat folder res/xml jika belum ada.
+
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <external-files-path
+        name="external_files"
+        path="." />
+</paths>
+
+9. DEPENDENCY ANDROIDX
+----------------------
+Pastikan dependency AndroidX Core tersedia pada app/build.gradle:
+
+dependencies {
+    implementation "androidx.core:core:1.15.0"
+}
+
+Gunakan versi yang kompatibel dengan konfigurasi Gradle proyek Anda.
+Jangan menggandakan dependency jika sudah tersedia.
+
+10. ALUR KERJA RILIS UPDATE
+---------------------------
+1. Naikkan versionCode di konfigurasi aplikasi Android.
+2. Ubah version_name dan version_code pada version.json.
+3. Build APK release.
+4. Hitung SHA-256 dari APK hasil build.
+5. Masukkan nilai SHA-256 yang benar ke version.json.
+6. Upload APK ke folder ALTOMEDIA di repository.
+7. Pastikan URL raw APK dapat diakses dan mengunduh file APK, bukan halaman HTML.
+8. Commit dan push version.json serta APK.
+9. Uji pemeriksaan update dari aplikasi versi lama.
+10. Uji unduhan, verifikasi hash, dan pemasangan di perangkat Android.
+
+Contoh menghitung SHA-256:
+- Windows PowerShell:
+  Get-FileHash .\altomagic.apk -Algorithm SHA256
+- Linux/macOS:
+  sha256sum altomagic.apk
+
+Salin nilai Hash dari hasil perintah ke properti "sha256".
+
+11. CATATAN KEAMANAN DAN PRODUKSI
+--------------------------------
+- Hash SHA-256 hanya memeriksa integritas file terhadap nilai di manifest.
+  Jika manifest dan APK sama-sama dapat diubah oleh pihak tidak berwenang,
+  hash saja tidak membuktikan bahwa rilis berasal dari pemilik aplikasi.
+- Untuk produksi, gunakan HTTPS, lindungi akun/repository, batasi akses rilis,
+  dan pertimbangkan tanda tangan digital pada metadata rilis.
+- Android tetap memeriksa tanda tangan APK saat proses pembaruan. APK baru
+  harus ditandatangani dengan sertifikat yang sama dengan aplikasi terpasang.
+- Package name APK baru harus sama dengan aplikasi terpasang.
+- Pada Android tertentu, pengguna harus mengizinkan aplikasi ini memasang
+  aplikasi tidak dikenal melalui pengaturan Android.
+- Jangan meminta izin pemasangan secara diam-diam. Tampilkan instruksi yang
+  jelas kepada pengguna.
+- Jangan menganggap tombol "Update wajib" sebagai pengaman penuh. Untuk benar-
+  benar memaksa pembaruan, aplikasi perlu membatasi fitur utama ketika versi
+  minimum tidak terpenuhi. Terapkan pembatasan dengan hati-hati agar pengguna
+  tetap dapat membuka halaman update.
+- Contoh Java di atas menggunakan state di memori. Jika proses aplikasi mati,
+  status unduhan tidak otomatis dipulihkan. Untuk produksi, simpan download ID,
+  nama file, hash yang diharapkan, dan status ke penyimpanan persisten, lalu
+  pulihkan status melalui DownloadManager saat aplikasi dibuka kembali.
+- Pemeriksaan hash pada contoh dilakukan saat status unduhan dibaca. Untuk APK
+  besar, pindahkan proses verifikasi ke executor/background thread agar tidak
+  memblokir thread bridge.
+- Periksa package name dan sertifikat penandatangan APK sebelum menawarkan
+  pemasangan jika ingin validasi tambahan.
+- File APK besar mungkin tidak cocok disimpan langsung di GitHub repository.
+  Periksa batas ukuran GitHub. GitHub Releases dapat menjadi alternatif
+  distribusi file biner, tetapi URL dan mekanisme unduh perlu disesuaikan.
+
+12. DAFTAR PENYESUAIAN SEBELUM BUILD
+------------------------------------
+[ ] Package name: com.altomagic.app
+[ ] Application ID / namespace proyek
+[ ] Nama APK: altomagic.apk
+[ ] URL APK pada version.json
+[ ] SHA-256 APK yang sebenarnya
+[ ] versionCode dan versionName
+[ ] Lokasi panel OTA di halaman pengaturan
+[ ] Integrasi OtaBridge ke MainActivity lama
+[ ] FileProvider authority sesuai applicationId
+[ ] Pengaturan izin pemasangan aplikasi tidak dikenal
+[ ] Uji di perangkat Android nyata
+[ ] Pastikan semua fitur lama ALTOMAGIC tetap berjalan
+
+AKHIR DOKUMEN
+==============
+Kerangka ini menyediakan pemeriksaan otomatis dan manual, notifikasi,
+changelog, unduhan APK, progres unduhan, retry, deteksi kegagalan jaringan
+melalui kegagalan request, verifikasi SHA-256, dan pemanggilan pemasang Android.
+
+Sebelum dipakai untuk rilis publik, lengkapi pemulihan unduhan setelah aplikasi
+ditutup, verifikasi identitas APK, serta mekanisme pembatasan versi minimum.
