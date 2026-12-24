@@ -148,6 +148,9 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
   eq, exciter, pitch, chorus, flanger, phaser, vibrato, rotary, tremolo, ring mod,
   bit crush, delay, reverb, doubler) di tiga deck, 126 potentiometer, popup tiap
   modul dengan grup **MIX / OUTPUT** terpisah sesuai kebutuhan modul.
+* **OTA otomatis**: popup muncul sendiri ±1,2 detik setelah aplikasi dibuka
+  (dan saat resume) dengan tombol utama **Update Aplikasi**, tombol **NANTI**,
+  catatan rilis dan paket konten. Cek manual: MENU → CEK UPDATE.
 * **OTA otomatis**: the update popup appears on its own shortly after launch (and on
   resume, throttled to 6 h) as soon as the channel manifest advertises a newer build.
   Play Core flexible updates are used when installed from Play; sideloaded builds read

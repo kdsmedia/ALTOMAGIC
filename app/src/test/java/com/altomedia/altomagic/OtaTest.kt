@@ -97,6 +97,40 @@ class OtaTest {
         }
 
         assertTrue(java.io.File("/tmp/ota-sheet.png").length() > 10_000)
+
+        val labels = labelsOf(view)
+        assertTrue("popup must offer the Update Aplikasi button", "Update Aplikasi" in labels)
+        assertTrue("popup must offer a postpone button", "NANTI" in labels)
+    }
+
+    private fun labelsOf(view: android.view.View): List<String> {
+        val out = mutableListOf<String>()
+        fun walk(node: android.view.View) {
+            when (node) {
+                is android.widget.TextView -> node.text?.toString()?.let { out += it }
+            }
+            if (node is android.view.ViewGroup) {
+                for (i in 0 until node.childCount) walk(node.getChildAt(i))
+            }
+        }
+        walk(view)
+        return out
+    }
+
+    @Test
+    fun updatePopupOpensAutomaticallyOnLaunch() {
+        MainActivity.otaManagerFactory = { ctx ->
+            UpdateManager(ctx, usePlayCore = false, useRemoteManifest = false, installedVersionOverride = "1.0.0")
+        }
+        val controller = org.robolectric.Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4))
+        val dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        assertTrue("OTA popup must open by itself", dialog is com.altomedia.altomagic.ui.OtaSheet)
+        assertTrue("OTA popup must be visible", dialog?.isShowing == true)
+        dialog?.dismiss()
+        MainActivity.otaManagerFactory = null
+        controller.pause().stop().destroy()
     }
 
     @Test

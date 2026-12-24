@@ -119,11 +119,7 @@ fun buildOtaSheet(
             onClose()
         }
     })
-    val primary = UiKit.button(
-        ctx,
-        if (info.viaPlayCore) "DOWNLOAD IN BACKGROUND" else "BUKA HALAMAN UNDUH",
-        primary = true,
-    ).apply {
+    val primary = UiKit.button(ctx, "Update Aplikasi", primary = true).apply {
         setOnClickListener { startDownload(ctx, info, manager, this, status, progress) }
     }
     actions.addView(

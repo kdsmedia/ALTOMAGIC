@@ -64,6 +64,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var started = false
     private var updateManager: UpdateManager? = null
     private var pendingOta: UpdateManager.UpdateInfo? = null
+    private var otaSheet: OtaSheet? = null
 
     private val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let { writePatchFile(it) }
@@ -115,7 +116,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         AudioEngine.setCrosstalk(prefs.getBoolean("crosstalk", false))
 
         registerReceiver(headsetReceiver, IntentFilter(Intent.ACTION_HEADSET_PLUG))
-        updateManager = UpdateManager(this)
+        updateManager = otaManagerFactory?.invoke(this) ?: UpdateManager(this)
 
         loadPreset(1, 0, quiet = true)
         scheduleOtaCheck()
@@ -584,20 +585,32 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         }
     }
 
-    private fun showOta(info: UpdateManager.UpdateInfo?, quiet: Boolean = false) {
+    private fun showOta(info: UpdateManager.UpdateInfo?, quiet: Boolean = false, attempt: Int = 0) {
         if (info == null) {
             if (!quiet) toast("SISTEM SUDAH TERBARU · v${BuildConfig.VERSION_NAME}")
             return
         }
         if (isFinishing || isDestroyed) return
-        // A dialog cannot be attached while the activity is in the background;
-        // park the update and show it on the next resume instead of crashing.
-        if (!hasWindowFocus()) {
+        // A dialog cannot be attached while the activity is not resumed/attached
+        // (launch, rotation, a system overlay). Retry a few times, then park it
+        // for the next resume.
+        if (!canShowDialog()) {
             pendingOta = info
+            if (attempt < FOCUS_RETRIES) {
+                root.postDelayed({ showOta(info, quiet, attempt + 1) }, FOCUS_RETRY_DELAY_MS)
+            }
             return
         }
-        OtaSheet(this, info, updateManager).show()
+        pendingOta = null
+        if (!isShowingOta()) otaSheet = OtaSheet(this, info, updateManager).also { it.show() }
     }
+
+    private fun isShowingOta(): Boolean = otaSheet?.isShowing == true
+
+    private fun canShowDialog(): Boolean =
+        !isFinishing && !isDestroyed &&
+            lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
+            window?.decorView?.isAttachedToWindow == true
 
     // ------------------------------------------------------------------ utils
 
@@ -618,5 +631,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     companion object {
         private const val REQ_MIC = 101
+
+        /** Test seam: lets a Robolectric launch simulate an older installed build. */
+        @Volatile
+        var otaManagerFactory: ((android.content.Context) -> UpdateManager)? = null
+        private const val FOCUS_RETRIES = 6
+        private const val FOCUS_RETRY_DELAY_MS = 400L
     }
 }
