@@ -157,6 +157,10 @@ class SettingsSheet(
             val hint = UiKit.text(ctx, "Tekan HUBUNGKAN untuk memulai", 11f, UiKit.MUTED)
             val button = UiKit.button(ctx, "HUBUNGKAN", primary = true).apply {
                 setOnClickListener { callback.onConnect() }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ).apply { marginStart = UiKit.dp(ctx, 10f) }
             }
             val head = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL

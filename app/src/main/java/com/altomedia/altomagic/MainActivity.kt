@@ -751,7 +751,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             return
         }
         pendingOta = null
-        if (!isShowingOta()) otaSheet = OtaSheet(this, info, updateManager).also { it.show() }
+        if (!isShowingOta()) {
+            otaSheet = OtaSheet(this, info, updateManager) {
+                // A content pack just landed in the preset bank: pick up the new names
+                // without restarting the app.
+                repo = PresetRepository(this)
+                loadPreset(bank, slot, quiet = true)
+            }.also { it.show() }
+        }
     }
 
     private fun isShowingOta(): Boolean = otaSheet?.isShowing == true

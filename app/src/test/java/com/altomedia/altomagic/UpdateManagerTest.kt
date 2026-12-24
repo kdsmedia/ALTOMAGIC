@@ -51,8 +51,8 @@ class UpdateManagerTest {
         // The bundled snapshot names the package; the hash comes with the network copy.
         assertTrue(info.sha256.isEmpty() || info.sha256.length == 64)
         assertTrue("the sheet needs the release notes", info.notes.isNotEmpty())
-        // No pack is published, so the sheet must not offer a GET button for one.
-        assertTrue(info.packs.isEmpty())
+        // The bundled snapshot offers the same content pack as the published manifest.
+        assertEquals(listOf("preset-metal-lead-vol1"), info.packs.map { it.id })
     }
 
     @Test

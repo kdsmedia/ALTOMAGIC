@@ -10,6 +10,10 @@ data class OtaPack(
     val size: String,
     val type: String,
     val url: String,
+    /** SHA-256 of the pack file, empty when the manifest carries none. */
+    val sha256: String = "",
+    /** Pack revision, so a re-published pack is offered again. */
+    val version: String = "",
 )
 
 /**
@@ -101,6 +105,8 @@ data class OtaManifest(
                         // A pack with no usable URL would render a GET button that can
                         // never download anything, so it is dropped here.
                         url = url.takeIf { isAllowedApkUrl(it) }.orEmpty(),
+                        sha256 = normalizeSha256(pack.optString("sha256")),
+                        version = pack.optString("version").trim(),
                     )
                 }.filter { it.url.isNotBlank() }
             } ?: emptyList()

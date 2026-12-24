@@ -14,6 +14,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import com.altomedia.altomagic.ota.ApkUpdater
+import com.altomedia.altomagic.ota.PackInstaller
 import com.altomedia.altomagic.ota.UpdateManager
 
 /** OTA dialog: release notes, modular content packs and the update flow. */
@@ -21,10 +22,11 @@ class OtaSheet(
     context: Context,
     info: UpdateManager.UpdateInfo,
     manager: UpdateManager?,
+    onPackInstalled: () -> Unit = {},
 ) : Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen) {
 
     init {
-        setContentView(buildOtaSheet(context, info, manager) { dismiss() })
+        setContentView(buildOtaSheet(context, info, manager, onPackInstalled) { dismiss() })
     }
 }
 
@@ -36,13 +38,15 @@ fun buildOtaSheet(
     ctx: Context,
     info: UpdateManager.UpdateInfo,
     manager: UpdateManager?,
+    onPackInstalled: () -> Unit = {},
     onClose: () -> Unit,
 ): View {
-    // The notes and packs scroll inside a capped body while the progress, status line
-    // and the download buttons stay pinned: a long release note can never push the
-    // UPDATE button below the bottom edge of a landscape phone.
+    // Everything above the buttons scrolls in one body while the buttons and the status
+    // line stay pinned. The title, the version and the packs come first, so the GET button
+    // sits right under the heading on a landscape phone and a long note list scrolls
+    // instead of pushing the update button below the bottom edge.
+    val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
     val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
-
     body.addView(
         UiKit.text(
             ctx,
@@ -63,42 +67,56 @@ fun buildOtaSheet(
     )
     if (info.description.isNotBlank()) {
         body.addView(
-            UiKit.text(ctx, info.description, 12f, UiKit.MUTED).apply {
-                setPadding(0, UiKit.dp(ctx, 6f), 0, 0)
-            },
-        )
-    }
-    val notes = LinearLayout(ctx).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(0, UiKit.dp(ctx, 10f), 0, UiKit.dp(ctx, 12f))
-    }
-    info.notes.forEach { note ->
-        notes.addView(
-            UiKit.text(ctx, "\u2022  $note", 12f, UiKit.MUTED).apply {
+            UiKit.text(ctx, info.description, 11f, UiKit.MUTED).apply {
                 setPadding(0, UiKit.dp(ctx, 3f), 0, 0)
             },
         )
     }
-    body.addView(notes)
-
     val packButtons = mutableListOf<Button>()
     if (info.packs.isNotEmpty()) {
-        body.addView(UiKit.label(ctx, "Modular content packs"))
         info.packs.forEach { pack ->
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 background = UiKit.rounded(0xFF242B34.toInt(), UiKit.dp(ctx, 8f).toFloat(), UiKit.STROKE)
-                setPadding(UiKit.dp(ctx, 12f), UiKit.dp(ctx, 10f), UiKit.dp(ctx, 12f), UiKit.dp(ctx, 10f))
+                setPadding(UiKit.dp(ctx, 12f), UiKit.dp(ctx, 6f), UiKit.dp(ctx, 12f), UiKit.dp(ctx, 6f))
             }
+            val installed = PackInstaller.installedCount(ctx, pack.id)
             val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             texts.addView(UiKit.text(ctx, pack.title, 12f, UiKit.TEXT, bold = true))
-            texts.addView(UiKit.text(ctx, "${pack.size} \u00b7 ${pack.type}", 10f, UiKit.MUTED))
+            texts.addView(
+                UiKit.text(
+                    ctx,
+                    if (installed > 0) {
+                        "$installed PRESET DI BANK ${PackInstaller.PACK_BANK} \u00b7 ${pack.type}"
+                    } else {
+                        "${pack.size} \u00b7 ${pack.type}"
+                    },
+                    10f,
+                    if (installed > 0) UiKit.AMBER else UiKit.MUTED,
+                ),
+            )
             row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val get = UiKit.button(ctx, "GET")
+            val get = UiKit.button(ctx, if (installed > 0) "ULANGI" else "GET").apply {
+                // Compact: the row shares a short screen with the notes and the buttons.
+                minHeight = 0
+                minimumHeight = 0
+                setPadding(
+                    UiKit.dp(ctx, 14f),
+                    UiKit.dp(ctx, 2f),
+                    UiKit.dp(ctx, 14f),
+                    UiKit.dp(ctx, 2f),
+                )
+            }
             packButtons += get
             get.tag = pack
-            row.addView(get)
+            row.addView(
+                get,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    UiKit.dp(ctx, 32f),
+                ),
+            )
             body.addView(
                 row,
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -108,16 +126,21 @@ fun buildOtaSheet(
         }
     }
 
-    val bodyCap = (ctx.resources.displayMetrics.heightPixels * 0.9f - UiKit.dp(ctx, 218f))
-        .toInt()
-        .coerceAtLeast(UiKit.dp(ctx, 96f))
-    val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    val notes = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, UiKit.dp(ctx, 8f), 0, UiKit.dp(ctx, 10f))
+    }
+    info.notes.forEach { note ->
+        notes.addView(
+            UiKit.text(ctx, "\u2022  $note", 12f, UiKit.MUTED).apply {
+                setPadding(0, UiKit.dp(ctx, 3f), 0, 0)
+            },
+        )
+    }
+    body.addView(notes)
     column.addView(
-        UiKit.scroll(ctx, body, bodyCap),
-        LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-        ),
+        UiKit.scroll(ctx, body),
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
     )
 
     val footer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -198,13 +221,20 @@ fun buildOtaSheet(
                 status,
                 progress,
                 url = pack?.url?.takeIf { it.isNotBlank() } ?: info.downloadUrl,
-                fileName = "${pack?.id ?: "altomagic"}-${info.versionName}.apk",
+                fileName = if (pack == null) {
+                    "altomagic-${info.versionName}.apk"
+                } else {
+                    val ext = pack.url.substringAfterLast('.', "zip")
+                    "${pack.id}-${pack.version.ifBlank { info.versionName }}.$ext"
+                },
                 packId = pack?.id,
+                packSha256 = pack?.sha256.orEmpty(),
+                onPackInstalled = onPackInstalled,
             )
         }
     }
 
-    return UiKit.sheet(ctx, "Update tersedia", column, widthFraction = 0.62f, wrapHeight = true) {
+    return UiKit.sheet(ctx, "Update tersedia", column, widthFraction = 0.62f, heightFraction = 0.96f) {
         manager?.dismiss(info.versionName)
         onClose()
     }
@@ -229,6 +259,8 @@ private fun startDownload(
     url: String?,
     fileName: String,
     packId: String? = null,
+    packSha256: String = "",
+    onPackInstalled: () -> Unit = {},
     onClose: () -> Unit = {},
 ) {
     val handler = Handler(Looper.getMainLooper())
@@ -278,7 +310,7 @@ private fun startDownload(
         // host must never leave the update undownloadable.
         (listOf(primaryUrl) + UpdateManager.APK_MIRRORS).distinct()
     } else {
-        listOf(primaryUrl)
+        UpdateManager.packMirrors(primaryUrl)
     }.map { ApkUpdater.withCacheBust(it, info.versionName) }
     if (candidates.none { it.startsWith("http") }) {
         status.text = "ALAMAT UNDUHAN TIDAK VALID · $primaryUrl"
@@ -293,7 +325,7 @@ private fun startDownload(
         candidates,
         fileName,
         expectedVersion = if (packId == null) info.versionName else null,
-        expectedSha256 = if (packId == null) info.sha256 else "",
+        expectedSha256 = if (packId == null) info.sha256 else packSha256,
         onProgress = { fraction ->
             handler.post {
                 if (fraction == null) {
@@ -351,8 +383,17 @@ private fun startDownload(
                     if (started) handler.postDelayed({ onClose() }, 900)
                 } else if (packId != null) {
                     val saved = ApkUpdater.keepPack(ctx, result.file, packId)
-                    status.text = "PAKET TERSIMPAN · ${saved.name}"
-                    reset("SELESAI")
+                    val pack = PackInstaller.install(ctx, saved, packId)
+                    status.text = when {
+                        pack.imported > 0 ->
+                            "PAKET TERPASANG · ${pack.imported} PRESET DI BANK ${pack.bank}"
+                        pack.skipped > 0 ->
+                            "BANK ${pack.bank} PENUH · PAKET TERSIMPAN SEBAGAI ${saved.name}"
+                        else ->
+                            "BERKAS PAKET TIDAK DIKENAL · TERSIMPAN SEBAGAI ${saved.name}"
+                    }
+                    if (pack.imported > 0) onPackInstalled()
+                    reset(if (pack.imported > 0) "TERPASANG" else "SELESAI")
                 } else {
                     result.file.delete()
                     progress.visibility = ProgressBar.GONE

@@ -2,28 +2,40 @@
   "channel": "stable",
   "latest": "1.4.2",
   "mode": "flexible",
-  "version_name": "1.4.2",
-  "version_code": 19,
+  "version_name": "1.4.3",
+  "version_code": 20,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "Pembaruan ALTOMAGIC 1.4.2",
-  "description": "Perbaikan unduhan OTA dan pembersihan suara engine.",
+  "title": "Pembaruan ALTOMAGIC 1.4.3",
+  "description": "Paket konten, popup yang tidak terpotong, dan tombol HUBUNGKAN yang lebih rapi.",
   "notes": [
     "Manifes bawaan aplikasi: hanya untuk mendeteksi versi, unduhan tetap memakai ALTOMEDIA/version.json",
-    "Tombol GET/UNDUH diperbaiki: manifes ALTOMEDIA/version.json, verifikasi SHA-256, dan 7 mirror otomatis",
-    "Suara dibersihkan: bias DC pada drive, fuzz, dan preamp dihilangkan (dengung/hum hilang)",
-    "Octaver tidak lagi berbunyi terus setelah senar berhenti (drone dan getaran hilang)",
-    "Level 200 preset disamakan: selisih maksimum 4 dB, sebelumnya sampai 25 dB"
+    "Tombol GET paket konten kini benar-benar memasang preset: 6 patch Metal Lead masuk ke bank 99",
+    "Paket konten diunduh dengan verifikasi SHA-256 sendiri dan tiga mirror (API GitHub, raw, jsDelivr)",
+    "Popup pembaruan tidak lagi terpotong: tombol GET dan UNDUH selalu terlihat di layar landscape",
+    "Popup SETING mengikuti ukuran jendela sebenarnya, jadi tidak terpotong kiri dan kanan di HP berponi",
+    "Tombol HUBUNGKAN diberi jarak dari teks status"
   ],
   "changelog": [
-    "Tombol GET/UNDUH diperbaiki: manifes ALTOMEDIA/version.json, verifikasi SHA-256, dan 7 mirror otomatis",
-    "Suara dibersihkan: bias DC pada drive, fuzz, dan preamp dihilangkan (dengung/hum hilang)",
-    "Octaver tidak lagi berbunyi terus setelah senar berhenti (drone dan getaran hilang)",
-    "Level 200 preset disamakan: selisih maksimum 4 dB, sebelumnya sampai 25 dB",
-    "Pemasang APK memakai FileProvider .provider sesuai panduan OTA"
+    "Tombol GET paket konten kini benar-benar memasang preset: 6 patch Metal Lead masuk ke bank 99",
+    "Paket konten diunduh dengan verifikasi SHA-256 sendiri dan tiga mirror (API GitHub, raw, jsDelivr)",
+    "Popup pembaruan tidak lagi terpotong: tombol GET dan UNDUH selalu terlihat di layar landscape",
+    "Popup SETING mengikuti ukuran jendela sebenarnya, jadi tidak terpotong kiri dan kanan di HP berponi",
+    "Tombol HUBUNGKAN diberi jarak dari teks status"
   ],
-  "packs": []
+  "packs": [
+    {
+      "id": "preset-metal-lead-vol1",
+      "title": "Metal Lead Vol.1 · 6 preset",
+      "type": "preset",
+      "version": "1",
+      "size": "42 KB",
+      "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch",
+      "sha256": "1cb01b37e78d3ddfb5fcc02c117786aa69846c3e608f29c9fdcefc2f8293927b",
+      "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
+    }
+  ]
 }

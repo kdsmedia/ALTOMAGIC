@@ -118,4 +118,25 @@ class OtaManifestTest {
         val good = "9453297cd8c803c113a02209731730f1c19b9cd68dcf63cf18f764954dd8b360"
         assertEquals(good, OtaManifest.normalizeSha256(" $good "))
     }
+
+    @Test
+    fun thePublishedManifestDescribesTheContentPack() {
+        val published = java.io.File("../ALTOMEDIA/version.json")
+            .let { if (it.exists()) it else java.io.File("ALTOMEDIA/version.json") }
+        assertTrue("the published manifest is missing", published.exists())
+        val manifest = OtaManifest.parse(JSONObject(published.readText()))!!
+        val pack = manifest.packs.singleOrNull()
+        assertTrue("the release must offer the content pack", pack != null)
+        assertEquals("preset-metal-lead-vol1", pack!!.id)
+        assertTrue("a pack without a hash cannot be verified", pack.sha256.length == 64)
+        assertTrue(pack.url.endsWith(".altopatch"))
+        assertTrue("the pack needs a revision so it can be re-offered", pack.version.isNotBlank())
+        // The file the manifest points at is committed next to it.
+        val file = java.io.File(published.parentFile, "packs/preset-metal-lead-vol1.altopatch")
+        assertTrue("the pack file must be in the repo", file.exists())
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(file.readBytes())
+            .joinToString("") { "%02x".format(it) }
+        assertEquals("the manifest hash must match the pack file", digest, pack.sha256)
+    }
 }

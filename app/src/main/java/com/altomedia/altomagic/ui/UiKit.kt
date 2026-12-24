@@ -253,9 +253,10 @@ object UiKit {
         content: View,
         widthFraction: Float = 0.88f,
         wrapHeight: Boolean = false,
+        heightFraction: Float = 0.9f,
         onClose: () -> Unit,
     ): View {
-        val root = FrameLayout(context).apply {
+        val root = SheetRoot(context, widthFraction, heightFraction, wrapHeight).apply {
             setBackgroundColor(0xD9050709.toInt())
             setPadding(dp(context, 24f), dp(context, 18f), dp(context, 24f), dp(context, 18f))
         }
@@ -305,41 +306,72 @@ object UiKit {
                 },
             )
         }
-        val params = FrameLayout.LayoutParams(
-            (context.resources.displayMetrics.widthPixels * widthFraction).toInt(),
-            if (wrapHeight) {
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            } else {
-                (context.resources.displayMetrics.heightPixels * 0.9f).toInt()
-            },
-        ).apply { gravity = Gravity.CENTER }
-        root.addView(sheet, params)
+        root.addView(sheet, FrameLayout.LayoutParams(0, 0).apply { gravity = Gravity.CENTER })
         return root
     }
 
     /**
-     * Scroll view that hugs its content but never grows past [maxHeightPx], so a sheet
-     * that wraps its height can still pin its buttons on screen when the body is long.
+     * Full screen container for a sheet. It sizes the sheet from the room it is actually
+     * measured with, not from displayMetrics: in landscape a cutout or the navigation bar
+     * can leave the window narrower than the display, and a sheet sized from the display
+     * is then clipped left and right.
      */
-    fun scroll(context: Context, child: View, maxHeightPx: Int = 0): ScrollView =
-        object : ScrollView(context) {
-            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                if (maxHeightPx <= 0) {
-                    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
-                    return
-                }
-                val size = MeasureSpec.getSize(heightMeasureSpec)
-                val cap = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
-                    maxHeightPx
+    class SheetRoot(
+        context: Context,
+        private val widthFraction: Float,
+        private val heightFraction: Float,
+        private val wrapHeight: Boolean,
+    ) : FrameLayout(context) {
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val sheet = getChildAt(0)
+            if (sheet != null) {
+                val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
+                val height = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom
+                val targetWidth = (width * widthFraction).toInt()
+                val targetHeight = if (wrapHeight) {
+                    ViewGroup.LayoutParams.WRAP_CONTENT
                 } else {
-                    minOf(maxHeightPx, size)
+                    (height * heightFraction).toInt()
                 }
-                super.onMeasure(
-                    widthMeasureSpec,
-                    MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST),
-                )
+                val params = sheet.layoutParams
+                if (width > 0 && height > 0 && (params.width != targetWidth || params.height != targetHeight)) {
+                    params.width = targetWidth
+                    params.height = targetHeight
+                    sheet.layoutParams = params
+                }
             }
-        }.apply {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        }
+    }
+
+    /**
+     * Scroll view that hugs its content but never grows past [capPx], so a sheet that
+     * wraps its height can still pin its buttons on screen when the body is long. The
+     * cap is writable: a sheet measures its fixed rows after layout and gives the body
+     * whatever room is left.
+     */
+    class CappedScroll(context: Context) : ScrollView(context) {
+        var capPx: Int = 0
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            if (capPx <= 0) {
+                super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                return
+            }
+            val size = MeasureSpec.getSize(heightMeasureSpec)
+            val cap = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+                capPx
+            } else {
+                minOf(capPx, size)
+            }
+            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST))
+        }
+    }
+
+    fun scroll(context: Context, child: View, maxHeightPx: Int = 0): CappedScroll =
+        CappedScroll(context).apply {
+            capPx = maxHeightPx
             isFillViewport = true
             addView(child)
         }

@@ -322,6 +322,39 @@ APK, so it cannot hash the APK that contains it. The bundled copy only names the
 The downloader tries `UpdateManager.APK_MIRRORS` in order and rejects any file whose
 SHA-256 differs from the manifest, so a stale or blocked mirror only costs one attempt.
 
+## Content packs (ALTOMEDIA/packs)
+
+`version.json` and `ota/manifest.json` carry a `packs` array. Each entry is
+`{id, title, type, version, size, url, sha256}`. The update sheet lists one row per pack
+with a GET button.
+
+A pack is the same document the preset export writes — `{"format":"altopatch",
+"presets":[...]}` — so a pack built by one build loads in every later one. Publishing one:
+
+1. Write the presets into a JSON file under `ALTOMEDIA/packs/<id>.altopatch`. Building it
+   from `PresetRepository` (as `PackInstallerTest.thePublishedPackLoads` does) guarantees
+   the schema matches the build.
+2. `sha256sum` the file, put the hash, the size and a `version` into the `packs` entry of
+   both manifests. A pack without a hash is still offered, but the download is then not
+   verified.
+3. Commit and push. `UpdateManager.packMirrors` derives the three hosts from the raw URL,
+   so the same repository layout works for packs and for the APK.
+
+`PackInstaller.install` writes the presets into bank 99 (`PackInstaller.PACK_BANK`) and
+records the count in the `altomagic` preferences under `ota_pack_<id>`, which is what the
+sheet reads to show "TERPASANG". Slots that already hold a user preset are kept, so a
+second pack never overwrites the first; when the bank is full the file stays on disk and
+the sheet says so.
+
+## Sheet sizing
+
+`UiKit.sheet` returns a `SheetRoot` that sizes the sheet in `onMeasure` from the room the
+window actually gives it (not from `displayMetrics`), so a landscape cutout or the
+navigation bar cannot clip a sheet left and right. Inside a sheet, only the part that can
+grow (notes, the settings body) scrolls; buttons keep their natural height. The update
+sheet therefore shows the title, the packs and both buttons on a 360 dp tall phone, and
+`OtaSheetFitTest` keeps it that way.
+
 ## 1.2.4 behaviour (2026-12-24)
 
 * Every icon and logo is the supplied artwork; splash, panel badge, sheet headers and

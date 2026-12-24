@@ -119,4 +119,33 @@ class OtaSheetFitTest {
         val bottom = bottomInRoot(view, button)
         assertTrue("button bottom ${bottom}px must sit inside ${screen}px", bottom <= screen)
     }
+
+    /** The GET button of a content pack is the first control under the heading. */
+    @Test
+    fun thePackButtonIsVisibleWithoutScrolling() {
+        val view = renderSheet("/tmp/ota-sheet-phone-pack.png")
+        val get = findButton(view, "GET")
+        assertNotNull("a published pack must offer a GET button", get)
+        val screenH = context.resources.displayMetrics.heightPixels
+        val bottom = bottomInRoot(view, get!!)
+        assertTrue("GET ends at ${bottom}px but the screen is ${screenH}px tall", bottom <= screenH)
+    }
+
+    /** A window smaller than the display must not clip the sheet left and right. */
+    @Test
+    fun theSheetFitsAWindowNarrowerThanTheDisplay() {
+        val view = buildOtaSheet(context, info, null) {}
+        val width = context.resources.displayMetrics.widthPixels - 240
+        val height = context.resources.displayMetrics.heightPixels
+        repeat(2) {
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+            view.layout(0, 0, width, height)
+        }
+        val panel = (view as android.view.ViewGroup).getChildAt(0)
+        assertTrue("sheet left ${panel.left} is outside the window", panel.left >= 0)
+        assertTrue("sheet right ${panel.right} is outside the window", panel.right <= width)
+    }
 }

@@ -38,6 +38,8 @@ class UpdateManager(
         val size: String,
         val type: String,
         val url: String = "",
+        val sha256: String = "",
+        val version: String = "",
     )
 
     data class UpdateInfo(
@@ -166,7 +168,7 @@ class UpdateManager(
         return UpdateInfo(
             versionName = manifest.versionName,
             notes = manifest.changelog,
-            packs = manifest.packs.map { Pack(it.id, it.title, it.size, it.type, it.url) },
+            packs = manifest.packs.map { Pack(it.id, it.title, it.size, it.type, it.url, it.sha256, it.version) },
             // A minimum version the install no longer meets makes the update mandatory.
             immediate = manifest.mandatory || manifest.forcesUpdate(installedCode()),
             viaPlayCore = false,
@@ -329,6 +331,21 @@ class UpdateManager(
         )
 
         /** Every mirror the sheet may try for the package, best first. */
+        /**
+         * Mirrors for a published content pack. A pack lives in the same repository as
+         * the release, so the same three hosts serve it: the uncached contents API
+         * first, then raw and jsDelivr for networks that rate-limit the API.
+         */
+        fun packMirrors(url: String): List<String> {
+            val path = url.substringAfter("/kdsmedia/ALTOMAGIC/", "").substringBefore('?')
+            if (path.isEmpty()) return listOf(url)
+            return listOf(
+                "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/$path?ref=main",
+                "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/$path",
+                "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/$path",
+            )
+        }
+
         val APK_MIRRORS = listOf(
             API_GUIDE_APK_URL,
             GUIDE_APK_URL,

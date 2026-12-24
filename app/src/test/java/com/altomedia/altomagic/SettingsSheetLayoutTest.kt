@@ -83,8 +83,10 @@ class SettingsSheetLayoutTest {
         assertTrue("sheet starts off screen: ${sheet.left}", sheet.left >= 0)
         assertTrue("sheet runs past the right edge: ${sheet.right} > ${dm.widthPixels}", sheet.right <= dm.widthPixels)
         assertTrue("sheet runs past the bottom: ${sheet.bottom} > ${dm.heightPixels}", sheet.bottom <= dm.heightPixels)
-        // The page is meant to fill the screen, not to float in the middle of it.
-        assertTrue("sheet is too small: ${sheet.height} of ${dm.heightPixels}", sheet.height >= dm.heightPixels * 0.85)
+        // The page is meant to fill the window it is given, not to float in the middle.
+        val padding = (18 * dm.density).toInt() * 2
+        val available = dm.heightPixels - padding
+        assertTrue("sheet is too small: ${sheet.height} of $available", sheet.height >= available * 0.85)
     }
 
     @Test
@@ -114,5 +116,31 @@ class SettingsSheetLayoutTest {
         assertTrue("the body needs two columns, has ${body.childCount}", body.childCount == 2)
         // Two columns halve the scrolling: one column measured 7127 px on this screen.
         assertTrue("the page is too tall: ${body.height}", body.height < 5200)
+    }
+
+    @Test
+    fun theSheetFitsAWindowSmallerThanTheDisplay() {
+        // A landscape cutout and the navigation bar can leave the window smaller than
+        // displayMetrics reports; a sheet measured against the display is then clipped
+        // on the left and right.
+        val view = SettingsSheet.create(
+            ctx,
+            ctx.getSharedPreferences("altomagic", Context.MODE_PRIVATE),
+            AudioSettings.from(ctx),
+            stub(),
+        ) {}
+        val width = 2000
+        val height = 1000
+        repeat(2) {
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY),
+            )
+            view.layout(0, 0, width, height)
+        }
+        val sheet = (view as ViewGroup).getChildAt(0)
+        assertTrue("sheet left ${sheet.left} is outside the window", sheet.left >= 0)
+        assertTrue("sheet right ${sheet.right} is outside the window", sheet.right <= width)
+        assertTrue("sheet bottom ${sheet.bottom} is outside the window", sheet.bottom <= height)
     }
 }
