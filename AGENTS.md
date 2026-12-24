@@ -340,6 +340,10 @@ A pack is the same document the preset export writes — `{"format":"altopatch",
 3. Commit and push. `UpdateManager.packMirrors` derives the three hosts from the raw URL,
    so the same repository layout works for packs and for the APK.
 
+`ApkUpdater.downloadAny(requirePackage = false)` is what a pack download uses: a pack is
+JSON, so the APK sniffer would reject it. `ApkUpdater.looksLikePack` accepts a document that
+starts with `{` or `[` and rejects an HTML error page.
+
 `PackInstaller.install` writes the presets into bank 99 (`PackInstaller.PACK_BANK`) and
 records the count in the `altomagic` preferences under `ota_pack_<id>`, which is what the
 sheet reads to show "TERPASANG". Slots that already hold a user preset are kept, so a
