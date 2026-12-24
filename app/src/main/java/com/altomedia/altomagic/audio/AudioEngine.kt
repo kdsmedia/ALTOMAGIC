@@ -107,9 +107,8 @@ object AudioEngine {
                 NativeEngine.nativeSetParam(handle, index, i, preset.value(module.id, i))
             }
             NativeEngine.nativeSetEnabled(handle, index, preset.isOn(module.id))
-            if (module.types != null) {
-                val slot = TYPE_SLOTS[module.id]
-                if (slot != null) NativeEngine.nativeSetType(handle, slot, preset.type(module.id))
+            module.typeSlot?.let { slot ->
+                NativeEngine.nativeSetType(handle, slot, preset.type(module.id))
             }
         }
         NativeEngine.nativeSetTempo(handle, preset.tempo)
@@ -126,7 +125,7 @@ object AudioEngine {
     }
 
     fun setType(moduleId: String, type: Int) {
-        val slot = TYPE_SLOTS[moduleId] ?: return
+        val slot = Modules.byId(moduleId).typeSlot ?: return
         if (handle == 0L) return
         NativeEngine.nativeSetType(handle, slot, type)
     }
@@ -184,14 +183,6 @@ object AudioEngine {
 
     fun linearToDb(linear: Float): Float =
         if (linear <= 0f) -120f else (20.0 * kotlin.math.log10(linear.toDouble())).toFloat()
-
-    private val TYPE_SLOTS = mapOf(
-        "drive" to 0,
-        "amp" to 1,
-        "mod" to 2,
-        "delay" to 3,
-        "reverb" to 4,
-    )
 
     /** Distance in cents between [freq] and [target]. */
     fun cents(freq: Float, target: Float): Float =

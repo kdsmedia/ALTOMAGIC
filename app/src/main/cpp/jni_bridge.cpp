@@ -11,14 +11,9 @@ namespace {
 AudioEngine* engine(jlong handle) { return reinterpret_cast<AudioEngine*>(handle); }
 
 int paramIdFor(int module, int param) {
-  static const int kBase[am::kModuleCount] = {
-      am::GateThreshold, am::CompThreshold, am::DriveGain, am::AmpDrive, am::ModSpeed,
-      am::DelayTime,     am::ReverbDecay,   am::WahSens,   am::InputTrim,
-  };
   if (module < 0 || module >= am::kModuleCount) return -1;
-  const int id = kBase[module] + param;
-  if (id < 0 || id >= am::ParamCount) return -1;
-  return id;
+  if (param < 0 || param >= am::kParamCount[module]) return -1;
+  return am::kBase[module] + param;
 }
 
 }  // namespace
@@ -60,7 +55,7 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetType(
     JNIEnv*, jobject, jlong handle, jint slot, jint type) {
-  if (slot >= 0 && slot < 5) engine(handle)->params.type[slot].store(type);
+  if (slot >= 0 && slot < am::kTypeCount) engine(handle)->params.type[slot].store(type);
 }
 
 JNIEXPORT void JNICALL

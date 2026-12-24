@@ -99,18 +99,32 @@ class PresetRepository(private val context: Context) {
         preset.tempo = 70f + (bank % 12) * 6f + slot * 2f
         val profile = bank % 5
         preset.setOn("gate", true)
+        preset.setOn("cab", true)
         preset.setOn("comp", profile >= 1)
+        preset.setOn("eq", profile >= 2)
         preset.setOn("drive", profile >= 2)
+        preset.setOn("dist", profile == 3 || profile == 4)
+        preset.setOn("fuzz", profile == 4 && slot % 3 == 0)
         preset.setOn("wah", profile == 4 && slot % 2 == 0)
-        preset.setOn("mod", slot % 3 == 1)
+        preset.setOn("chorus", slot % 3 == 1)
+        preset.setOn("flanger", slot % 6 == 2)
+        preset.setOn("phaser", slot % 6 == 4)
+        preset.setOn("tremolo", slot % 6 == 5)
+        preset.setOn("pitch", profile == 4 && slot % 4 == 1)
         preset.setOn("delay", slot % 2 == 1)
         preset.setOn("reverb", true)
         preset.setType("drive", slot % 4)
         preset.setType("amp", profile % 4)
-        preset.setType("mod", (slot + 1) % 4)
+        preset.setType("dist", slot % 3)
+        preset.setType("fuzz", slot % 3)
+        preset.setType("cab", slot % 4)
+        preset.setType("pitch", slot % 3)
         preset.setType("delay", slot % 3)
         preset.setType("reverb", (bank + slot) % 4)
-        listOf("drive", "amp", "mod", "delay", "reverb", "comp").forEach { id ->
+        listOf(
+            "drive", "amp", "dist", "fuzz", "cab", "eq", "comp",
+            "chorus", "flanger", "phaser", "tremolo", "pitch", "delay", "reverb",
+        ).forEach { id ->
             val def = Modules.byId(id)
             def.params.forEachIndexed { i, p ->
                 val jitter = 0.72f + rnd.nextFloat() * 0.5f

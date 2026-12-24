@@ -4,7 +4,8 @@ import android.graphics.Color
 
 /**
  * Single source of truth for the hardware panel: effect modules, their knobs and
- * the footswitch layout. Values are the physical units shown on the LCD.
+ * the footswitch layout. Values are the physical units shown on the LCD and the
+ * order of [Modules.ALL] must match the C++ module indices in dsp/Params.h.
  */
 data class ParamDef(
     val id: String,
@@ -15,6 +16,7 @@ data class ParamDef(
     val unit: String,
     val log: Boolean = false,
     val decimals: Int = 0,
+    val primary: Boolean = true,
 ) {
     /** 0..1 position of [value] inside the knob travel. */
     fun toNorm(value: Float): Float {
@@ -55,14 +57,22 @@ data class ParamDef(
 data class ModuleDef(
     val id: String,
     val title: String,
+    val short: String,
     val accent: Int,
     val params: List<ParamDef>,
     val types: List<String>? = null,
     val typeColors: List<Int>? = null,
+    /** Native type slot (see TypeSlot in dsp/Params.h) when the module has modes. */
+    val typeSlot: Int? = null,
     val cols: Int = 3,
     val weight: Float = 1f,
     val alwaysOn: Boolean = false,
-)
+    /** Old ids this module absorbed, so older preset files keep working. */
+    val legacyIds: List<String> = emptyList(),
+) {
+    val primaryParams: List<ParamDef> get() = params.filter { it.primary }
+    val mixIndex: Int get() = params.indexOfFirst { it.id == "mix" }
+}
 
 enum class FootKind { BANK_DOWN, BANK_UP, TUNER, TAP, SCENE, CTRL, FX, PRESET }
 
@@ -75,13 +85,30 @@ data class FootDef(
 )
 
 object Modules {
-    private fun p(id: String, label: String, min: Float, max: Float, default: Float, unit: String,
-                  log: Boolean = false, decimals: Int = 0) =
-        ParamDef(id, label, min, max, default, unit, log, decimals)
+    private const val AMBER = 0xFFFFD166.toInt()
+    private const val ORANGE = 0xFFFF7B00.toInt()
+    private const val GREEN = 0xFF5CFF8A.toInt()
+    private const val CYAN = 0xFF00E5FF.toInt()
+    private const val VIOLET = 0xFFB06BFF.toInt()
+    private const val RED = 0xFFE04B4B.toInt()
+    private const val YELLOW = 0xFFFFB02E.toInt()
 
+    private fun p(
+        id: String,
+        label: String,
+        min: Float,
+        max: Float,
+        default: Float,
+        unit: String,
+        log: Boolean = false,
+        decimals: Int = 0,
+        primary: Boolean = true,
+    ) = ParamDef(id, label, min, max, default, unit, log, decimals, primary)
+
+    /** Module order == C++ ModuleIndex order in dsp/Params.h. */
     val ALL: List<ModuleDef> = listOf(
         ModuleDef(
-            id = "gate", title = "NOISE GATE", accent = Color.parseColor("#ffd166"), cols = 2, weight = 0.9f,
+            id = "gate", title = "NOISE GATE", short = "GATE", accent = AMBER, cols = 2, weight = 0.86f,
             params = listOf(
                 p("threshold", "THRESHOLD", -70f, -20f, -55f, "dB"),
                 p("decay", "DECAY", 10f, 500f, 120f, "ms", log = true),
@@ -89,17 +116,29 @@ object Modules {
             ),
         ),
         ModuleDef(
-            id = "comp", title = "COMPRESSOR", accent = Color.parseColor("#ffd166"),
+            id = "comp", title = "COMPRESSOR", short = "COMP", accent = AMBER, cols = 3, weight = 1f,
             params = listOf(
                 p("threshold", "THRESHOLD", -60f, 0f, -24f, "dB"),
                 p("ratio", "RATIO", 1f, 20f, 4f, ":1", decimals = 1),
                 p("attack", "ATTACK", 0.1f, 100f, 8f, "ms", log = true, decimals = 1),
                 p("release", "RELEASE", 10f, 1000f, 180f, "ms", log = true),
                 p("level", "LEVEL", 0f, 100f, 50f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
             ),
         ),
         ModuleDef(
-            id = "drive", title = "DRIVE / DISTORTION", accent = Color.parseColor("#ff7b00"),
+            id = "wah", title = "AUTO-WAH", short = "WAH", accent = ORANGE, cols = 3, weight = 1.04f,
+            params = listOf(
+                p("sens", "SENS", 0f, 100f, 55f, "%"),
+                p("attack", "ATTACK", 1f, 200f, 12f, "ms", log = true),
+                p("decay", "DECAY", 20f, 800f, 220f, "ms", log = true),
+                p("freq", "FREQ", 200f, 2000f, 600f, "Hz", log = true),
+                p("reso", "RESO", 0.5f, 12f, 4.5f, "Q", decimals = 1),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+            ),
+        ),
+        ModuleDef(
+            id = "drive", title = "OVERDRIVE", short = "DRIVE", accent = ORANGE, cols = 3, weight = 1.1f,
             params = listOf(
                 p("gain", "GAIN", 0f, 100f, 45f, "%"),
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
@@ -107,15 +146,40 @@ object Modules {
                 p("treble", "TREBLE", 0f, 100f, 55f, "%"),
                 p("presence", "PRESENCE", 0f, 100f, 40f, "%"),
                 p("volume", "VOLUME", 0f, 100f, 60f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
             ),
-            types = listOf("TUBE OD", "CLASSIC DIST", "FUZZ", "HIGH-GAIN"),
-            typeColors = listOf(
-                Color.parseColor("#ffd166"), Color.parseColor("#ff7b00"),
-                Color.parseColor("#e04b4b"), Color.parseColor("#9b51e0"),
-            ),
+            types = listOf("TUBE OD", "CLASSIC", "FUZZ", "HIGH-GAIN"),
+            typeColors = listOf(AMBER, ORANGE, RED, VIOLET),
+            typeSlot = 0,
         ),
         ModuleDef(
-            id = "amp", title = "AMP / PREAMP", accent = Color.parseColor("#ff7b00"), cols = 4, weight = 1.26f,
+            id = "dist", title = "DISTORTION", short = "DIST", accent = ORANGE, cols = 3, weight = 0.96f,
+            params = listOf(
+                p("gain", "GAIN", 0f, 100f, 60f, "%"),
+                p("tone", "TONE", 0f, 100f, 55f, "%"),
+                p("bite", "BITE", 0f, 100f, 45f, "%"),
+                p("level", "LEVEL", 0f, 100f, 55f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+            ),
+            types = listOf("CLASSIC", "MODERN", "METAL"),
+            typeColors = listOf(ORANGE, AMBER, RED),
+            typeSlot = 2,
+        ),
+        ModuleDef(
+            id = "fuzz", title = "FUZZ", short = "FUZZ", accent = RED, cols = 3, weight = 0.96f,
+            params = listOf(
+                p("gain", "GAIN", 0f, 100f, 62f, "%"),
+                p("bias", "BIAS", 0f, 100f, 45f, "%"),
+                p("tone", "TONE", 0f, 100f, 55f, "%"),
+                p("level", "LEVEL", 0f, 100f, 50f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+            ),
+            types = listOf("GERMANIUM", "SILICON", "MUFF"),
+            typeColors = listOf(YELLOW, ORANGE, VIOLET),
+            typeSlot = 3,
+        ),
+        ModuleDef(
+            id = "amp", title = "AMP / PREAMP", short = "AMP", accent = ORANGE, cols = 4, weight = 1.3f,
             params = listOf(
                 p("drive", "DRIVE", 0f, 100f, 48f, "%"),
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
@@ -124,30 +188,96 @@ object Modules {
                 p("master", "MASTER", 0f, 100f, 62f, "%"),
                 p("sag", "SAG", 0f, 100f, 35f, "%"),
                 p("bias", "BIAS", 0f, 100f, 50f, "%"),
+                p("presence", "PRESENCE", 0f, 100f, 50f, "%", primary = false),
             ),
             types = listOf("CLEAN", "CRUNCH", "LEAD", "MODERN"),
-            typeColors = listOf(
-                Color.parseColor("#00e5ff"), Color.parseColor("#ffd166"),
-                Color.parseColor("#ff7b00"), Color.parseColor("#b06bff"),
+            typeColors = listOf(CYAN, AMBER, ORANGE, VIOLET),
+            typeSlot = 1,
+        ),
+        ModuleDef(
+            id = "cab", title = "CAB / SPEAKER", short = "CAB", accent = AMBER, cols = 3, weight = 1.04f,
+            params = listOf(
+                p("lowcut", "LOW CUT", 40f, 300f, 80f, "Hz", log = true),
+                p("highcut", "HIGH CUT", 2000f, 12000f, 6500f, "Hz", log = true),
+                p("presence", "PRESENCE", 0f, 100f, 45f, "%"),
+                p("reso", "RESO", 0f, 100f, 40f, "%"),
+                p("mic", "MIC POS", 0f, 100f, 35f, "%"),
+                p("level", "LEVEL", 0f, 100f, 55f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+            ),
+            types = listOf("4x12", "2x12", "1x12", "COMBO"),
+            typeColors = listOf(AMBER, ORANGE, CYAN, GREEN),
+            typeSlot = 4,
+        ),
+        ModuleDef(
+            id = "eq", title = "EQUALIZER", short = "EQ", accent = CYAN, cols = 4, weight = 1.16f,
+            params = listOf(
+                p("bass", "BASS", 0f, 100f, 50f, "%"),
+                p("lowmid", "LOW MID", 0f, 100f, 50f, "%"),
+                p("mid", "MID", 0f, 100f, 50f, "%"),
+                p("highmid", "HI MID", 0f, 100f, 50f, "%"),
+                p("treble", "TREBLE", 0f, 100f, 50f, "%"),
+                p("freq", "MID FREQ", 200f, 4000f, 1000f, "Hz", log = true),
+                p("q", "MID Q", 0.3f, 8f, 0.9f, "Q", decimals = 1, primary = false),
+                p("level", "LEVEL", 0f, 100f, 50f, "%", primary = false),
             ),
         ),
         ModuleDef(
-            id = "mod", title = "MODULATION", accent = Color.parseColor("#5cff8a"),
+            id = "chorus", title = "CHORUS", short = "CHORUS", accent = GREEN, cols = 3, weight = 0.98f,
+            legacyIds = listOf("mod"),
             params = listOf(
-                p("speed", "SPEED", 0.05f, 10f, 0.8f, "Hz", log = true, decimals = 2),
+                p("rate", "RATE", 0.05f, 8f, 0.8f, "Hz", log = true, decimals = 2),
                 p("depth", "DEPTH", 0f, 100f, 55f, "%"),
                 p("width", "WIDTH", 0f, 100f, 60f, "%"),
-                p("regen", "REGEN", 0f, 100f, 30f, "%"),
+                p("tone", "TONE", 0f, 100f, 55f, "%"),
                 p("mix", "MIX", 0f, 100f, 45f, "%"),
-            ),
-            types = listOf("CHORUS", "FLANGER", "PHASER", "TREMOLO"),
-            typeColors = listOf(
-                Color.parseColor("#5cff8a"), Color.parseColor("#b06bff"),
-                Color.parseColor("#00e5ff"), Color.parseColor("#ffb02e"),
             ),
         ),
         ModuleDef(
-            id = "delay", title = "DELAY", accent = Color.parseColor("#5cff8a"),
+            id = "flanger", title = "FLANGER", short = "FLANGER", accent = VIOLET, cols = 3, weight = 0.98f,
+            params = listOf(
+                p("rate", "RATE", 0.05f, 8f, 0.25f, "Hz", log = true, decimals = 2),
+                p("depth", "DEPTH", 0f, 100f, 50f, "%"),
+                p("feedback", "FEEDBACK", 0f, 95f, 35f, "%"),
+                p("manual", "MANUAL", 0f, 100f, 45f, "%"),
+                p("mix", "MIX", 0f, 100f, 45f, "%"),
+            ),
+        ),
+        ModuleDef(
+            id = "phaser", title = "PHASER", short = "PHASER", accent = CYAN, cols = 3, weight = 0.98f,
+            params = listOf(
+                p("rate", "RATE", 0.05f, 8f, 0.4f, "Hz", log = true, decimals = 2),
+                p("depth", "DEPTH", 0f, 100f, 60f, "%"),
+                p("feedback", "FEEDBACK", 0f, 90f, 30f, "%"),
+                p("stages", "STAGES", 4f, 8f, 4f, "ST"),
+                p("mix", "MIX", 0f, 100f, 50f, "%"),
+            ),
+        ),
+        ModuleDef(
+            id = "tremolo", title = "TREMOLO", short = "TREM", accent = YELLOW, cols = 3, weight = 0.98f,
+            params = listOf(
+                p("rate", "RATE", 0.1f, 14f, 4f, "Hz", log = true, decimals = 1),
+                p("depth", "DEPTH", 0f, 100f, 55f, "%"),
+                p("shape", "SHAPE", 0f, 100f, 30f, "%"),
+                p("stereo", "STEREO", 0f, 100f, 40f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%"),
+            ),
+        ),
+        ModuleDef(
+            id = "pitch", title = "OCTAVER", short = "PITCH", accent = GREEN, cols = 3, weight = 0.98f,
+            params = listOf(
+                p("oct1", "SUB OCT", 0f, 100f, 55f, "%"),
+                p("oct2", "UP OCT", 0f, 100f, 0f, "%"),
+                p("dry", "DRY", 0f, 100f, 70f, "%"),
+                p("tone", "TONE", 0f, 100f, 50f, "%"),
+                p("mix", "MIX", 0f, 100f, 40f, "%"),
+            ),
+            types = listOf("SUB OCT", "UP OCT", "BOTH"),
+            typeColors = listOf(CYAN, GREEN, VIOLET),
+            typeSlot = 5,
+        ),
+        ModuleDef(
+            id = "delay", title = "DELAY", short = "DLY", accent = GREEN, cols = 3, weight = 1.04f,
             params = listOf(
                 p("time", "TIME", 20f, 1500f, 380f, "ms", log = true),
                 p("feedback", "FEEDBACK", 0f, 95f, 38f, "%"),
@@ -156,13 +286,11 @@ object Modules {
                 p("mix", "MIX", 0f, 100f, 32f, "%"),
             ),
             types = listOf("DIGITAL", "ANALOG", "TAPE"),
-            typeColors = listOf(
-                Color.parseColor("#5cff8a"), Color.parseColor("#ffd166"),
-                Color.parseColor("#ff7b00"),
-            ),
+            typeColors = listOf(GREEN, AMBER, ORANGE),
+            typeSlot = 6,
         ),
         ModuleDef(
-            id = "reverb", title = "REVERB", accent = Color.parseColor("#ffd166"), cols = 2, weight = 0.9f,
+            id = "reverb", title = "REVERB", short = "REV", accent = AMBER, cols = 2, weight = 0.86f,
             params = listOf(
                 p("decay", "DECAY", 0.3f, 12f, 2.6f, "s", log = true, decimals = 2),
                 p("predelay", "PRE-DELAY", 0f, 200f, 24f, "ms"),
@@ -170,24 +298,12 @@ object Modules {
                 p("mix", "MIX", 0f, 100f, 28f, "%"),
             ),
             types = listOf("HALL", "SPRING", "PLATE", "SHIMMER"),
-            typeColors = listOf(
-                Color.parseColor("#00e5ff"), Color.parseColor("#ffb02e"),
-                Color.parseColor("#ffd166"), Color.parseColor("#b06bff"),
-            ),
+            typeColors = listOf(CYAN, YELLOW, AMBER, VIOLET),
+            typeSlot = 7,
         ),
         ModuleDef(
-            id = "wah", title = "AUTO-WAH / ENVELOPE FILTER", accent = Color.parseColor("#ff7b00"),
-            params = listOf(
-                p("sens", "SENS", 0f, 100f, 55f, "%"),
-                p("attack", "ATTACK", 1f, 200f, 12f, "ms", log = true),
-                p("decay", "DECAY", 20f, 800f, 220f, "ms", log = true),
-                p("freq", "FREQ", 200f, 2000f, 600f, "Hz", log = true),
-                p("reso", "RESO", 0.5f, 12f, 4.5f, "Q", decimals = 1),
-            ),
-        ),
-        ModuleDef(
-            id = "global", title = "GLOBAL / MIX", accent = Color.parseColor("#ff7b00"), weight = 1.06f,
-            alwaysOn = true,
+            id = "global", title = "GLOBAL / MIX", short = "GLOBAL", accent = ORANGE, cols = 3,
+            weight = 1.06f, alwaysOn = true,
             params = listOf(
                 p("inputTrim", "INPUT TRIM", -24f, 24f, 0f, "dB", decimals = 1),
                 p("masterVol", "MASTER VOL", 0f, 100f, 72f, "%"),
@@ -202,8 +318,23 @@ object Modules {
 
     fun byId(id: String): ModuleDef = BY_ID.getValue(id)
 
-    /** Modules driven by the eight FX footswitches (GLOBAL is always on). */
+    /** Looks up a module by current or legacy preset id. */
+    fun byAnyId(id: String): ModuleDef? =
+        BY_ID[id] ?: ALL.firstOrNull { id in it.legacyIds }
+
+    fun indexOf(moduleId: String): Int = ALL.indexOfFirst { it.id == moduleId }
+
+    val GLOBAL: ModuleDef = byId("global")
+
+    /** FX modules (everything the footswitches can toggle). */
     val FX_MODULES: List<ModuleDef> = ALL.filter { !it.alwaysOn }
+
+    /** Module decks: 8 FX plates per page, GLOBAL is pinned next to the deck. */
+    val PAGES: List<List<ModuleDef>> = FX_MODULES.chunked(8)
+
+    val PAGE_COUNT: Int get() = PAGES.size
+
+    fun page(index: Int): List<ModuleDef> = PAGES[index.coerceIn(0, PAGES.size - 1)]
 
     val SLOTS = listOf("A", "B", "C", "D", "E", "F")
 
@@ -218,12 +349,13 @@ object Modules {
         for (i in 1..4) add(FootDef("ctrl$i", FootKind.CTRL, "CTRL $i", index = i - 1))
     }
 
-    val BOTTOM_FOOT: List<FootDef> = buildList {
-        FX_MODULES.forEachIndexed { i, m ->
-            add(FootDef("fx${i + 1}", FootKind.FX, "FX ${i + 1}", moduleId = m.id, index = i))
-        }
-        SLOTS.forEachIndexed { i, s ->
-            add(FootDef("preset$s", FootKind.PRESET, "PRESET $s", index = i))
-        }
+    val PRESET_FOOT: List<FootDef> = SLOTS.mapIndexed { i, s ->
+        FootDef("preset$s", FootKind.PRESET, "PRESET $s", index = i)
     }
+
+    /** Eight FX switches follow the visible deck page. */
+    fun fxFoot(pageIndex: Int): List<FootDef> =
+        page(pageIndex).mapIndexed { i, m -> FootDef("fx${i + 1}", FootKind.FX, "FX ${i + 1}", moduleId = m.id, index = i) }
+
+    fun bottomFoot(pageIndex: Int): List<FootDef> = fxFoot(pageIndex) + PRESET_FOOT
 }

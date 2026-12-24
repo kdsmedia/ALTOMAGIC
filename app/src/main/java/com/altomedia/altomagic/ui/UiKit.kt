@@ -123,7 +123,14 @@ object UiKit {
         return row
     }
 
-    fun sheet(context: Context, title: String, content: View, widthFraction: Float = 0.88f, onClose: () -> Unit): View {
+    fun sheet(
+        context: Context,
+        title: String,
+        content: View,
+        widthFraction: Float = 0.88f,
+        wrapHeight: Boolean = false,
+        onClose: () -> Unit,
+    ): View {
         val root = FrameLayout(context).apply {
             setBackgroundColor(0xD9050709.toInt())
             setPadding(dp(context, 24f), dp(context, 18f), dp(context, 24f), dp(context, 18f))
@@ -150,15 +157,28 @@ object UiKit {
             },
         )
         sheet.addView(header)
-        sheet.addView(
-            content,
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
-                topMargin = dp(context, 14f)
-            },
-        )
+        if (wrapHeight) {
+            sheet.addView(
+                content,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    topMargin = dp(context, 12f)
+                },
+            )
+        } else {
+            sheet.addView(
+                content,
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply {
+                    topMargin = dp(context, 14f)
+                },
+            )
+        }
         val params = FrameLayout.LayoutParams(
             (context.resources.displayMetrics.widthPixels * widthFraction).toInt(),
-            (context.resources.displayMetrics.heightPixels * 0.9f).toInt(),
+            if (wrapHeight) {
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            } else {
+                (context.resources.displayMetrics.heightPixels * 0.9f).toInt()
+            },
         ).apply { gravity = Gravity.CENTER }
         root.addView(sheet, params)
         return root

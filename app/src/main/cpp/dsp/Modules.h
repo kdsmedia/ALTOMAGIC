@@ -95,6 +95,7 @@ class Wah {
     const float rel = std::exp(-1.0f / (std::max(5.0f, decayMs) * 0.001f * sr_));
     const float base = clampf(freqHz, 150.0f, 2400.0f);
     const float qClamped = clampf(q, 0.5f, 12.0f);
+    const float makeup = 1.4f + qClamped * 0.45f;
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
@@ -104,7 +105,7 @@ class Wah {
         const float cutoff = clampf(base * std::pow(2.0f, env_ * 3.6f), 180.0f, 4200.0f);
         filter_.setBandpass(sr_, cutoff, qClamped);
       }
-      b[i] = filter_.process(x) * 1.6f;
+      b[i] = filter_.process(x) * makeup;
     }
   }
 

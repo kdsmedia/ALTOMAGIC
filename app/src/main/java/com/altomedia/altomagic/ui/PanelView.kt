@@ -46,6 +46,7 @@ class PanelView @JvmOverloads constructor(
         fun onType(moduleId: String, typeIndex: Int)
         fun onEncoder(delta: Float)
         fun onLcdTap()
+        fun onSettings(moduleId: String)
     }
 
     var listener: Listener? = null
@@ -74,6 +75,22 @@ class PanelView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Module deck page (0-based). Changing it rebuilds the plate geometry. */
+    var deckPage: Int = 0
+        set(value) {
+            val next = value.coerceIn(0, Modules.PAGE_COUNT - 1)
+            if (next == field) return
+            field = next
+            if (width > 0) {
+                buildGeometry()
+                renderStatic()
+            }
+            invalidate()
+        }
+
+    /** Modules shown on the current deck page plus the pinned global block. */
+    val deckModules: List<ModuleDef> get() = Modules.page(deckPage) + Modules.GLOBAL
+
     var powered: Boolean = false
         set(value) {
             field = value
@@ -90,6 +107,7 @@ class PanelView @JvmOverloads constructor(
         }
 
     private class KnobHit(
+        val deckIndex: Int,
         val moduleIndex: Int,
         val paramIndex: Int,
         val cx: Float,
@@ -176,30 +194,34 @@ class PanelView @JvmOverloads constructor(
         val rowTop = 250f
         val rowBottom = 512f
         val gap = 6f
-        val totalWeight = Modules.ALL.sumOf { it.weight.toDouble() }.toFloat()
-        val usable = DESIGN_W - 32f - gap * (Modules.ALL.size - 1)
+        val deck = deckModules
+        val totalWeight = deck.sumOf { it.weight.toDouble() }.toFloat()
+        val usable = DESIGN_W - 32f - gap * (deck.size - 1)
         var x = 16f
-        Modules.ALL.forEachIndexed { mi, module ->
+        deck.forEachIndexed { di, module ->
             val w = usable * (module.weight / totalWeight)
             val panelRect = RectF(x, rowTop, x + w, rowBottom)
             panels.add(panelRect)
 
+            // Settings button lives in the plate header, right aligned.
+            navs.add(NavHit("settings:${module.id}", RectF(panelRect.right - 30f, rowTop + 12f, panelRect.right - 10f, rowTop + 32f)))
+
             val cols = module.cols
-            val rows = ceil(module.params.size / cols.toFloat()).toInt()
-            val bodyTop = rowTop + 42f
-            val bodyBottom = rowBottom - 50f
+            val rows = ceil(module.primaryParams.size / cols.toFloat()).toInt()
+            val bodyTop = rowTop + 44f
+            val bodyBottom = rowBottom - 52f
             val cellW = w / cols
             val cellH = (bodyBottom - bodyTop) / rows
-            module.params.forEachIndexed { pi, _ ->
+            module.primaryParams.forEachIndexed { pi, param ->
                 val c = pi % cols
                 val r = pi / cols
                 val cx = panelRect.left + cellW * (c + 0.5f)
-                val cy = bodyTop + cellH * (r + 0.5f) - 4f
-                val radius = min(min(cellW * 0.29f, cellH * 0.30f), 29f)
-                knobs.add(KnobHit(mi, pi, cx, cy, radius))
+                val cy = bodyTop + cellH * (r + 0.5f) - 2f
+                val radius = min(min(cellW * 0.27f, cellH * 0.28f), 26f)
+                knobs.add(KnobHit(di, Modules.indexOf(module.id), module.params.indexOf(param), cx, cy, radius))
             }
             module.types?.forEachIndexed { ti, _ ->
-                val ly = rowBottom - 40f + ti * 10.5f
+                val ly = rowBottom - 34f + ti * 10.5f
                 legends.add(
                     LegendHit(module.id, ti, RectF(panelRect.left + 12f, ly - 9f, panelRect.right - 10f, ly + 1f))
                 )
@@ -207,21 +229,25 @@ class PanelView @JvmOverloads constructor(
             x += w + gap
         }
 
-        val deckTop = 523f
+        // Deck pager strip between the plates and the footswitch rows.
+        navs.add(NavHit("deckPrev", RectF(1520f, 516f, 1660f, 544f)))
+        navs.add(NavHit("deckNext", RectF(1670f, 516f, 1810f, 544f)))
+
+        val deckTop = 552f
         val rowH = (DESIGN_H - deckTop - 10f) / 2f
-        listOf(Modules.TOP_FOOT, Modules.BOTTOM_FOOT).forEachIndexed { row, list ->
+        listOf(Modules.TOP_FOOT, Modules.bottomFoot(deckPage)).forEachIndexed { row, list ->
             val top = deckTop + 6f + row * rowH
             val cellW = (DESIGN_W - 24f) / list.size
-            val contentTop = top + (rowH - 206f) / 2f
+            val contentTop = top + (rowH - 196f) / 2f
             list.forEachIndexed { i, foot ->
                 val cx = 12f + cellW * (i + 0.5f)
-                val cy = contentTop + 106f
+                val cy = contentTop + 101f
                 feet.add(
                     FootHit(
                         foot,
                         cx,
                         cy,
-                        RectF(12f + cellW * i + 3f, contentTop, 12f + cellW * (i + 1) - 3f, contentTop + 206f),
+                        RectF(12f + cellW * i + 3f, contentTop, 12f + cellW * (i + 1) - 3f, contentTop + 196f),
                     )
                 )
             }
@@ -266,6 +292,7 @@ class PanelView @JvmOverloads constructor(
         drawBrand(c)
         drawMeterFrame(c)
         drawPanelsStatic(c)
+        drawDeckPager(c)
         drawFootStatic(c)
         staticLayer = bitmap
     }
@@ -408,7 +435,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawNavStatic(c: Canvas) {
-        navs.forEach { nav -> drawButton(c, nav.rect, navLabel(nav.action)) }
+        navs.filter { it.action in NAV_ACTIONS }.forEach { nav -> drawButton(c, nav.rect, navLabel(nav.action)) }
         val cx = 1128f
         val cy = 186f
         fill.color = 0xFF0A0C0F.toInt()
@@ -484,8 +511,8 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawPanelsStatic(c: Canvas) {
-        Modules.ALL.forEachIndexed { mi, module ->
-            val r = panels[mi]
+        deckModules.forEachIndexed { di, module ->
+            val r = panels[di]
             fill.shader = LinearGradient(
                 r.left, r.top, r.left, r.bottom,
                 intArrayOf(Palette.PANEL_HI, Palette.PANEL, 0xFF13161A.toInt()),
@@ -512,16 +539,17 @@ class PanelView @JvmOverloads constructor(
             drawText(
                 c,
                 module.title,
-                plate.centerX() + 6f,
+                (plate.left + 16f + plate.right - 26f) / 2f,
                 plate.centerY() + 4.5f,
-                11f,
+                10.5f,
                 Palette.PLATE_TEXT,
                 Paint.Align.CENTER,
-                spacing = 0.10f,
+                spacing = 0.06f,
             )
 
-            module.params.forEachIndexed { pi, param ->
-                val knob = knobs.first { it.moduleIndex == mi && it.paramIndex == pi }
+            module.primaryParams.forEachIndexed { _, param ->
+                val paramIndex = module.params.indexOf(param)
+                val knob = knobs.first { it.deckIndex == di && it.paramIndex == paramIndex }
                 drawKnobTicks(c, knob)
                 drawText(
                     c,
@@ -535,9 +563,21 @@ class PanelView @JvmOverloads constructor(
                 )
             }
 
+            drawSettingsButton(c, r, module)
+            drawText(
+                c,
+                "${module.primaryParams.size}/${module.params.size}",
+                r.right - 10f,
+                r.bottom - 8f,
+                7f,
+                Palette.LABEL_DIM,
+                Paint.Align.RIGHT,
+                spacing = 0.08f,
+            )
+
             stroke.color = 0xFF23272D.toInt()
             stroke.strokeWidth = 1f
-            c.drawLine(r.left + 12f, r.bottom - 46f, r.right - 12f, r.bottom - 46f, stroke)
+            c.drawLine(r.left + 12f, r.bottom - 48f, r.right - 12f, r.bottom - 48f, stroke)
         }
     }
 
@@ -555,6 +595,37 @@ class PanelView @JvmOverloads constructor(
                 knob.cx + (cos(a) * r2).toFloat(),
                 knob.cy + (sin(a) * r2).toFloat(),
                 stroke,
+            )
+        }
+    }
+
+    private fun drawDeckPager(c: Canvas) {
+        val y = 530f
+        drawText(
+            c,
+            "MODULE DECK ${deckPage + 1}/${Modules.PAGE_COUNT}",
+            24f,
+            y,
+            10f,
+            Palette.LABEL,
+            Paint.Align.LEFT,
+            spacing = 0.16f,
+        )
+        drawText(
+            c,
+            deckModules.joinToString("  ·  ") { it.short },
+            232f,
+            y,
+            9f,
+            Palette.LABEL_DIM,
+            Paint.Align.LEFT,
+            spacing = 0.08f,
+        )
+        navs.filter { it.action.startsWith("deck") }.forEach { hit ->
+            drawButton(
+                c,
+                hit.rect,
+                if (hit.action == "deckPrev") "◀  PREV DECK" else "NEXT DECK  ▶",
             )
         }
     }
@@ -701,7 +772,7 @@ class PanelView @JvmOverloads constructor(
         drawText(c, "%.0f BPM".format(preset.tempo), right, 82f, 13f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
 
         if (lcdPage == 0) {
-            val modules = Modules.ALL
+            val modules = deckModules
             val cellW = (right - left) / modules.size
             modules.forEachIndexed { i, m ->
                 val cellX = left + cellW * i
@@ -712,17 +783,7 @@ class PanelView @JvmOverloads constructor(
                 stroke.color = if (on) Palette.withAlpha(m.accent, 190) else 0xFF1D3A46.toInt()
                 stroke.strokeWidth = 1f
                 c.drawRoundRect(rect, 3f, 3f, stroke)
-                val short = when (m.id) {
-                    "gate" -> "GATE"
-                    "comp" -> "COMP"
-                    "drive" -> "DRIVE"
-                    "amp" -> "AMP"
-                    "mod" -> "MOD"
-                    "delay" -> "DLY"
-                    "reverb" -> "REV"
-                    "wah" -> "WAH"
-                    else -> "MIX"
-                }
+                val short = m.short
                 drawText(
                     c,
                     short,
@@ -744,12 +805,23 @@ class PanelView @JvmOverloads constructor(
                     Paint.Align.CENTER,
                 )
             }
-            val chain = Modules.ALL.joinToString(" › ") { m ->
-                if (preset.isOn(m.id)) m.id.uppercase() else m.id.lowercase()
+            val chain = deckModules.joinToString(" › ") { m ->
+                if (preset.isOn(m.id)) m.short else m.short.lowercase()
             }
             drawText(c, chain, left, 150f, 8f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
+            drawText(
+                c,
+                "DECK ${deckPage + 1}/${Modules.PAGE_COUNT} · ${Modules.FX_MODULES.size} FX BLOCKS",
+                left,
+                164f,
+                8f,
+                Palette.LCD_BRIGHT,
+                Paint.Align.LEFT,
+                spacing = 0.10f,
+            )
         } else {
-            val module = Modules.ALL[(lcdPage * 3 - 1).coerceIn(0, Modules.ALL.size - 1)]
+            val deck = deckModules
+            val module = deck[(lcdPage * 3 - 1).coerceIn(0, deck.size - 1)]
             val params = module.params
             val cellW = (right - left) / params.size
             params.forEachIndexed { i, p ->
@@ -785,7 +857,7 @@ class PanelView @JvmOverloads constructor(
 
         drawText(
             c,
-            "CHAIN ▸ %s".format(Modules.ALL.filter { preset.isOn(it.id) }.joinToString(" · ") { it.id.uppercase() }),
+            "CHAIN ▸ %s".format(Modules.ALL.filter { preset.isOn(it.id) }.joinToString(" · ") { it.short }),
             left,
             224f,
             8f,
@@ -797,12 +869,31 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawKnobs(c: Canvas) {
-        Modules.ALL.forEachIndexed { mi, module ->
+        deckModules.forEachIndexed { di, module ->
             val enabled = preset.isOn(module.id)
-            module.params.forEachIndexed { pi, param ->
-                val knob = knobs.first { it.moduleIndex == mi && it.paramIndex == pi }
-                drawKnob(c, knob, param.toNorm(preset.value(module.id, pi)), enabled, module.accent)
+            knobs.filter { it.deckIndex == di }.forEach { knob ->
+                val param = module.params[knob.paramIndex]
+                drawKnob(c, knob, param.toNorm(preset.value(module.id, knob.paramIndex)), enabled, module.accent)
             }
+        }
+    }
+
+    private fun drawSettingsButton(c: Canvas, plate: RectF, module: ModuleDef) {
+        val cx = plate.right - 20f
+        val cy = plate.top + 22f
+        fill.color = 0xFF1A1E24.toInt()
+        c.drawCircle(cx, cy, 9f, fill)
+        stroke.color = 0xFF333941.toInt()
+        stroke.strokeWidth = 1f
+        c.drawCircle(cx, cy, 9f, stroke)
+        // Three slider lines: the "open module console" glyph.
+        for (i in 0 until 3) {
+            val y = cy - 4f + i * 4f
+            stroke.color = 0xFFB9C0C8.toInt()
+            stroke.strokeWidth = 1.2f
+            c.drawLine(cx - 4.5f, y, cx + 4.5f, y, stroke)
+            fill.color = module.accent
+            c.drawCircle(cx - 1.5f + i * 3f, y, 1.3f, fill)
         }
     }
 
@@ -863,8 +954,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawLegends(c: Canvas) {
-        for (mi in Modules.ALL.indices) {
-            val module: ModuleDef = Modules.ALL[mi]
+        deckModules.forEachIndexed { mi, module ->
             val types = module.types
             if (types != null) {
                 val active = preset.type(module.id)
@@ -1210,7 +1300,13 @@ class PanelView @JvmOverloads constructor(
                 val nav = navs.firstOrNull { it.rect.contains(x, y) }
                 if (nav != null && nav === pressedNav) {
                     pressedNav = null
-                    listener?.onNav(nav.action)
+                    when {
+                        nav.action.startsWith("settings:") ->
+                            listener?.onSettings(nav.action.removePrefix("settings:"))
+                        nav.action == "deckPrev" -> deckPage -= 1
+                        nav.action == "deckNext" -> deckPage += 1
+                        else -> listener?.onNav(nav.action)
+                    }
                     return true
                 }
                 val legend = legends.firstOrNull { it.rect.contains(x, y) }
@@ -1274,16 +1370,7 @@ class PanelView @JvmOverloads constructor(
         const val DESIGN_W = 1920f
         const val DESIGN_H = 1080f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
-        val SHORT_NAMES = mapOf(
-            "gate" to "GATE",
-            "comp" to "COMP",
-            "drive" to "DRIVE",
-            "amp" to "AMP",
-            "mod" to "MOD",
-            "delay" to "DLY",
-            "reverb" to "REV",
-            "wah" to "WAH",
-            "global" to "MIX",
-        )
+        private val NAV_ACTIONS = setOf("menu", "edit", "exit", "preset", "pageDown", "pageUp", "save")
+        val SHORT_NAMES: Map<String, String> = Modules.ALL.associate { it.id to it.short }
     }
 }

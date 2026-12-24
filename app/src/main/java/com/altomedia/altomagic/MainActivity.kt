@@ -33,6 +33,7 @@ import com.altomedia.altomagic.ui.AppActions
 import com.altomedia.altomagic.ui.CalibrationSheet
 import com.altomedia.altomagic.ui.LegalSheet
 import com.altomedia.altomagic.ui.LegalText
+import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PanelView
 import com.altomedia.altomagic.ui.PresetManagerSheet
@@ -294,6 +295,35 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         AudioEngine.setParam(index, 1, value)
     }
 
+    override fun onSettings(moduleId: String) {
+        haptic(6)
+        val module = Modules.byId(moduleId)
+        ModuleSheet(this, module, preset, object : ModuleSheet.Callback {
+            override fun onParam(moduleId: String, paramIndex: Int, value: Float) {
+                val index = Modules.indexOf(moduleId)
+                preset.setValue(moduleId, paramIndex, value)
+                panel.preset = preset
+                AudioEngine.setParam(index, paramIndex, value)
+            }
+
+            override fun onParamCommit(moduleId: String, paramIndex: Int) {
+                haptic(3)
+            }
+
+            override fun onType(moduleId: String, typeIndex: Int) {
+                onType(moduleId, typeIndex)
+            }
+
+            override fun onToggle(moduleId: String, enabled: Boolean) {
+                val index = Modules.indexOf(moduleId)
+                preset.setOn(moduleId, enabled)
+                panel.preset = preset
+                AudioEngine.setEnabled(index, enabled)
+                toast("${Modules.byId(moduleId).title} ${if (enabled) "ON" else "OFF"}")
+            }
+        }).show()
+    }
+
     override fun onLcdTap() {
         if (AudioEngine.isDemoMode()) {
             AudioEngine.pluck(listOf(82.41f, 110f, 146.83f, 196f, 246.94f, 329.63f).random())
@@ -322,7 +352,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 if (on) AudioEngine.setEnabled(delayIndex, true)
             }
             2 -> {
-                val modIndex = Modules.ALL.indexOfFirst { it.id == "mod" }
+                val modIndex = Modules.ALL.indexOfFirst { it.id == "chorus" }
                 AudioEngine.setParam(modIndex, 4, if (on) 85f else preset.value("mod", 4))
                 if (on) AudioEngine.setEnabled(modIndex, true)
             }

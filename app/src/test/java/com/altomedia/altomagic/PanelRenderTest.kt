@@ -6,6 +6,7 @@ import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.PresetRepository
+import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.PanelView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -62,6 +63,44 @@ class PanelRenderTest {
         view.powered = true
         view.bankNames = repo.bank(1).map { it.name }
         render(view, "/tmp/panel-render.png")
+    }
+
+    @Test
+    fun panelRendersSecondDeckPage() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 2).copy()
+        view.bank = 1
+        view.slot = 2
+        view.deckPage = 1
+        view.powered = true
+        view.bankNames = repo.bank(1).map { it.name }
+        render(view, "/tmp/panel-deck2.png")
+    }
+
+    @Test
+    fun moduleConsoleRenders() {
+        val repo = PresetRepository(context)
+        val preset = repo.preset(1, 0).copy()
+        val callback = object : ModuleSheet.Callback {
+            override fun onParam(moduleId: String, paramIndex: Int, value: Float) = Unit
+            override fun onParamCommit(moduleId: String, paramIndex: Int) = Unit
+            override fun onType(moduleId: String, typeIndex: Int) = Unit
+            override fun onToggle(moduleId: String, enabled: Boolean) = Unit
+        }
+        for (id in listOf("drive", "amp", "chorus")) {
+            val view = ModuleSheet.create(context, Modules.byId(id), preset, callback) {}
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+            )
+            view.layout(0, 0, 1920, 1080)
+            val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            FileOutputStream(File("/tmp/console-$id.png")).use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+        }
     }
 
     @Test

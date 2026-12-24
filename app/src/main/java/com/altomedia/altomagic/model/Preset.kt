@@ -119,13 +119,9 @@ class Preset(
         private fun defaultScene(index: Int): BooleanArray = BooleanArray(Modules.ALL.size) { i ->
             val id = Modules.ALL[i].id
             when (id) {
-                "global" -> true
-                "gate" -> true
-                "amp" -> true
-                "drive" -> index != 2
-                "comp" -> index == 1 || index == 3
-                "mod" -> index == 1 || index == 3
-                "delay" -> index == 1 || index == 3
+                "global", "gate", "amp", "cab" -> true
+                "drive", "dist" -> index != 2
+                "comp", "chorus", "delay" -> index == 1 || index == 3
                 "reverb" -> index != 0
                 else -> false
             }
@@ -135,7 +131,7 @@ class Preset(
             val preset = Preset(bank, slot, name, genre = "User", tags = listOf("init"))
             Modules.ALL.forEach { m ->
                 preset.values[m.id] = FloatArray(m.params.size) { m.params[it].default }
-                preset.on[m.id] = m.alwaysOn || m.id in setOf("gate", "amp", "reverb")
+                preset.on[m.id] = m.alwaysOn || m.id in setOf("gate", "amp", "cab", "reverb")
                 preset.types[m.id] = 0
             }
             return preset
@@ -150,12 +146,18 @@ class Preset(
                 tempo = obj.optDouble("tempo", 96.0).toFloat(),
                 curated = obj.optBoolean("curated", false),
             )
+            // Every module starts at its factory values so presets written before a
+            // module (or a new knob) existed still load with a complete value map.
+            Modules.ALL.forEach { m ->
+                preset.values[m.id] = FloatArray(m.params.size) { m.params[it].default }
+            }
             obj.optJSONArray("tags")?.let { arr ->
                 preset.tags = (0 until arr.length()).map { arr.optString(it) }
             }
             obj.optJSONObject("params")?.let { params ->
                 Modules.ALL.forEach { m ->
-                    when (val node = params.opt(m.id)) {
+                    val node = params.opt(m.id) ?: m.legacyIds.firstNotNullOfOrNull { params.opt(it) }
+                    when (node) {
                         is JSONArray -> preset.values[m.id] = FloatArray(m.params.size) { i ->
                             if (i < node.length()) node.optDouble(i).toFloat() else m.params[i].default
                         }
@@ -169,12 +171,14 @@ class Preset(
             }
             obj.optJSONObject("on")?.let { onObj ->
                 Modules.ALL.forEach { m ->
-                    if (onObj.has(m.id)) preset.on[m.id] = onObj.optBoolean(m.id)
+                    val key = if (onObj.has(m.id)) m.id else m.legacyIds.firstOrNull { onObj.has(it) }
+                    if (key != null) preset.on[m.id] = onObj.optBoolean(key)
                 }
             }
             obj.optJSONObject("types")?.let { typeObj ->
                 Modules.ALL.forEach { m ->
-                    if (typeObj.has(m.id)) preset.types[m.id] = typeObj.optInt(m.id)
+                    val key = if (typeObj.has(m.id)) m.id else m.legacyIds.firstOrNull { typeObj.has(it) }
+                    if (key != null) preset.types[m.id] = typeObj.optInt(key)
                 }
             }
             obj.optJSONArray("scenes")?.let { arr ->

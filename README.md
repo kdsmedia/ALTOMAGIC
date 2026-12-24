@@ -2,8 +2,8 @@
 
 ALTOMAGIC is a **native Android app** (`com.altomedia.altomagic`, API 26+, fixed landscape
 16:9) that turns a phone plus a **TRRS 3.5 mm headset jack** into a guitar multi-FX
-processor: 9 modules, 26 footswitches, 594 presets, chromatic tuner, TRRS calibration and
-OTA updates. The whole hardware panel is drawn on a canvas that matches the reference
+processor: 16 stompable FX blocks plus a global mixer, 26 footswitches, 594 presets, a
+per-module console popup, chromatic tuner, TRRS calibration and OTA updates. The whole hardware panel is drawn on a canvas that matches the reference
 artwork (`tampilan aplikasi.jpg`).
 
 The earlier web prototype is kept only as a visual reference in `prototype-web/`.
@@ -37,7 +37,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 | --- | --- |
 | Nama aplikasi | ALTOMAGIC |
 | Package name | `com.altomedia.altomagic` |
-| Version | 1.0.0 (build 1) |
+| Version | 1.1.0 (build 2) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Karawang, Jawa Barat, Indonesia |
 | Keystore | `ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days |
@@ -70,7 +70,9 @@ app/src/main/
 │   ├── dsp/Common.h         # primitives: biquads, one-pole, LFO, smoothed values
 │   ├── dsp/Params.h         # atomic parameter store shared with the UI thread
 │   ├── dsp/Modules.h        # gate, compressor, auto-wah, drive (4x oversampled), amp
-│   ├── dsp/TimeFx.h         # modulation, stereo delay, Freeverb-style reverb
+│   ├── dsp/Dirt.h           # distortion, fuzz, speaker cab, 5-band EQ
+│   ├── dsp/ModFx.h          # chorus, flanger, phaser, tremolo, octaver
+│   ├── dsp/TimeFx.h         # stereo delay, Freeverb-style reverb
 │   ├── dsp/Chain.h          # full chain, metering, pitch detector, demo string synth
 │   ├── AudioEngine.h/.cpp   # Oboe input + output streams, lock-free ring buffer
 │   └── jni_bridge.cpp       # JNI surface used by NativeEngine.kt
@@ -89,9 +91,14 @@ app/src/main/
 
 ```
 TRRS mic in -> ring buffer -> input trim -> hum notch -> crosstalk
-   -> gate -> compressor -> auto-wah -> drive (4x OS) -> amp
-   -> modulation -> delay -> reverb -> mix/blend -> master -> limiter -> headphones
+   -> gate -> compressor -> auto-wah -> drive (4x OS) -> distortion -> fuzz
+   -> amp/preamp -> cab -> EQ -> octaver
+   -> chorus -> flanger -> phaser -> tremolo
+   -> delay -> reverb -> mix/blend -> master -> limiter -> headphones
 ```
+
+Every stompable block runs through a click-free bypass crossfade and keeps its own MIX
+knob, so the whole 16-block chain can be auditioned at once.
 
 * Input and output are two low-latency Oboe streams (exclusive, float, 48 kHz); the input
   callback writes into a lock-free ring that the output callback drains, so the DSP runs
@@ -110,16 +117,23 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 
 * Knobs: vertical drag, double tap resets to the default, value bubble while moving.
 * Footswitches: bank down/up, tuner, tap tempo, 4 scenes, 4 CTRL functions, 8 FX
-  on/off, 6 preset slots.
-* LCD: page 1 shows the chain, pages 2-4 show per-module values; tap to cycle.
+  on/off (mapped to the visible deck), 6 preset slots.
+* LCD: page 1 shows the deck chain, pages 2-4 show per-module values; tap to cycle.
 * Nav: MENU (settings), EDIT/PAGE (LCD pages), PRESET (browser), SAVE, EXIT (standby).
 
 ## Features
 
-* **9 modules**: noise gate, compressor, drive (tube OD / classic dist / fuzz / high-gain),
-  amp/preamp (clean / crunch / lead / modern), modulation (chorus / flanger / phaser /
-  tremolo), delay (digital / analog / tape), reverb (hall / spring / plate / shimmer),
-  auto-wah and global mix.
+* **17 blocks, 16 stompable**: noise gate, compressor, auto-wah, overdrive (tube OD /
+  classic / fuzz / high-gain), distortion (classic / modern / metal), fuzz (germanium /
+  silicon / muff), amp/preamp (clean / crunch / lead / modern), cab/speaker (4x12 / 2x12 /
+  1x12 / combo), 5-band EQ with sweepable mid, octaver (sub / up / both), chorus, flanger,
+  phaser, tremolo, delay (digital / analog / tape), reverb (hall / spring / plate /
+  shimmer) and a global mixer (input trim, master, blend, phones, send/return).
+* **Module console**: the small button in every plate header opens a popup with the module's
+  full parameter set at large size, mode chips, an ON/BYPASS pill, a highlighted MIX knob,
+  drag + double-tap-to-reset knobs, RESET and DONE.
+* **Two module decks**: 8 FX blocks per deck page plus the pinned global block, with
+  PREV/NEXT DECK paging; the footswitches follow the visible deck.
 * **594 presets** across 99 banks x 6 slots, searchable with favourites and user saves.
 * **Chromatic tuner** (autocorrelation pitch detection, A4 435-445 Hz, auto-mute).
 * **TRRS auto-calibration**: measures noise floor, sets input gain, enables crosstalk
