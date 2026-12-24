@@ -154,8 +154,10 @@ Inspect those after any layout change.
   next to the panel wordmark, and in every sheet header (`UiKit.sheet`). Never redraw
   the mark by hand — `BrandingTest` asserts the artwork is painted and every density
   ships.
-- `ALTOMEDIA/` holds the 1.2.0 APK, debug APK and AAB; `.gitignore` re-includes
-  `!ALTOMEDIA/*.apk` and `!ALTOMEDIA/*.aab`.
+- `ALTOMEDIA/` keeps only the current build: `altomagic.apk` (the file `version.json`
+  points at) and `ALTOMAGIC-release.apk` (the name the mirror URLs use), byte-identical.
+  Old versions, debug APKs and AABs are deleted, not archived; `.gitignore` re-includes
+  `!ALTOMEDIA/*.apk` and `!ALTOMEDIA/*.aab` for the next release.
 - `ALTOMEDIA.jks` + `keystore.properties` are committed at the owner's explicit
   request (public repo — treat the key as compromised and rotate before Play).
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
