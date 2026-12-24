@@ -93,4 +93,19 @@ class UpdateManagerTest {
         // it: it names the package, and the network manifest supplies the hash.
         assertTrue(info.sha256.isEmpty())
     }
+
+    @Test
+    fun packMirrorsNameTheBranchOnce() {
+        val mirrors = UpdateManager.packMirrors(
+            "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch",
+        )
+        assertEquals(
+            listOf(
+                "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch?ref=main",
+                "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch",
+                "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch",
+            ),
+            mirrors,
+        )
+    }
 }

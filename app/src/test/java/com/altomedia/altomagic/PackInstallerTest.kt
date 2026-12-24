@@ -90,4 +90,15 @@ class PackInstallerTest {
         assertEquals("METAL LEAD 1", repo.preset(PackInstaller.PACK_BANK, 0).name)
         assertTrue("pack presets must not overwrite shipped ones", !repo.isUser(1, 0))
     }
+
+    @Test
+    fun theDownloaderAcceptsAPackFile() {
+        // A pack is JSON, not an APK: the downloader must not throw it away as corrupt.
+        val file = pack("Downloadable")
+        assertTrue(com.altomedia.altomagic.ota.ApkUpdater.looksLikePack(file))
+        assertTrue(!com.altomedia.altomagic.ota.ApkUpdater.looksLikePackage(file))
+        val page = File(ctx.cacheDir, "error.html").apply { writeText("<!doctype html><h1>404</h1>") }
+        assertTrue("an error page must not pass as a pack", !com.altomedia.altomagic.ota.ApkUpdater.looksLikePack(page))
+        page.delete()
+    }
 }

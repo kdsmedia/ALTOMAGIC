@@ -9,7 +9,7 @@
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "c7d5f1dcc66bee4cd31c80c2363bba50dcc0ff04ba3840c33948a843ce66dca2",
+  "sha256": "a93a4e4167aff55df4b8c890cec2f83e0b5ce4fb6543674b16aeb116dc4fad25",
   "title": "Pembaruan ALTOMAGIC 1.4.3",
   "description": "Paket konten, popup yang tidak terpotong, dan tombol HUBUNGKAN yang lebih rapi.",
   "notes": [
@@ -38,6 +38,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8168763,
+  "size_bytes": 8168761,
   "release_date": "2026-12-24"
 }

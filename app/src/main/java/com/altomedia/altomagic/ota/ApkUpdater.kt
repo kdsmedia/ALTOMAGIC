@@ -60,6 +60,16 @@ object ApkUpdater {
         return sha256Of(file) == want
     }
 
+    /** True when [file] is an altopatch document: a JSON object or array, not a page. */
+    fun looksLikePack(file: File): Boolean {
+        if (!file.isFile || file.length() < 2) return false
+        val head = runCatching { file.inputStream().use { input -> ByteArray(64).let { input.read(it).let { n -> String(it, 0, maxOf(n, 0)) } } } }
+            .getOrNull()
+            ?.trimStart()
+            .orEmpty()
+        return head.startsWith("{") || head.startsWith("[")
+    }
+
     fun looksLikePackage(file: File): Boolean {
         if (!file.isFile || file.length() < 1024) return false
         return runCatching {
@@ -79,6 +89,7 @@ object ApkUpdater {
         context: Context,
         url: String,
         fileName: String,
+        requirePackage: Boolean = true,
         onProgress: (Float?) -> Unit,
         onDone: (Downloaded?, String?) -> Unit,
     ) {
@@ -113,12 +124,14 @@ object ApkUpdater {
                         output.flush()
                     }
                 }
-                if (!looksLikePackage(target)) {
+                val valid = if (requirePackage) looksLikePackage(target) else looksLikePack(target)
+                if (!valid) {
                     target.delete()
-                    onDone(null, "BERKAS BUKAN PAKET APK · ${hostOf(url)}")
+                    val what = if (requirePackage) "PAKET APK" else "BERKAS PAKET"
+                    onDone(null, "BERKAS BUKAN $what · ${hostOf(url)}")
                     return@execute
                 }
-                onDone(Downloaded(target, true), null)
+                onDone(Downloaded(target, requirePackage), null)
             } catch (error: Exception) {
                 target.delete()
                 onDone(null, (error.message ?: error.javaClass.simpleName) + " · " + hostOf(url))
@@ -192,6 +205,7 @@ object ApkUpdater {
         fileName: String,
         expectedVersion: String? = null,
         expectedSha256: String = "",
+        requirePackage: Boolean = true,
         onProgress: (Float?) -> Unit,
         onAttempt: (Int, Int, String) -> Unit = { _, _, _ -> },
         onDone: (Downloaded?, String?) -> Unit,
@@ -212,6 +226,7 @@ object ApkUpdater {
                 context,
                 candidates[index],
                 fileName,
+                requirePackage = requirePackage,
                 onProgress = onProgress,
                 onDone = { result, error ->
                     if (result != null) {

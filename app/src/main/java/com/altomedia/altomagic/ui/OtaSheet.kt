@@ -326,6 +326,7 @@ private fun startDownload(
         fileName,
         expectedVersion = if (packId == null) info.versionName else null,
         expectedSha256 = if (packId == null) info.sha256 else packSha256,
+        requirePackage = packId == null,
         onProgress = { fraction ->
             handler.post {
                 if (fraction == null) {

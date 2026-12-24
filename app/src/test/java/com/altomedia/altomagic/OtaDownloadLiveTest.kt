@@ -2,7 +2,9 @@ package com.altomedia.altomagic
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.altomedia.altomagic.model.PresetRepository
 import com.altomedia.altomagic.ota.ApkUpdater
+import com.altomedia.altomagic.ota.PackInstaller
 import com.altomedia.altomagic.ota.UpdateManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -24,6 +26,10 @@ import java.util.concurrent.atomic.AtomicReference
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class OtaDownloadLiveTest {
+
+    private companion object {
+        const val BASE = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA"
+    }
 
     private val context: Context = ApplicationProvider.getApplicationContext()
 
@@ -92,5 +98,47 @@ class OtaDownloadLiveTest {
         assertTrue(ApkUpdater.meetsVersion("1.3.1", "1.4.0"))
         assertTrue(!ApkUpdater.meetsVersion("1.3.1", "1.3.0"))
         assertTrue(!ApkUpdater.meetsVersion("1.3.1", null))
+    }
+
+    /**
+     * The GET button end to end against the published mirror: download the content pack,
+     * check its hash, install it, and expect the presets in the pack bank.
+     */
+    @Test
+    fun thePublishedPackInstallsFromTheMirror() {
+        // Read the published manifest the way the app does, then install what it offers.
+        val manifest = java.net.URL("$BASE/version.json").readText()
+        val pack = com.altomedia.altomagic.ota.OtaManifest
+            .parse(org.json.JSONObject(manifest))
+            ?.packs
+            ?.firstOrNull()
+        assertNotNull("the manifest must publish a pack", pack)
+        assertTrue("the pack needs a hash before it can be verified", pack!!.sha256.length == 64)
+
+        val done = CountDownLatch(1)
+        val file = AtomicReference<java.io.File?>(null)
+        val error = AtomicReference<String?>(null)
+        ApkUpdater.downloadAny(
+            context,
+            UpdateManager.packMirrors(pack.url),
+            "${pack.id}-${pack.version}.altopatch",
+            expectedVersion = null,
+            expectedSha256 = pack.sha256,
+            requirePackage = false,
+            onProgress = {},
+            onDone = { result, message ->
+                file.set(result?.file)
+                error.set(message)
+                done.countDown()
+            },
+        )
+        assertTrue("pack download timed out", done.await(300, TimeUnit.SECONDS))
+        assertNull("pack download failed: ${error.get()}", error.get())
+
+        val saved = ApkUpdater.keepPack(context, file.get()!!, pack.id)
+        val installed = PackInstaller.install(context, saved, pack.id)
+        assertEquals("the pack must fill six slots", 6, installed.imported)
+        val repo = PresetRepository(context)
+        assertTrue(repo.preset(PackInstaller.PACK_BANK, 0).name.isNotBlank())
     }
 }

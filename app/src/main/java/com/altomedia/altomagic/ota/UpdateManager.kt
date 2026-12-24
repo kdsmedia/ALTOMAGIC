@@ -337,7 +337,12 @@ class UpdateManager(
          * first, then raw and jsDelivr for networks that rate-limit the API.
          */
         fun packMirrors(url: String): List<String> {
-            val path = url.substringAfter("/kdsmedia/ALTOMAGIC/", "").substringBefore('?')
+            // A raw URL carries the branch after the repository name; the mirrors below
+            // name the branch themselves, so it must not be repeated in the path.
+            val path = url.substringAfter("/kdsmedia/ALTOMAGIC/", "")
+                .substringBefore('?')
+                .removePrefix("main/")
+                .removePrefix("master/")
             if (path.isEmpty()) return listOf(url)
             return listOf(
                 "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/$path?ref=main",
