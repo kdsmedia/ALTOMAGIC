@@ -26,16 +26,18 @@ class PanelRenderTest {
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     @Test
-    fun presetBankLoadsAll594Slots() {
+    fun presetBankLoadsAll200Slots() {
         val repo = PresetRepository(context)
-        assertEquals(594, repo.all().size)
+        assertEquals(200, repo.all().size)
         val first = repo.preset(1, 0)
-        assertEquals("MIDNIGHT STACK", first.name)
-        assertTrue(first.isOn("drive"))
+        assertEquals("CLEAN · SPARKLE", first.name)
+        assertTrue(first.isOn("comp"))
         assertEquals(Modules.ALL.size, first.values.size)
-        val generated = repo.preset(7, 3)
-        assertTrue(generated.name.isNotBlank())
-        assertEquals(7, generated.bank)
+        val metal = repo.preset(4, 3)
+        assertTrue(metal.name.isNotBlank())
+        assertTrue(metal.isOn("dist"))
+        assertEquals(4, metal.bank)
+        assertEquals("20-J", repo.preset(20, 9).slotLabel)
     }
 
     /**
@@ -133,6 +135,25 @@ class PanelRenderTest {
     }
 
     @Test
+    fun panelRendersLastDeckPage() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(20, 9).copy()
+        view.bank = 20
+        view.slot = 9
+        view.deckPage = Modules.PAGE_COUNT - 1
+        view.powered = true
+        view.presetActive = true
+        view.bankNames = repo.bank(20).map { it.name }
+        render(view, "/tmp/panel-deck-last.png")
+        // The four newest blocks must be on that page and be hittable.
+        val page = Modules.page(Modules.PAGE_COUNT - 1).map { it.id }
+        assertTrue(page.contains("eq7"))
+        assertTrue(page.contains("limiter"))
+        assertTrue(Modules.bottomFoot(Modules.PAGE_COUNT - 1).size == Modules.page(Modules.PAGE_COUNT - 1).size)
+    }
+
+    @Test
     fun manualModeRenders() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
@@ -168,7 +189,7 @@ class PanelRenderTest {
             override fun onType(moduleId: String, typeIndex: Int) = Unit
             override fun onToggle(moduleId: String, enabled: Boolean) = Unit
         }
-        for (id in listOf("drive", "amp", "chorus", "delay", "gate", "global")) {
+        for (id in listOf("drive", "preamp", "chorus", "delay", "gate", "global", "shimmer", "eq7")) {
             val view = ModuleSheet.create(context, Modules.byId(id), preset, callback) {}
             view.measure(
                 View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),

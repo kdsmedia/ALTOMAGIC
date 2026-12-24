@@ -3,8 +3,10 @@
 //   g++ -O2 -std=c++17 -I app/src/main/cpp tools/dspcheck.cpp -o /tmp/dspcheck && /tmp/dspcheck
 //
 // Level/THD catches gain-staging mistakes (the master boost that crushed every
-// patch), the FFT scan catches aliasing from the waveshapers, and the timing pass
-// catches a chain that got too expensive for a phone callback.
+// patch), the FFT scan catches aliasing from the waveshapers, the hum and DC
+// passes prove the 75 Hz input filter and the blockers do their job, the
+// stability pass runs every module alone at its most extreme settings, and the
+// timing pass catches a chain that got too expensive for a phone callback.
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -12,6 +14,15 @@
 #include <vector>
 
 #include "dsp/Chain.h"
+
+static int gFail = 0;
+
+static void check(bool ok, const char* what) {
+  if (!ok) {
+    std::printf("FAIL: %s\n", what);
+    ++gFail;
+  }
+}
 
 static void fft(std::vector<double>& re, std::vector<double>& im) {
   const int n = (int)re.size();
@@ -40,24 +51,72 @@ static void fft(std::vector<double>& re, std::vector<double>& im) {
   }
 }
 
+struct Result { double peak, rms, thd; long nan; };
+
+static Result run(float trimDb, float master, bool allOn, int moduleOnly = -1, float inAmp = 0.2f) {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 512);
+  p.value[am::InputTrim].store(trimDb);
+  p.value[am::MasterVol].store(master);
+  p.value[am::MixBlend].store(100.0f);
+  for (int m = 0; m < am::kModuleCount; ++m) p.enabled[m].store(allOn || m == moduleOnly);
+  if (moduleOnly >= 0) p.enabled[moduleOnly].store(true);
+  p.enabled[am::kGlobal].store(true);
+
+  const int n = 512;
+  std::vector<float> in(n), l(n), r(n);
+  const double w = 2.0 * M_PI * 220.0 / 48000.0;
+  double phase = 0.0, peak = 0.0, sum = 0.0;
+  long nan = 0, samples = 0;
+  const int cap = 8192;
+  std::vector<float> tail;
+  tail.reserve(cap);
+  for (int block = 0; block < 120; ++block) {
+    for (int i = 0; i < n; ++i) { in[i] = inAmp * std::sin(phase); phase += w; }
+    chain.process(in.data(), n, l.data(), r.data());
+    for (int i = 0; i < n; ++i) {
+      const float v = l[i];
+      if (!std::isfinite(v)) { ++nan; continue; }
+      peak = std::max(peak, (double)std::fabs(v));
+      sum += v * v; ++samples;
+      tail.push_back(v);
+    }
+  }
+  auto mag = [&](double f) {
+    const double c = 2.0 * std::cos(2.0 * M_PI * f / 48000.0);
+    double s0 = 0, s1 = 0, s2 = 0;
+    const int start = (int)tail.size() - cap;
+    for (int i = start; i < (int)tail.size(); ++i) {
+      s0 = tail[i] + c * s1 - s2; s2 = s1; s1 = s0;
+    }
+    return std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - c * s1 * s2)) / cap;
+  };
+  const double f0 = mag(220.0);
+  double harm = 0.0;
+  for (int h = 2; h <= 9; ++h) harm += mag(220.0 * h) * mag(220.0 * h);
+  const double thd = f0 > 0 ? std::sqrt(harm) / f0 * 100.0 : 0.0;
+  return {peak, std::sqrt(sum / samples), thd, nan};
+}
+
 // Energy that is not a harmonic of the drive tone, in percent of the total.
-static double aliasPercent(int module, int type, float gain) {
+static double aliasPercent(int module, int slot, int type, float gain) {
   am::ParamStore p;
   am::Chain chain;
   chain.params_ = &p;
   chain.prepare(48000.0f, 256);
   p.enabled[module].store(true);
-  p.type[am::kTypeDrive].store(type);
-  p.type[am::kTypeDist].store(type);
-  p.type[am::kTypeFuzz].store(type);
-  p.type[am::kTypeAmp].store(type);
+  p.enabled[am::kGlobal].store(true);
+  p.type[slot].store(type);
   p.value[am::DriveGain].store(gain);   p.value[am::DriveVolume].store(70.0f);
   p.value[am::DriveMix].store(100.0f);
   p.value[am::DistGain].store(gain);    p.value[am::DistLevel].store(70.0f);
   p.value[am::DistMix].store(100.0f);
   p.value[am::FuzzGain].store(gain);    p.value[am::FuzzLevel].store(70.0f);
   p.value[am::FuzzMix].store(100.0f);
-  p.value[am::AmpDrive].store(gain);    p.value[am::AmpMaster].store(70.0f);
+  p.value[am::PreampGain].store(gain);  p.value[am::PreampLevel].store(70.0f);
+  p.value[am::PreampMix].store(100.0f);
   p.value[am::MixBlend].store(100.0f);
   const int n = 256;
   std::vector<float> in(n), l(n), r(n);
@@ -95,57 +154,6 @@ static double aliasPercent(int module, int type, float gain) {
   return 100.0 * std::sqrt(std::max(0.0, total - harm) / total);
 }
 
-struct Result { double peak, rms, thd; long nan; };
-
-static Result run(float trimDb, float master, bool allOn, int moduleOnly = -1, float inAmp = 0.2f) {
-  am::ParamStore p;
-  am::Chain chain;
-  chain.params_ = &p;
-  chain.prepare(48000.0f, 512);
-  p.value[am::InputTrim].store(trimDb);
-  p.value[am::MasterVol].store(master);
-  p.value[am::MixBlend].store(100.0f);
-  for (int m = 0; m < am::kModuleCount; ++m) p.enabled[m].store(allOn || m == moduleOnly);
-  if (moduleOnly >= 0) p.enabled[moduleOnly].store(true);
-  p.enabled[am::kGlobal].store(true);
-
-  const int n = 512;
-  std::vector<float> in(n), l(n), r(n);
-  const double w = 2.0 * M_PI * 220.0 / 48000.0;
-  double phase = 0.0, peak = 0.0, sum = 0.0;
-  long nan = 0, samples = 0;
-  // capture the last 8192 samples for a harmonic analysis
-  const int cap = 8192;
-  std::vector<float> tail;
-  tail.reserve(cap);
-  for (int block = 0; block < 120; ++block) {
-    for (int i = 0; i < n; ++i) { in[i] = inAmp * std::sin(phase); phase += w; }
-    chain.process(in.data(), n, l.data(), r.data());
-    for (int i = 0; i < n; ++i) {
-      const float v = l[i];
-      if (!std::isfinite(v)) { ++nan; continue; }
-      peak = std::max(peak, (double)std::fabs(v));
-      sum += v * v; ++samples;
-      tail.push_back(v);
-    }
-  }
-  // Goertzel magnitude at f
-  auto mag = [&](double f) {
-    const double c = 2.0 * std::cos(2.0 * M_PI * f / 48000.0);
-    double s0 = 0, s1 = 0, s2 = 0;
-    const int start = (int)tail.size() - cap;
-    for (int i = start; i < (int)tail.size(); ++i) {
-      s0 = tail[i] + c * s1 - s2; s2 = s1; s1 = s0;
-    }
-    return std::sqrt(s1 * s1 + s2 * s2 - c * s1 * s2) / cap;
-  };
-  const double f0 = mag(220.0);
-  double harm = 0.0;
-  for (int h = 2; h <= 9; ++h) harm += mag(220.0 * h) * mag(220.0 * h);
-  const double thd = f0 > 0 ? std::sqrt(harm) / f0 * 100.0 : 0.0;
-  return {peak, std::sqrt(sum / samples), thd, nan};
-}
-
 static double bench(bool allOn, int only, double seconds = 4.0) {
   am::ParamStore p;
   am::Chain chain;
@@ -167,6 +175,215 @@ static double bench(bool allOn, int only, double seconds = 4.0) {
   return 100.0 * ms / audioMs;
 }
 
+/** Energy at [f] in the last [cap] samples of a rendered sine. */
+static double goertzelDb(const std::vector<float>& tail, double f, int cap) {
+  const double c = 2.0 * std::cos(2.0 * M_PI * f / 48000.0);
+  double s1 = 0, s2 = 0;
+  const int start = (int)tail.size() - cap;
+  for (int i = start; i < (int)tail.size(); ++i) {
+    const double s0 = tail[i] + c * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  const double mag = std::sqrt(std::max(0.0, s1 * s1 + s2 * s2 - c * s1 * s2)) / cap;
+  return 20.0 * std::log10(std::max(mag, 1e-12));
+}
+
+/** Mains hum must never reach the output: 50 Hz plus its harmonics. */
+static void humPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 256);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n), tail;
+  double ph50 = 0, ph220 = 0;
+  for (int b = 0; b < 160; ++b) {
+    for (int i = 0; i < n; ++i) {
+      // -26 dBFS of hum on top of a -14 dBFS note, the worst realistic case.
+      in[i] = 0.05f * std::sin(ph50) + 0.2f * std::sin(ph220);
+      ph50 += 2.0 * M_PI * 50.0 / 48000.0;
+      ph220 += 2.0 * M_PI * 220.0 / 48000.0;
+    }
+    chain.process(in.data(), n, l.data(), r.data());
+    if (b >= 120) for (int i = 0; i < n; ++i) tail.push_back(l[i]);
+  }
+  const double humIn = 20.0 * std::log10(0.05);
+  const double humOut = goertzelDb(tail, 50.0, 8192);
+  const double noteOut = goertzelDb(tail, 220.0, 8192);
+  std::printf("hum 50 Hz in %6.1f dBFS, out %6.1f dBFS (note %6.1f dBFS)\n", humIn, humOut,
+              noteOut);
+  check(humOut - noteOut < -40.0, "mains hum is not 40 dB below the note");
+  check(humOut < -60.0, "mains hum above -60 dBFS at the output");
+}
+
+/** A DC offset at the input must not survive to the output. */
+static void dcPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 256);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  const int n = 256;
+  std::vector<float> in(n, 0.25f), l(n), r(n);
+  double mean = 0.0;
+  long count = 0;
+  for (int b = 0; b < 400; ++b) {
+    chain.process(in.data(), n, l.data(), r.data());
+    if (b > 200) {
+      for (int i = 0; i < n; ++i) { mean += l[i]; ++count; }
+    }
+  }
+  mean /= (double)count;
+  std::printf("dc offset in +0.25 -> out %+.6f\n", mean);
+  check(std::fabs(mean) < 1e-4, "DC offset survives the blockers");
+}
+
+/** With no input the chain must be dead silent, not hissing or ringing. */
+static void silencePass() {
+  const int n = 256;
+  std::vector<float> in(n, 0.0f), l(n), r(n);
+
+  // 1. A default patch: after the note stops, three seconds of silence must be
+  //    below -74 dBFS. Any hiss, DC buzz or denormal rumble shows up here.
+  {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 256);
+    for (int m = 0; m < am::kModuleCount; ++m) p.enabled[m].store(true);
+    p.value[am::MixBlend].store(100.0f);
+    // Wet mixes at zero so this measures hiss and DC, not a legitimate 12 s tail.
+    p.value[am::DelayMix].store(0.0f);
+    p.value[am::TapeMix].store(0.0f);
+    p.value[am::PingMix].store(0.0f);
+    p.value[am::ReverbMix].store(0.0f);
+    p.value[am::SpringMix].store(0.0f);
+    p.value[am::ShimmerMix].store(0.0f);
+    p.value[am::ChorusMix].store(0.0f);
+    p.value[am::FlangerMix].store(0.0f);
+    p.value[am::PhaserMix].store(0.0f);
+    p.value[am::TremoloMix].store(0.0f);
+    p.value[am::RingMix].store(0.0f);
+    p.value[am::CrushMix].store(0.0f);
+    p.value[am::HarmMix].store(0.0f);
+    p.value[am::PitchMix].store(0.0f);
+    double ph = 0.0;
+    for (int b = 0; b < 80; ++b) {
+      for (int i = 0; i < n; ++i) { in[i] = 0.2f * std::sin(ph); ph += 0.028; }
+      chain.process(in.data(), n, l.data(), r.data());
+    }
+    std::fill(in.begin(), in.end(), 0.0f);
+    double peak = 0.0;
+    for (int b = 0; b < 600; ++b) {
+      chain.process(in.data(), n, l.data(), r.data());
+      if (b > 500) {
+        for (int i = 0; i < n; ++i) peak = std::max(peak, (double)std::fabs(l[i]));
+      }
+    }
+    std::printf("residual after 2.7 s of silence: %.2e\n", peak);
+    check(peak < 2e-4, "the chain rings or hisses with no input");
+  }
+
+  // 2. Everything that can sustain at the top of its travel: the tail must still
+  //    decay, never grow. A self-oscillating loop would rise here.
+  {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 256);
+    for (int m = 0; m < am::kModuleCount; ++m) p.enabled[m].store(true);
+    p.value[am::MixBlend].store(100.0f);
+    p.value[am::ReverbDecay].store(12.0f);
+    p.value[am::ReverbMix].store(100.0f);
+    p.value[am::SpringMix].store(100.0f);
+    p.value[am::ShimmerMix].store(100.0f);
+    p.value[am::ShimmerAmount].store(100.0f);
+    p.value[am::ShimmerDecay].store(100.0f);
+    p.value[am::DelayFeedback].store(95.0f);
+    p.value[am::TapeFeedback].store(95.0f);
+    p.value[am::PingFeedback].store(95.0f);
+    double ph = 0.0;
+    for (int b = 0; b < 80; ++b) {
+      for (int i = 0; i < n; ++i) { in[i] = 0.2f * std::sin(ph); ph += 0.028; }
+      chain.process(in.data(), n, l.data(), r.data());
+    }
+    std::fill(in.begin(), in.end(), 0.0f);
+    double early = 0.0, late = 0.0;
+    for (int b = 0; b < 2000; ++b) {
+      chain.process(in.data(), n, l.data(), r.data());
+      const bool inEarly = b >= 300 && b < 500;
+      const bool inLate = b >= 1800 && b < 2000;
+      for (int i = 0; i < n; ++i) {
+        const double v = std::fabs(l[i]);
+        if (inEarly) early = std::max(early, v);
+        if (inLate) late = std::max(late, v);
+      }
+    }
+    std::printf("longest tails: %.2e at 1.6 s -> %.2e at 10 s\n", early, late);
+    check(late < early * 0.5, "a feedback loop is not decaying");
+  }
+}
+
+/** Every module alone, at its most extreme settings, must stay bounded. */
+static void stabilityPass() {
+  int bad = 0;
+  for (int m = 0; m < am::kModuleCount; ++m) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 256);
+    p.enabled[m].store(true);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MixBlend].store(100.0f);
+    // Everything that can feed back, pushed to the top of its travel.
+    p.value[am::FlangerFeedback].store(95.0f);
+    p.value[am::PhaserFeedback].store(90.0f);
+    p.value[am::DelayFeedback].store(95.0f);
+    p.value[am::TapeFeedback].store(95.0f);
+    p.value[am::PingFeedback].store(95.0f);
+    p.value[am::ReverbDecay].store(12.0f);
+    p.value[am::ReverbMix].store(100.0f);
+    p.value[am::SpringDwell].store(100.0f);
+    p.value[am::SpringMix].store(100.0f);
+    p.value[am::ShimmerDecay].store(100.0f);
+    p.value[am::ShimmerMix].store(100.0f);
+    p.value[am::ShimmerAmount].store(100.0f);
+    p.value[am::HarmFeedback].store(60.0f);
+    p.value[am::HarmMix].store(100.0f);
+    p.value[am::LimGain].store(24.0f);
+    p.value[am::DriveGain].store(100.0f);
+    p.value[am::DistGain].store(100.0f);
+    p.value[am::FuzzGain].store(100.0f);
+    p.value[am::PreampGain].store(100.0f);
+    p.value[am::Eq7Low].store(12.0f);
+    p.value[am::Eq7LowMid].store(12.0f);
+    p.value[am::Eq7High].store(12.0f);
+
+    const int n = 256;
+    std::vector<float> in(n), l(n), r(n);
+    double ph = 0.0, peak = 0.0;
+    bool finite = true;
+    for (int b = 0; b < 2000; ++b) {  // ~10 s
+      for (int i = 0; i < n; ++i) { in[i] = 0.3f * std::sin(ph); ph += 0.05; }
+      chain.process(in.data(), n, l.data(), r.data());
+      for (int i = 0; i < n; ++i) {
+        if (!std::isfinite(l[i])) finite = false;
+        peak = std::max(peak, (double)std::fabs(l[i]));
+      }
+    }
+    if (!finite || peak > 1.0) {
+      std::printf("  module %2d peak %.3f finite %d\n", m, peak, finite ? 1 : 0);
+      ++bad;
+    }
+  }
+  std::printf("stability: %d/%d modules bounded\n", am::kModuleCount - bad, am::kModuleCount);
+  check(bad == 0, "a module ran away at extreme settings");
+}
+
 int main() {
   std::printf("== level and distortion (220 Hz sine, -14 dBFS in)\n");
   {
@@ -174,28 +391,40 @@ int main() {
     std::printf("clean chain   peak=%5.3f rms=%5.3f thd=%5.1f%%\n", r.peak, r.rms, r.thd);
     const Result hot = run(6.0f, 100.0f, false);
     std::printf("trim+6/100%%   peak=%5.3f rms=%5.3f thd=%5.1f%%\n", hot.peak, hot.rms, hot.thd);
-    if (hot.thd > 3.0) std::printf("FAIL: the limiter is colouring a clean chain\n");
+    check(hot.peak <= 0.9201, "the output ceiling is above -0.7 dBFS");
+    check(hot.thd <= 3.0, "the limiter is colouring a clean chain");
+    check(r.nan == 0 && hot.nan == 0, "NaN reached the output");
   }
 
   std::printf("== aliasing (997 Hz sine, must stay under 5%%)\n");
   {
     const char* types[] = {"tube", "classic", "fuzz", "highgain"};
     for (int t = 0; t < 4; ++t) {
-      const double d = aliasPercent(am::kDrive, t, 70.0f);
-      const double a = aliasPercent(am::kAmp, t, 70.0f);
-      std::printf("type %-9s drive %5.1f %%   amp %5.1f %%\n", types[t], d, a);
-      if (d > 5.0 || a > 5.0) std::printf("FAIL: aliasing above 5%%\n");
+      const double d = aliasPercent(am::kDrive, am::kTypeDrive, t, 70.0f);
+      const double a = aliasPercent(am::kPreamp, am::kTypePreamp, t % 3, 70.0f);
+      std::printf("type %-9s drive %5.1f %%   preamp %5.1f %%\n", types[t], d, a);
+      check(d <= 5.0 && a <= 5.0, "aliasing above 5%");
     }
-    const double f = aliasPercent(am::kFuzz, 1, 80.0f);
+    const double f = aliasPercent(am::kFuzz, am::kTypeFuzz, 1, 80.0f);
     std::printf("fuzz silicon  %5.1f %%\n", f);
-    if (f > 5.0) std::printf("FAIL: fuzz aliasing above 5%%\n");
+    check(f <= 5.0, "fuzz aliasing above 5%");
   }
+
+  std::printf("== hum, DC and self-noise\n");
+  humPass();
+  dcPass();
+  silencePass();
+
+  std::printf("== stability at extreme settings\n");
+  stabilityPass();
 
   std::printf("== cost (keep under 15 %% of one core on a desktop)\n");
   {
     const double all = bench(true, -1);
     std::printf("all modules on: %5.1f %%\n", all);
-    if (all > 15.0) std::printf("FAIL: chain too expensive\n");
+    check(all <= 15.0, "chain too expensive");
   }
-  return 0;
+
+  std::printf(gFail == 0 ? "\nALL CHECKS PASSED\n" : "\n%d CHECK(S) FAILED\n", gFail);
+  return gFail == 0 ? 0 : 1;
 }

@@ -198,7 +198,9 @@ class RingMod {
     phase_ = 0.0f;
   }
 
-  void process(float* b, int n, float freqHz, float toneNorm, float mix) {
+  enum Type { kSine = 0, kTriangle = 1, kSquare = 2 };
+
+  void process(float* b, int n, int type, float freqHz, float toneNorm, float mix) {
     inc_ = clampf(freqHz, 20.0f, 4000.0f) / sr_;
     tone_.setLowpass(sr_, 900.0f + clampf(toneNorm, 0.0f, 1.0f) * 7000.0f, 0.8f);
     const float m = clampf(mix, 0.0f, 1.0f);
@@ -206,7 +208,14 @@ class RingMod {
       const float x = b[i];
       phase_ += inc_;
       if (phase_ >= 1.0f) phase_ -= 1.0f;
-      const float carrier = std::sin(2.0f * kPi * phase_);
+      float carrier;
+      if (type == kTriangle) {
+        carrier = 4.0f * std::fabs(phase_ - 0.5f) - 1.0f;
+      } else if (type == kSquare) {
+        carrier = phase_ < 0.5f ? 1.0f : -1.0f;
+      } else {
+        carrier = std::sin(2.0f * kPi * phase_);
+      }
       const float wet = tone_.process(x * carrier);
       b[i] = x * (1.0f - m) + wet * m;
     }
@@ -233,10 +242,25 @@ class BitCrusher {
     tone_.reset();
   }
 
-  void process(float* b, int n, float bits, float rateKhz, float toneNorm, float mix) {
-    const float levels = std::pow(2.0f, clampf(bits, 3.0f, 16.0f)) - 1.0f;
-    const float step = clampf(rateKhz * 1000.0f, 500.0f, sr_) / sr_;
-    tone_.setLowpass(sr_, 1200.0f + clampf(toneNorm, 0.0f, 1.0f) * 8000.0f, 0.7f);
+  enum Type { kRetro = 0, kCrush = 1, kTelephone = 2 };
+
+  void process(float* b, int n, int type, float bits, float rateKhz, float toneNorm, float mix) {
+    // RETRO keeps the low end, CRUSH is the full lo-fi, TELEPHONE is a band-limited
+    // 300-3000 Hz line so the crushed copy still reads as speech-band.
+    float bitDepth = bits;
+    float rate = rateKhz;
+    if (type == kCrush) bitDepth = std::min(bits, 6.0f);
+    if (type == kTelephone) {
+      bitDepth = std::min(bits, 7.0f);
+      rate = std::min(rateKhz, 8.0f);
+    }
+    const float levels = std::pow(2.0f, clampf(bitDepth, 3.0f, 16.0f)) - 1.0f;
+    const float step = clampf(rate * 1000.0f, 500.0f, sr_) / sr_;
+    if (type == kTelephone) {
+      tone_.setBandpass(sr_, 1200.0f, 0.9f);
+    } else {
+      tone_.setLowpass(sr_, 1200.0f + clampf(toneNorm, 0.0f, 1.0f) * 8000.0f, 0.7f);
+    }
     const float m = clampf(mix, 0.0f, 1.0f);
     for (int i = 0; i < n; ++i) {
       const float x = b[i];

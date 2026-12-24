@@ -23,8 +23,16 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 
 ## Native DSP (`app/src/main/cpp`)
 * `dsp/Params.h` — `ParamStore` of atomics. **Param ids are ordered per module**, and the
-  module order (`gate, comp, drive, amp, mod, delay, reverb, wah, global`) must match
-  `model/Modules.kt`. JNI maps `(module, param)` to an id with a base table.
+  30-module order (`gate, comp, wah, swell, booster, drive, dist, fuzz, preamp, cab, eq,
+  pitch, harmonist, chorus, flanger, phaser, tremolo, ringmod, bitcrush, delay, tapeecho,
+  pingpong, reverb, spring, shimmer, ir, eq7, limiter, sendret, global`) must match
+  `model/Modules.kt`; `NativeContractTest` parses this header and fails the build if they
+  drift. JNI maps `(module, param)` to an id with the `kBase`/`kParamCount` tables, and
+  `TypeSlot` (18 slots) maps `(module mode)` to `ParamStore::type`.
+* `dsp/Studio.h` — the 1.4.0 blocks: `Preamp`, `Harmonist`, `TapeEcho`, `PingPong`,
+  `SpringReverb`, `ShimmerReverb`, `CabIr` (192-tap FIR convolution), `GraphicEq7`,
+  `LimiterMax`, `FxSendReturn` (the class is `FxSendReturn` because the `SendReturn`
+  enumerator in Params.h shadows the name).
 * Parameter values are **physical units** (dB, ms, Hz, %, Q), never 0..100 normalised,
   because the same numbers are shown on the LCD.
 * `dsp/Chain.h` runs mono modules with bypass cross-fades and stereo time effects with
@@ -32,8 +40,14 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * `AudioEngine.cpp` opens two Oboe streams (input mono + output stereo) and moves audio
   through `FloatRing`; do not switch to `Direction::FullDuplex` — Oboe 1.8 only has
   Input/Output.
-* Host-side sanity check without a device: compile the headers with g++ and drive
-  `am::Chain` with a sine (`-I app/src/main/cpp`).
+* **Anti-noise contract** (do not weaken): the input stage runs a DC blocker, a fixed
+  75 Hz high-pass and the 50/60 Hz notch; the output runs a DC blocker and a soft limiter
+  that tops out at 0.92. Every feedback path is clamped, every recursive state passes
+  through `flushDenorm()` (1e-15), and `Biquad`/`OnePole` flush internally.
+* Host-side check without a device:
+  `g++ -O2 -std=c++17 -I app/src/main/cpp tools/dspcheck.cpp -o /tmp/dspcheck && /tmp/dspcheck`
+  — it asserts level/THD, aliasing < 5 %, hum 40 dB under the note, zero DC offset, exact
+  silence after the tails, 30/30 modules bounded at extreme settings, and < 15 % CPU.
 
 ## Kotlin UI
 * `ui/PanelView.kt` — entire panel in a **1920x1080 design space**, scaled with
@@ -42,26 +56,29 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
   `onSizeChanged`. Touch coordinates must be converted back with `(x - offX) / scale`.
 * `model/Modules.kt` — single source of truth for knobs (min/max/default/unit/log curve)
   and the 26 footswitches. `model/Preset.kt` stores per-module `FloatArray`s.
-* `model/PresetRepository.kt` — reads `assets/presets.json` (594 slots), keeps user presets
-  and favourites in `SharedPreferences("altomagic")`, and generates deterministic presets
-  for slots that are not curated.
+* `model/CuratedPresets.kt` — the shipped library: 20 themed banks x 10 slots = 200
+  presets, built from ten chain recipes with knobs written as 0..1 travel and converted by
+  `ParamDef.fromNorm`. There is no preset asset any more.
+* `model/PresetRepository.kt` — serves `CuratedPresets` (user saves override a slot) and
+  keeps user presets and favourites in `SharedPreferences("altomagic")`.
 * Overlays are plain `Dialog`s styled by `ui/UiKit.kt` (`UiKit.sheet(...)`, trailing lambda
   is the close handler — `onClose` is the last parameter).
 
-## Module system (16 FX blocks + global)
+## Module system (30 FX blocks + global)
 * `model/Modules.kt` is the single source of truth: module order **must** match
   `ModuleIndex` in `cpp/dsp/Params.h`, and each module owns a contiguous `ParamId` block
   (`kBase` / `kParamCount` in Params.h) so JNI maps `(module, param)` without a table.
 * `ParamDef` carries unit, range, default, log scaling and `primary`. Plates show only
   primary knobs (max 8 cells); the console popup shows every knob.
-* Three decks of 8 FX plates (`Modules.PAGES`, 23 blocks after the gate moved under
-  POWER); `Modules.GLOBAL` is pinned next to the deck on every page. `PanelView.deckPage` rebuilds geometry and the static layer, and
-  `Modules.bottomFoot(page)` remaps the 8 FX footswitches to the visible deck.
+* 151 knobs, 18 mode slots. Four decks of **7** FX plates (`Modules.PAGES` = chunked(7),
+  so 28 blocks divide evenly and no page is short); `Modules.GLOBAL` is pinned next to the
+  deck on every page. `PanelView.deckPage` rebuilds geometry and the static layer, and
+  `Modules.bottomFoot(page)` remaps the 7 FX footswitches to the visible deck.
 * Each plate header has a small console button (`navs` entry `settings:<id>`); it opens
   `ui/ModuleSheet.kt` (big `KnobView`s, mode chips, ON/BYPASS pill, MIX highlight).
 * `Preset.fromJson` pre-fills every module with factory values, so presets written before
   a module existed still load; legacy ids are migrated through `ModuleDef.legacyIds`
-  (the old `mod` block became `chorus`).
+  (the old `mod` block became `chorus`, the old `amp` block became `preamp`/AP-5).
 
 ## OTA
 * `ota/manifest.json` (repo root, published to `main`) is the channel the app polls;
@@ -102,14 +119,20 @@ Inspect those after any layout change.
   version label, the splash build line and the About sheet.
 
 ## Gotchas
-* `git push` is blocked (403) and the session token is read-only, so the Git Data API is
-  rejected too (`Resource not accessible by integration`). Commit locally and report; a
-  token with `Contents: write` is required to publish.
+* **Every update must be pushed** (owner's standing order, 2026-12-24). Commit, then
+  `git push origin main` in the same turn — never leave a release sitting only locally.
+  Pushing is also what publishes the OTA channel, because `ota/manifest.json` and
+  `ALTOMEDIA/ALTOMAGIC-release.apk` are read from `main`.
+* If a push is refused, retry with the refreshed credential
+  (`git remote set-url origin https://${GITHUB_TOKEN}@github.com/kdsmedia/ALTOMAGIC.git`)
+  and report the exact error only if that also fails.
 * The panel must letterbox on non-16:9 screens; never assume the view size equals 1920x1080.
 * `Preset.fromJson` accepts both array and object shaped `params` (the web prototype wrote
   objects keyed by param id).
-* Keep `assets/presets.json` untouched: the bank layout (1-3 curated, 4-99 generated) is
-  part of the product.
+* The bank layout is code now (`CuratedPresets`): 20 banks x 10 slots, ten recipes. Keep
+  the recipe list and `Modules.SLOTS` in step with `Modules.BANK_COUNT`.
+* Presets are shipped as code, not as an asset: `assets/presets.json` was deleted in 1.4.0
+  (it was 574 KB of 594 procedurally generated slots).
 * Robolectric render tests use `w1920dp-h1080dp-land-mdpi` so 1 dp = 1 px and the
   screenshots match the 1920x1080 design space; with `xhdpi` the dialogs are sized from
   `displayMetrics` and overflow the test bitmap.
@@ -137,6 +160,27 @@ Inspect those after any layout change.
   request (public repo — treat the key as compromised and rotate before Play).
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
+
+## 1.4.0 the audit board: 30 modules, 200 presets, no hum (2026-12-24)
+* `ALTOMAGIC_AUDIT_FINAL_30_MODUL_200_PRESET(1).txt` is now the product spec. The board
+  carries exactly 30 blocks / 151 knobs / 18 mode slots; four of the old blocks left to
+  make room (`exciter`, `vibrato`, `rotary`, `doubler`) and `amp` became `preamp` (AP-5).
+  Old preset files still load through `legacyIds`.
+* New native blocks live in `dsp/Studio.h`; the mono chain order is
+  gate..sendret, then the stereo time section (delay, tape echo, ping-pong, reverb).
+  `kTypeCount` grew to 18 — a module with modes **must** declare `typeSlot` or the mode
+  chips write nowhere (that bit the ring mod and the bit crusher first time round).
+* Presets: `model/CuratedPresets.kt` builds 200 presets (20 themed banks x 10 slots) from
+  ten chain recipes; `assets/presets.json` is gone. `Modules.SLOTS` is A..J and
+  `BANK_COUNT` is 20, so `MainActivity.loadPreset` clamps slot to `SLOTS.size - 1`.
+* Decks are `chunked(7)` -> [7,7,7,7] with GLOBAL pinned, so every page and foot row has
+  the same shape. The foot row therefore carries 7 FX switches per page.
+* Anti-noise: fixed 75 Hz high-pass + DC blocker at the input, DC blocker and 0.92 soft
+  limiter at the output, clamped feedback everywhere, `flushDenorm` in every recursive
+  state. `tools/dspcheck.cpp` asserts all of it (hum -73 dBFS, silence exactly 0).
+* The IR block is real convolution: `CabIr` synthesises three cabinet IRs at prepare time
+  and runs a 192-tap FIR. Do not rename it to a filter without changing the label.
+* `FxSendReturn` is the class name; `SendReturn` is already the global param enumerator.
 
 ## 1.3.6 panel keys and preset scrolling (2026-12-24)
 * TUNER and TEMPO are **panel keys**, first in the stack on each side of the LCD

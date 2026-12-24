@@ -11,6 +11,13 @@ namespace am {
 constexpr float kPi = 3.14159265358979f;
 
 inline float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+/**
+ * Kills denormals and any NaN/inf that slipped in. A reverb tail decaying towards
+ * -300 dBFS turns into denormal arithmetic on ARM, which is both slow and audible
+ * as a low buzz once it reaches the DAC: every recursive state runs through here.
+ */
+inline float flushDenorm(float v) { return (std::fabs(v) < 1.0e-15f) ? 0.0f : v; }
 inline float dbToLin(float db) { return std::pow(10.0f, db * 0.05f); }
 inline float linToDb(float lin) { return 20.0f * std::log10(std::max(lin, 1e-7f)); }
 inline float lerpf(float a, float b, float t) { return a + (b - a) * t; }
@@ -52,8 +59,8 @@ class Biquad {
 
   inline float process(float x) {
     const float y = b0_ * x + z1_;
-    z1_ = b1_ * x - a1_ * y + z2_;
-    z2_ = b2_ * x - a2_ * y;
+    z1_ = flushDenorm(b1_ * x - a1_ * y + z2_);
+    z2_ = flushDenorm(b2_ * x - a2_ * y);
     return y;
   }
 
@@ -123,7 +130,10 @@ class Biquad {
 class OnePole {
  public:
   void setCutoff(float sr, float hz) { a_ = std::exp(-2.0f * kPi * clampf(hz, 5.0f, sr * 0.49f) / sr); }
-  inline float lp(float x) { z_ = x + a_ * (z_ - x); return z_; }
+  inline float lp(float x) {
+    z_ = flushDenorm(x + a_ * (z_ - x));
+    return z_;
+  }
   inline float hp(float x) { return x - lp(x); }
   void reset() { z_ = 0.0f; }
 

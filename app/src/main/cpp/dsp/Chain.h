@@ -1,6 +1,8 @@
-// Full signal chain: trim/hum/crosstalk -> gate -> comp -> wah -> drive -> dist
-// -> fuzz -> amp -> cab -> eq -> pitch -> chorus -> flanger -> phaser -> tremolo
-// -> delay -> reverb -> blend/master/limiter, with metering and a tuner tap.
+// Full signal chain: trim/DC/75 Hz hum filter/hum notch -> gate -> comp -> wah ->
+// swell -> boost -> octaver -> harmonizer -> drive -> dist -> fuzz -> preamp ->
+// eq -> eq7 -> cab -> cab IR -> chorus -> flanger -> phaser -> tremolo -> ring ->
+// crush -> spring -> shimmer -> send/return -> limiter -> delay -> tape -> ping-pong
+// -> reverb -> blend/master/safety limiter, with metering and a tuner tap.
 #pragma once
 
 #include <atomic>
@@ -11,6 +13,7 @@
 #include "ModFx.h"
 #include "Modules.h"
 #include "Params.h"
+#include "Studio.h"
 #include "TimeFx.h"
 
 namespace am {
@@ -229,33 +232,48 @@ class Chain {
     drive_.prepare(sr);
     dist_.prepare(sr);
     fuzz_.prepare(sr);
-    amp_.prepare(sr);
+    preamp_.prepare(sr);
     cab_.prepare(sr);
     eq_.prepare(sr);
-    exciter_.prepare(sr);
+    octaver_.prepare(sr);
+    harmonist_.prepare(sr);
     chorus_.prepare(sr);
     flanger_.prepare(sr);
     phaser_.prepare(sr);
-    vibrato_.prepare(sr);
-    rotary_.prepare(sr);
     tremolo_.prepare(sr);
     ringmod_.prepare(sr);
     crush_.prepare(sr);
-    octaver_.prepare(sr);
+    spring_.prepare(sr);
+    shimmer_.prepare(sr);
+    sendret_.prepare(sr);
+    limiter_.prepare(sr);
     delay_.prepare(sr);
+    tape_.prepare(sr);
+    pingpong_.prepare(sr);
     reverb_.prepare(sr);
-    doubler_.prepare(sr);
+    ir_.prepare(sr);
+    eq7_.prepare(sr);
     pitch_.prepare(sr);
     demo_.prepare(sr);
+
     hum1_.reset();
     hum2_.reset();
     hum3_.reset();
+    // 75 Hz high-pass, always on: it is the wall between mains hum / handling
+    // rumble and everything downstream. The gate detector cannot be fooled by hum
+    // that never reaches it, and no preset can switch it off.
+    humHp_.setHighpass(sr, 75.0f, 0.707f);
+    humHp_.reset();
     dc_.setHighpass(sr, 16.0f, 0.707f);
     dc_.reset();
+    dcOut_.setHighpass(sr, 12.0f, 0.707f);
+    dcOut_.reset();
     xDelay_.prepare(sr, 0.01f);
 
     for (int i = 0; i < kModuleCount; ++i) bypass_[i].reset(0.0f, 0.02f, sr);
     mixDelay_.reset(0.0f, 0.2f, sr);
+    mixTape_.reset(0.0f, 0.2f, sr);
+    mixPing_.reset(0.0f, 0.2f, sr);
     mixReverb_.reset(0.0f, 0.2f, sr);
     masterGain_.reset(0.0f, 0.05f, sr);
     muteGain_.reset(1.0f, 0.01f, sr);
@@ -275,8 +293,10 @@ class Chain {
       hum2_.setNotch(sr_, humFreq * 2.0f, 24.0f);
       hum3_.setNotch(sr_, humFreq * 3.0f, 26.0f);
     }
+    // Optional second high-pass below the guitar range: with the fixed 75 Hz stage
+    // it doubles the slope under 45 Hz, which is where floor rumble lives.
     const bool rumble = params_->rumble.load(std::memory_order_relaxed);
-    if (rumble) rumble_.setHighpass(sr_, 70.0f, 0.707f);
+    if (rumble) rumble_.setHighpass(sr_, 45.0f, 0.707f);
     const bool crosstalk = params_->crosstalk.load(std::memory_order_relaxed);
 
     // ---- input stage
@@ -286,6 +306,7 @@ class Chain {
       // A bad frame from the driver must never poison the chain with NaN/inf.
       if (!std::isfinite(x)) x = 0.0f;
       x = dc_.process(x);
+      x = humHp_.process(x);
       if (hum) {
         const float dry = x;
         float notched = hum1_.process(x);
@@ -299,9 +320,9 @@ class Chain {
         x -= cancel;
       }
       xDelay_.write(x);
-      a_[i] = x;
-      dry_[i] = x;
-      const float abs = std::fabs(x);
+      a_[i] = flushDenorm(x);
+      dry_[i] = a_[i];
+      const float abs = std::fabs(a_[i]);
       if (abs > inputPeak_) inputPeak_ = abs;
     }
     if (params_->tunerActive.load(std::memory_order_relaxed)) pitch_.push(a_.data(), n);
@@ -333,9 +354,19 @@ class Chain {
       booster_.process(buf, n, params_->get(BoostGain), params_->get(BoostTone) / 100.0f,
                        params_->get(BoostLevel) / 100.0f, params_->get(BoostMix) / 100.0f);
     });
+    runMono(kPitch, [&](float* buf) {
+      octaver_.process(buf, n, params_->getType(kTypePitch), params_->get(PitchOct1) / 100.0f,
+                       params_->get(PitchOct2) / 100.0f, params_->get(PitchDry) / 100.0f,
+                       params_->get(PitchTone) / 100.0f, params_->get(PitchMix) / 100.0f);
+    });
+    runMono(kHarmonist, [&](float* buf) {
+      harmonist_.process(buf, n, params_->getType(kTypeHarmonist), params_->get(HarmShift),
+                         params_->get(HarmMix) / 100.0f, params_->get(HarmFeedback) / 100.0f,
+                         params_->get(HarmVoice) / 100.0f);
+    });
     runMono(kDrive, [&](float* buf) {
-      drive_.updateTone(params_->get(DriveBass), params_->get(DriveMiddle), params_->get(DriveTreble),
-                        params_->get(DrivePresence));
+      drive_.updateTone(params_->get(DriveBass), params_->get(DriveMiddle),
+                        params_->get(DriveTreble), params_->get(DrivePresence));
       drive_.process(buf, n, params_->getType(kTypeDrive), params_->get(DriveGain) / 100.0f,
                      params_->get(DriveVolume) / 100.0f);
       blendWet(buf, n, params_->get(DriveMix) / 100.0f);
@@ -351,11 +382,24 @@ class Chain {
                     params_->get(FuzzBias) / 100.0f, params_->get(FuzzLevel) / 100.0f,
                     params_->get(FuzzMix) / 100.0f);
     });
-    runMono(kAmp, [&](float* buf) {
-      amp_.updateTone(params_->get(AmpBass), params_->get(AmpMid), params_->get(AmpTreble));
-      amp_.process(buf, n, params_->getType(kTypeAmp), params_->get(AmpDrive) / 100.0f,
-                   params_->get(AmpMaster) / 100.0f, params_->get(AmpSag) / 100.0f,
-                   params_->get(AmpBias) / 100.0f);
+    runMono(kPreamp, [&](float* buf) {
+      preamp_.updateTone(params_->get(PreampBass), params_->get(PreampMiddle),
+                         params_->get(PreampTreble));
+      preamp_.process(buf, n, params_->getType(kTypePreamp), params_->get(PreampGain) / 100.0f,
+                      params_->get(PreampLevel) / 100.0f);
+      blendWet(buf, n, params_->get(PreampMix) / 100.0f);
+    });
+    runMono(kEq, [&](float* buf) {
+      eq_.update(params_->get(EqBass), params_->get(EqLowMid), params_->get(EqMid),
+                 params_->get(EqHighMid), params_->get(EqTreble), params_->get(EqFreq),
+                 params_->get(EqQ));
+      eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
+    });
+    runMono(kEq7, [&](float* buf) {
+      eq7_.setGains(params_->get(Eq7Low), params_->get(Eq7LowMid), params_->get(Eq7Mid),
+                    params_->get(Eq7K1), params_->get(Eq7K25), params_->get(Eq7K63),
+                    params_->get(Eq7High));
+      eq7_.process(buf, n, params_->get(Eq7Level) / 100.0f);
     });
     runMono(kCab, [&](float* buf) {
       cab_.update(params_->get(CabLowCut), params_->get(CabHighCut),
@@ -364,20 +408,10 @@ class Chain {
       cab_.process(buf, n, params_->getType(kTypeCab), params_->get(CabLevel) / 100.0f,
                    params_->get(CabMix) / 100.0f);
     });
-    runMono(kEq, [&](float* buf) {
-      eq_.update(params_->get(EqBass), params_->get(EqLowMid), params_->get(EqMid),
-                 params_->get(EqHighMid), params_->get(EqTreble), params_->get(EqFreq),
-                 params_->get(EqQ));
-      eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
-    });
-    runMono(kExciter, [&](float* buf) {
-      exciter_.process(buf, n, params_->get(ExciterFreq), params_->get(ExciterDrive) / 100.0f,
-                       params_->get(ExciterLevel) / 100.0f, params_->get(ExciterMix) / 100.0f);
-    });
-    runMono(kPitch, [&](float* buf) {
-      octaver_.process(buf, n, params_->getType(kTypePitch), params_->get(PitchOct1) / 100.0f,
-                       params_->get(PitchOct2) / 100.0f, params_->get(PitchDry) / 100.0f,
-                       params_->get(PitchTone) / 100.0f, params_->get(PitchMix) / 100.0f);
+    runMono(kIr, [&](float* buf) {
+      ir_.process(buf, n, params_->getType(kTypeIr), params_->get(IrLowCut),
+                  params_->get(IrHighCut), params_->get(IrLevel) / 100.0f);
+      blendWet(buf, n, params_->get(IrMix) / 100.0f);
     });
     runMono(kChorus, [&](float* buf) {
       chorus_.updateTone(params_->get(ChorusTone) / 100.0f);
@@ -394,31 +428,49 @@ class Chain {
                       params_->get(PhaserFeedback) / 100.0f, params_->get(PhaserStages),
                       params_->get(PhaserMix) / 100.0f);
     });
-    runMono(kVibrato, [&](float* buf) {
-      vibrato_.process(buf, n, params_->get(VibratoRate), params_->get(VibratoDepth) / 100.0f,
-                       params_->get(VibratoTone) / 100.0f, params_->get(VibratoMix) / 100.0f);
-    });
-    runMono(kRotary, [&](float* buf) {
-      rotary_.process(buf, n, params_->get(RotaryRate), params_->get(RotaryDepth) / 100.0f,
-                      params_->get(RotaryWidth) / 100.0f, params_->get(RotaryMix) / 100.0f);
-    });
     runMono(kTremolo, [&](float* buf) {
       tremolo_.process(buf, n, params_->get(TremoloRate), params_->get(TremoloDepth) / 100.0f,
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
                        params_->get(TremoloMix) / 100.0f);
     });
     runMono(kRingMod, [&](float* buf) {
-      ringmod_.process(buf, n, params_->get(RingFreq), params_->get(RingTone) / 100.0f,
-                       params_->get(RingMix) / 100.0f);
+      ringmod_.process(buf, n, params_->getType(kTypeRingMod), params_->get(RingFreq),
+                       params_->get(RingTone) / 100.0f, params_->get(RingMix) / 100.0f);
     });
     runMono(kBitCrush, [&](float* buf) {
-      crush_.process(buf, n, params_->get(CrushBits), params_->get(CrushRate),
-                     params_->get(CrushTone) / 100.0f, params_->get(CrushMix) / 100.0f);
+      crush_.process(buf, n, params_->getType(kTypeCrush), params_->get(CrushBits),
+                     params_->get(CrushRate), params_->get(CrushTone) / 100.0f,
+                     params_->get(CrushMix) / 100.0f);
+    });
+    runMono(kSpring, [&](float* buf) {
+      spring_.process(buf, n, params_->getType(kTypeSpring), params_->get(SpringDwell) / 100.0f,
+                      params_->get(SpringTone) / 100.0f, params_->get(SpringMix) / 100.0f,
+                      params_->get(SpringSplash) / 100.0f);
+    });
+    runMono(kShimmer, [&](float* buf) {
+      shimmer_.process(buf, n, params_->getType(kTypeShimmer),
+                       params_->get(ShimmerDecay) / 100.0f,
+                       params_->get(ShimmerAmount) / 100.0f,
+                       params_->get(ShimmerMix) / 100.0f, params_->get(ShimmerLowCut));
+    });
+    runMono(kSendRet, [&](float* buf) {
+      sendret_.process(buf, n, params_->getType(kTypeSendRet), params_->get(SendLevel) / 100.0f,
+                       params_->get(ReturnLevel) / 100.0f, params_->get(SendBlend) / 100.0f,
+                       params_->get(SendPhase) / 100.0f);
+    });
+    runMono(kLimiter, [&](float* buf) {
+      limiter_.process(buf, n, params_->getType(kTypeLimiter), params_->get(LimThreshold),
+                       params_->get(LimCeiling), params_->get(LimRelease),
+                       params_->get(LimGain));
     });
 
     // ---- stereo time-based effects (dry always passes, wet trails out on bypass)
     mixDelay_.setTarget(params_->isOn(kDelay) ? params_->get(DelayMix) / 100.0f : 0.0f,
                         params_->isOn(kDelay) ? 0.25f : 1.2f, sr_);
+    mixTape_.setTarget(params_->isOn(kTapeEcho) ? params_->get(TapeMix) / 100.0f : 0.0f,
+                       params_->isOn(kTapeEcho) ? 0.25f : 1.2f, sr_);
+    mixPing_.setTarget(params_->isOn(kPingPong) ? params_->get(PingMix) / 100.0f : 0.0f,
+                       params_->isOn(kPingPong) ? 0.25f : 1.2f, sr_);
     mixReverb_.setTarget(params_->isOn(kReverb) ? params_->get(ReverbMix) / 100.0f : 0.0f,
                          params_->isOn(kReverb) ? 0.25f : 1.2f, sr_);
 
@@ -431,17 +483,21 @@ class Chain {
                    params_->get(DelayTone) / 100.0f, params_->get(DelayMod) / 100.0f,
                    mixDelay_.target(), dlyL_.data(), dlyR_.data());
 
+    tape_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeTape),
+                  params_->get(TapeTime), params_->get(TapeFlutter) / 100.0f,
+                  params_->get(TapeFeedback) / 100.0f, mixTape_.target());
+
+    pingpong_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypePingPong),
+                      params_->get(PingTime), params_->get(PingFeedback) / 100.0f,
+                      params_->get(PingSpread) / 100.0f, mixPing_.target(),
+                      params_->tempo.load(std::memory_order_relaxed));
+
     reverb_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeReverb),
                     params_->get(ReverbDecay), params_->get(ReverbPreDelay),
                     params_->get(ReverbTone) / 100.0f, mixReverb_.target(), modL_.data(),
                     modR_.data());
 
-    runMono(kDoubler, [&](float* buf) {
-      doubler_.process(buf, n, params_->get(DoublerTime), params_->get(DoublerWidth) / 100.0f,
-                       params_->get(DoublerLevel) / 100.0f, params_->get(DoublerMix) / 100.0f);
-    });
-
-    // ---- blend, master, limiter
+    // ---- blend, master, safety limiter
     const float blend = params_->get(MixBlend) / 100.0f;
     // Unity at 100 %: the earlier 2.5x "loudness" boost drove the limiter into
     // saturation and made every patch sound crushed.
@@ -456,25 +512,30 @@ class Chain {
       const float wetL = modL_[i] * blend + dry_[i] * (1.0f - blend);
       const float wetR = modR_[i] * blend + dry_[i] * (1.0f - blend);
       const float g = masterGain_.next() * muteGain_.next();
+      // DC blocker on the way out: a patch that carries offset would thump the
+      // amp and eat headroom, and the speaker would read it as a hum.
+      const float dcL = dcOut_.process(wetL * g);
+      const float dcR = dcOut_.process(wetR * g);
       // The limiter is transparent below the knee, so clean patches stay clean.
-      float l = limiter ? softLimit(wetL * g) : clampf(wetL * g, -1.0f, 1.0f);
-      float r = limiter ? softLimit(wetR * g) : clampf(wetR * g, -1.0f, 1.0f);
+      float l = limiter ? softLimit(dcL) : clampf(dcL, -1.0f, 1.0f);
+      float r = limiter ? softLimit(dcR) : clampf(dcR, -1.0f, 1.0f);
       if (!std::isfinite(l)) l = 0.0f;
       if (!std::isfinite(r)) r = 0.0f;
-      outL[i] = l;
-      outR[i] = r;
-      const float abs = std::max(std::fabs(l), std::fabs(r));
+      outL[i] = flushDenorm(l);
+      outR[i] = flushDenorm(r);
+      const float abs = std::max(std::fabs(outL[i]), std::fabs(outR[i]));
       if (abs > outputPeak_) outputPeak_ = abs;
     }
   }
 
-  /** Unity up to the knee, then a tanh shoulder that tops out at 0 dBFS. */
+  /** Unity up to the knee, then a tanh shoulder that tops out at -0.7 dBFS. */
   static inline float softLimit(float x) {
     constexpr float kKnee = 0.80f;
+    constexpr float kCeiling = 0.92f;
     const float a = std::fabs(x);
     if (a <= kKnee) return x;
-    const float over = (a - kKnee) / (1.0f - kKnee);
-    const float shaped = kKnee + (1.0f - kKnee) * std::tanh(over);
+    const float over = (a - kKnee) / (kCeiling - kKnee);
+    const float shaped = kKnee + (kCeiling - kKnee) * std::tanh(over);
     return x < 0.0f ? -shaped : shaped;
   }
 
@@ -537,30 +598,35 @@ class Chain {
   Drive drive_;
   Distortion dist_;
   Fuzz fuzz_;
-  Amp amp_;
+  Preamp preamp_;
   Cab cab_;
   Eq eq_;
-  Exciter exciter_;
+  GraphicEq7 eq7_;
+  Harmonist harmonist_;
   Chorus chorus_;
   Flanger flanger_;
   Phaser phaser_;
-  Vibrato vibrato_;
-  Rotary rotary_;
   Tremolo tremolo_;
   RingMod ringmod_;
   BitCrusher crush_;
   Octaver octaver_;
+  SpringReverb spring_;
+  ShimmerReverb shimmer_;
+  FxSendReturn sendret_;
+  LimiterMax limiter_;
+  CabIr ir_;
   Delay delay_;
+  TapeEcho tape_;
+  PingPong pingpong_;
   Reverb reverb_;
-  Doubler doubler_;
   PitchDetector pitch_;
   DemoString demo_;
 
-  Biquad hum1_, hum2_, hum3_, rumble_, dc_;
+  Biquad hum1_, hum2_, hum3_, humHp_, rumble_, dc_, dcOut_;
   DelayLine xDelay_;
 
   SmoothedValue bypass_[kModuleCount];
-  SmoothedValue mixDelay_, mixReverb_, masterGain_, muteGain_;
+  SmoothedValue mixDelay_, mixTape_, mixPing_, mixReverb_, masterGain_, muteGain_;
 
   float inputPeak_ = 0.0f, outputPeak_ = 0.0f;
 };

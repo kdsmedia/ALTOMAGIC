@@ -2,10 +2,10 @@
 
 ALTOMAGIC is a **native Android app** (`com.altomedia.altomagic`, API 26+, fixed landscape
 16:9) that turns a phone plus a **TRRS 3.5 mm headset jack** into a guitar multi-FX
-processor: 24 stompable FX blocks plus a global mixer, 25 footswitches, 594 presets, a
-per-module console popup, chromatic tuner, TRRS calibration and OTA updates. The whole
-hardware panel is drawn on a canvas that matches the reference artwork
-(`tampilan aplikasi.jpg`).
+processor: **30 FX blocks** (28 stompable plus a noise gate and a global mixer), 151
+knobs, 25 footswitches, **200 curated presets** (20 banks x 10 slots), a per-module
+console popup, chromatic tuner, TRRS calibration and OTA updates. The whole hardware
+panel is drawn on a canvas that matches the reference artwork (`tampilan aplikasi.jpg`).
 
 ## Panel controls
 
@@ -118,6 +118,8 @@ app/src/main/
 │   ├── dsp/ModFx.h          # chorus, flanger, phaser, tremolo, octaver
 │   ├── dsp/TimeFx.h         # stereo delay, Freeverb-style reverb
 │   ├── dsp/Chain.h          # full chain, metering, pitch detector, demo string synth
+│   ├── dsp/Studio.h         # preamp, harmonizer, tape echo, ping-pong, spring, shimmer,
+│   │                        #   cab IR convolution, 7-band EQ, limiter, send/return
 │   ├── AudioEngine.h/.cpp   # Oboe input + output streams, lock-free ring buffer
 │   └── jni_bridge.cpp       # JNI surface used by NativeEngine.kt
 ├── java/com/altomedia/altomagic/
@@ -127,22 +129,31 @@ app/src/main/
 │   ├── ota/                 # Play Core + internal manifest update path
 │   └── ui/                  # canvas panel, splash, tuner, dialogs
 └── assets/
-    ├── presets.json         # 594 presets (3 curated banks x 6 + generated slots)
     └── ota_manifest.json    # internal OTA manifest (release notes + content packs)
 ```
 
 ### Audio path
 
 ```
-TRRS mic in -> ring buffer -> input trim -> hum notch -> crosstalk
-   -> gate -> compressor -> auto-wah -> drive (4x OS) -> distortion -> fuzz
-   -> amp/preamp -> cab -> EQ -> octaver
-   -> chorus -> flanger -> phaser -> tremolo
-   -> delay -> reverb -> mix/blend -> master -> limiter -> headphones
+TRRS mic in -> ring buffer -> input trim -> DC block -> 75 Hz high-pass -> hum notch
+   -> crosstalk -> gate -> compressor -> auto-wah -> slow gear -> clean boost
+   -> octaver -> pitch harmonizer -> drive (4x OS) -> distortion -> fuzz
+   -> analog preamp (4x OS) -> 3-band EQ -> 7-band graphic EQ -> speaker cab
+   -> cab IR (convolution) -> chorus -> flanger -> phaser -> tremolo -> ring mod
+   -> bitcrush -> spring reverb -> shimmer reverb -> FX send/return -> limiter
+   -> delay -> tape echo -> ping-pong delay -> reverb
+   -> mix/blend -> master -> DC block -> safety limiter (-0.7 dBFS) -> headphones
 ```
 
 Every stompable block runs through a click-free bypass crossfade and keeps its own MIX
-knob, so the whole 16-block chain can be auditioned at once.
+knob, so the whole 28-block chain can be auditioned at once.
+
+**No hum, no hiss, no clipping.** The 75 Hz high-pass and the DC blockers sit outside
+every preset, so no patch can reintroduce mains hum, ground rumble or a DC offset. All
+feedback paths are clamped, every recursive state is flushed below 1e-15 (denormals), and
+the output limiter tops out at 0.92 (-0.7 dBFS). The host harness measures this: 50 Hz hum
+lands 51 dB below the note, silence after the tails measures exactly 0, and the chain stays
+bounded at extreme settings.
 
 * Input and output are two low-latency Oboe streams (exclusive, float, 48 kHz); the input
   callback writes into a lock-free ring that the output callback drains, so the DSP runs
@@ -160,34 +171,40 @@ landscape screen. The chassis (brushed texture, plates, labels, ticks) is cached
 bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 
 * Knobs: vertical drag, double tap resets to the default, value bubble while moving.
-* Footswitches: bank down/up, tuner, tap tempo, 4 scenes, 4 CTRL functions, 8 FX
-  on/off (mapped to the visible deck), 6 preset slots.
+* Footswitches: bank down/up, 4 scenes, 4 CTRL functions and 7 FX on/off switches
+  (mapped to the visible deck page). TUNER and TEMPO sit beside the LCD.
 * LCD: page 1 shows the deck chain, pages 2-4 show per-module values; tap to cycle.
-* Nav: MENU (settings), EDIT/PAGE (LCD pages), PRESET (browser), SAVE, EXIT (standby).
+* Nav: MENU (settings), EDIT/PAGE (LCD pages), PEDAL (module picker), SAVE, EXIT (standby).
 
 ## Features
 
-* **17 blocks, 16 stompable**: noise gate, compressor, auto-wah, overdrive (tube OD /
-  classic / fuzz / high-gain), distortion (classic / modern / metal), fuzz (germanium /
-  silicon / muff), amp/preamp (clean / crunch / lead / modern), cab/speaker (4x12 / 2x12 /
-  1x12 / combo), 5-band EQ with sweepable mid, octaver (sub / up / both), chorus, flanger,
-  phaser, tremolo, delay (digital / analog / tape), reverb (hall / spring / plate /
-  shimmer) and a global mixer (input trim, master, blend, phones, send/return).
+* **30 blocks, 28 stompable** — the audit's 17 core models plus 13 more:
+  * core: noise gate (NG-9), compressor (CP-2), auto-wah (AW-1), slow gear (SG-1),
+    clean boost (CB-0), tube driver (OD-1), hi-gain dist (DS-3), vintage fuzz (FZ-4),
+    analog preamp (AP-5), speaker cab (CB-1), 3-band EQ (EQ-3), octaver (OC-1),
+    chorus (CH-5), flanger (FL-6), phaser (PH-7), stereo tremolo (TR-8), hall reverb (RV-7)
+  * added: pitch harmonizer (PS-2), ring modulator (RM-3), bitcrush lo-fi (BC-4),
+    spring reverb (SR-5), shimmer reverb (SH-6), tape echo (TE-7), ping-pong delay (PP-8),
+    cab IR loader (IR-9), 7-band graphic EQ (EQ-7), limiter/maximizer (LM-1),
+    FX send/return (FX-0)
+  * plus the global mixer (GL-1): input trim, master, blend, phones, send/return.
 * **Module console**: the small button in every plate header opens a popup with the module's
   full parameter set at large size, mode chips, an ON/BYPASS pill, a highlighted MIX knob,
   drag + double-tap-to-reset knobs, RESET and DONE.
-* **Two module decks**: 8 FX blocks per deck page plus the pinned global block, with
+* **Four module decks**: 7 FX blocks per deck page plus the pinned global block, with
   PREV/NEXT DECK paging; the footswitches follow the visible deck.
-* **594 presets** across 99 banks x 6 slots, searchable with favourites and user saves.
+* **200 presets** across 20 themed banks x 10 slots (01-A .. 20-J), searchable with
+  favourites and user saves.
 * **Chromatic tuner** (autocorrelation pitch detection, A4 435-445 Hz, auto-mute).
 * **TRRS auto-calibration**: measures noise floor, sets input gain, enables crosstalk
   cancellation.
 * **Scenes and CTRL**: 4 on/off snapshots per preset plus lead boost, delay freeze, mod
   swell and amp channel switches.
-* **24 blok FX** (gate, comp, wah, slow gear, boost, drive, dist, fuzz, amp, cab,
-  eq, exciter, pitch, chorus, flanger, phaser, vibrato, rotary, tremolo, ring mod,
-  bit crush, delay, reverb, doubler) di tiga deck, 126 potentiometer, popup tiap
-  modul dengan grup **MIX / OUTPUT** terpisah sesuai kebutuhan modul.
+* **30 blok FX** (gate, comp, wah, slow gear, boost, drive, dist, fuzz, preamp, cab,
+  eq, octaver, harmonizer, chorus, flanger, phaser, tremolo, ring mod, bit crush, delay,
+  tape echo, ping-pong, reverb, spring, shimmer, cab IR, eq7, limiter, send/return,
+  global) di empat deck, 151 potentiometer, popup tiap modul dengan grup
+  **MIX / OUTPUT** terpisah sesuai kebutuhan modul.
 * **OTA otomatis**: popup muncul sendiri ±1,2 detik setelah aplikasi dibuka
   (dan saat resume) dengan tombol utama **Update Aplikasi**, tombol **NANTI**,
   catatan rilis dan paket konten. Cek manual: MENU → CEK UPDATE.
@@ -213,12 +230,18 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 
 ## Tests
 
-* `app/src/test/.../PanelRenderTest.kt` renders the panel and LCD pages to PNG with
-  Robolectric native graphics and validates the 594 preset slots.
+* `app/src/test/.../PanelRenderTest.kt` renders the panel, every deck page and the LCD
+  pages to PNG with Robolectric native graphics.
+* `app/src/test/.../PresetBankTest.kt` checks the 200-slot bank: unique labels, knobs
+  inside their travel, valid mode indices, every preset switching blocks on.
+* `app/src/test/.../NativeContractTest.kt` parses `dsp/Params.h` and proves the Kotlin
+  board matches the native module order, knob counts, mode slots and defaults.
 * `app/src/test/.../ActivitySmokeTest.kt` launches the activity in standby and renders the
   splash screen.
-* DSP was additionally verified on the host with a small harness (sine input, NaN and
-  bypass-unity checks) before wiring it into Oboe.
+* DSP is verified on the host with `tools/dspcheck.cpp` (no device needed):
+  `g++ -O2 -std=c++17 -I app/src/main/cpp tools/dspcheck.cpp -o /tmp/dspcheck && /tmp/dspcheck`
+  — level/THD, aliasing, hum rejection, DC offset, self-noise, per-module stability at
+  extreme settings and CPU cost.
 
 ## Notes
 

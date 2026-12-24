@@ -236,7 +236,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private fun loadPreset(newBank: Int, newSlot: Int, quiet: Boolean = false) {
         bank = newBank.coerceIn(1, Modules.BANK_COUNT)
-        slot = newSlot.coerceIn(0, 5)
+        slot = newSlot.coerceIn(0, Modules.SLOTS.size - 1)
         preset = repo.preset(bank, slot).copy()
         activeScene = -1
         ctrlOn.fill(false)
@@ -454,10 +454,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 if (on) AudioEngine.setEnabled(chorusIndex, true)
             }
             3 -> {
-                val amp = Modules.byId("amp")
-                val type = if (on) (preset.type("amp") + 1) % (amp.types?.size ?: 4) else preset.type("amp")
-                preset.setType("amp", type)
-                AudioEngine.setType("amp", type)
+                val preamp = Modules.byId("preamp")
+                val type = if (on) {
+                    (preset.type("preamp") + 1) % (preamp.types?.size ?: 3)
+                } else {
+                    preset.type("preamp")
+                }
+                preset.setType("preamp", type)
+                AudioEngine.setType("preamp", type)
             }
         }
         panel.preset = preset

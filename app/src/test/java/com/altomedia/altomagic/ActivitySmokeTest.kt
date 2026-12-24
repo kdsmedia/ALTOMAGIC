@@ -88,16 +88,16 @@ class ActivitySmokeTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
 
-        // Six steps leave the bank: the arrows are a single library, not a slot ring.
+        // Ten steps leave the bank: the arrows are a single library, not a slot ring.
         repeat(Modules.SLOTS.size) { activity.onNav("presetNext") }
         assertEquals("02-A", activity.currentPresetLabel())
 
         activity.onNav("presetPrev")
-        assertEquals("01-F", activity.currentPresetLabel())
+        assertEquals("01-J", activity.currentPresetLabel())
 
         // Stepping back from the first preset lands on the last one in the library.
         repeat(Modules.SLOTS.size) { activity.onNav("presetPrev") }
-        assertEquals("%02d-F".format(Modules.BANK_COUNT), activity.currentPresetLabel())
+        assertEquals("%02d-J".format(Modules.BANK_COUNT), activity.currentPresetLabel())
 
         // ... and forward from the last one wraps to the first.
         activity.onNav("presetNext")

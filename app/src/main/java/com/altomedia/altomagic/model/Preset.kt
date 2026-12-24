@@ -129,7 +129,7 @@ class Preset(
         private fun defaultScene(index: Int): BooleanArray = BooleanArray(Modules.ALL.size) { i ->
             val id = Modules.ALL[i].id
             when (id) {
-                "global", "gate", "amp", "cab" -> true
+                "global", "gate", "preamp", "cab" -> true
                 "drive", "dist" -> index != 2
                 "comp", "chorus", "delay" -> index == 1 || index == 3
                 "reverb" -> index != 0
@@ -141,7 +141,7 @@ class Preset(
             val preset = Preset(bank, slot, name, genre = "User", tags = listOf("init"))
             Modules.ALL.forEach { m ->
                 preset.values[m.id] = FloatArray(m.params.size) { m.params[it].default }
-                preset.on[m.id] = m.alwaysOn || m.id in setOf("gate", "amp", "cab", "reverb")
+                preset.on[m.id] = m.alwaysOn || m.id in setOf("gate", "preamp", "cab", "reverb")
                 preset.types[m.id] = 0
             }
             return preset
