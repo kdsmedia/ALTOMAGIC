@@ -117,13 +117,9 @@ private class AboutBuilder(private val ctx: Context, private val onClose: () -> 
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val mark = TextView(ctx).apply {
-            text = "A"
-            setTextColor(UiKit.AMBER)
-            textSize = 34f
-            typeface = Palette.labelType
-            gravity = Gravity.CENTER
-            background = UiKit.rounded(0xFF12171C.toInt(), UiKit.dp(ctx, 14f).toFloat(), UiKit.STROKE)
+        val mark = android.widget.ImageView(ctx).apply {
+            setImageResource(com.altomedia.altomagic.R.drawable.altomagic_logo)
+            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
         }
         header.addView(mark, LinearLayout.LayoutParams(UiKit.dp(ctx, 62f), UiKit.dp(ctx, 62f)))
         val titles = LinearLayout(ctx).apply {
@@ -185,7 +181,7 @@ private class AboutBuilder(private val ctx: Context, private val onClose: () -> 
         })
         column.addView(actions)
 
-        return UiKit.sheet(ctx, "About", UiKit.scroll(ctx, column), widthFraction = 0.66f) { onClose() }
+        return UiKit.sheet(ctx, "About", UiKit.scroll(ctx, column), widthFraction = 0.66f, wrapHeight = true) { onClose() }
     }
 
     private fun info(label: String, value: String): LinearLayout =
@@ -231,7 +227,13 @@ class LegalSheet(
             }
             actions.addView(UiKit.button(context, "TUTUP", primary = true).apply { setOnClickListener { onClose() } })
             column.addView(actions)
-            return UiKit.sheet(context, title, UiKit.scroll(context, column), widthFraction = 0.74f) { onClose() }
+            return UiKit.sheet(
+                context,
+                title,
+                UiKit.scroll(context, column),
+                widthFraction = 0.74f,
+                wrapHeight = true,
+            ) { onClose() }
         }
     }
 }

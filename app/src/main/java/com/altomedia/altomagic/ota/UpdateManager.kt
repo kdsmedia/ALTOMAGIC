@@ -79,35 +79,28 @@ class UpdateManager(
     }
 
     /**
-     * Automatic launch/resume check: throttled, off the UI thread and de-duplicated
-     * per advertised version, so the popup shows once per release.
+     * Automatic launch/resume check. While the install is older than the channel the
+     * sheet is offered on every launch: the last known manifest answers immediately
+     * (even offline) and the network refresh only replaces it when it arrives.
      */
     fun checkAutomatically(force: Boolean = false, onResult: (UpdateInfo?) -> Unit) {
-        if (!force) {
-            val last = prefs.getLong(KEY_LAST_CHECK, 0L)
-            if (System.currentTimeMillis() - last < CHECK_INTERVAL_MS) {
-                onResult(null)
-                return
-            }
-        }
-        prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
-        check { info ->
-            if (info == null) {
-                onResult(null)
-                return@check
-            }
-            if (!force && prefs.getString(KEY_DISMISSED, null) == info.versionName) {
-                onResult(null)
-                return@check
-            }
-            onResult(info)
-        }
+        knownInfo()?.let(onResult)
+        val now = System.currentTimeMillis()
+        if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) return
+        prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+        check { info -> if (info != null) onResult(info) }
     }
 
-    /** Remembers that the user postponed this version. */
+    /**
+     * The sheet's NANTI only closes it: the reminder is deliberately not suppressed,
+     * so an outdated install sees the popup again on the next launch.
+     */
     fun dismiss(version: String) {
-        prefs.edit().putString(KEY_DISMISSED, version).apply()
+        prefs.edit().putString(KEY_POSTPONED, version).apply()
     }
+
+    /** Update state from the cached/bundled manifest, without touching the network. */
+    private fun knownInfo(): UpdateInfo? = internalUpdate(remote = false)
 
     private val installed: String = installedVersionOverride ?: runCatching {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
@@ -115,16 +108,25 @@ class UpdateManager(
 
     fun installedVersion(): String = installed
 
-    /** Reads the remote channel first, then the bundled snapshot, off the UI thread. */
+    /** Reads the remote channel first, then the cached and bundled snapshots. */
     private fun queryChannel(onResult: (UpdateInfo?) -> Unit) {
         executor.execute {
-            val info = internalUpdate()
+            val info = internalUpdate(remote = true)
             mainHandler.post { onResult(info) }
         }
     }
 
-    private fun internalUpdate(): UpdateInfo? {
-        val source = fetchRemoteManifest() ?: readManifest()
+    private fun cachedManifest(): JSONObject? = runCatching {
+        prefs.getString(KEY_MANIFEST, null)?.let { JSONObject(it) }
+    }.getOrNull()
+
+    private fun cacheManifest(source: JSONObject) {
+        prefs.edit().putString(KEY_MANIFEST, source.toString()).apply()
+    }
+
+    private fun internalUpdate(remote: Boolean): UpdateInfo? {
+        val fetched = if (remote) fetchRemoteManifest()?.also { cacheManifest(it) } else null
+        val source = fetched ?: cachedManifest() ?: readManifest()
         val latest = source.optString("latest", installed)
         if (compareVersions(latest, installed) <= 0) return null
         val notes = source.optJSONArray("notes")?.let { arr ->
@@ -240,9 +242,11 @@ class UpdateManager(
 
         const val DEFAULT_DOWNLOAD_URL = RAW_APK_URL
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
-        private const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
+        /** Short throttle: the sheet itself is not throttled, only the refresh. */
+        private const val CHECK_INTERVAL_MS = 60 * 1000L
         private const val KEY_LAST_CHECK = "ota_last_check"
-        private const val KEY_DISMISSED = "ota_dismissed_version"
+        private const val KEY_POSTPONED = "ota_postponed_version"
+        private const val KEY_MANIFEST = "ota_cached_manifest"
 
         fun compareVersions(a: String, b: String): Int {
             val left = a.split(".").map { it.toIntOrNull() ?: 0 }

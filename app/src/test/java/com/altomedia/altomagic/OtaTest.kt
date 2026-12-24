@@ -66,13 +66,64 @@ class OtaTest {
     }
 
     @Test
-    fun postponedVersionIsNotShownAgain() {
+    fun postponedVersionShowsAgainOnNextLaunch() {
         val manager = manager()
         val first = query(manager, force = false)
-        assertNotNull(first)
+        assertNotNull("outdated install must be offered the update", first)
         manager.dismiss(first!!.versionName)
-        assertNull("dismissed version must stay quiet", query(manager, force = false))
-        assertNotNull("manual check still works", query(manager, force = true))
+        // NANTI only closes the sheet: the reminder comes back while still outdated.
+        val again = query(manager, force = false)
+        assertNotNull("popup must return on the next launch", again)
+        assertEquals(first.versionName, again!!.versionName)
+    }
+
+    @Test
+    fun cachedManifestAnswersWithoutNetwork() {
+        val manager = manager()
+        val info = query(manager, force = false)
+        assertNotNull(info)
+        // A second manager (fresh process, same prefs) still knows the update at once.
+        val relaunched = UpdateManager(
+            context,
+            usePlayCore = false,
+            useRemoteManifest = false,
+            installedVersionOverride = "1.0.0",
+        )
+        assertNotNull(query(relaunched, force = false))
+    }
+
+    @Test
+    fun downloadShowsProgressBarImmediately() {
+        val info = UpdateManager.UpdateInfo(
+            versionName = "9.9.9",
+            notes = listOf("fix"),
+            packs = emptyList(),
+            immediate = false,
+            viaPlayCore = false,
+            downloadUrl = "https://example.invalid/altomagic.apk",
+        )
+        val view = com.altomedia.altomagic.ui.buildOtaSheet(context, info, null) {}
+        val bar = findProgress(view)
+        assertNotNull("sheet must carry a download progress bar", bar)
+        assertEquals(android.view.View.GONE, bar!!.visibility)
+        findButton(view, "Update Aplikasi")!!.performClick()
+        assertEquals("progress bar must appear while downloading", android.view.View.VISIBLE, bar.visibility)
+    }
+
+    private fun findProgress(view: android.view.View): android.widget.ProgressBar? {
+        if (view is android.widget.ProgressBar) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) findProgress(view.getChildAt(i))?.let { return it }
+        }
+        return null
+    }
+
+    private fun findButton(view: android.view.View, label: String): android.widget.Button? {
+        if (view is android.widget.Button && view.text.toString() == label) return view
+        if (view is android.view.ViewGroup) {
+            for (i in 0 until view.childCount) findButton(view.getChildAt(i), label)?.let { return it }
+        }
+        return null
     }
 
     @Test

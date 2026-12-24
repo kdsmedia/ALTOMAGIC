@@ -24,7 +24,7 @@ OUT = ROOT / "ALTOMEDIA"
 LEGACY = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
 ADAPTIVE = {"mdpi": 108, "hdpi": 162, "xhdpi": 216, "xxhdpi": 324, "xxxhdpi": 432}
 BACKGROUND = (10, 12, 16, 255)
-SAFE_ZONE = 66 / 108  # Android keeps the inner 66dp of the 108dp layer visible
+SAFE_ZONE = 80 / 108  # the plate border must survive the launcher mask
 
 
 def square(path: Path) -> Image.Image:
@@ -74,7 +74,9 @@ def main(argv: list[str]) -> int:
     source = square(Path(argv[1]))
 
     for density, size in LEGACY.items():
+        # Legacy icons get the plate's own rounded silhouette, not a full square.
         icon = resize(source, size)
+        icon.putalpha(rounded_mask(size, 0.20))
         write(icon, RES / f"mipmap-{density}/ic_launcher.png")
         round_icon = icon.copy()
         round_icon.putalpha(circle_mask(size))
@@ -89,6 +91,12 @@ def main(argv: list[str]) -> int:
         offset = (canvas_size - art) // 2
         foreground.paste(resize(source, art), (offset, offset))
         write(foreground, RES / f"mipmap-{density}/ic_launcher_foreground.png")
+
+    # In-app logo: the same artwork the launcher uses, so nothing is redrawn by hand.
+    # The plate is masked to its own rounded square so it sits on any background.
+    logo = resize(source, 512)
+    logo.putalpha(rounded_mask(512, 0.20))
+    write(logo, RES / "drawable-nodpi/altomagic_logo.png")
 
     store = resize(source, 512)
     store.putalpha(rounded_mask(512))

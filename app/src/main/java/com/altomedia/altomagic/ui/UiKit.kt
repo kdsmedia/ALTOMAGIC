@@ -11,10 +11,12 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.Button
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
+import com.altomedia.altomagic.R
 
 /** Small helpers that give the native dialogs the same industrial dark styling. */
 object UiKit {
@@ -144,6 +146,15 @@ object UiKit {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        header.addView(
+            ImageView(context).apply {
+                setImageResource(R.drawable.altomagic_logo)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                layoutParams = LinearLayout.LayoutParams(dp(context, 34f), dp(context, 34f)).apply {
+                    marginEnd = dp(context, 12f)
+                }
+            },
+        )
         header.addView(
             text(context, title.uppercase(), 18f, TEXT, bold = true).apply {
                 letterSpacing = 0.14f

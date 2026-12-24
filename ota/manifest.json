@@ -1,15 +1,16 @@
 {
   "channel": "stable",
-  "latest": "1.2.2",
+  "latest": "1.2.3",
   "mode": "flexible",
   "apk": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "notes": [
-    "Tombol Update Aplikasi dan GET mengunduh paket lalu memasangnya dari dalam aplikasi, tanpa membuka browser",
-    "Progress unduhan tampil di popup, APK diverifikasi sebelum dipasang",
-    "Jika izin instal belum aktif, aplikasi membuka setelannya lalu melanjutkan pemasangan otomatis",
-    "Preset transport ◀ OFF ▶, preset dan modul manual tidak bisa aktif bersamaan",
-    "MIX tiap pedal berfungsi, noise gate baru, latensi lebih rendah, master lebih keras"
+    "Ikon, logo splash, logo panel, popup dan halaman About kini memakai gambar ALTOMAGIC yang sama",
+    "Ikon adaptif punya lapisan monokrom untuk ikon bertema Android 13+",
+    "Popup pembaruan selalu muncul otomatis setiap aplikasi dibuka selama versi belum terbaru",
+    "Saat mengunduh pembaruan tampil progress bar persen, lalu paket dipasang dari dalam aplikasi",
+    "Tombol Update Aplikasi dan GET mengunduh sendiri tanpa membuka browser",
+    "Preset transport ◀ OFF ▶, MIX tiap pedal berfungsi, noise gate baru, latensi lebih rendah"
   ],
   "packs": [
     {

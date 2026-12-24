@@ -520,6 +520,13 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawBrand(c: Canvas) {
+        // The launcher artwork sits beside the wordmark so the panel wears the same
+        // logo as the icon on the home screen.
+        rect.set(designW - 536f, 48f, designW - 444f, 140f)
+        if (!Logo.draw(c, context, rect)) {
+            fill.color = 0xFF12171C.toInt()
+            c.drawRoundRect(rect, 12f, 12f, fill)
+        }
         drawText(c, "ALTOMAGIC", designW - 24f, 100f, 58f, 0xFFF2F6FA.toInt(), Paint.Align.RIGHT, spacing = 0.14f)
         drawText(
             c,

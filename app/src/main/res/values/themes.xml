@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AltoMagic" parent="Theme.AppCompat.NoActionBar">
+    <style name="Theme.AltoMagic.Base" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/chassis</item>
         <item name="android:windowFullscreen">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowActionBar">false</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="colorAccent">@color/amber</item>
         <item name="android:colorAccent">@color/amber</item>
         <item name="android:textColorPrimary">#E8EDF2</item>
     </style>
+    <style name="Theme.AltoMagic" parent="Theme.AltoMagic.Base" />
 </resources>

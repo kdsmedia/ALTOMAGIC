@@ -80,7 +80,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 | --- | --- |
 | Nama aplikasi | ALTOMAGIC |
 | Package name | `com.altomedia.altomagic` |
-| Version | 1.2.2 (build 5) |
+| Version | 1.2.3 (build 6) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Karawang, Jawa Barat, Indonesia |
 | Keystore | `ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days |

@@ -67,9 +67,19 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * `ota/manifest.json` (repo root, published to `main`) is the channel the app polls;
   `app/src/main/assets/ota_manifest.json` is the offline snapshot. Both carry
   `latest`/`notes`/`packs`/`url`; bump `latest` to advertise a build.
-* `UpdateManager.checkAutomatically(force)` is throttled (6 h), de-duplicated per
-  version (`ota_dismissed_version`) and runs on an executor — never on the UI thread.
+* `UpdateManager.checkAutomatically(force)` answers at once from the last known
+  manifest (`ota_cached_manifest`, falling back to the bundled snapshot) and only then
+  refreshes over the network, throttled to 60 s. The sheet is NOT suppressed: while the
+  install is older than `latest` it pops on every launch (NANTI just closes it —
+  `ota_postponed_version` is recorded but never used as a gate).
   `MainActivity` calls it ~1.2 s after `onCreate` and again on resume.
+* `ota/ApkUpdater` downloads the APK in-app with progress, verifies it is a real package
+  (`AndroidManifest.xml` + `classes.dex` + matching package) and installs through a
+  FileProvider (`${applicationId}.updates`, `res/xml/updates_paths.xml`). `downloadAny`
+  walks a candidate list: manifest `apk` → GitHub release asset → the APK committed in
+  `ALTOMEDIA/ALTOMAGIC-release.apk`. Never opens a browser (`ApkUpdaterTest` guards it).
+  Without `REQUEST_INSTALL_PACKAGES` it opens the "install unknown apps" screen and
+  `MainActivity.onResume` finishes the queued install.
 * The dialog cannot attach without window focus, so `showOta` parks the update in
   `pendingOta` and re-shows it on the next resume.
 * `buildOtaSheet(...)` returns the sheet view so render tests can draw it (see
@@ -113,14 +123,27 @@ Inspect those after any layout change.
 - `tools/make_icons.py <master>` writes every density: legacy 48/72/96/144/192,
   round variants, adaptive layers 108/162/216/324/432, plus
   `ALTOMEDIA/play-store-icon-512.png` and `play-store-feature-graphic-1024x500.png`.
-- Adaptive XML lives in `mipmap-anydpi-v26` (background+foreground) and
-  `mipmap-anydpi-v33` (adds `<monochrome>` for themed icons).
+- Adaptive XML lives in `mipmap-anydpi-v26` and `mipmap-anydpi-v33`; both declare
+  background + foreground + `<monochrome>` (`drawable/ic_launcher_monochrome.xml`).
+  `SAFE_ZONE = 80/108` keeps the plate border inside every launcher mask.
+- In-app branding is the same image: `drawable-nodpi/altomagic_logo.png` (masked
+  artwork, written by `make_icons.py`) is drawn through `ui/Logo.kt` on the splash,
+  next to the panel wordmark, and in every sheet header (`UiKit.sheet`). Never redraw
+  the mark by hand — `BrandingTest` asserts the artwork is painted and every density
+  ships.
 - `ALTOMEDIA/` holds the 1.2.0 APK, debug APK and AAB; `.gitignore` re-includes
   `!ALTOMEDIA/*.apk` and `!ALTOMEDIA/*.aab`.
 - `ALTOMEDIA.jks` + `keystore.properties` are committed at the owner's explicit
   request (public repo — treat the key as compromised and rotate before Play).
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
+
+## 1.2.3 behaviour (2026-12-24)
+
+* Every icon and logo is the supplied artwork; splash, panel badge, sheet headers and
+  the About sheet all render `altomagic_logo.png` via `Logo.draw`.
+* OTA: popup on every launch while outdated, in-app download with progress bar, then
+  the system installer. Version 1.2.3 / versionCode 6.
 
 ## 1.2.1 behaviour (2026-12-24)
 
