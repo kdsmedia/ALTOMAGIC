@@ -207,18 +207,23 @@ private fun startDownload(
         return
     }
 
-    val target = url?.takeIf { it.isNotBlank() } ?: UpdateManager.DEFAULT_DOWNLOAD_URL
-    if (!target.startsWith("http")) {
-        status.text = "ALAMAT UNDUHAN TIDAK VALID · $target"
+    val primaryUrl = url?.takeIf { it.isNotBlank() } ?: UpdateManager.DEFAULT_DOWNLOAD_URL
+    val candidates = if (packId == null) {
+        listOf(primaryUrl, UpdateManager.RELEASE_APK_URL, UpdateManager.RAW_APK_URL)
+    } else {
+        listOf(primaryUrl)
+    }
+    if (candidates.none { it.startsWith("http") }) {
+        status.text = "ALAMAT UNDUHAN TIDAK VALID · $primaryUrl"
         reset()
         return
     }
 
     status.text = "MENGUNDUH… 0%"
     primary.text = "MENGUNDUH…"
-    ApkUpdater.download(
+    ApkUpdater.downloadAny(
         ctx,
-        target,
+        candidates,
         fileName,
         onProgress = { fraction ->
             handler.post {

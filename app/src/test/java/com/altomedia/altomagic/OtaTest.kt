@@ -59,7 +59,9 @@ class OtaTest {
         assertNotNull("bundled channel must advertise a newer build", info)
         assertEquals(BuildConfig.VERSION_NAME, info!!.versionName)
         assertTrue(info.notes.isNotEmpty())
-        assertEquals(UpdateManager.DEFAULT_DOWNLOAD_URL, info.downloadUrl)
+        // The sheet installs in-app, so the manifest must point at a package, not a page.
+        assertTrue(info.downloadUrl!!.startsWith("https://"))
+        assertTrue(info.downloadUrl!!.endsWith(".apk"))
         assertTrue(UpdateManager.compareVersions(info.versionName, manager.installedVersion()) > 0)
     }
 

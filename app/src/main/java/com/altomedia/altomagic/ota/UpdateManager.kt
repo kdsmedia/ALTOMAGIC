@@ -231,8 +231,14 @@ class UpdateManager(
 
     companion object {
         /** Direct APK, not a web page: the sheet downloads and installs it in-app. */
-        const val DEFAULT_DOWNLOAD_URL =
+        const val RELEASE_APK_URL =
             "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk"
+
+        /** Works before any GitHub release exists: the APK committed in the repo. */
+        const val RAW_APK_URL =
+            "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/ALTOMAGIC-release.apk"
+
+        const val DEFAULT_DOWNLOAD_URL = RAW_APK_URL
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
         private const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
         private const val KEY_LAST_CHECK = "ota_last_check"

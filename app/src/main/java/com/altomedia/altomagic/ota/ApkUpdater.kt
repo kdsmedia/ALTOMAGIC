@@ -102,6 +102,47 @@ object ApkUpdater {
         }
     }
 
+    /**
+     * Tries each URL in order and stops at the first real package, so a release that
+     * only exists as a repo file still installs instead of dead-ending on a 404.
+     */
+    fun downloadAny(
+        context: Context,
+        urls: List<String>,
+        fileName: String,
+        onProgress: (Float) -> Unit,
+        onDone: (Downloaded?, String?) -> Unit,
+    ) {
+        val candidates = urls.filter { it.startsWith("http") }.distinct()
+        if (candidates.isEmpty()) {
+            onDone(null, "ALAMAT UNDUHAN TIDAK VALID")
+            return
+        }
+        var lastError: String? = null
+        fun attempt(index: Int) {
+            if (index >= candidates.size) {
+                onDone(null, lastError ?: "UNDUHAN GAGAL")
+                return
+            }
+            download(
+                context,
+                candidates[index],
+                fileName,
+                onProgress = onProgress,
+                onDone = { result, error ->
+                    if (result != null && result.isPackage) {
+                        onDone(result, null)
+                    } else {
+                        lastError = error ?: "BERKAS BUKAN APK"
+                        result?.file?.delete()
+                        attempt(index + 1)
+                    }
+                },
+            )
+        }
+        attempt(0)
+    }
+
     /** True when this install is allowed to hand APKs to the package installer. */
     fun canInstall(context: Context): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
