@@ -1,0 +1,32 @@
+{
+  "channel": "stable",
+  "latest": "1.1.1",
+  "mode": "flexible",
+  "notes": [
+    "OTA otomatis: popup update muncul sendiri saat aplikasi dibuka",
+    "Konsol modul untuk 16 blok FX + mixer global",
+    "Perbaikan stabilitas engine, gate dan limiter",
+    "Optimasi latensi audio TRRS"
+  ],
+  "packs": [
+    {
+      "id": "alt-ir-4x12",
+      "title": "ALT 4×12 IR COLLECTION",
+      "size": "12.4 MB",
+      "type": "MODULAR CONTENT"
+    },
+    {
+      "id": "arena-rock",
+      "title": "ARENA ROCK PRESET PACK",
+      "size": "1.8 MB",
+      "type": "MODULAR CONTENT"
+    },
+    {
+      "id": "tube-vol2",
+      "title": "TUBE AMP MODELS VOL. 2",
+      "size": "8.1 MB",
+      "type": "MODULAR CONTENT"
+    }
+  ],
+  "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest"
+}

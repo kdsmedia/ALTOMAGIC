@@ -63,6 +63,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var tuner: TunerView? = null
     private var started = false
     private var updateManager: UpdateManager? = null
+    private var pendingOta: UpdateManager.UpdateInfo? = null
 
     private val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let { writePatchFile(it) }
@@ -117,6 +118,28 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         updateManager = UpdateManager(this)
 
         loadPreset(1, 0, quiet = true)
+        scheduleOtaCheck()
+    }
+
+    /**
+     * OTA runs on its own: first pass shortly after launch, then on every resume
+     * (throttled to six hours and once per advertised version inside the manager).
+     */
+    private fun scheduleOtaCheck() {
+        root.postDelayed({ runOtaCheck(force = false) }, 1200)
+    }
+
+    private fun runOtaCheck(force: Boolean) {
+        updateManager?.checkAutomatically(force) { info -> runOnUiThread { showOta(info, quiet = !force) } }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        pendingOta?.let { info ->
+            pendingOta = null
+            root.postDelayed({ showOta(info, quiet = true) }, 400)
+        }
+        root.postDelayed({ runOtaCheck(force = false) }, 600)
     }
 
     override fun onDestroy() {
@@ -194,7 +217,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 "DEMO MODE · TAP LCD UNTUK PLUCK GITAR SINTETIS"
             },
         )
-        updateManager?.checkOnLaunch { info -> runOnUiThread { showOta(info) } }
     }
 
     // ------------------------------------------------------------------ presets
@@ -476,7 +498,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             }
 
             override fun onCheckUpdates() {
-                updateManager?.check { info -> runOnUiThread { showOta(info) } }
+                toast("MEMERIKSA UPDATE…")
+                runOtaCheck(force = true)
             }
 
             override fun onExportPresets() {
@@ -561,9 +584,16 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         }
     }
 
-    private fun showOta(info: UpdateManager.UpdateInfo?) {
+    private fun showOta(info: UpdateManager.UpdateInfo?, quiet: Boolean = false) {
         if (info == null) {
-            toast("SISTEM SUDAH TERBARU · v${BuildConfig.VERSION_NAME}")
+            if (!quiet) toast("SISTEM SUDAH TERBARU · v${BuildConfig.VERSION_NAME}")
+            return
+        }
+        if (isFinishing || isDestroyed) return
+        // A dialog cannot be attached while the activity is in the background;
+        // park the update and show it on the next resume instead of crashing.
+        if (!hasWindowFocus()) {
+            pendingOta = info
             return
         }
         OtaSheet(this, info, updateManager).show()

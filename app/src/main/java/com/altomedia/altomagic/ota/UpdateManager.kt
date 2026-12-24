@@ -1,7 +1,8 @@
 package com.altomedia.altomagic.ota
 
 import android.content.Context
-import android.content.pm.PackageManager
+import android.os.Handler
+import android.os.Looper
 import com.altomedia.altomagic.BuildConfig
 import com.google.android.play.core.appupdate.AppUpdateManager
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -15,9 +16,17 @@ import java.util.concurrent.Executors
 
 /**
  * Dual OTA path: Play Core in-app updates when the app is distributed through
- * Play, plus an internal manifest (assets + remote) for the DSP/content packs.
+ * Play, plus a channel manifest (remote + bundled) for everything else.
+ *
+ * The manifest is the source of truth for sideloaded installs: bump `latest`
+ * there and every older install pops the update sheet on its next launch.
  */
-class UpdateManager(private val context: Context) {
+class UpdateManager(
+    private val context: Context,
+    /** Play Core is unavailable in sideloaded builds and in unit tests. */
+    private val usePlayCore: Boolean = true,
+    private val useRemoteManifest: Boolean = true,
+) {
 
     data class Pack(val id: String, val title: String, val size: String, val type: String)
 
@@ -27,49 +36,87 @@ class UpdateManager(private val context: Context) {
         val packs: List<Pack>,
         val immediate: Boolean,
         val viaPlayCore: Boolean,
+        val downloadUrl: String? = null,
         val progressOnly: Boolean = false,
     )
 
-    private val playCore: AppUpdateManager? = runCatching {
-        AppUpdateManagerFactory.create(context)
-    }.getOrNull()
+    private val playCore: AppUpdateManager? = if (usePlayCore) {
+        runCatching { AppUpdateManagerFactory.create(context) }.getOrNull()
+    } else {
+        null
+    }
 
+    private val prefs = context.getSharedPreferences("altomagic", Context.MODE_PRIVATE)
     private val executor = Executors.newSingleThreadExecutor()
+    private val mainHandler = Handler(Looper.getMainLooper())
 
-    fun checkOnLaunch(onResult: (UpdateInfo?) -> Unit) = check(onResult)
-
+    /** Raw availability query, used by the manual check in Settings. */
     fun check(onResult: (UpdateInfo?) -> Unit) {
-        playCore?.appUpdateInfo?.addOnSuccessListener { info ->
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
-                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
-            ) {
-                onResult(
-                    UpdateInfo(
-                        versionName = "PLAY STORE BUILD",
-                        notes = listOf(
-                            "Update tersedia melalui Google Play",
-                            "Perbaikan stabilitas engine & preset",
-                            "Optimasi latensi audio",
-                        ),
-                        packs = emptyList(),
-                        immediate = false,
-                        viaPlayCore = true,
-                    ),
-                )
-            } else {
-                onResult(internalUpdate())
+        val manager = playCore
+        if (manager == null) {
+            queryChannel(onResult)
+            return
+        }
+        runCatching {
+            manager.appUpdateInfo.addOnSuccessListener { info ->
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                    info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+                ) {
+                    onResult(playCoreInfo())
+                } else {
+                    queryChannel(onResult)
+                }
+            }.addOnFailureListener { queryChannel(onResult) }
+        }.onFailure { queryChannel(onResult) }
+    }
+
+    /**
+     * Automatic launch/resume check: throttled, off the UI thread and de-duplicated
+     * per advertised version, so the popup shows once per release.
+     */
+    fun checkAutomatically(force: Boolean = false, onResult: (UpdateInfo?) -> Unit) {
+        if (!force) {
+            val last = prefs.getLong(KEY_LAST_CHECK, 0L)
+            if (System.currentTimeMillis() - last < CHECK_INTERVAL_MS) {
+                onResult(null)
+                return
             }
-        }?.addOnFailureListener {
-            onResult(internalUpdate())
-        } ?: onResult(internalUpdate())
+        }
+        prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+        check { info ->
+            if (info == null) {
+                onResult(null)
+                return@check
+            }
+            if (!force && prefs.getString(KEY_DISMISSED, null) == info.versionName) {
+                onResult(null)
+                return@check
+            }
+            onResult(info)
+        }
+    }
+
+    /** Remembers that the user postponed this version. */
+    fun dismiss(version: String) {
+        prefs.edit().putString(KEY_DISMISSED, version).apply()
+    }
+
+    fun installedVersion(): String = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: BuildConfig.VERSION_NAME
+    }.getOrDefault(BuildConfig.VERSION_NAME)
+
+    /** Reads the remote channel first, then the bundled snapshot, off the UI thread. */
+    private fun queryChannel(onResult: (UpdateInfo?) -> Unit) {
+        executor.execute {
+            val info = internalUpdate()
+            mainHandler.post { onResult(info) }
+        }
     }
 
     private fun internalUpdate(): UpdateInfo? {
-        val manifest = readManifest()
-        val remote = fetchRemoteManifest()
-        val source = remote ?: manifest
-        val remoteVersion = source.optString("latest", "1.0.0")
-        if (compareVersions(remoteVersion, BuildConfig.VERSION_NAME) <= 0) return null
+        val source = fetchRemoteManifest() ?: readManifest()
+        val latest = source.optString("latest", BuildConfig.VERSION_NAME)
+        if (compareVersions(latest, BuildConfig.VERSION_NAME) <= 0) return null
         val notes = source.optJSONArray("notes")?.let { arr ->
             (0 until arr.length()).map { arr.optString(it) }
         } ?: emptyList()
@@ -85,25 +132,38 @@ class UpdateManager(private val context: Context) {
             }
         } ?: emptyList()
         return UpdateInfo(
-            versionName = remoteVersion,
+            versionName = latest,
             notes = notes,
             packs = packs,
             immediate = source.optString("mode", "flexible") == "immediate",
             viaPlayCore = false,
+            downloadUrl = source.optString("url", DEFAULT_DOWNLOAD_URL).ifBlank { DEFAULT_DOWNLOAD_URL },
         )
     }
+
+    private fun playCoreInfo() = UpdateInfo(
+        versionName = "PLAY STORE BUILD",
+        notes = listOf(
+            "Update tersedia melalui Google Play",
+            "Perbaikan stabilitas engine & preset",
+            "Optimasi latensi audio",
+        ),
+        packs = emptyList(),
+        immediate = false,
+        viaPlayCore = true,
+    )
 
     private fun readManifest(): JSONObject = runCatching {
         val raw = context.assets.open("ota_manifest.json").bufferedReader().use { it.readText() }
         JSONObject(raw)
     }.getOrDefault(JSONObject())
 
-    private fun fetchRemoteManifest(): JSONObject? = runCatching {
-        val url = URL("https://ota.altomedia.com/altomagic/manifest.json")
-        val connection = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 2500
-            readTimeout = 2500
+    private fun fetchRemoteManifest(): JSONObject? = if (!useRemoteManifest) null else runCatching {
+        val connection = (URL(MANIFEST_URL).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 3000
+            readTimeout = 3000
             requestMethod = "GET"
+            setRequestProperty("Cache-Control", "no-cache")
         }
         connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
     }.getOrNull()
@@ -157,11 +217,13 @@ class UpdateManager(private val context: Context) {
         }
     }
 
-    fun installedVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.0.0"
-    }.getOrDefault(BuildConfig.VERSION_NAME)
-
     companion object {
+        const val DEFAULT_DOWNLOAD_URL = "https://github.com/kdsmedia/ALTOMAGIC/releases/latest"
+        const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
+        private const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
+        private const val KEY_LAST_CHECK = "ota_last_check"
+        private const val KEY_DISMISSED = "ota_dismissed_version"
+
         fun compareVersions(a: String, b: String): Int {
             val left = a.split(".").map { it.toIntOrNull() ?: 0 }
             val right = b.split(".").map { it.toIntOrNull() ?: 0 }

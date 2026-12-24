@@ -63,6 +63,19 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
   a module existed still load; legacy ids are migrated through `ModuleDef.legacyIds`
   (the old `mod` block became `chorus`).
 
+## OTA
+* `ota/manifest.json` (repo root, published to `main`) is the channel the app polls;
+  `app/src/main/assets/ota_manifest.json` is the offline snapshot. Both carry
+  `latest`/`notes`/`packs`/`url`; bump `latest` to advertise a build.
+* `UpdateManager.checkAutomatically(force)` is throttled (6 h), de-duplicated per
+  version (`ota_dismissed_version`) and runs on an executor — never on the UI thread.
+  `MainActivity` calls it ~1.2 s after `onCreate` and again on resume.
+* The dialog cannot attach without window focus, so `showOta` parks the update in
+  `pendingOta` and re-shows it on the next resume.
+* `buildOtaSheet(...)` returns the sheet view so render tests can draw it (see
+  `OtaTest`), and OTA tests must run with `@GraphicsMode(NATIVE)` or the canvas stays
+  blank.
+
 ## Visual verification without an emulator
 There is no KVM in this container, so use Robolectric native graphics:
 `PanelRenderTest` / `ActivitySmokeTest` draw the views to a bitmap and write PNGs to

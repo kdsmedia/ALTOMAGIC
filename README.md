@@ -140,8 +140,12 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
   cancellation.
 * **Scenes and CTRL**: 4 on/off snapshots per preset plus lead boost, delay freeze, mod
   swell and amp channel switches.
-* **OTA**: Play Core flexible in-app updates when installed from Play, plus an internal
-  manifest (release notes + modular content packs) otherwise.
+* **OTA otomatis**: the update popup appears on its own shortly after launch (and on
+  resume, throttled to 6 h) as soon as the channel manifest advertises a newer build.
+  Play Core flexible updates are used when installed from Play; sideloaded builds read
+  `ota/manifest.json` (remote, then the bundled `assets/ota_manifest.json`) and the
+  primary button opens the release page. "NANTI" remembers the postponed version, and
+  Settings -> Check updates forces a fresh check.
 * **Settings**: hum notch 50/60 Hz, crosstalk, haptics, background audio service.
 * **About & legal**: About sheet (package, version, build time, developer, device, engine
   status), Privacy Policy, Disclaimer, Contact developer (opens the mail client without
