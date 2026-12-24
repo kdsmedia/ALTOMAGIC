@@ -1,0 +1,18 @@
+{
+  "channel": "stable",
+  "latest": "1.1.0",
+  "mode": "flexible",
+  "released": "2026-12-20",
+  "mandatory": false,
+  "notes": [
+    "IR engine 2048-sample dengan zero-latency convolution",
+    "Model amp baru: ALT Recto & Plexi 1959 (WDF tabung 12AX7)",
+    "Noise gate: tracking sinyal rendah diperbaiki (−70 dB)",
+    "Auto-calibration TRRS kini mengukur crosstalk adaptif"
+  ],
+  "packs": [
+    { "id": "ir-alt-4x12", "name": "ALT 4×12 IR COLLECTION", "size": "12.4 MB" },
+    { "id": "preset-arena", "name": "ARENA ROCK PRESET PACK", "size": "1.8 MB" },
+    { "id": "model-tube", "name": "TUBE AMP MODELS VOL. 2", "size": "8.1 MB" }
+  ]
+}
