@@ -28,6 +28,8 @@ class UpdateManager(
     private val useRemoteManifest: Boolean = true,
     /** Overrides the installed version, so tests can simulate an older build. */
     installedVersionOverride: String? = null,
+    /** Overrides the installed versionCode, so tests can simulate an older build. */
+    private val installedCodeOverride: Int? = null,
 ) {
 
     data class Pack(
@@ -132,7 +134,7 @@ class UpdateManager(
     fun installedVersion(): String = installed
 
     /** Installed versionCode; 0 when the package manager cannot answer. */
-    fun installedCode(): Int = runCatching {
+    fun installedCode(): Int = installedCodeOverride ?: runCatching {
         @Suppress("DEPRECATION")
         context.packageManager.getPackageInfo(context.packageName, 0).versionCode
     }.getOrDefault(BuildConfig.VERSION_CODE)
@@ -155,8 +157,11 @@ class UpdateManager(
 
     private fun internalUpdate(remote: Boolean): UpdateInfo? {
         val fetched = if (remote) fetchRemoteManifest()?.also { cacheManifest(it) } else null
-        val source = fetched ?: cachedManifest() ?: readManifest()
-        val manifest = OtaManifest.parse(source) ?: return null
+        // A reachable server that answers with something unusable (an HTML error page
+        // parsed as JSON, a half written file) must not hide the cached or bundled
+        // manifest: the first *valid* document wins.
+        val manifest = listOfNotNull(fetched, cachedManifest(), readManifest())
+            .firstNotNullOfOrNull { OtaManifest.parse(it) } ?: return null
         if (!manifest.isNewerThan(installedCode(), installed)) return null
         return UpdateInfo(
             versionName = manifest.versionName,

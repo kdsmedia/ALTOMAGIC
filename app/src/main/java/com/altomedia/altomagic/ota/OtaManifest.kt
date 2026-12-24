@@ -32,13 +32,14 @@ data class OtaManifest(
     val packs: List<OtaPack>,
 ) {
 
-    /** True when this release is newer than the installed build. */
+    /**
+     * True when this release is newer than the installed build. Either the versionCode
+     * or the version name being ahead is enough: a release that bumps only one of the
+     * two must still reach the devices.
+     */
     fun isNewerThan(installedCode: Int, installedName: String): Boolean =
-        if (versionCode > 0) {
-            versionCode > installedCode
-        } else {
+        (versionCode > 0 && versionCode > installedCode) ||
             UpdateManager.compareVersions(versionName, installedName) > 0
-        }
 
     /** A minimum version the install no longer satisfies makes the update mandatory. */
     fun forcesUpdate(installedCode: Int): Boolean = minimumVersionCode > installedCode

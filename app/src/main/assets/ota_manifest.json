@@ -9,15 +9,14 @@
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "ed0c1354a7f3d89544acea8a7b948d7deb59e806d95ddcc4a734db27ed833018",
   "title": "Pembaruan ALTOMAGIC 1.4.2",
   "description": "Perbaikan unduhan OTA dan pembersihan suara engine.",
   "notes": [
+    "Manifes bawaan aplikasi: hanya untuk mendeteksi versi, unduhan tetap memakai ALTOMEDIA/version.json",
     "Tombol GET/UNDUH diperbaiki: manifes ALTOMEDIA/version.json, verifikasi SHA-256, dan 7 mirror otomatis",
     "Suara dibersihkan: bias DC pada drive, fuzz, dan preamp dihilangkan (dengung/hum hilang)",
     "Octaver tidak lagi berbunyi terus setelah senar berhenti (drone dan getaran hilang)",
-    "Level 200 preset disamakan: selisih maksimum 4 dB, sebelumnya sampai 25 dB",
-    "Pemasang APK memakai FileProvider .provider sesuai panduan OTA"
+    "Level 200 preset disamakan: selisih maksimum 4 dB, sebelumnya sampai 25 dB"
   ],
   "changelog": [
     "Tombol GET/UNDUH diperbaiki: manifes ALTOMEDIA/version.json, verifikasi SHA-256, dan 7 mirror otomatis",
