@@ -105,3 +105,18 @@ Inspect those after any layout change.
   `displayMetrics` and overflow the test bitmap.
 * Sheets expose `build(context) { onClose }` so tests can render them without a
   `ViewRootImpl` (a `Dialog` decor cannot be laid out outside a window).
+
+## Icons and artifacts (updated 2026-12-24)
+
+- `tools/draw_icon_master.py` renders `ALTOMEDIA/branding/altomagic-icon-source.png`
+  (1024 master: neon plate, gauge ring, glowing A, guitar neck, waveform).
+- `tools/make_icons.py <master>` writes every density: legacy 48/72/96/144/192,
+  round variants, adaptive layers 108/162/216/324/432, plus
+  `ALTOMEDIA/play-store-icon-512.png` and `play-store-feature-graphic-1024x500.png`.
+- Adaptive XML lives in `mipmap-anydpi-v26` (background+foreground) and
+  `mipmap-anydpi-v33` (adds `<monochrome>` for themed icons).
+- `ALTOMEDIA/` holds the 1.2.0 APK, debug APK and AAB; `.gitignore` re-includes
+  `!ALTOMEDIA/*.apk` and `!ALTOMEDIA/*.aab`.
+- `ALTOMEDIA.jks` + `keystore.properties` stay untracked: the repo is public.
+- Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
+  declares `mixIds`, so the mix pot count follows the real pedal.

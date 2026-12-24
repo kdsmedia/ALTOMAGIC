@@ -1,7 +1,9 @@
 # Branding
 
-Put the icon master here as `altomagic-icon-source.png` — square, 1024×1024 or
-larger, no transparency needed.
+`altomagic-icon-source.png` is the 1024×1024 master used for every icon size.
+It is currently the generated stand-in (`tools/draw_icon_master.py`). Drop the
+final artwork over it — square, 1024×1024 or larger, no transparency needed —
+and rerun the commands below to update all densities at once.
 
 Then generate every size:
 
