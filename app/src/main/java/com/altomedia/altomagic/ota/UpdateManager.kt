@@ -60,22 +60,39 @@ class UpdateManager(
 
     /** Raw availability query, used by the manual check in Settings. */
     fun check(onResult: (UpdateInfo?) -> Unit) {
+        val answered = java.util.concurrent.atomic.AtomicBoolean(false)
+        // Null is a real answer here: the manual check needs it to say "already latest".
+        fun deliver(info: UpdateInfo?) {
+            if (answered.compareAndSet(false, true)) onResult(info)
+        }
         val manager = playCore
         if (manager == null) {
-            queryChannel(onResult)
+            queryChannel { deliver(it) }
             return
         }
+        // A device without Play services leaves this task pending forever, which used to
+        // strand the check with no popup and no message. The channel query runs on a
+        // timer and the first answer wins.
+        val fallback = Runnable { queryChannel { deliver(it) } }
+        mainHandler.postDelayed(fallback, PLAY_CORE_TIMEOUT_MS)
         runCatching {
             manager.appUpdateInfo.addOnSuccessListener { info ->
+                mainHandler.removeCallbacks(fallback)
                 if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
                     info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
                 ) {
-                    onResult(playCoreInfo())
+                    deliver(playCoreInfo())
                 } else {
-                    queryChannel(onResult)
+                    queryChannel { deliver(it) }
                 }
-            }.addOnFailureListener { queryChannel(onResult) }
-        }.onFailure { queryChannel(onResult) }
+            }.addOnFailureListener {
+                mainHandler.removeCallbacks(fallback)
+                queryChannel { deliver(it) }
+            }
+        }.onFailure {
+            mainHandler.removeCallbacks(fallback)
+            queryChannel { deliver(it) }
+        }
     }
 
     /**
@@ -88,7 +105,9 @@ class UpdateManager(
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) return
         prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
-        check { info -> if (info != null) onResult(info) }
+        // The answer is forwarded even when it is null: the manual check turns that into
+        // "SISTEM SUDAH TERBARU", the automatic one stays quiet.
+        check { info -> onResult(info) }
     }
 
     /**
@@ -278,6 +297,9 @@ class UpdateManager(
         )
         /** Short throttle: the sheet itself is not throttled, only the refresh. */
         private const val CHECK_INTERVAL_MS = 60 * 1000L
+
+        /** Play Core gets this long before the channel manifest answers instead. */
+        private const val PLAY_CORE_TIMEOUT_MS = 2500L
         private const val KEY_LAST_CHECK = "ota_last_check"
         private const val KEY_POSTPONED = "ota_postponed_version"
         private const val KEY_MANIFEST = "ota_cached_manifest"

@@ -317,8 +317,29 @@ object UiKit {
         return root
     }
 
-    fun scroll(context: Context, child: View): ScrollView =
-        ScrollView(context).apply {
+    /**
+     * Scroll view that hugs its content but never grows past [maxHeightPx], so a sheet
+     * that wraps its height can still pin its buttons on screen when the body is long.
+     */
+    fun scroll(context: Context, child: View, maxHeightPx: Int = 0): ScrollView =
+        object : ScrollView(context) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                if (maxHeightPx <= 0) {
+                    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                    return
+                }
+                val size = MeasureSpec.getSize(heightMeasureSpec)
+                val cap = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+                    maxHeightPx
+                } else {
+                    minOf(maxHeightPx, size)
+                }
+                super.onMeasure(
+                    widthMeasureSpec,
+                    MeasureSpec.makeMeasureSpec(cap, MeasureSpec.AT_MOST),
+                )
+            }
+        }.apply {
             isFillViewport = true
             addView(child)
         }

@@ -38,12 +38,15 @@ fun buildOtaSheet(
     manager: UpdateManager?,
     onClose: () -> Unit,
 ): View {
-    val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    // The notes and packs scroll inside a capped body while the progress, status line
+    // and the download buttons stay pinned: a long release note can never push the
+    // UPDATE button below the bottom edge of a landscape phone.
+    val body = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
 
-    column.addView(
+    body.addView(
         UiKit.text(
             ctx,
-            "v${manager?.installedVersion() ?: "1.0.0"}  →  v${info.versionName}",
+            "v${manager?.installedVersion() ?: "1.0.0"}  \u2192  v${info.versionName}",
             20f,
             UiKit.TEXT,
             bold = true,
@@ -55,16 +58,16 @@ fun buildOtaSheet(
     }
     info.notes.forEach { note ->
         notes.addView(
-            UiKit.text(ctx, "•  $note", 12f, UiKit.MUTED).apply {
+            UiKit.text(ctx, "\u2022  $note", 12f, UiKit.MUTED).apply {
                 setPadding(0, UiKit.dp(ctx, 3f), 0, 0)
             },
         )
     }
-    column.addView(notes)
+    body.addView(notes)
 
     val packButtons = mutableListOf<Button>()
     if (info.packs.isNotEmpty()) {
-        column.addView(UiKit.label(ctx, "Modular content packs"))
+        body.addView(UiKit.label(ctx, "Modular content packs"))
         info.packs.forEach { pack ->
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -74,13 +77,13 @@ fun buildOtaSheet(
             }
             val texts = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
             texts.addView(UiKit.text(ctx, pack.title, 12f, UiKit.TEXT, bold = true))
-            texts.addView(UiKit.text(ctx, "${pack.size} · ${pack.type}", 10f, UiKit.MUTED))
+            texts.addView(UiKit.text(ctx, "${pack.size} \u00b7 ${pack.type}", 10f, UiKit.MUTED))
             row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val get = UiKit.button(ctx, "GET")
             packButtons += get
             get.tag = pack
             row.addView(get)
-            column.addView(
+            body.addView(
                 row,
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = UiKit.dp(ctx, 6f)
@@ -89,12 +92,33 @@ fun buildOtaSheet(
         }
     }
 
+    val bodyCap = (ctx.resources.displayMetrics.heightPixels * 0.9f - UiKit.dp(ctx, 218f))
+        .toInt()
+        .coerceAtLeast(UiKit.dp(ctx, 96f))
+    val column = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    column.addView(
+        UiKit.scroll(ctx, body, bodyCap),
+        LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ),
+    )
+
+    val footer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+    column.addView(
+        footer,
+        LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        ),
+    )
+
     val progress = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply {
         max = 100
         progress = 0
         visibility = ProgressBar.GONE
     }
-    column.addView(
+    footer.addView(
         progress,
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(ctx, 22f)).apply {
             topMargin = UiKit.dp(ctx, 14f)
@@ -104,19 +128,20 @@ fun buildOtaSheet(
     val status = UiKit.text(
         ctx,
         if (info.viaPlayCore) {
-            "UPDATE PLAY STORE · FLEXIBLE"
+            "UPDATE PLAY STORE \u00b7 FLEXIBLE"
         } else {
-            "UNDUHAN LANGSUNG · PAKET DIINSTAL DARI DALAM APLIKASI"
+            "UNDUHAN LANGSUNG \u00b7 PAKET DIINSTAL DARI DALAM APLIKASI"
         },
         11f,
         UiKit.MUTED,
     ).apply { setPadding(0, UiKit.dp(ctx, 8f), 0, UiKit.dp(ctx, 12f)) }
-    column.addView(status)
+    footer.addView(status)
 
     val actions = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.END
     }
+    footer.addView(actions)
     actions.addView(UiKit.button(ctx, "NANTI").apply {
         setOnClickListener {
             manager?.dismiss(info.versionName)
@@ -146,7 +171,6 @@ fun buildOtaSheet(
             marginStart = UiKit.dp(ctx, 8f)
         },
     )
-    column.addView(actions)
     packButtons.forEach { button ->
         val pack = button.tag as? UpdateManager.Pack
         button.setOnClickListener {

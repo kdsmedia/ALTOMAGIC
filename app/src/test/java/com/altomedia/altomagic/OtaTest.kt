@@ -113,6 +113,73 @@ class OtaTest {
         assertEquals("progress bar must appear while downloading", android.view.View.VISIBLE, bar.visibility)
     }
 
+    @Test
+    fun manualCheckReportsWhenTheBuildIsCurrent() {
+        val manager = UpdateManager(
+            context,
+            usePlayCore = false,
+            useRemoteManifest = false,
+            installedVersionOverride = BuildConfig.VERSION_NAME,
+        )
+        var answered = false
+        var info: UpdateManager.UpdateInfo? = null
+        val latch = CountDownLatch(1)
+        manager.checkAutomatically(force = true) {
+            answered = true
+            info = it
+            latch.countDown()
+        }
+        val deadline = System.currentTimeMillis() + 10_000
+        while (latch.count > 0 && System.currentTimeMillis() < deadline) {
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(10)
+        }
+        assertTrue("a manual check must always answer", answered)
+        assertNull("no update when the channel matches the install", info)
+    }
+
+    @Test
+    fun otaSheetKeepsTheDownloadButtonOnScreen() {
+        // Seven long notes plus three packs: the case that used to push the button off a
+        // landscape phone screen, leaving no UPDATE control at all.
+        val info = UpdateManager.UpdateInfo(
+            versionName = "9.9.9",
+            notes = List(7) {
+                "Catatan rilis panjang nomor ${it + 1} yang membungkus ke beberapa baris " +
+                    "supaya tinggi popup melewati layar ponsel landscape 16:9"
+            },
+            packs = List(3) {
+                UpdateManager.Pack("pack-$it", "PACK $it", "1.0 MB", "MODULAR CONTENT")
+            },
+            immediate = false,
+            viaPlayCore = false,
+            downloadUrl = UpdateManager.DEFAULT_DOWNLOAD_URL,
+        )
+        for ((w, h) in listOf(1920 to 1080, 2400 to 1080, 1280 to 720)) {
+            val view = com.altomedia.altomagic.ui.buildOtaSheet(context, info, null) {}
+            view.measure(
+                android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
+                android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY),
+            )
+            view.layout(0, 0, w, h)
+            val button = findButton(view, "UNDUH & PASANG v9.9.9")
+            assertNotNull("${w}x$h must still offer the update button", button)
+            if (h == 1080) {
+                val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+                view.draw(android.graphics.Canvas(bitmap))
+                java.io.FileOutputStream(java.io.File("/tmp/ota-sheet-long.png")).use {
+                    bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
+                }
+            }
+            val rect = android.graphics.Rect()
+            button!!.getGlobalVisibleRect(rect)
+            assertTrue(
+                "${w}x$h: update button is off screen ($rect)",
+                rect.bottom <= h && rect.top >= 0 && rect.width() > 0 && rect.height() > 0,
+            )
+        }
+    }
+
     private fun findProgress(view: android.view.View): android.widget.ProgressBar? {
         if (view is android.widget.ProgressBar) return view
         if (view is android.view.ViewGroup) {

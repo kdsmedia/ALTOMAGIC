@@ -1,17 +1,14 @@
 {
   "channel": "stable",
-  "latest": "1.4.0",
+  "latest": "1.4.1",
   "mode": "flexible",
   "apk": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
   "url": "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main",
   "notes": [
-    "30 modul efek: 17 inti + 13 tambahan (PS-2 Pitch Harmonizer, TE-7 Tape Echo, PP-8 Ping-Pong, SR-5 Spring, SH-6 Shimmer, IR-9 Cab IR, EQ-7 Graphic, LM-1 Limiter, FX-0 Send/Return, AP-5 Analog Preamp)",
-    "200 preset kurasi: 20 bank tematik x 10 slot (01-A sampai 20-J), tiap bank punya rangkaian dan tempo sendiri",
-    "Filter 75 Hz selalu aktif di input plus DC blocker di input dan output: dengung 50/60 Hz dan grounding hilang, noise -73 dBFS",
-    "Semua jalur umpan balik dibatasi dan dibersihkan dari denormal: tidak ada desis atau osilasi walau efek ekstrem",
-    "Output limiter dengan ceiling 0,92 (-0,7 dBFS): tidak ada clipping walau input dipaksa",
-    "Deck 4 halaman x 7 plate: ke-28 blok FX tampil sama besar, GLOBAL tetap di kanan",
-    "IR-9 memakai konvolusi kabinet 1x12/2x12/4x12, bukan filter biasa"
+    "Popup update kini selalu menampilkan tombol UNDUH & PASANG; catatan rilis digulir, tombol tidak terdorong keluar layar",
+    "Cek update manual tidak diam lagi: kalau sudah terbaru muncul pesan SISTEM SUDAH TERBARU beserta versinya",
+    "Cek update tidak menggantung di perangkat tanpa Google Play Services: manifes kanal menjawab dalam 2,5 detik",
+    "30 blok FX dan 200 preset kurasi dari 1.4.0 tetap sama"
   ],
   "packs": [
     {

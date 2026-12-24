@@ -161,6 +161,21 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.4.1 the update button is always on screen (2026-12-24)
+* Owner report: "tidak ada tombol UPDATE setelah memeriksa pembaruan". Three causes, all
+  fixed. (1) `OtaSheet` wrapped its height, so seven long notes plus the content packs
+  pushed the UNDUH & PASANG row past the bottom edge of a landscape phone; the notes now
+  scroll inside `UiKit.scroll(ctx, body, cap)` while progress, status and the buttons stay
+  pinned. (2) `checkAutomatically` only forwarded non-null answers, so a manual
+  MENU > CEK UPDATE against an up-to-date install said nothing at all; null is now a real
+  answer and shows "SISTEM SUDAH TERBARU · vX". (3) A device without Play services leaves
+  the Play Core task pending forever, stranding the check; the channel manifest now answers
+  after `PLAY_CORE_TIMEOUT_MS` (2.5 s) and the first answer wins.
+* Guards: `OtaSheetFitTest` renders the popup at 640x360 dp and 800x360 dp landscape with
+  the real 1.4.0 notes and asserts the button's bottom sits inside the screen; it fails on
+  the old layout. `OtaTest.manualCheckReportsWhenTheBuildIsCurrent` pins the null answer.
+* Rule: a dialog that wraps its height must keep its action row out of the scrolling body.
+
 ## 1.4.0 the audit board: 30 modules, 200 presets, no hum (2026-12-24)
 * `ALTOMAGIC_AUDIT_FINAL_30_MODUL_200_PRESET(1).txt` is now the product spec. The board
   carries exactly 30 blocks / 151 knobs / 18 mode slots; four of the old blocks left to
