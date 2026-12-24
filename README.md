@@ -19,10 +19,47 @@ export ANDROID_HOME=$HOME/android-sdk
 ./gradlew :app:testDebugUnitTest      # Robolectric render + preset tests
 ```
 
+Signed release build (uses `keystore.properties`, see *Signing* below):
+
+```bash
+./gradlew :app:assembleRelease        # app/build/outputs/apk/release/app-release.apk
+```
+
 Install on a device:
 
 ```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+## App identity
+
+| Field | Value |
+| --- | --- |
+| Nama aplikasi | ALTOMAGIC |
+| Package name | `com.altomedia.altomagic` |
+| Version | 1.0.0 (build 1) |
+| Min / target SDK | 26 / 34 |
+| Vendor | ALTOMEDIA · Karawang, Jawa Barat, Indonesia |
+| Keystore | `ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days |
+| Certificate | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
+
+### Signing
+
+Release signing credentials live in `keystore.properties` (git-ignored):
+
+```properties
+storeFile=ALTOMEDIA.jks
+storePassword=…
+keyAlias=kdsmedia
+keyPassword=…
+```
+
+`ALTOMEDIA.jks` itself is also git-ignored — keep a private backup, because Play Store
+updates must be signed with the same key. `keystore.properties.example` documents the
+format. Without the properties file the release build falls back to the debug key.
+
+```bash
+$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
 ## Architecture
@@ -92,6 +129,10 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 * **OTA**: Play Core flexible in-app updates when installed from Play, plus an internal
   manifest (release notes + modular content packs) otherwise.
 * **Settings**: hum notch 50/60 Hz, crosstalk, haptics, background audio service.
+* **About & legal**: About sheet (package, version, build time, developer, device, engine
+  status), Privacy Policy, Disclaimer, Contact developer (opens the mail client without
+  printing the address), Rating Play Store and a build-version row that copies the build
+  info to the clipboard.
 
 ## Permissions
 
@@ -113,5 +154,5 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 ## Notes
 
 * Landscape only; the panel is letterboxed on unusual aspect ratios.
-* The debug APK is signed with the debug keystore; use a release keystore for
-  distribution.
+* Never commit `ALTOMEDIA.jks` or `keystore.properties` to a public repository — a leaked
+  signing key allows third parties to sign updates for the same package.

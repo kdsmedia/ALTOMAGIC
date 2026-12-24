@@ -28,7 +28,11 @@ import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import com.altomedia.altomagic.model.PresetRepository
 import com.altomedia.altomagic.ota.UpdateManager
+import com.altomedia.altomagic.ui.AboutSheet
+import com.altomedia.altomagic.ui.AppActions
 import com.altomedia.altomagic.ui.CalibrationSheet
+import com.altomedia.altomagic.ui.LegalSheet
+import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PanelView
 import com.altomedia.altomagic.ui.PresetManagerSheet
@@ -448,6 +452,30 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
             override fun onImportPresets() {
                 importLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+            }
+
+            override fun onAbout() {
+                AboutSheet(this@MainActivity).show()
+            }
+
+            override fun onPrivacy() {
+                LegalSheet(this@MainActivity, "Privacy policy", LegalText.PRIVACY).show()
+            }
+
+            override fun onDisclaimer() {
+                LegalSheet(this@MainActivity, "Disclaimer", LegalText.DISCLAIMER).show()
+            }
+
+            override fun onContact() {
+                AppActions.contactDeveloper(this@MainActivity)
+            }
+
+            override fun onRate() {
+                AppActions.rateOnPlayStore(this@MainActivity)
+            }
+
+            override fun onVersion() {
+                AppActions.copyBuildInfo(this@MainActivity)
             }
         }).show()
     }

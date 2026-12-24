@@ -42,6 +42,12 @@ class SettingsSheet(
         fun onCheckUpdates()
         fun onExportPresets()
         fun onImportPresets()
+        fun onAbout()
+        fun onPrivacy()
+        fun onDisclaimer()
+        fun onContact()
+        fun onRate()
+        fun onVersion()
     }
 
     init {
@@ -143,6 +149,50 @@ class SettingsSheet(
             addView(row)
         }
 
+        val about = UiKit.card(ctx).apply {
+            addView(UiKit.label(ctx, "About & legal"))
+            addView(
+                UiKit.row(ctx, "About ALTOMAGIC", "Multi-FX processor · ALTOMEDIA") {
+                    dismiss()
+                    callback.onAbout()
+                },
+            )
+            addView(
+                UiKit.row(ctx, "Privacy policy", "Pemrosesan audio & data di perangkat") {
+                    dismiss()
+                    callback.onPrivacy()
+                },
+            )
+            addView(
+                UiKit.row(ctx, "Disclaimer", "Risiko pendengaran & batasan tanggung jawab") {
+                    dismiss()
+                    callback.onDisclaimer()
+                },
+            )
+            addView(
+                UiKit.row(ctx, "Contact developer", "Kirim email tanpa menampilkan alamat") {
+                    dismiss()
+                    callback.onContact()
+                },
+            )
+            addView(
+                UiKit.row(ctx, "Rating Play Store", "Beri ulasan untuk ALTOMAGIC") {
+                    dismiss()
+                    callback.onRate()
+                },
+            )
+            addView(
+                UiKit.row(
+                    ctx,
+                    "Versi build aplikasi",
+                    "Ketuk untuk menyalin informasi build",
+                    value = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                ) {
+                    callback.onVersion()
+                },
+            )
+        }
+
         val system = UiKit.card(ctx).apply {
             addView(UiKit.label(ctx, "System & OTA"))
             addView(
@@ -157,7 +207,7 @@ class SettingsSheet(
             })
         }
 
-        for (card in listOf(audio, hardware, control, backup, system)) {
+        for (card in listOf(audio, hardware, control, backup, about, system)) {
             column.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 bottomMargin = UiKit.dp(ctx, 12f)
             })

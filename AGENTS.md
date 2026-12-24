@@ -54,6 +54,14 @@ There is no KVM in this container, so use Robolectric native graphics:
 `/tmp/panel-render.png`, `/tmp/panel-render-page.png`, `/tmp/splash-render.png`.
 Inspect those after any layout change.
 
+## Signing & identity
+* `keystore.properties` (git-ignored) holds `storeFile/storePassword/keyAlias/keyPassword`
+  for `ALTOMEDIA.jks` (alias `kdsmedia`, DN `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA,
+  L=Karawang, ST=Jawa Barat, C=ID`, 10000 days). Both files must stay out of git; the
+  release build falls back to the debug key when the properties file is missing.
+* `BuildConfig.VERSION_NAME/VERSION_CODE/BUILD_TIME/APP_VENDOR/APP_CITY` feed the rail
+  version label, the splash build line and the About sheet.
+
 ## Gotchas
 * `git push` is blocked (403). Publish with the GitHub Git Data API instead
   (`/tmp/push_api.py` in previous sessions) — assemble blobs/tree/commit and update `main`.
@@ -62,3 +70,8 @@ Inspect those after any layout change.
   objects keyed by param id).
 * Keep `assets/presets.json` untouched: the bank layout (1-3 curated, 4-99 generated) is
   part of the product.
+* Robolectric render tests use `w1920dp-h1080dp-land-mdpi` so 1 dp = 1 px and the
+  screenshots match the 1920x1080 design space; with `xhdpi` the dialogs are sized from
+  `displayMetrics` and overflow the test bitmap.
+* Sheets expose `build(context) { onClose }` so tests can render them without a
+  `ViewRootImpl` (a `Dialog` decor cannot be laid out outside a window).

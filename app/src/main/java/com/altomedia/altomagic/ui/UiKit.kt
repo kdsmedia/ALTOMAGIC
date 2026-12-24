@@ -94,6 +94,35 @@ object UiKit {
         return row
     }
 
+    fun row(
+        context: Context,
+        title: String,
+        subtitle: String? = null,
+        value: String? = null,
+        onClick: (() -> Unit)? = null,
+    ): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(context, 11f), 0, dp(context, 11f))
+            if (onClick != null) setOnClickListener { onClick() }
+        }
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        column.addView(text(context, title, 14f))
+        if (subtitle != null) {
+            column.addView(text(context, subtitle, 11f, MUTED).apply { setPadding(0, dp(context, 2f), 0, 0) })
+        }
+        row.addView(column)
+        if (value != null) row.addView(text(context, value, 12f, MUTED, bold = true))
+        if (onClick != null) {
+            row.addView(text(context, "›", 20f, MUTED).apply { setPadding(dp(context, 10f), 0, 0, 0) })
+        }
+        return row
+    }
+
     fun sheet(context: Context, title: String, content: View, widthFraction: Float = 0.88f, onClose: () -> Unit): View {
         val root = FrameLayout(context).apply {
             setBackgroundColor(0xD9050709.toInt())

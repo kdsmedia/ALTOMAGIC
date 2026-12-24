@@ -11,6 +11,8 @@ captures/
 *.aab
 *.keystore
 !debug.keystore
+*.jks
+keystore.properties
 
 # tooling
 node_modules/

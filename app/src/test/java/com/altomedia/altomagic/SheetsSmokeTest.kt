@@ -1,10 +1,17 @@
 package com.altomedia.altomagic
 
+import android.app.Dialog
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.altomedia.altomagic.model.PresetRepository
 import com.altomedia.altomagic.ota.UpdateManager
+import com.altomedia.altomagic.ui.AboutSheet
 import com.altomedia.altomagic.ui.CalibrationSheet
+import com.altomedia.altomagic.ui.LegalSheet
+import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PresetManagerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
@@ -17,13 +24,36 @@ import org.robolectric.annotation.GraphicsMode
 
 /** Every overlay must inflate and show without throwing. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-xhdpi")
+@Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class SheetsSmokeTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val repo by lazy { PresetRepository(context) }
     private val prefs by lazy { context.getSharedPreferences("altomagic", Context.MODE_PRIVATE) }
+
+    private fun render(view: View, name: String) {
+        val decor: View = view
+        decor.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        decor.layout(0, 0, 1920, 1080)
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        decor.draw(Canvas(bitmap))
+        java.io.FileOutputStream(java.io.File(name)).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+    }
+
+    @Test
+    fun aboutAndLegalSheetsRender() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        render(AboutSheet.build(activity) {}, "/tmp/about-sheet.png")
+        render(LegalSheet.build(activity, "Privacy policy", LegalText.PRIVACY) {}, "/tmp/privacy-sheet.png")
+        controller.pause().stop().destroy()
+    }
 
     @Test
     fun settingsSheetShows() {
@@ -37,6 +67,12 @@ class SheetsSmokeTest {
             override fun onCheckUpdates() = Unit
             override fun onExportPresets() = Unit
             override fun onImportPresets() = Unit
+            override fun onAbout() = Unit
+            override fun onPrivacy() = Unit
+            override fun onDisclaimer() = Unit
+            override fun onContact() = Unit
+            override fun onRate() = Unit
+            override fun onVersion() = Unit
         })
         sheet.show()
         sheet.dismiss()

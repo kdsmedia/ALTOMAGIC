@@ -16,7 +16,7 @@ import java.io.File
 import java.io.FileOutputStream
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-xhdpi")
+@Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-mdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ActivitySmokeTest {
 

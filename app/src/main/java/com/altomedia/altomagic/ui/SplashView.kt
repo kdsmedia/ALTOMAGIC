@@ -136,7 +136,12 @@ class SplashView @JvmOverloads constructor(
         text.textSize = 12f
         text.letterSpacing = 0.18f
         text.color = Palette.LABEL_DIM
-        canvas.drawText("v1.0.0 · BUILD 2026.12.24 · ANDROID 8.0+ · LANDSCAPE", markCenter, 980f, text)
+        canvas.drawText(
+            "v${com.altomedia.altomagic.BuildConfig.VERSION_NAME} · BUILD ${com.altomedia.altomagic.BuildConfig.VERSION_CODE} · ANDROID 8.0+ · LANDSCAPE",
+            markCenter,
+            980f,
+            text,
+        )
 
         canvas.restore()
     }

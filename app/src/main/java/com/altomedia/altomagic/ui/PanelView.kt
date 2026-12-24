@@ -347,7 +347,16 @@ class PanelView @JvmOverloads constructor(
         )
         drawText(c, "USB OTG", 1738f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
         drawText(c, "DC 9V", 1818f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
-        drawText(c, "v1.0.0", 1876f, 27f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(
+            c,
+            "v${com.altomedia.altomagic.BuildConfig.VERSION_NAME}",
+            1876f,
+            27f,
+            10f,
+            Palette.LABEL,
+            Paint.Align.LEFT,
+            spacing = 0.10f,
+        )
     }
 
     private fun drawStatusStatic(c: Canvas) {
