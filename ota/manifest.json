@@ -1,35 +1,37 @@
 {
   "channel": "stable",
-  "latest": "1.2.1",
+  "latest": "1.2.2",
   "mode": "flexible",
+  "apk": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
+  "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk",
   "notes": [
-    "Preset transport baru: tombol ◀ OFF ▶ menggulir preset, OFF mematikan preset",
-    "Preset dan modul manual tidak bisa aktif bersamaan",
-    "MIX tiap pedal kini benar-benar mencampur sinyal pedal itu sendiri",
-    "Noise gate ditulis ulang: dengung dan grounding hilang tanpa pecah",
-    "Latensi input diperkecil, senar merespons seketika",
-    "Master volume lebih keras (+8 dB) dan tombol POWER ada di panel",
-    "Tampilan menyesuaikan layar lebar dan teks menu lebih terang"
+    "Tombol Update Aplikasi dan GET mengunduh paket lalu memasangnya dari dalam aplikasi, tanpa membuka browser",
+    "Progress unduhan tampil di popup, APK diverifikasi sebelum dipasang",
+    "Jika izin instal belum aktif, aplikasi membuka setelannya lalu melanjutkan pemasangan otomatis",
+    "Preset transport ◀ OFF ▶, preset dan modul manual tidak bisa aktif bersamaan",
+    "MIX tiap pedal berfungsi, noise gate baru, latensi lebih rendah, master lebih keras"
   ],
   "packs": [
     {
       "id": "alt-ir-4x12",
       "title": "ALT 4×12 IR COLLECTION",
       "size": "12.4 MB",
-      "type": "MODULAR CONTENT"
+      "type": "MODULAR CONTENT",
+      "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/alt-ir-4x12.zip"
     },
     {
       "id": "arena-rock",
       "title": "ARENA ROCK PRESET PACK",
       "size": "1.8 MB",
-      "type": "MODULAR CONTENT"
+      "type": "MODULAR CONTENT",
+      "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/arena-rock.zip"
     },
     {
       "id": "tube-vol2",
       "title": "TUBE AMP MODELS VOL. 2",
       "size": "8.1 MB",
-      "type": "MODULAR CONTENT"
+      "type": "MODULAR CONTENT",
+      "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/tube-vol2.zip"
     }
-  ],
-  "url": "https://github.com/kdsmedia/ALTOMAGIC/releases/latest"
+  ]
 }

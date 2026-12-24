@@ -30,7 +30,13 @@ class UpdateManager(
     installedVersionOverride: String? = null,
 ) {
 
-    data class Pack(val id: String, val title: String, val size: String, val type: String)
+    data class Pack(
+        val id: String,
+        val title: String,
+        val size: String,
+        val type: String,
+        val url: String = "",
+    )
 
     data class UpdateInfo(
         val versionName: String,
@@ -132,6 +138,7 @@ class UpdateManager(
                     title = obj.optString("title"),
                     size = obj.optString("size"),
                     type = obj.optString("type"),
+                    url = obj.optString("url"),
                 )
             }
         } ?: emptyList()
@@ -141,7 +148,8 @@ class UpdateManager(
             packs = packs,
             immediate = source.optString("mode", "flexible") == "immediate",
             viaPlayCore = false,
-            downloadUrl = source.optString("url", DEFAULT_DOWNLOAD_URL).ifBlank { DEFAULT_DOWNLOAD_URL },
+            downloadUrl = source.optString("apk", source.optString("url", DEFAULT_DOWNLOAD_URL))
+                .ifBlank { DEFAULT_DOWNLOAD_URL },
         )
     }
 
@@ -222,7 +230,9 @@ class UpdateManager(
     }
 
     companion object {
-        const val DEFAULT_DOWNLOAD_URL = "https://github.com/kdsmedia/ALTOMAGIC/releases/latest"
+        /** Direct APK, not a web page: the sheet downloads and installs it in-app. */
+        const val DEFAULT_DOWNLOAD_URL =
+            "https://github.com/kdsmedia/ALTOMAGIC/releases/latest/download/ALTOMAGIC-release.apk"
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
         private const val CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000L
         private const val KEY_LAST_CHECK = "ota_last_check"

@@ -11,6 +11,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import com.altomedia.altomagic.ota.ApkUpdater
 import com.altomedia.altomagic.ota.UpdateManager
 
 /** OTA dialog: release notes, modular content packs and the update flow. */
@@ -75,6 +76,7 @@ fun buildOtaSheet(
             row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             val get = UiKit.button(ctx, "GET")
             packButtons += get
+            get.tag = pack
             row.addView(get)
             column.addView(
                 row,
@@ -102,7 +104,7 @@ fun buildOtaSheet(
         if (info.viaPlayCore) {
             "UPDATE PLAY STORE · FLEXIBLE"
         } else {
-            "CHANNEL STABLE · ${info.downloadUrl ?: UpdateManager.DEFAULT_DOWNLOAD_URL}"
+            "UNDUHAN LANGSUNG · PAKET DIINSTAL DARI DALAM APLIKASI"
         },
         11f,
         UiKit.MUTED,
@@ -120,7 +122,9 @@ fun buildOtaSheet(
         }
     })
     val primary = UiKit.button(ctx, "Update Aplikasi", primary = true).apply {
-        setOnClickListener { startDownload(ctx, info, manager, this, status, progress) }
+        setOnClickListener {
+            startDownload(ctx, info, manager, this, status, progress, info.downloadUrl, "altomagic-${info.versionName}.apk")
+        }
     }
     actions.addView(
         primary,
@@ -130,7 +134,20 @@ fun buildOtaSheet(
     )
     column.addView(actions)
     packButtons.forEach { button ->
-        button.setOnClickListener { startDownload(ctx, info, manager, primary, status, progress) }
+        val pack = button.tag as? UpdateManager.Pack
+        button.setOnClickListener {
+            startDownload(
+                ctx,
+                info,
+                manager,
+                primary,
+                status,
+                progress,
+                url = pack?.url?.takeIf { it.isNotBlank() } ?: info.downloadUrl,
+                fileName = "${pack?.id ?: "altomagic"}-${info.versionName}.apk",
+                packId = pack?.id,
+            )
+        }
     }
 
     return UiKit.sheet(ctx, "Update tersedia", column, widthFraction = 0.62f, wrapHeight = true) {
@@ -146,44 +163,103 @@ private fun startDownload(
     primary: Button,
     status: TextView,
     progress: ProgressBar,
+    url: String?,
+    fileName: String,
+    packId: String? = null,
 ) {
-    if (!info.viaPlayCore) {
-        // Sideloaded install: the release page is the only way to install an APK
-        // outside Play, so hand the user over instead of faking a download.
-        val url = info.downloadUrl ?: UpdateManager.DEFAULT_DOWNLOAD_URL
-        val opened = runCatching {
-            ctx.startActivity(
-                android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
-                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-        }.isSuccess
-        status.text = if (opened) "HALAMAN UNDUH DIBUKA · $url" else "TIDAK ADA BROWSER · $url"
-        return
-    }
     val handler = Handler(Looper.getMainLooper())
     progress.visibility = ProgressBar.VISIBLE
-    status.text = "MENGUNDUH PAKET UPDATE…"
+    progress.progress = 0
     primary.isEnabled = false
     primary.alpha = 0.5f
-    manager?.startUpdate(
+
+    fun reset(label: String = "COBA LAGI") {
+        handler.post {
+            primary.isEnabled = true
+            primary.alpha = 1f
+            primary.text = label
+        }
+    }
+
+    if (info.viaPlayCore && manager != null) {
+        status.text = "MENGUNDUH PAKET UPDATE…"
+        manager.startUpdate(
+            onProgress = { fraction ->
+                handler.post {
+                    progress.progress = (fraction * 100).toInt()
+                    status.text = "MENGUNDUH… ${(fraction * 100).toInt()}%"
+                }
+            },
+            onComplete = { ok ->
+                handler.post {
+                    if (ok) {
+                        progress.progress = 100
+                        status.text = "TERUNDUH · RESTART UNTUK MEMASANG"
+                        primary.text = "INSTALL NOW"
+                    } else {
+                        status.text = "UNDUHAN GAGAL · COBA LAGI"
+                    }
+                    primary.isEnabled = true
+                    primary.alpha = 1f
+                }
+            },
+        )
+        return
+    }
+
+    val target = url?.takeIf { it.isNotBlank() } ?: UpdateManager.DEFAULT_DOWNLOAD_URL
+    if (!target.startsWith("http")) {
+        status.text = "ALAMAT UNDUHAN TIDAK VALID · $target"
+        reset()
+        return
+    }
+
+    status.text = "MENGUNDUH… 0%"
+    primary.text = "MENGUNDUH…"
+    ApkUpdater.download(
+        ctx,
+        target,
+        fileName,
         onProgress = { fraction ->
             handler.post {
                 progress.progress = (fraction * 100).toInt()
                 status.text = "MENGUNDUH… ${(fraction * 100).toInt()}%"
             }
         },
-        onComplete = { ok ->
+        onDone = { result, error ->
             handler.post {
-                if (ok) {
-                    progress.progress = 100
-                    status.text = "TERUNDUH · RESTART UNTUK MEMASANG"
-                    primary.text = "INSTALL NOW"
-                    primary.setOnClickListener { }
-                } else {
-                    status.text = "UNDUHAN GAGAL · COBA LAGI"
+                if (result == null) {
+                    progress.visibility = ProgressBar.GONE
+                    status.text = "UNDUHAN GAGAL · ${error ?: "COBA LAGI"}"
+                    reset()
+                    return@post
                 }
-                primary.isEnabled = true
-                primary.alpha = 1f
+                progress.progress = 100
+                if (result.isPackage) {
+                    val started = ApkUpdater.install(ctx, result.file)
+                    status.text = if (started) {
+                        "PAKET SIAP · SETUJUI INSTALASI DI LAYAR BERIKUT"
+                    } else {
+                        "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
+                    }
+                    primary.text = "PASANG"
+                    primary.isEnabled = true
+                    primary.alpha = 1f
+                    primary.setOnClickListener {
+                        if (!ApkUpdater.install(ctx, result.file)) {
+                            status.text = "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
+                        }
+                    }
+                } else if (packId != null) {
+                    val saved = ApkUpdater.keepPack(ctx, result.file, packId)
+                    status.text = "PAKET TERSIMPAN · ${saved.name}"
+                    reset("SELESAI")
+                } else {
+                    result.file.delete()
+                    progress.visibility = ProgressBar.GONE
+                    status.text = "BERKAS UNDUHAN BUKAN APK · PERIKSA ALAMAT RILIS"
+                    reset()
+                }
             }
         },
     )

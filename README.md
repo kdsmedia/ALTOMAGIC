@@ -22,6 +22,18 @@ hardware panel is drawn on a canvas that matches the reference artwork
   pedal (not with the raw guitar).
 * **BANK DOWN / BANK UP** change bank, the transport scrolls slots inside it.
 
+## OTA
+
+The update sheet never hands the user to a browser. **Update Aplikasi** downloads the
+APK from the channel manifest (`ota/manifest.json` → `apk`) straight into the app
+cache, verifies it is a real package (`AndroidManifest.xml` + `classes.dex`, matching
+package name), and fires the system installer through a `FileProvider`. If the phone
+has not allowed "install unknown apps" for ALTOMAGIC yet, the sheet opens that setting
+and installs the queued package as soon as the user returns.
+
+Content packs use the same downloader: `GET` streams `packs[].url`; an APK pack is
+installed, anything else is stored in `files/packs/`.
+
 ## Audio engine
 
 * **Latency** — the capture ring is pinned to two bursts and the input stream buffer is
@@ -68,7 +80,7 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 | --- | --- |
 | Nama aplikasi | ALTOMAGIC |
 | Package name | `com.altomedia.altomagic` |
-| Version | 1.2.1 (build 4) |
+| Version | 1.2.2 (build 5) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Karawang, Jawa Barat, Indonesia |
 | Keystore | `ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days |

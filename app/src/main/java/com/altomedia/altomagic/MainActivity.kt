@@ -28,6 +28,7 @@ import com.altomedia.altomagic.model.FootKind
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import com.altomedia.altomagic.model.PresetRepository
+import com.altomedia.altomagic.ota.ApkUpdater
 import com.altomedia.altomagic.ota.UpdateManager
 import com.altomedia.altomagic.ui.AboutSheet
 import com.altomedia.altomagic.ui.AppActions
@@ -139,6 +140,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onResume() {
         super.onResume()
+        // Coming back from "install unknown apps": finish the install we queued.
+        if (ApkUpdater.hasPending()) ApkUpdater.installPending(this)
         pendingOta?.let { info ->
             pendingOta = null
             root.postDelayed({ showOta(info, quiet = true) }, 400)
