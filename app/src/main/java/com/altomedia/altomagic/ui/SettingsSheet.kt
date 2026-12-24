@@ -94,35 +94,55 @@ class SettingsSheet(
             onClose: () -> Unit,
         ): View {
             val ctx = context
-            val column = LinearLayout(ctx).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(0, 0, 0, UiKit.dp(ctx, 8f))
+            // One long column needs about ten screens of scrolling on a landscape phone,
+            // which reads as "the popup is too short". Above 560 dp of width the same
+            // blocks are split over two columns, so the page is half as tall.
+            val wide = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density >= 560f
+            val columns = if (wide) 2 else 1
+            val bodies = (0 until columns).map {
+                LinearLayout(ctx).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, 0, 0, UiKit.dp(ctx, 8f))
+                }
+            }
+            var index = 0
+            fun block(title: String, card: View) {
+                bodies[index % columns].addView(UiKit.section(ctx, title))
+                bodies[index % columns].addView(card)
+                index++
             }
 
-            column.addView(UiKit.section(ctx, "Koneksi audio"))
-            column.addView(connectionCard(ctx, settings, callback))
-            column.addView(UiKit.section(ctx, "Routing & latency"))
-            column.addView(routingCard(ctx, settings, callback))
-            column.addView(UiKit.section(ctx, "Gain & level"))
-            column.addView(gainCard(ctx, settings, callback))
-            column.addView(UiKit.section(ctx, "Noise & hum control"))
-            column.addView(noiseCard(ctx, prefs, settings, callback))
-            column.addView(UiKit.section(ctx, "Panduan koneksi"))
-            column.addView(guideCard(ctx))
-            column.addView(UiKit.section(ctx, "Tentang aplikasi"))
-            column.addView(aboutAppCard(ctx, callback))
-            column.addView(UiKit.section(ctx, "Control"))
-            column.addView(controlCard(ctx, prefs, callback))
-            column.addView(UiKit.section(ctx, "Hardware & calibration"))
-            column.addView(hardwareCard(ctx, callback, onClose))
-            column.addView(UiKit.section(ctx, "Backup & presets"))
-            column.addView(backupCard(ctx, callback, onClose))
-            column.addView(UiKit.section(ctx, "About & legal"))
-            column.addView(legalCard(ctx, callback, onClose))
-            column.addView(UiKit.section(ctx, "System & OTA"))
-            column.addView(systemCard(ctx, callback, onClose))
+            block("Koneksi audio", connectionCard(ctx, settings, callback))
+            block("Routing & latency", routingCard(ctx, settings, callback))
+            block("Gain & level", gainCard(ctx, settings, callback))
+            block("Noise & hum control", noiseCard(ctx, prefs, settings, callback))
+            block("Panduan koneksi", guideCard(ctx))
+            block("Tentang aplikasi", aboutAppCard(ctx, callback))
+            block("Control", controlCard(ctx, prefs, callback))
+            block("Hardware & calibration", hardwareCard(ctx, callback, onClose))
+            block("Backup & presets", backupCard(ctx, callback, onClose))
+            block("About & legal", legalCard(ctx, callback, onClose))
+            block("System & OTA", systemCard(ctx, callback, onClose))
 
-            return UiKit.sheet(ctx, "Seting · audio · noise · koneksi", UiKit.scroll(ctx, column)) { onClose() }
+            val body = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                // Equal columns keep the two halves the same width while their heights
+                // differ; the sheet scrolls as one page either way.
+                bodies.forEachIndexed { i, column ->
+                    if (i > 0) setPadding(0, 0, 0, 0)
+                    addView(
+                        column,
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                            if (i > 0) marginStart = UiKit.dp(ctx, 18f)
+                        },
+                    )
+                }
+            }
+            val scroll = UiKit.scroll(ctx, body).apply {
+                isVerticalScrollBarEnabled = true
+                isScrollbarFadingEnabled = false
+            }
+            return UiKit.sheet(ctx, "Seting · audio · noise · koneksi", scroll) { onClose() }
         }
 
         private fun connectionCard(ctx: Context, settings: AudioSettings, callback: Callback): View {
