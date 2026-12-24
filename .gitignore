@@ -12,7 +12,9 @@ captures/
 *.keystore
 !debug.keystore
 *.jks
+!ALTOMEDIA.jks
 keystore.properties
+!keystore.properties
 
 # tooling
 node_modules/

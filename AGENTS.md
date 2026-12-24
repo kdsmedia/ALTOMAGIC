@@ -117,6 +117,7 @@ Inspect those after any layout change.
   `mipmap-anydpi-v33` (adds `<monochrome>` for themed icons).
 - `ALTOMEDIA/` holds the 1.2.0 APK, debug APK and AAB; `.gitignore` re-includes
   `!ALTOMEDIA/*.apk` and `!ALTOMEDIA/*.aab`.
-- `ALTOMEDIA.jks` + `keystore.properties` stay untracked: the repo is public.
+- `ALTOMEDIA.jks` + `keystore.properties` are committed at the owner's explicit
+  request (public repo — treat the key as compromised and rotate before Play).
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.

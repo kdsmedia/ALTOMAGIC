@@ -30,10 +30,10 @@ Everything needed to install, upload and sign ALTOMAGIC lives here.
 ## Signing
 
 The release key (`ALTOMEDIA.jks`, alias `kdsmedia`, validity 10000 days) and
-`keystore.properties` stay **out of version control**: `ALTOMAGIC` is a public
-repository, so publishing the private key would let anyone sign updates that
-Android accepts as ALTOMAGIC. Keep both files in a private location and copy
-them into the project root before building a release.
+`keystore.properties` are committed to this repository at the owner's request.
+Because the repository is public, anyone can read the private key and sign
+builds that Android accepts as ALTOMAGIC. Rotate the key (or switch to a Play
+App Signing upload key) before publishing to Google Play.
 
 ## Icons
 
