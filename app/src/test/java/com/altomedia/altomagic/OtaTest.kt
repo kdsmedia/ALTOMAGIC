@@ -61,7 +61,10 @@ class OtaTest {
         assertTrue(info.notes.isNotEmpty())
         // The sheet installs in-app, so the manifest must point at a package, not a page.
         assertTrue(info.downloadUrl!!.startsWith("https://"))
-        assertTrue(info.downloadUrl!!.endsWith(".apk"))
+        // A package URL may carry a query (the contents API needs ?ref=), but it must
+        // still point at an .apk and not at a release page.
+        assertTrue(info.downloadUrl!!.contains(".apk"))
+        assertTrue(!info.downloadUrl!!.contains("/releases/tag/"))
         assertTrue(UpdateManager.compareVersions(info.versionName, manager.installedVersion()) > 0)
     }
 

@@ -237,6 +237,7 @@ private fun startDownload(
         // Working mirrors first: the release URL only exists once a release is published.
         listOf(
             primaryUrl,
+            UpdateManager.API_APK_URL,
             UpdateManager.RAW_APK_URL,
             UpdateManager.GITHUB_APK_URL,
             UpdateManager.CDN_APK_URL,

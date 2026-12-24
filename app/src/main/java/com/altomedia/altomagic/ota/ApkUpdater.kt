@@ -114,7 +114,14 @@ object ApkUpdater {
                 instanceFollowRedirects = false
                 connectTimeout = 20_000
                 readTimeout = 60_000
-                setRequestProperty("Accept", "application/octet-stream")
+                setRequestProperty(
+                    "Accept",
+                    if (current.startsWith("https://api.github.com")) {
+                        "application/vnd.github.raw"
+                    } else {
+                        "application/octet-stream"
+                    },
+                )
                 setRequestProperty("User-Agent", "ALTOMAGIC-OTA")
                 setRequestProperty("Cache-Control", "no-cache")
             }

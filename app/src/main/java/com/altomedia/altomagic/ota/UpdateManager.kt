@@ -181,6 +181,7 @@ class UpdateManager(
                     readTimeout = 5000
                     requestMethod = "GET"
                     setRequestProperty("Cache-Control", "no-cache")
+                    setRequestProperty("Accept", "application/vnd.github.raw")
                 }
                 connection.inputStream.bufferedReader().use { JSONObject(it.readText()) }
             }.getOrNull()
@@ -255,10 +256,22 @@ class UpdateManager(
         const val CDN_APK_URL =
             "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/ALTOMAGIC-release.apk"
 
-        const val DEFAULT_DOWNLOAD_URL = RAW_APK_URL
+        /**
+         * The contents API is the only GitHub endpoint that is not served from a
+         * five minute edge cache, so a build published a minute ago is already
+         * downloadable here while raw/ and jsDelivr still hand out the old file.
+         */
+        const val API_APK_URL =
+            "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/ALTOMAGIC-release.apk?ref=main"
+
+        const val API_MANIFEST_URL =
+            "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ota/manifest.json?ref=main"
+
+        const val DEFAULT_DOWNLOAD_URL = API_APK_URL
         const val MANIFEST_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ota/manifest.json"
 
         val MANIFEST_URLS = listOf(
+            API_MANIFEST_URL,
             MANIFEST_URL,
             "https://github.com/kdsmedia/ALTOMAGIC/raw/main/ota/manifest.json",
             "https://cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json",
