@@ -18,6 +18,7 @@ import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import com.altomedia.altomagic.CrashLog
 import com.altomedia.altomagic.audio.AudioEngine
 import com.altomedia.altomagic.model.FootDef
 import com.altomedia.altomagic.model.FootKind
@@ -211,6 +212,7 @@ class PanelView @JvmOverloads constructor(
     private var artR = 0f
     private var artPad = 0f
     private val dstRect = RectF()
+    private var drawFailureRecorded = false
     private var noiseShader: Shader? = null
 
     private var dragKnob: KnobHit? = null
@@ -1050,26 +1052,35 @@ class PanelView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         canvas.drawColor(0xFF2C343D.toInt())
-        canvas.save()
-        canvas.translate(offX, offY)
-        canvas.scale(scale, scale)
-        staticLayer?.let { canvas.drawBitmap(it, 0f, 0f, null) }
-        if (powered) {
-            drawStatusDynamic(canvas)
-            drawLcdDynamic(canvas)
-            drawMixer(canvas)
-            drawDeckGlow(canvas)
-            drawDeckSwitches(canvas)
-            drawGateStripDynamic(canvas)
-            drawLegends(canvas)
-            drawMeter(canvas)
-            drawVolumeDynamic(canvas)
-            drawControlKnob(canvas)
-            drawBubble(canvas)
-        } else {
-            drawStandby(canvas)
+        val depth = canvas.save()
+        try {
+            canvas.translate(offX, offY)
+            canvas.scale(scale, scale)
+            staticLayer?.let { canvas.drawBitmap(it, 0f, 0f, null) }
+            if (powered) {
+                drawStatusDynamic(canvas)
+                drawLcdDynamic(canvas)
+                drawMixer(canvas)
+                drawDeckGlow(canvas)
+                drawDeckSwitches(canvas)
+                drawGateStripDynamic(canvas)
+                drawLegends(canvas)
+                drawMeter(canvas)
+                drawVolumeDynamic(canvas)
+                drawControlKnob(canvas)
+                drawBubble(canvas)
+            } else {
+                drawStandby(canvas)
+            }
+        } catch (error: Throwable) {
+            // A draw that throws would close the app on the spot; record it once instead.
+            if (!drawFailureRecorded) {
+                drawFailureRecorded = true
+                CrashLog.record(context, "onDraw", error)
+            }
+        } finally {
+            canvas.restoreToCount(depth)
         }
-        canvas.restore()
     }
 
     private fun drawStandby(c: Canvas) {

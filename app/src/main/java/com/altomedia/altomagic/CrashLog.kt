@@ -11,9 +11,29 @@ import java.io.StringWriter
  */
 object CrashLog {
     private const val FILE = "last_crash.txt"
+    private const val SOFT_FILE = "soft_errors.txt"
+    private const val SESSION_FILE = "session.txt"
 
     fun install(context: Context) {
         val app = context.applicationContext
+        // A session marker that outlives the process tells a Java crash (a stack was
+        // stored) from a native one (the process simply vanished).
+        val marker = File(app.filesDir, SESSION_FILE)
+        if (marker.exists() && !File(app.filesDir, FILE).exists()) {
+            record(
+                app,
+                "sesi sebelumnya",
+                IllegalStateException("aplikasi berhenti tanpa stack Java: kemungkinan crash native atau proses dimatikan sistem"),
+            )
+        }
+        runCatching {
+            marker.writeText(
+                "ALTOMAGIC ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                    android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL +
+                    " / Android " + android.os.Build.VERSION.RELEASE +
+                    " / ABI " + android.os.Build.SUPPORTED_ABIS.joinToString() + "\n",
+            )
+        }
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
             runCatching {
@@ -28,9 +48,32 @@ object CrashLog {
         }
     }
 
+    /**
+     * Non-fatal failures: a dialog the window manager refused, a draw that threw. They do
+     * not kill the process, so without this they would leave no trace at all.
+     */
+    fun record(context: Context, where: String, error: Throwable) {
+        runCatching {
+            val trace = StringWriter()
+            error.printStackTrace(PrintWriter(trace))
+            val block = "--- $where · ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+                "$trace\n"
+            val file = File(context.filesDir, SOFT_FILE)
+            val old = if (file.exists()) file.readText() else ""
+            file.writeText((block + old).take(20_000))
+        }
+    }
+
+    /** Called when the activity finishes normally, so the marker is not a false alarm. */
+    fun sessionEnded(context: Context) {
+        runCatching { File(context.filesDir, SESSION_FILE).delete() }
+    }
+
     /** Reads the stored trace once: the report is shown and then forgotten. */
     fun take(context: Context): String? {
-        val file = File(context.filesDir, FILE)
+        val fatal = File(context.filesDir, FILE)
+        val soft = File(context.filesDir, SOFT_FILE)
+        val file = if (fatal.exists()) fatal else soft
         if (!file.exists()) return null
         val text = runCatching { file.readText() }.getOrNull()
         file.delete()

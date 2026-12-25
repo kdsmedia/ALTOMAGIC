@@ -233,6 +233,22 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.16 release: no dialog, no draw, no crash (2026-12-25)
+
+Field reports of force closes on a device with no trace - one while the app sat idle
+after launch (the OTA sheet arrives 1.2 s in), one when the pedal mixer popup opened -
+pointed at `Dialog.show()` throwing `BadTokenException` / `IllegalStateException` when the
+window is not attached, which a JVM test can never reach. `showSheet` wraps every dialog
+(OTA, mixer, settings, pedal picker, chain order, about, legal) and records instead of
+dying; `onDraw` catches and records once, so a bad frame cannot take the panel down; the
+crash report is now shown right after the content view so a launch failure is still
+reported. `CrashLog.record` keeps non-fatal errors in `soft_errors.txt`, and a session
+marker in `session.txt` (cleared in `onDestroy` when finishing) tells a Java crash from a
+native one, with manufacturer, model, Android release and ABI. `DialogProbeTest` opens the
+mixer for all 27 pedals and the OTA sheet with the published notes, clean.
+versionCode 37, 8,201,742 bytes, sha256
+`56a0909a2d1ea8bb8273b65be5d3bfd2fea95b92e09b756690906666e95952d8`.
+
 ## 1.5.15 release: the panel draws on the CPU (2026-12-25)
 
 `panel.setLayerType(LAYER_TYPE_SOFTWARE)` takes the panel off the hardware canvas, which

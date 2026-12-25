@@ -1,6 +1,7 @@
 package com.altomedia.altomagic
 
 import android.Manifest
+import android.app.Dialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -128,6 +129,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
         panel.listener = this
         splash.onPowerOn = { startEngine() }
+        CrashLog.take(this)?.let { trace -> runCatching { showCrashReport(trace) } }
 
         AudioEngine.setHumNotch(prefs.getBoolean("hum", true), prefs.getFloat("humFreq", 50f))
         AudioEngine.setCrosstalk(prefs.getBoolean("crosstalk", false))
@@ -137,7 +139,16 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
         loadPreset(1, 0, quiet = true)
         scheduleOtaCheck()
-        CrashLog.take(this)?.let { trace -> runCatching { showCrashReport(trace) } }
+    }
+
+    /**
+     * A dialog shown before the system has attached the window throws BadTokenException on
+     * a device - a JVM test never sees it - and that used to close the app. Whatever goes
+     * wrong here is recorded and the app keeps running.
+     */
+    private fun showSheet(sheet: Dialog) {
+        runCatching { sheet.show() }
+            .onFailure { CrashLog.record(this, sheet.javaClass.simpleName, it) }
     }
 
     private fun showCrashReport(trace: String) {
@@ -185,6 +196,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         super.onDestroy()
         runCatching { unregisterReceiver(headsetReceiver) }
         if (isFinishing) {
+            CrashLog.sessionEnded(this)
             AudioEngine.setTunerActive(false)
             AudioEngine.release()
             AudioService.stop(this)
@@ -459,11 +471,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             panel.preset = preset
             haptic(4)
             toast("Urutan efek diperbarui" + manual)
-        }.show()
+        }.let { showSheet(it) }
     }
 
     private fun showPedalPicker() {
-        PedalPickerSheet(this, preset) { moduleId -> onSettings(moduleId) }.show()
+        PedalPickerSheet(this, preset) { moduleId -> onSettings(moduleId) }.let { showSheet(it) }
     }
 
     override fun onType(moduleId: String, typeIndex: Int) {
@@ -779,15 +791,15 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             }
 
             override fun onAbout() {
-                AboutSheet(this@MainActivity).show()
+                AboutSheet(this@MainActivity).let { showSheet(it) }
             }
 
             override fun onPrivacy() {
-                LegalSheet(this@MainActivity, "Privacy policy", LegalText.PRIVACY).show()
+                LegalSheet(this@MainActivity, "Privacy policy", LegalText.PRIVACY).let { showSheet(it) }
             }
 
             override fun onDisclaimer() {
-                LegalSheet(this@MainActivity, "Disclaimer", LegalText.DISCLAIMER).show()
+                LegalSheet(this@MainActivity, "Disclaimer", LegalText.DISCLAIMER).let { showSheet(it) }
             }
 
             override fun onContact() {
@@ -880,7 +892,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 // without restarting the app.
                 repo = PresetRepository(this)
                 loadPreset(bank, slot, quiet = true)
-            }.also { it.show() }
+            }.also { showSheet(it) }
         }
     }
 

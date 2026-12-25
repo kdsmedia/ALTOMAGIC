@@ -23,4 +23,14 @@ class CrashLogTest {
         assertTrue("the stored trace comes back", trace!!.contains("boom"))
         assertNull("and it is only shown once", CrashLog.take(context))
     }
+
+    @Test
+    fun aSoftFailureIsKeptUntilItIsRead() {
+        val context = ApplicationProvider.getApplicationContext<android.content.Context>()
+        CrashLog.record(context, "ModuleSheet", IllegalStateException("BadTokenException stand-in"))
+        val report = CrashLog.take(context)
+        assertTrue("the failing sheet is named", report!!.contains("ModuleSheet"))
+        assertTrue("and the cause is kept", report.contains("BadTokenException stand-in"))
+        assertNull("only once", CrashLog.take(context))
+    }
 }
