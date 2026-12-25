@@ -1,25 +1,21 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.13",
-  "version_code": 34,
+  "version_name": "1.5.14",
+  "version_code": 35,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "e556e781348326d016e11074fa2be6368e69f2f9fcb5384e4bb78015f7efcd33",
-  "size_bytes": 8201787,
+  "sha256": "0ad03b195ce59c12d975f7218b20a65ed46c4e6aa38fcfff86fe6011d62a8405",
+  "size_bytes": 8201847,
   "release_date": "2026-12-25",
-  "title": "ALTOMAGIC 1.5.13 — nama pedal lebih besar, LED hijau saat aktif",
-  "description": "Nama pedal di tombol diperbesar dan ditebalkan, dan LED indikator menyala hijau ketika pedal aktif.",
+  "title": "ALTOMAGIC 1.5.14 — penangkap laporan kesalahan",
+  "description": "Versi diagnostik: menampilkan stack trace kesalahan terakhir saat aplikasi dibuka kembali.",
   "changelog": [
-    "Nama pedal di tombol kini jauh lebih besar dan tebal (15 px, bold, spasi huruf dirapatkan) sehingga terbaca jelas; nama panjang otomatis mengecil sedikit agar tidak melewati tepi name plate.",
-    "Name plate di atas blok dibuat sedikit lebih tinggi dan lebih lebar supaya huruf besar tetap punya ruang.",
-    "LED indikator pada tombol menyala HIJAU terang dengan halo hijau saat pedal aktif, dan mati total saat pedal mati.",
-    "Halo di sekitar cakram stompbox kini mengikuti warna cincin amber, bukan biru, sehingga seluruh tombol menyala satu warna yang konsisten.",
-    "Bentuk tombol tetap seperti gambar acuan: collar knurled, pelat hexagon, cincin amber, dome brushed, dan LED hijau di kiri bawah.",
-    "Posisi cakram tetap tepat di tengah bidang blok seperti versi sebelumnya.",
-    "Tidak ada potensio, knob, angka persen, nilai parameter, maupun nomor urut di pedalboard; semuanya tetap di ACTIVE PEDAL MIXER.",
-    "Dua puluh tombol pedal 10 + 10 tanpa PREV/NEXT; tap menyalakan/mematikan pedal sekaligus menampilkan atau menghilangkan blok mixer, tekan tahan membuka popup mixer."
+    "Aplikasi kini mencatat sendiri kesalahan terakhir: bila aplikasi force close, saat dibuka lagi akan muncul kotak Laporan kesalahan terakhir berisi teks lengkap penyebabnya. Kirimkan teks itu agar bisa langsung diperbaiki.",
+    "Penggambaran tombol diberi pengaman: blok yang ukurannya belum siap dilewati, tidak lagi bisa memicu kesalahan saat layar digambar.",
+    "Tidak ada perubahan tampilan maupun suara pada versi ini; fokusnya menangkap penyebab force close.",
+    "Bila aplikasi tidak menampilkan kotak laporan, berarti kesalahan terjadi di luar kode aplikasi (misalnya driver audio perangkat) - tetap kirimkan logcat bila memungkinkan."
   ],
   "packs": [
     {
@@ -33,16 +29,12 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.13",
+  "latest": "1.5.14",
   "notes": [
-    "Nama pedal di tombol kini jauh lebih besar dan tebal (15 px, bold, spasi huruf dirapatkan) sehingga terbaca jelas; nama panjang otomatis mengecil sedikit agar tidak melewati tepi name plate.",
-    "Name plate di atas blok dibuat sedikit lebih tinggi dan lebih lebar supaya huruf besar tetap punya ruang.",
-    "LED indikator pada tombol menyala HIJAU terang dengan halo hijau saat pedal aktif, dan mati total saat pedal mati.",
-    "Halo di sekitar cakram stompbox kini mengikuti warna cincin amber, bukan biru, sehingga seluruh tombol menyala satu warna yang konsisten.",
-    "Bentuk tombol tetap seperti gambar acuan: collar knurled, pelat hexagon, cincin amber, dome brushed, dan LED hijau di kiri bawah.",
-    "Posisi cakram tetap tepat di tengah bidang blok seperti versi sebelumnya.",
-    "Tidak ada potensio, knob, angka persen, nilai parameter, maupun nomor urut di pedalboard; semuanya tetap di ACTIVE PEDAL MIXER.",
-    "Dua puluh tombol pedal 10 + 10 tanpa PREV/NEXT; tap menyalakan/mematikan pedal sekaligus menampilkan atau menghilangkan blok mixer, tekan tahan membuka popup mixer."
+    "Aplikasi kini mencatat sendiri kesalahan terakhir: bila aplikasi force close, saat dibuka lagi akan muncul kotak Laporan kesalahan terakhir berisi teks lengkap penyebabnya. Kirimkan teks itu agar bisa langsung diperbaiki.",
+    "Penggambaran tombol diberi pengaman: blok yang ukurannya belum siap dilewati, tidak lagi bisa memicu kesalahan saat layar digambar.",
+    "Tidak ada perubahan tampilan maupun suara pada versi ini; fokusnya menangkap penyebab force close.",
+    "Bila aplikasi tidak menampilkan kotak laporan, berarti kesalahan terjadi di luar kode aplikasi (misalnya driver audio perangkat) - tetap kirimkan logcat bila memungkinkan."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

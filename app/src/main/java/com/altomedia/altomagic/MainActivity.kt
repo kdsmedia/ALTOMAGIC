@@ -101,6 +101,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        CrashLog.install(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enterImmersive()
 
@@ -133,6 +134,25 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
         loadPreset(1, 0, quiet = true)
         scheduleOtaCheck()
+        CrashLog.take(this)?.let { trace -> runCatching { showCrashReport(trace) } }
+    }
+
+    private fun showCrashReport(trace: String) {
+        val pad = (14 * resources.displayMetrics.density).toInt()
+        val body = android.widget.TextView(this).apply {
+            text = trace
+            setTextIsSelectable(true)
+            typeface = android.graphics.Typeface.MONOSPACE
+            textSize = 9f
+            setPadding(pad, pad, pad, pad)
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(body) }
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Laporan kesalahan terakhir")
+            .setMessage("Kirimkan teks ini supaya kesalahannya bisa diperbaiki.")
+            .setView(scroll)
+            .setPositiveButton("TUTUP", null)
+            .show()
     }
 
     /**

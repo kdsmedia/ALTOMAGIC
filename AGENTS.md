@@ -233,6 +233,17 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.14 release: catch the crash we cannot see (2026-12-25)
+
+A device-only force close left no evidence: `CrashLog.install` writes the uncaught stack
+to `filesDir/last_crash.txt` and `onCreate` shows it once in a dialog. `CrashProbeTest`
+drives a whole session and then fuzzes taps on a 53x37 grid over the panel with a redraw
+after each, all without an exception, so a Java-side layout crash is ruled out; the trace
+from the field decides the next step. The drawing also skips slots whose rect is not
+sized yet, so a degenerate geometry can never build a zero radius gradient.
+versionCode 35, 8,201,847 bytes, sha256
+`0ad03b195ce59c12d975f7218b20a65ed46c4e6aa38fcfff86fe6011d62a8405`.
+
 ## 1.5.13 release: readable names, green LED (2026-12-25)
 
 The pedal name is drawn at 15 px, fake bold, letter spacing 0.06, and shrinks to the plate

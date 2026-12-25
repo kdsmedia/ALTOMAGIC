@@ -1289,6 +1289,7 @@ class PanelView @JvmOverloads constructor(
             val cx = b.centerX()
             val cy = b.centerY()
             val r = b.width() / 2f
+            if (r <= 2f) return@forEach
             val f = slot.frameRect
             val rim = if (on) 255 else 105
 
@@ -2022,6 +2023,7 @@ class PanelView @JvmOverloads constructor(
         slots.forEach { slot ->
             if (!preset.isOn(slot.module.id)) return@forEach
             val b = slot.bodyRect
+            if (b.width() <= 2f) return@forEach
             fill.shader = RadialGradient(
                 b.centerX(), b.centerY(), b.width() * 0.95f,
                 intArrayOf(Palette.withAlpha(0xFFFF8A1E.toInt(), 62), Palette.withAlpha(0xFFFF8A1E.toInt(), 0)),
