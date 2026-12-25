@@ -6,7 +6,7 @@ Everything needed to install, upload and sign ALTOMAGIC lives here.
 | --- | --- |
 | `altomagic.apk` | signed release build the OTA manifest points at (`version.json`) |
 | `ALTOMAGIC-release.apk` | the same build under the name the mirror URLs use |
-| `ALTOMAGIC-1.4.3-release.aab` | Play Store upload bundle for the current version |
+| `ALTOMAGIC-1.4.3-release.aab` | Play Store upload bundle, previous version (1.5.0 ships as APK only) |
 | `ALTOMAGIC-1.4.1-release.aab` | previous bundle, kept as an archive |
 | `ALTOMAGIC-keystore.jks` | release signing key (alias `kdsmedia`), pointed at by `keystore.properties` |
 | `version.json` | OTA manifest: version, `apk_url`, `sha256`, content packs |
@@ -21,7 +21,7 @@ Everything needed to install, upload and sign ALTOMAGIC lives here.
 | --- | --- |
 | Name | ALTOMAGIC |
 | Package | `com.altomedia.altomagic` |
-| Version | 1.4.3 (versionCode 20) |
+| Version | 1.5.0 (versionCode 21) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Developer · Karawang, Jawa Barat, ID |
 
