@@ -233,6 +233,21 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.22 release: the popup's type chips recursed into themselves (2026-12-25)
+
+`MainActivity.onSettings` builds a `ModuleSheet.Callback`, and its `onType` override called
+`onType(moduleId, typeIndex)` unqualified. Inside an anonymous object that name resolves to
+the override itself, so every tap on a type chip (TUBE OD / CLASSIC / FUZZ / HIGH-GAIN and
+friends) recursed until the 8 MB stack ran out: `StackOverflowError` in
+`MainActivity$onSettings$1.onType(MainActivity.kt:564)`. It is now
+`this@MainActivity.onType(...)`. A scan of every `override fun` in `app/src/main/java` found
+no other self-call. `DialogProbeTest.changingAPedalTypeFromItsPopupDoesNotRecurse` opens the
+popup through `activity.onSettings("dist")`, walks the dialog for the type chips, clicks the
+second one and asserts the sheet is still showing - and it fails with the exact
+`StackOverflowError` when the fix is reverted, so the regression is pinned. 138 tests pass.
+versionCode 43, 8,234,302 bytes, sha256
+`7389ca90b80ad5cd3615255373911926427c467f60da06c5b54dd90dd1152982`.
+
 ## 1.5.21 release: the dynamic mixer left the left block (2026-12-25)
 
 The ACTIVE PEDAL MIXER list in the top-left block duplicated the per-pedal mixer popup, so

@@ -1,25 +1,25 @@
 {
   "channel": "stable",
-  "latest": "1.5.21",
+  "latest": "1.5.22",
   "mode": "flexible",
-  "version_name": "1.5.21",
-  "version_code": 42,
+  "version_name": "1.5.22",
+  "version_code": 43,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.21 — mixer dinamis blok kiri dihapus, blok disiapkan kosong",
-  "description": "Mixer dinamis di blok kiri atas dihapus beserta seluruh kodenya; blok dibiarkan kosong untuk fitur berikutnya.",
+  "title": "ALTOMAGIC 1.5.22 — perbaikan StackOverflowError saat ganti tipe pedal di popup",
+  "description": "Callback onType di popup memanggil dirinya sendiri; kini memanggil Activity, dengan tes regresi yang terbukti menangkap bug.",
   "notes": [
-    "Fitur MIXER DINAMIS di blok kiri atas dihapus seluruhnya (daftar pedal aktif, knob-nya, scroll, tombol < >, dan penanganan sentuhannya), karena mixer sudah tersedia di popup tiap pedal.",
-    "Blok kiri atas sekarang kosong: bingkai panel tetap ada dan disiapkan untuk fitur berikutnya.",
-    "Tes yang lama untuk mixer dinamis diganti dengan tes yang memastikan blok kosong itu tidak merespons sentuhan dan tidak mengubah satu pun nilai parameter."
+    "Perbaikan crash StackOverflowError saat mengubah TIPE pedal (mis. TUBE OD/CLASSIC/FUZZ/HIGH-GAIN) dari dalam popup mixer: pemanggilan di dalam callback memanggil dirinya sendiri sehingga rekursi tanpa henti. Sekarang memanggil method Activity-nya.",
+    "Tes regresi baru: membuka popup pedal, mengklik chip tipe lain, memastikan popup tetap terbuka dan aplikasi tidak berhenti. Tes ini terbukti GAGAL (StackOverflowError) bila perbaikan dicabut.",
+    "Seluruh sumber dipindai untuk pola pemanggilan-diri sejenis pada callback; tidak ada yang lain."
   ],
   "changelog": [
-    "Fitur MIXER DINAMIS di blok kiri atas dihapus seluruhnya (daftar pedal aktif, knob-nya, scroll, tombol < >, dan penanganan sentuhannya), karena mixer sudah tersedia di popup tiap pedal.",
-    "Blok kiri atas sekarang kosong: bingkai panel tetap ada dan disiapkan untuk fitur berikutnya.",
-    "Tes yang lama untuk mixer dinamis diganti dengan tes yang memastikan blok kosong itu tidak merespons sentuhan dan tidak mengubah satu pun nilai parameter."
+    "Perbaikan crash StackOverflowError saat mengubah TIPE pedal (mis. TUBE OD/CLASSIC/FUZZ/HIGH-GAIN) dari dalam popup mixer: pemanggilan di dalam callback memanggil dirinya sendiri sehingga rekursi tanpa henti. Sekarang memanggil method Activity-nya.",
+    "Tes regresi baru: membuka popup pedal, mengklik chip tipe lain, memastikan popup tetap terbuka dan aplikasi tidak berhenti. Tes ini terbukti GAGAL (StackOverflowError) bila perbaikan dicabut.",
+    "Seluruh sumber dipindai untuk pola pemanggilan-diri sejenis pada callback; tidak ada yang lain."
   ],
   "packs": [
     {

@@ -561,7 +561,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             }
 
             override fun onType(moduleId: String, typeIndex: Int) {
-                onType(moduleId, typeIndex)
+                // The unqualified name resolves to this override, which recursed until the
+                // stack ran out every time a type chip was tapped in the popup.
+                this@MainActivity.onType(moduleId, typeIndex)
             }
 
             override fun onToggle(moduleId: String, enabled: Boolean) {
