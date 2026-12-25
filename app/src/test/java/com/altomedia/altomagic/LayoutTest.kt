@@ -28,10 +28,18 @@ class LayoutTest {
     private class Recorder : PanelView.Listener {
         val navs = ArrayList<String>()
         val settings = ArrayList<String>()
+        val feet = ArrayList<String>()
+        val holds = ArrayList<String>()
         var lcdTaps = 0
         override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) = Unit
         override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
-        override fun onFoot(foot: FootDef) = Unit
+        override fun onFoot(foot: FootDef) {
+            feet += foot.moduleId ?: foot.id
+        }
+
+        override fun onFootHold(foot: FootDef) {
+            holds += foot.moduleId ?: foot.id
+        }
         override fun onNav(action: String) {
             navs += action
         }
@@ -150,6 +158,56 @@ class LayoutTest {
         // used to swallow this tap, so the gate console could not be opened at all.
         tap(view, 1740f, 244f)
         assertEquals(listOf("gate"), recorder.settings)
+    }
+
+    /** Switch of pedal 0 (COMP) in the top footswitch row. */
+    private fun pedalSwitch(row: Int = 0, i: Int = 0): Pair<Float, Float> {
+        val cellW = (1920f - 24f) / 10f
+        val rowH = (1080f - 644f - 10f) / 2f
+        val top = 644f + 6f + row * rowH
+        val contentTop = top + (rowH - 196f) / 2f
+        return (12f + cellW * (i + 0.5f)) to (contentTop + 101f)
+    }
+
+    private fun press(view: PanelView, x: Float, y: Float, heldMs: Long) {
+        val now = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0)
+        view.dispatchTouchEvent(down)
+        if (heldMs > 0) shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(heldMs))
+        val up = MotionEvent.obtain(now, now + heldMs, MotionEvent.ACTION_UP, x, y, 0)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        up.recycle()
+    }
+
+    @Test
+    fun aQuickTapBypassesThePedal() {
+        val (view, recorder) = panel()
+        view.preset.setOn("comp", true)
+        val (x, y) = pedalSwitch()
+        press(view, x, y, 80)
+        assertEquals(listOf("comp"), recorder.feet)
+        assertTrue("a tap must not open the mixer", recorder.holds.isEmpty())
+    }
+
+    @Test
+    fun holdingAnActivePedalOpensItsMixerWithoutBypassingIt() {
+        val (view, recorder) = panel()
+        view.preset.setOn("comp", true)
+        val (x, y) = pedalSwitch()
+        press(view, x, y, PanelView.FOOT_HOLD_MS + 150)
+        assertEquals(listOf("comp"), recorder.holds)
+        assertTrue("a long press must not also toggle", recorder.feet.isEmpty())
+    }
+
+    @Test
+    fun holdingABypassedPedalStaysInert() {
+        val (view, recorder) = panel()
+        view.preset.setOn("comp", false)
+        val (x, y) = pedalSwitch()
+        press(view, x, y, PanelView.FOOT_HOLD_MS + 150)
+        assertTrue("an off pedal has nothing to mix yet", recorder.holds.isEmpty())
+        assertTrue("a long press must not switch the pedal on", recorder.feet.isEmpty())
     }
 
     @Test

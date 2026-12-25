@@ -44,6 +44,9 @@ class PanelView @JvmOverloads constructor(
         fun onParam(moduleIndex: Int, paramIndex: Int, value: Float)
         fun onParamCommit(moduleIndex: Int, paramIndex: Int)
         fun onFoot(foot: FootDef)
+
+        /** Footswitch held past [FOOT_HOLD_MS] on a pedal that is on: open its mixer. */
+        fun onFootHold(foot: FootDef)
         fun onNav(action: String)
         fun onType(moduleId: String, typeIndex: Int)
         fun onLcdTap()
@@ -180,6 +183,18 @@ class PanelView @JvmOverloads constructor(
         }
     }
     private var pressedLegend: LegendHit? = null
+    private var footHoldFired = false
+    private var footDownAt = 0L
+    private val holdHandler = Handler(Looper.getMainLooper())
+    private val footHoldTick = object : Runnable {
+        override fun run() {
+            val foot = pressedFoot ?: return
+            if (foot.foot.kind != FootKind.FX) return
+            footHoldFired = true
+            performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
+            listener?.onFootHold(foot.foot)
+        }
+    }
     private var lastTapKnob: KnobHit? = null
     private var lastTapAt = 0L
 
@@ -228,6 +243,7 @@ class PanelView @JvmOverloads constructor(
 
     override fun onDetachedFromWindow() {
         stopRepeat()
+        holdHandler.removeCallbacks(footHoldTick)
         removeCallbacks(animator)
         super.onDetachedFromWindow()
     }
@@ -896,22 +912,6 @@ class PanelView @JvmOverloads constructor(
                 spacing = 0.06f,
             )
 
-            module.primaryParams.forEachIndexed { _, param ->
-                val paramIndex = module.params.indexOf(param)
-                val knob = knobs.first { it.deckIndex == di && it.paramIndex == paramIndex }
-                drawKnobTicks(c, knob)
-                drawText(
-                    c,
-                    param.label,
-                    knob.cx,
-                    knob.cy + knob.r + 18f,
-                    8.5f,
-                    Palette.LABEL_DIM,
-                    Paint.Align.CENTER,
-                    spacing = 0.08f,
-                )
-            }
-
             drawSettingsButton(c, r, module)
             drawText(
                 c,
@@ -1063,6 +1063,8 @@ class PanelView @JvmOverloads constructor(
         if (powered) {
             drawStatusDynamic(canvas)
             drawLcdDynamic(canvas)
+            drawBypassedPlates(canvas)
+            drawKnobTicksAndLabels(canvas)
             drawKnobs(canvas)
             drawGateStripDynamic(canvas)
             drawLegends(canvas)
@@ -1331,13 +1333,74 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * Deck pots. A bypassed pedal shows none of them: its controls are hidden, not just
+     * dimmed, and the plate carries a note in their place.
+     */
     private fun drawKnobs(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
-            val enabled = preset.isOn(module.id)
+            if (!preset.isOn(module.id)) return@forEachIndexed
             knobs.filter { it.deckIndex == di }.forEach { knob ->
                 val param = module.params[knob.paramIndex]
-                drawKnob(c, knob, param.toNorm(preset.value(module.id, knob.paramIndex)), enabled, module.accent)
+                drawKnob(c, knob, param.toNorm(preset.value(module.id, knob.paramIndex)), true, module.accent)
             }
+        }
+    }
+
+    /** Ticks and captions are part of the pot block: a bypassed pedal shows neither. */
+    private fun drawKnobTicksAndLabels(c: Canvas) {
+        deckModules.forEachIndexed { di, module ->
+            if (!preset.isOn(module.id)) return@forEachIndexed
+            module.primaryParams.forEach { param ->
+                val knob = knobs.firstOrNull { it.deckIndex == di && it.paramIndex == module.params.indexOf(param) }
+                    ?: return@forEach
+                drawKnobTicks(c, knob)
+                drawText(
+                    c,
+                    param.label,
+                    knob.cx,
+                    knob.cy + knob.r + 18f,
+                    8.5f,
+                    Palette.LABEL_DIM,
+                    Paint.Align.CENTER,
+                    spacing = 0.08f,
+                )
+            }
+        }
+    }
+
+    /** Placeholder on the plate of a bypassed pedal, where its pots would be. */
+    private fun drawBypassedPlates(c: Canvas) {
+        deckModules.forEachIndexed { di, module ->
+            if (preset.isOn(module.id) || module.alwaysOn) return@forEachIndexed
+            val plate = panels.getOrNull(di) ?: return@forEachIndexed
+            val notch = RectF(plate.left + 14f, plate.top + 58f, plate.right - 14f, plate.bottom - 22f)
+            fill.shader = null
+            fill.color = 0x33000000
+            c.drawRoundRect(notch, 8f, 8f, fill)
+            stroke.color = Palette.withAlpha(module.accent, 60)
+            stroke.strokeWidth = 1.2f
+            c.drawRoundRect(notch, 8f, 8f, stroke)
+            drawText(
+                c,
+                "BYPASS · POTENSIO DISEMBUNYIKAN",
+                notch.centerX(),
+                notch.centerY() - 2f,
+                12f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.14f,
+            )
+            drawText(
+                c,
+                "tekan pedal untuk menyalakan",
+                notch.centerX(),
+                notch.centerY() + 18f,
+                9.5f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.10f,
+            )
         }
     }
 
@@ -1423,7 +1486,7 @@ class PanelView @JvmOverloads constructor(
     private fun drawLegends(c: Canvas) {
         deckModules.forEachIndexed { mi, module ->
             val types = module.types
-            if (types != null) {
+            if (types != null && preset.isOn(module.id)) {
                 val active = preset.type(module.id)
                 for (ti in types.indices) {
                     val hit = legends.firstOrNull { it.moduleId == module.id && it.index == ti } ?: continue
@@ -1677,7 +1740,10 @@ class PanelView @JvmOverloads constructor(
                 // to swallow it.
                 val onKey = navs.any { it.rect.contains(x, y) }
                 val slop = if (onKey) 0f else 24f
-                val knob = knobs.firstOrNull { hypot(x - it.cx, y - it.cy) <= it.r + slop }
+                val knob = knobs.firstOrNull { hit ->
+                    if (!preset.isOn(Modules.ALL[hit.moduleIndex].id)) return@firstOrNull false
+                    hypot(x - hit.cx, y - hit.cy) <= hit.r + slop
+                }
                 if (knob != null) {
                     val module = Modules.ALL[knob.moduleIndex]
                     val param = module.params[knob.paramIndex]
@@ -1702,12 +1768,27 @@ class PanelView @JvmOverloads constructor(
                     return true
                 }
                 pressedFoot = feet.firstOrNull { it.rect.contains(x, y) }
+                footDownAt = SystemClock.uptimeMillis()
+                holdHandler.removeCallbacks(footHoldTick)
+                footHoldFired = false
+                pressedFoot?.let { foot ->
+                    // A held switch opens the pedal mixer, but only for a pedal that is
+                    // already on: on a bypassed pedal there is nothing to mix yet.
+                    val id = foot.foot.moduleId
+                    if (foot.foot.kind == FootKind.FX && id != null && preset.isOn(id)) {
+                        holdHandler.postDelayed(footHoldTick, FOOT_HOLD_MS)
+                    }
+                }
                 pressedNav = navs.firstOrNull { it.rect.contains(x, y) }
                 startRepeat(pressedNav?.action)
                 pressedLegend = legends.firstOrNull { it.rect.contains(x, y) }
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                val held = pressedFoot
+                if (held != null && !held.rect.contains(x, y)) {
+                    holdHandler.removeCallbacks(footHoldTick)
+                }
                 dragKnob?.let { knob ->
                     val module = Modules.ALL[knob.moduleIndex]
                     val param = module.params[knob.paramIndex]
@@ -1730,12 +1811,22 @@ class PanelView @JvmOverloads constructor(
                     return true
                 }
                 val foot = feet.firstOrNull { it.rect.contains(x, y) }
+                holdHandler.removeCallbacks(footHoldTick)
                 if (foot != null && foot === pressedFoot) {
                     pressedFoot = null
                     performClick()
+                    val held = SystemClock.uptimeMillis() - footDownAt >= FOOT_HOLD_MS
+                    // A long press is never also a short press: on an active pedal it
+                    // already opened the mixer, and on a bypassed one it stays inert
+                    // because the pedal has to be switched on before it can be mixed.
+                    if (footHoldFired || (held && foot.foot.kind == FootKind.FX)) {
+                        footHoldFired = false
+                        return true
+                    }
                     listener?.onFoot(foot.foot)
                     return true
                 }
+                pressedFoot = null
                 val nav = navs.firstOrNull { it.rect.contains(x, y) }
                 if (nav != null && nav === pressedNav) {
                     pressedNav = null
@@ -1752,7 +1843,9 @@ class PanelView @JvmOverloads constructor(
                     }
                     return true
                 }
-                val legend = legends.firstOrNull { it.rect.contains(x, y) }
+                val legend = legends.firstOrNull {
+                    it.rect.contains(x, y) && preset.isOn(it.moduleId)
+                }
                 if (legend != null && legend === pressedLegend) {
                     pressedLegend = null
                     listener?.onType(legend.moduleId, legend.index)
@@ -1769,6 +1862,8 @@ class PanelView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_CANCEL -> {
                 dragKnob = null
+                pressedFoot = null
+                holdHandler.removeCallbacks(footHoldTick)
                 pressedFoot = null
                 pressedNav = null
                 pressedLegend = null
@@ -1817,6 +1912,8 @@ class PanelView @JvmOverloads constructor(
         private const val MENU_H = 56f
         private const val MENU_GAP = 12f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
+        /** Press length that turns a footswitch tap into "open the pedal mixer". */
+        const val FOOT_HOLD_MS = 500L
         private const val REPEAT_DELAY_MS = 420L
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(

@@ -172,8 +172,23 @@ class KnobView @JvmOverloads constructor(
         return super.onTouchEvent(event)
     }
 
+    /** Slider moved: redraw the knob without echoing the change back. */
+    fun syncFromSlider(newValue: Float) {
+        value = newValue
+    }
+
+    companion object {
+        const val SLIDER_STEPS = 1000
+    }
+
     private fun alpha(color: Int, a: Int): Int =
         (color and 0x00FFFFFF) or ((a.coerceIn(0, 255)) shl 24)
+}
+
+/** Knob moved by the finger: pull the slider along without firing its listener. */
+private fun android.widget.SeekBar.syncFromKnob(param: ParamDef, value: Float) {
+    val step = Math.round(param.toNorm(value) * KnobView.SLIDER_STEPS).toInt()
+    if (step != progress) progress = step
 }
 
 /**
@@ -271,6 +286,12 @@ class ModuleSheet(
                         val next = !preset.isOn(module.id)
                         preset.setOn(module.id, next)
                         callback.onToggle(module.id, next)
+                        if (!next) {
+                            // Its pots disappear with the bypass, so there is nothing left
+                            // to mix: the console closes instead of hanging over nothing.
+                            onClose()
+                            return@setOnClickListener
+                        }
                         text = if (next) "ON" else "BYPASS"
                         setTextColor(if (next) android.graphics.Color.BLACK else UiKit.MUTED)
                         background = if (next) {
@@ -333,7 +354,7 @@ class ModuleSheet(
             }
 
             // ---- knob sections: the MIX group first, then the rest
-            class Cell(val index: Int, val knob: KnobView)
+            class Cell(val index: Int, val knob: KnobView, val slider: android.widget.SeekBar)
             val cells = ArrayList<Cell>()
             val cellWidth = UiKit.dp(context, 126f)
 
@@ -361,10 +382,6 @@ class ModuleSheet(
                 }
                 val knob = KnobView(context, param, module.accent, highlighted = highlighted).apply {
                     value = preset.value(module.id, index)
-                    onValueChange = { newValue ->
-                        preset.setValue(module.id, index, newValue)
-                        callback.onParam(module.id, index, newValue)
-                    }
                     onCommit = { callback.onParamCommit(module.id, index) }
                 }
                 cell.addView(knob, LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -381,7 +398,37 @@ class ModuleSheet(
                     },
                     LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
                 )
-                cells.add(Cell(index, knob))
+                // Precision alternative to the knob: same parameter, one-pixel steps.
+                val slider = android.widget.SeekBar(context).apply {
+                    max = KnobView.SLIDER_STEPS
+                    progress = Math.round(param.toNorm(preset.value(module.id, index)) * KnobView.SLIDER_STEPS).toInt()
+                    setPadding(0, 0, 0, 0)
+                    setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+                        override fun onProgressChanged(bar: android.widget.SeekBar?, value: Int, fromUser: Boolean) {
+                            if (!fromUser) return
+                            val v = param.fromNorm(value.toFloat() / KnobView.SLIDER_STEPS)
+                            knob.syncFromSlider(v)
+                            preset.setValue(module.id, index, v)
+                            callback.onParam(module.id, index, v)
+                        }
+
+                        override fun onStartTrackingTouch(bar: android.widget.SeekBar?) = Unit
+
+                        override fun onStopTrackingTouch(bar: android.widget.SeekBar?) {
+                            callback.onParamCommit(module.id, index)
+                        }
+                    })
+                }
+                knob.onValueChange = { newValue ->
+                    preset.setValue(module.id, index, newValue)
+                    callback.onParam(module.id, index, newValue)
+                    slider.syncFromKnob(param, newValue)
+                }
+                cell.addView(
+                    slider,
+                    LinearLayout.LayoutParams(cellWidth - UiKit.dp(context, 12f), UiKit.dp(context, 26f)),
+                )
+                cells.add(Cell(index, knob, slider))
                 return cell
             }
 
@@ -448,6 +495,7 @@ class ModuleSheet(
                         val param = module.params[cell.index]
                         preset.setValue(module.id, cell.index, param.default)
                         cell.knob.value = param.default
+                        cell.slider.progress = Math.round(param.toNorm(param.default) * KnobView.SLIDER_STEPS).toInt()
                         callback.onParam(module.id, cell.index, param.default)
                         callback.onParamCommit(module.id, cell.index)
                     }

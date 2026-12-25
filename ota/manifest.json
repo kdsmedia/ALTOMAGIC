@@ -1,32 +1,30 @@
 {
   "channel": "stable",
-  "latest": "1.5.4",
+  "latest": "1.5.5",
   "mode": "flexible",
-  "version_name": "1.5.4",
-  "version_code": 25,
+  "version_name": "1.5.5",
+  "version_code": 26,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "d9c7e6226c4afd6de004b0ac3e0a648bdc419e85f38daa4627046455285cc50d",
-  "title": "ALTOMAGIC 1.5.4 — noise gate pindah ke kanan, volume pakai tombol ▲ ▼, OFF benar-benar merah",
-  "description": "Potensio noise gate kini di sisi kanan sebaris dengan meter IN/OUT, volume aplikasi memakai tombol ▲ (persen) ▼ di sampingnya, dan tombol ON/OFF di bawah layar berubah merah saat preset mati.",
+  "sha256": "40355d29eabf159dc84d31716ae049b797842e4fdd7503640575bca2b6cd7062",
+  "title": "ALTOMAGIC 1.5.5 — tekan tahan buka pedal mixer, pedal OFF tanpa potensio",
+  "description": "Tekan singkat = ON/OFF, tekan tahan = Popup Pedal Mixer, dan potensio hanya muncul saat pedal ON.",
   "notes": [
-    "Tombol ON/OFF di bawah layar sekarang benar-benar mengikuti keadaan: hijau ON saat preset memegang board, merah OFF saat mode manual. Dulu warnanya terkunci pada keadaan ketika panel pertama digambar, jadi selalu hijau walau preset sudah mati.",
-    "Potensio NOISE GATE pindah ke sisi kanan panel: sebaris dengan meter IN/OUT dan tombol volume, jadi tiga potensio yang dipakai di tengah lagu ada di satu tempat. Kolom kiri sekarang bersih, hanya untuk POWER.",
-    "Volume aplikasi tidak lagi berupa knob encoder: sekarang tombol ▲ / angka persen / ▼ sebaris di samping blok noise gate. Satu tekan = 5%, tahan tombol untuk naik atau turun cepat, dan angkanya tampil besar di tengah.",
-    "Volume disimpan sebagai setelan aplikasi, bukan setelan preset: pindah preset, muat preset, atau tutup-buka aplikasi tidak lagi mengubah level yang sudah Anda set.",
-    "Tombol POWER ikut dirapikan ke bawah kolom kiri, dan warna POWER ON/OFF sekarang langsung berubah begitu mesin dinyalakan (dulu sempat tetap merah walau sudah bunyi).",
-    "Chevron kecil di blok NOISE GATE akhirnya bisa ditekan untuk membuka Attack, Hold dan Depth; dulu area sentuhnya tertutup jari potensio di sebelahnya."
+    "Tekan singkat tombol pedal = ON/OFF seperti biasa. Tekan dan TAHAN (±0,5 detik) pada pedal yang sedang ON sekarang membuka Popup Pedal Mixer untuk pedal itu - jalur cepat ke semua parameternya tanpa mencari chevron.",
+    "Popup hanya terbuka untuk pedal yang ON. Menahan pedal yang OFF tidak membuka apa pun dan tidak ikut menyalakannya, jadi satu penahanan tidak pernah dihitung dua kali (tidak dobel ON/OFF).",
+    "Potensio hanya ada saat pedal ON. Pedal yang di-bypass kini benar-benar bersih: knob, label, tick, dan chip tipe disembunyikan, diganti keterangan BYPASS · POTENSIO DISEMBUNYIKAN. Nilai parameter tidak hilang - begitu pedal dinyalakan lagi, semua knob kembali di posisi terakhir.",
+    "Popup mixer dapat slider presisi 1000 langkah di bawah setiap knob, jadi nilai bisa disetel halus tanpa harus memutar; RESET memindahkan knob dan slider bersama.",
+    "Menekan BYPASS di dalam popup langsung menutup popup dan menyembunyikan potensio pedal itu, sesuai aturan visibilitas."
   ],
   "changelog": [
-    "Tombol ON/OFF di bawah layar sekarang benar-benar mengikuti keadaan: hijau ON saat preset memegang board, merah OFF saat mode manual. Dulu warnanya terkunci pada keadaan ketika panel pertama digambar, jadi selalu hijau walau preset sudah mati.",
-    "Potensio NOISE GATE pindah ke sisi kanan panel: sebaris dengan meter IN/OUT dan tombol volume, jadi tiga potensio yang dipakai di tengah lagu ada di satu tempat. Kolom kiri sekarang bersih, hanya untuk POWER.",
-    "Volume aplikasi tidak lagi berupa knob encoder: sekarang tombol ▲ / angka persen / ▼ sebaris di samping blok noise gate. Satu tekan = 5%, tahan tombol untuk naik atau turun cepat, dan angkanya tampil besar di tengah.",
-    "Volume disimpan sebagai setelan aplikasi, bukan setelan preset: pindah preset, muat preset, atau tutup-buka aplikasi tidak lagi mengubah level yang sudah Anda set.",
-    "Tombol POWER ikut dirapikan ke bawah kolom kiri, dan warna POWER ON/OFF sekarang langsung berubah begitu mesin dinyalakan (dulu sempat tetap merah walau sudah bunyi).",
-    "Chevron kecil di blok NOISE GATE akhirnya bisa ditekan untuk membuka Attack, Hold dan Depth; dulu area sentuhnya tertutup jari potensio di sebelahnya."
+    "Tekan singkat tombol pedal = ON/OFF seperti biasa. Tekan dan TAHAN (±0,5 detik) pada pedal yang sedang ON sekarang membuka Popup Pedal Mixer untuk pedal itu - jalur cepat ke semua parameternya tanpa mencari chevron.",
+    "Popup hanya terbuka untuk pedal yang ON. Menahan pedal yang OFF tidak membuka apa pun dan tidak ikut menyalakannya, jadi satu penahanan tidak pernah dihitung dua kali (tidak dobel ON/OFF).",
+    "Potensio hanya ada saat pedal ON. Pedal yang di-bypass kini benar-benar bersih: knob, label, tick, dan chip tipe disembunyikan, diganti keterangan BYPASS · POTENSIO DISEMBUNYIKAN. Nilai parameter tidak hilang - begitu pedal dinyalakan lagi, semua knob kembali di posisi terakhir.",
+    "Popup mixer dapat slider presisi 1000 langkah di bawah setiap knob, jadi nilai bisa disetel halus tanpa harus memutar; RESET memindahkan knob dan slider bersama.",
+    "Menekan BYPASS di dalam popup langsung menutup popup dan menyembunyikan potensio pedal itu, sesuai aturan visibilitas."
   ],
   "packs": [
     {
@@ -40,6 +38,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8119971,
+  "size_bytes": 8119872,
   "release_date": "2026-12-25"
 }

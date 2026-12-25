@@ -470,6 +470,18 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         }).show()
     }
 
+    /**
+     * A footswitch held down on a pedal that is on opens that pedal's mixer. The pedal must
+     * already be active: holding a bypassed switch does nothing, per the interaction spec.
+     */
+    override fun onFootHold(foot: FootDef) {
+        val moduleId = foot.moduleId ?: return
+        if (foot.kind != FootKind.FX) return
+        if (!preset.isOn(moduleId)) return
+        haptic(14)
+        onSettings(moduleId)
+    }
+
     override fun onLcdTap() {
         if (AudioEngine.isDemoMode()) {
             AudioEngine.pluck(listOf(82.41f, 110f, 146.83f, 196f, 246.94f, 329.63f).random())

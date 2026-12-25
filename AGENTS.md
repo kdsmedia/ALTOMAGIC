@@ -162,6 +162,12 @@ Inspect those after any layout change.
   `displayMetrics` and overflow the test bitmap.
 * Sheets expose `build(context) { onClose }` so tests can render them without a
   `ViewRootImpl` (a `Dialog` decor cannot be laid out outside a window).
+* Robolectric downloads `android-all-instrumented` on first use. If Maven Central answers
+  429 for the sandbox IP, fetch the same artifact from the GCS mirror
+  (`https://maven-central.storage-download.googleapis.com/maven2/...`) and drop it in
+  `~/.m2/repository/org/robolectric/android-all-instrumented/<version>/`; otherwise every
+  render test dies in `MavenArtifactFetcher` with an IOException that has nothing to do
+  with the code under test.
 
 ## Icons and artifacts (updated 2026-12-24)
 
@@ -187,6 +193,32 @@ Inspect those after any layout change.
   `.gitignore` ignores `*.jks` but re-includes that exact path.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
+
+## 1.5.5 tap toggles, hold mixes, a bypassed pedal has no pots (2026-12-25)
+* Owner spec (20 pedal): short press = ON/OFF, long press (about 500 ms) = open the pedal
+  mixer, the mixer only opens for a pedal that is ON, and the potentiometers exist only
+  while the pedal is ON - a bypassed pedal hides every knob, caption and type chip.
+* `PanelView` arms a hold timer (`FOOT_HOLD_MS = 500`) on ACTION_DOWN for an FX switch whose
+  pedal is on, and reports `onFootHold` when it elapses; ACTION_UP then declines to toggle.
+  A hold on a *bypassed* pedal is inert: it does not open the mixer and does not switch the
+  pedal on, because a long press must never double as a short one.
+* `MainActivity.onFootHold` opens the same `ModuleSheet` the plate chevron opens, so there
+  is one console per pedal, not two.
+* The deck draws pots, ticks, captions and type chips only for `preset.isOn(module.id)`;
+  a bypassed plate gets `drawBypassedPlates` ("BYPASS · POTENSIO DISEMBUNYIKAN"). Knob hits
+  are filtered the same way, so a drag where a pot used to be writes nothing. Values are
+  never cleared: switching the pedal back on restores every pot where it was.
+* `ModuleSheet` gained a 1000-step precision slider under every knob (same parameter, two
+  way sync), RESET moves both, and switching the pedal off from the popup closes it.
+* Guards: `LayoutTest.aQuickTapBypassesThePedal`, `holdingAnActivePedalOpensItsMixer-
+  WithoutBypassingIt`, `holdingABypassedPedalStaysInert`, `PanelRenderTest.
+  aBypassedPedalHidesItsPotentiometers` (drag hits nothing), `PanelRenderTest.
+  bypassedPlateLosesItsKnobs` (counts amber arcs at the five pot centres: 5 on, 0 off).
+  All five fail when their guard is removed.
+* Spec items still open, in the order they were scoped: three pedals the list names but the
+  panel does not have yet (VIBRATO, ACOUSTIC SIM, ROTARY), a per-pedal preset bank, and a
+  user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
+  The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
 ## 1.5.4 gate on the right, volume on keys (2026-12-25)
 * Owner request: "pindahkan potensio noise gate ke sebelah kanan dan sesuaikan agar lebih

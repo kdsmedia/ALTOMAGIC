@@ -65,6 +65,7 @@ class PanelRenderTest {
             }
             override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
             override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
+            override fun onFootHold(foot: com.altomedia.altomagic.model.FootDef) = Unit
             override fun onNav(action: String) = Unit
             override fun onType(moduleId: String, typeIndex: Int) = Unit
                 override fun onLcdTap() = Unit
@@ -94,6 +95,113 @@ class PanelRenderTest {
         down.recycle()
         move.recycle()
         up.recycle()
+    }
+
+    /**
+     * A bypassed pedal exposes no potentiometers: its knob cells are gone from the plate,
+     * so a drag where the pot used to be must not write to the preset. Turning the pedal
+     * back on restores the pot with the value it kept.
+     */
+    @Test
+    fun aBypassedPedalHidesItsPotentiometers() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        val comp = Modules.byId("comp")
+        val compIndex = Modules.indexOf(comp.id)
+        val touched = mutableListOf<Int>()
+        view.listener = object : PanelView.Listener {
+            override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) {
+                if (moduleIndex == compIndex) touched.add(paramIndex)
+            }
+            override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
+            override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
+            override fun onFootHold(foot: com.altomedia.altomagic.model.FootDef) = Unit
+            override fun onNav(action: String) = Unit
+            override fun onType(moduleId: String, typeIndex: Int) = Unit
+            override fun onLcdTap() = Unit
+            override fun onSettings(moduleId: String) = Unit
+        }
+
+        // First knob cell of the first deck plate (COMP), from the deck geometry:
+        // rowTop 380, first cell centre of a three-column plate.
+        val knobX = 168f
+        val knobY = 453f
+        fun drag(): Boolean {
+            val now = android.os.SystemClock.uptimeMillis()
+            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
+            val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, knobX, knobY - 70f, 0)
+            val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, knobX, knobY - 70f, 0)
+            val before = touched.size
+            view.onTouchEvent(down)
+            view.onTouchEvent(move)
+            view.onTouchEvent(up)
+            down.recycle()
+            move.recycle()
+            up.recycle()
+            return touched.size > before
+        }
+
+        view.preset.setOn("comp", false)
+        val keptValue = view.preset.value("comp", 0)
+        assertTrue("a bypassed pedal must not take a pot drag", !drag())
+        assertEquals("hiding a pot must not erase its value", keptValue, view.preset.value("comp", 0), 0.001f)
+
+        view.preset.setOn("comp", true)
+        assertTrue("an active pedal takes the drag again", drag())
+        assertTrue("the pot moves from the value it kept", view.preset.value("comp", 0) != keptValue)
+    }
+
+    /**
+     * The plate of a bypassed pedal draws a note where its pots were, not the pots: the
+     * five knob centres of the COMP plate go dark while the pedal is off.
+     */
+    @Test
+    fun bypassedPlateLosesItsKnobs() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        // Deck geometry for the first plate: three columns, two rows of knob cells.
+        val centres = listOf(168f, 472f, 777f, 168f, 472f).mapIndexed { i, x ->
+            x to if (i < 3) 453f else 515f
+        }
+        // A drawn pot shows its amber value arc; a hidden one leaves nothing but plate.
+        fun litKnobs(bitmap: Bitmap): Int = centres.count { (cx, cy) ->
+            var amber = 0
+            for (x in (cx - 24).toInt() until (cx + 24).toInt()) {
+                for (y in (cy - 24).toInt() until (cy + 24).toInt()) {
+                    val c = bitmap.getPixel(x, y)
+                    val r = (c shr 16) and 0xFF
+                    val g = (c shr 8) and 0xFF
+                    val b = c and 0xFF
+                    if (r > 190 && g > 130 && b < 140) amber++
+                }
+            }
+            amber > 20
+        }
+
+        view.preset.setOn("comp", true)
+        val on = frame(view)
+        view.preset.setOn("comp", false)
+        val off = frame(view)
+
+        assertEquals("an active pedal draws all five pots", 5, litKnobs(on))
+        assertEquals("a bypassed pedal draws none of them", 0, litKnobs(off))
+        render(view, "/tmp/panel-bypassed.png")
     }
 
     /** Draws the panel as it stands, cached layer included. */
