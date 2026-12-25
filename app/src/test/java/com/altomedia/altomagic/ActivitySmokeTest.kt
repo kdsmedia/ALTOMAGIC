@@ -84,6 +84,62 @@ class ActivitySmokeTest {
     }
 
     @Test
+    fun switchingAPedalByHandTurnsThePresetOff() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+
+        activity.onNav("presetNext")
+        assertTrue(activity.isPresetActive())
+
+        // The console switch is a pedal action like the footswitch: one owner at a time.
+        val before = activity.isModuleOn("delay")
+        activity.setModuleEnabled("delay", !before)
+        assertFalse("a hand-switched pedal must drop the preset", activity.isPresetActive())
+        assertEquals(!before, activity.isModuleOn("delay"))
+
+        // Loading a preset takes the board back from the manual switches.
+        activity.onNav("presetNext")
+        assertTrue(activity.isPresetActive())
+        assertEquals(before, activity.isModuleOn("delay"))
+
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun changingAPedalTypeTurnsThePresetOff() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+
+        activity.onNav("presetNext")
+        assertTrue(activity.isPresetActive())
+        activity.onType("preamp", 1)
+        assertFalse("a new pedal model must drop the preset", activity.isPresetActive())
+
+        controller.pause().stop().destroy()
+    }
+
+    @Test
+    fun ctrlSwitchTurnsThePresetOffAndLightsItsPedal() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+
+        activity.onNav("presetNext")
+        val before = activity.isModuleOn("delay")
+
+        // CTRL 2 is the delay switch: it must own the pedal in the model, not only in
+        // the engine, or the board shows the pedal dark while you can hear it.
+        val ctrl2 = FootDef("ctrl2", FootKind.CTRL, "CTRL 2", index = 1)
+        activity.onFoot(ctrl2)
+        assertFalse(activity.isPresetActive())
+        assertTrue(activity.isModuleOn("delay"))
+
+        activity.onFoot(ctrl2)
+        assertEquals(before, activity.isModuleOn("delay"))
+
+        controller.pause().stop().destroy()
+    }
+
+    @Test
     fun presetTransportScrollsTheWholeLibrary() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()

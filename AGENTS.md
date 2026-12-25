@@ -188,6 +188,28 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.5.3 preset and pedals never share the board (2026-12-25)
+* Owner report: "preset dan pedal masih aktif bersamaan, seharusnya otomatis off jika
+  salah satunya aktif". Only the FX *footswitch* released the preset; the pedal console
+  ON/OFF switch, a pedal type change and the CTRL switches all edited the board while
+  PRESET stayed green, so the display claimed a preset was in charge of pedals it no
+  longer matched.
+* Rule now: any hand action on a pedal - the console ON/OFF switch (`setModuleEnabled`),
+  a type change (`onType`) or a CTRL switch (`toggleCtrl`) - calls `releasePreset()`
+  first, which flips PRESET to MANUAL and leaves the sound untouched. Loading a preset
+  (arrows, PRESET 1-4, scenes, import) takes the board back, because `writePreset` sends
+  every module's enabled state from the preset.
+* Knob moves deliberately do NOT release the preset: turning a pot edits the preset's own
+  values, it does not hand a pedal to the player.
+* The CTRL switches used to enable the delay/chorus in the engine only, never in the
+  preset, so the board drew those pedals dark while you could hear them; CTRL 3 also never
+  restored the preamp type. They now write through the preset model and keep a backup
+  (`ctrlDelayBackup`, `ctrlChorusBackup`, `ctrlPreampTypeBackup`) that OFF restores, and
+  `loadPreset` clears the backups.
+* Guards: `ActivitySmokeTest.switchingAPedalByHandTurnsThePresetOff`,
+  `changingAPedalTypeTurnsThePresetOff`, `ctrlSwitchTurnsThePresetOffAndLightsItsPedal`.
+  All three fail on the 1.5.2 code.
+
 ## 1.5.2 the amp and the cabinet sound like an amp (2026-12-25)
 * Owner report: "buat suara ecek seperti aplikasi amplitube" - the distorted patches were
   thin and fizzy. Two blocks were to blame. `Cab` was a one-pole high pass, a peaking dip

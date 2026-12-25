@@ -1,21 +1,20 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.2",
-  "version_code": 23,
+  "version_name": "1.5.3",
+  "version_code": 24,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "452cc638fcced35eb285119b665a0f4383a983ab70c29caeeca9322960975ed0",
-  "size_bytes": 8119718,
+  "sha256": "fdbb2c13e00f91b9ae63a90b55420e076e8d2a1aff44852d0f462359e98a55b8",
+  "size_bytes": 8119707,
   "release_date": "2026-12-25",
-  "title": "ALTOMAGIC 1.5.2 — amp dan kabinet baru",
-  "description": "Amp dan kabinet dimodelkan ulang: suara padat dan tebal seperti amp simulator, bukan tipis dan mendesing.",
+  "title": "ALTOMAGIC 1.5.3 — preset dan pedal tidak lagi bentrok",
+  "description": "Preset dan pedal kini saling menyingkirkan: begitu satu pedal digerakkan tangan, mode preset otomatis mati.",
   "changelog": [
-    "Kabinet speaker dimodelkan ulang: resonansi cone 95-125 Hz, bump box 190 Hz, dip 430 Hz turun dari -9 dB ke -2 dB, breakup cone 3 kHz, dan top end jatuh 12 dB/oktaf di atas 5 kHz. Suara tidak lagi tipis dan mendesing.",
-    "Preamp kini dua tingkat 12AX7 dengan tone stack di antara keduanya, coupling cap, bright cap, sag power supply dan output transformer. Amp terasa padat dan mengompres, bukan sekadar tanh dengan tiga shelving.",
-    "Jarak mic menambah satu pantulan baffle, jadi kabinet terdengar seperti speaker di ruangan, bukan filter low-pass.",
-    "Seluruh 200 preset diukur ulang setelah perubahan ini: -14,5 sampai -12,5 dBFS RMS, tanpa clipping."
+    "Preset dan pedal tidak bisa lagi aktif bersamaan: menekan tombol pedal, mengganti tipe pedal, atau memakai switch CTRL otomatis mematikan mode preset (tombol PRESET jadi merah, LCD menulis MANUAL MODE). Suara tidak berubah, hanya kepemilikan board yang pindah ke tangan Anda.",
+    "Memuat preset lagi lewat panah atau PRESET 1-4 langsung mengambil alih board: semua pedal kembali mengikuti preset, termasuk pedal yang tadi dinyalakan manual.",
+    "Switch CTRL 1-4 sekarang juga memperbarui model preset, jadi pedal delay atau chorus yang dinyalakan CTRL ikut menyala di board (dulu hanya di engine), dan saat dimatikan kembali ke keadaan semula termasuk tipe preamp."
   ],
   "packs": [
     {
@@ -29,11 +28,10 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.2",
+  "latest": "1.5.3",
   "notes": [
-    "Kabinet speaker dimodelkan ulang: resonansi cone 95-125 Hz, bump box 190 Hz, dip 430 Hz turun dari -9 dB ke -2 dB, breakup cone 3 kHz, dan top end jatuh 12 dB/oktaf di atas 5 kHz. Suara tidak lagi tipis dan mendesing.",
-    "Preamp kini dua tingkat 12AX7 dengan tone stack di antara keduanya, coupling cap, bright cap, sag power supply dan output transformer. Amp terasa padat dan mengompres, bukan sekadar tanh dengan tiga shelving.",
-    "Jarak mic menambah satu pantulan baffle, jadi kabinet terdengar seperti speaker di ruangan, bukan filter low-pass.",
-    "Seluruh 200 preset diukur ulang setelah perubahan ini: -14,5 sampai -12,5 dBFS RMS, tanpa clipping."
+    "Preset dan pedal tidak bisa lagi aktif bersamaan: menekan tombol pedal, mengganti tipe pedal, atau memakai switch CTRL otomatis mematikan mode preset (tombol PRESET jadi merah, LCD menulis MANUAL MODE). Suara tidak berubah, hanya kepemilikan board yang pindah ke tangan Anda.",
+    "Memuat preset lagi lewat panah atau PRESET 1-4 langsung mengambil alih board: semua pedal kembali mengikuti preset, termasuk pedal yang tadi dinyalakan manual.",
+    "Switch CTRL 1-4 sekarang juga memperbarui model preset, jadi pedal delay atau chorus yang dinyalakan CTRL ikut menyala di board (dulu hanya di engine), dan saat dimatikan kembali ke keadaan semula termasuk tipe preamp."
   ]
 }

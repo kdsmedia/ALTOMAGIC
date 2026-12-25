@@ -62,6 +62,10 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var lcdPage = 0
     private var activeScene = -1
     private val ctrlOn = BooleanArray(4)
+    /** What the CTRL switches found before they took a pedal over, so OFF restores it. */
+    private var ctrlDelayBackup: Pair<Boolean, Float>? = null
+    private var ctrlChorusBackup: Pair<Boolean, Float>? = null
+    private var ctrlPreampTypeBackup = -1
     private var toastView: Toast? = null
     private val tapTimes = ArrayDeque<Long>()
     private var a4 = 440f
@@ -240,6 +244,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         preset = repo.preset(bank, slot).copy()
         activeScene = -1
         ctrlOn.fill(false)
+        ctrlDelayBackup = null
+        ctrlChorusBackup = null
+        ctrlPreampTypeBackup = -1
         panel.preset = preset
         panel.bank = bank
         panel.slot = slot
@@ -278,16 +285,38 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         toast("PRESET OFF · MANUAL MODE")
     }
 
+    /** Switches one pedal by hand, from the console or a switch: the preset lets go first. */
+    @VisibleForTesting
+    internal fun setModuleEnabled(moduleId: String, enabled: Boolean) {
+        val manual = releasePresetAndReport()
+        val index = Modules.indexOf(moduleId)
+        val effective = Modules.isAlwaysOn(moduleId) || enabled
+        preset.setOn(moduleId, effective)
+        panel.preset = preset
+        AudioEngine.setEnabled(index, effective)
+        toast("${Modules.byId(moduleId).title} ${if (effective) "ON" else "OFF"}" + manual)
+    }
+
+    @VisibleForTesting
+    internal fun isModuleOn(moduleId: String): Boolean = preset.isOn(moduleId)
+
     @VisibleForTesting
     internal fun isPresetActive(): Boolean = presetActive
 
     @VisibleForTesting
     internal fun currentPresetLabel(): String = preset.slotLabel
 
+    /**
+     * Hands the board back to the player. Every manual pedal action calls this first, so
+     * a preset and a hand-switched pedal can never both be in charge at the same time:
+     * the PRESET button goes red, the LCD leaves the preset name, and the sound is left
+     * exactly as the player set it.
+     */
     private fun releasePreset() {
         if (!presetActive) return
         presetActive = false
         panel.presetActive = false
+        panel.preset = preset
     }
 
     // ------------------------------------------------------------ panel events
@@ -374,11 +403,19 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     override fun onType(moduleId: String, typeIndex: Int) {
+        val manual = releasePresetAndReport()
         preset.setType(moduleId, typeIndex)
         panel.preset = preset
         AudioEngine.setType(moduleId, typeIndex)
         haptic(5)
-        toast("${Modules.byId(moduleId).title} · ${preset.typeName(moduleId)}")
+        toast("${Modules.byId(moduleId).title} · ${preset.typeName(moduleId)}" + manual)
+    }
+
+    /** True when this action dropped a running preset, for the "· MANUAL" suffix. */
+    private fun releasePresetAndReport(): String {
+        val was = presetActive
+        releasePreset()
+        return if (was) " · MANUAL" else ""
     }
 
     override fun onEncoder(delta: Float) {
@@ -410,12 +447,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             }
 
             override fun onToggle(moduleId: String, enabled: Boolean) {
-                val index = Modules.indexOf(moduleId)
-                val effective = Modules.isAlwaysOn(moduleId) || enabled
-                preset.setOn(moduleId, effective)
-                panel.preset = preset
-                AudioEngine.setEnabled(index, effective)
-                toast("${Modules.byId(moduleId).title} ${if (effective) "ON" else "OFF"}")
+                setModuleEnabled(moduleId, enabled)
             }
         }).show()
     }
@@ -433,6 +465,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         ctrlOn[index] = !ctrlOn[index]
         panel.ctrlOn = ctrlOn
         val on = ctrlOn[index]
+        // A CTRL switch drives a pedal by hand, so the preset lets go first: the board
+        // and the engine both follow the switch, and PRESET turns red.
+        val manual = releasePresetAndReport()
         when (index) {
             0 -> {
                 val driveIndex = Modules.ALL.indexOfFirst { it.id == "drive" }
@@ -442,30 +477,51 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 AudioEngine.setParam(driveIndex, 0, next)
             }
             1 -> {
-                val delayIndex = Modules.ALL.indexOfFirst { it.id == "delay" }
-                val feedback = if (on) 92f else preset.value("delay", 1)
-                AudioEngine.setParam(delayIndex, 1, feedback)
-                if (on) AudioEngine.setEnabled(delayIndex, true)
+                // The switch owns the delay while it is on: enabling it in the engine but
+                // not in the preset left the pedal dark on the board while you could hear
+                // it, and toggling it off never put the patch back.
+                val delayIndex = Modules.indexOf("delay")
+                if (on) {
+                    ctrlDelayBackup = preset.isOn("delay") to preset.value("delay", 1)
+                    preset.setOn("delay", true)
+                    preset.setValue("delay", 1, 92f)
+                } else {
+                    val (wasOn, feedback) = ctrlDelayBackup ?: (false to preset.value("delay", 1))
+                    preset.setOn("delay", wasOn)
+                    preset.setValue("delay", 1, feedback)
+                }
+                AudioEngine.setEnabled(delayIndex, preset.isOn("delay"))
+                AudioEngine.setParam(delayIndex, 1, preset.value("delay", 1))
             }
             2 -> {
                 val chorusIndex = Modules.indexOf("chorus")
                 val mixIndex = Modules.byId("chorus").mixIndex
-                AudioEngine.setParam(chorusIndex, mixIndex, if (on) 85f else preset.value("chorus", mixIndex))
-                if (on) AudioEngine.setEnabled(chorusIndex, true)
+                if (on) {
+                    ctrlChorusBackup = preset.isOn("chorus") to preset.value("chorus", mixIndex)
+                    preset.setOn("chorus", true)
+                    preset.setValue("chorus", mixIndex, 85f)
+                } else {
+                    val (wasOn, mix) = ctrlChorusBackup ?: (false to preset.value("chorus", mixIndex))
+                    preset.setOn("chorus", wasOn)
+                    preset.setValue("chorus", mixIndex, mix)
+                }
+                AudioEngine.setEnabled(chorusIndex, preset.isOn("chorus"))
+                AudioEngine.setParam(chorusIndex, mixIndex, preset.value("chorus", mixIndex))
             }
             3 -> {
                 val preamp = Modules.byId("preamp")
-                val type = if (on) {
-                    (preset.type("preamp") + 1) % (preamp.types?.size ?: 3)
+                val count = preamp.types?.size ?: 3
+                if (on) {
+                    ctrlPreampTypeBackup = preset.type("preamp")
+                    preset.setType("preamp", (ctrlPreampTypeBackup + 1) % count)
                 } else {
-                    preset.type("preamp")
+                    preset.setType("preamp", ctrlPreampTypeBackup.coerceAtLeast(0) % count)
                 }
-                preset.setType("preamp", type)
-                AudioEngine.setType("preamp", type)
+                AudioEngine.setType("preamp", preset.type("preamp"))
             }
         }
         panel.preset = preset
-        toast("${PanelView.CTRL_LABELS[index]} ${if (on) "ON" else "OFF"}")
+        toast("${PanelView.CTRL_LABELS[index]} ${if (on) "ON" else "OFF"}" + manual)
     }
 
     private fun tapTempo() {
