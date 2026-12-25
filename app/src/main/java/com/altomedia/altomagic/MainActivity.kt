@@ -192,6 +192,18 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         root.postDelayed({ runOtaCheck(force = false) }, 600)
     }
 
+    override fun onStop() {
+        super.onStop()
+        CrashLog.sessionBackgrounded(this)
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            CrashLog.record(this, "memori", IllegalStateException("sistem menekan memori, level $level"))
+        }
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         runCatching { unregisterReceiver(headsetReceiver) }

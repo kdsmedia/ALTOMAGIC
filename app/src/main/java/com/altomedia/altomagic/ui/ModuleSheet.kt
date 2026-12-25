@@ -72,13 +72,16 @@ class KnobView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        // A gradient with a radius of zero throws IllegalArgumentException, and the
+        // layout does hand this view a tiny size while the sheet is being measured.
+        if (width < 9 || height < 9) return
         val cx = width / 2f
         val cy = height / 2f
         val r = minOf(width, height) * 0.40f
-        val norm = param.toNorm(value)
+        val norm = param.toNorm(value).coerceIn(0f, 1f)
 
         if (highlighted) {
-            val glow = minOf(r * 1.9f, minOf(cx, cy) - 2f)
+            val glow = minOf(r * 1.9f, minOf(cx, cy) - 2f).coerceAtLeast(1f)
             body.shader = RadialGradient(
                 cx, cy, glow,
                 intArrayOf(alpha(accent, 80), alpha(accent, 12), alpha(accent, 0)),
@@ -90,7 +93,7 @@ class KnobView @JvmOverloads constructor(
         }
 
         body.shader = RadialGradient(
-            cx - r * 0.35f, cy - r * 0.45f, r * 1.7f,
+            cx - r * 0.35f, cy - r * 0.45f, (r * 1.7f).coerceAtLeast(1f),
             intArrayOf(0xFFE6ECF2.toInt(), 0xFF9AA2AA.toInt(), 0xFF3C4249.toInt(), 0xFF14171B.toInt()),
             floatArrayOf(0f, 0.42f, 0.8f, 1f),
             Shader.TileMode.CLAMP,
@@ -99,7 +102,7 @@ class KnobView @JvmOverloads constructor(
         body.shader = null
 
         body.shader = RadialGradient(
-            cx, cy - r * 0.3f, r * 0.95f,
+            cx, cy - r * 0.3f, (r * 0.95f).coerceAtLeast(1f),
             intArrayOf(0xFF2A2E34.toInt(), 0xFF0E1114.toInt()),
             null,
             Shader.TileMode.CLAMP,

@@ -10,6 +10,9 @@ namespace am {
 
 namespace {
 constexpr int32_t kMaxFrames = 4096;
+/** Buffers are allocated once at this size and never replaced, so the audio thread can
+ *  never be handed a pointer that a restart just freed. */
+constexpr int32_t kBufferFrames = 8192;
 constexpr int kRingSize = 16384;  // power of two, hard ceiling only
 constexpr int kStarveFade = 96;   // ramp after the ring ran dry or was re-aligned
 /** Largest read-rate correction: 0.3 % is ~5 cents, below what a guitar shows. */
@@ -18,23 +21,56 @@ constexpr double kDriftGain = 0.05;
 }  // namespace
 
 AudioEngine::AudioEngine() {
+  capacity_ = kBufferFrames;
+  monoBuffer_.reset(new float[capacity_]);
+  outL_.reset(new float[capacity_]);
+  outR_.reset(new float[capacity_]);
   chain.params_ = &params;
-  chain.prepare(48000.0f, kMaxFrames);
+  chain.prepare(48000.0f, capacity_);
   ring_.resize(kRingSize);
+  restartThread_ = std::thread([this] { restartLoop(); });
 }
 
-AudioEngine::~AudioEngine() { stop(); }
+AudioEngine::~AudioEngine() {
+  stop();
+  {
+    std::lock_guard<std::mutex> lock(restartMutex_);
+    shuttingDown_ = true;
+  }
+  restartCv_.notify_all();
+  if (restartThread_.joinable()) restartThread_.join();
+}
+
+void AudioEngine::requestRestart() {
+  std::lock_guard<std::mutex> lock(restartMutex_);
+  if (shuttingDown_) return;
+  restartWanted_ = true;
+  restartCv_.notify_one();
+}
+
+void AudioEngine::restartLoop() {
+  std::unique_lock<std::mutex> lock(restartMutex_);
+  while (true) {
+    restartCv_.wait(lock, [this] { return restartWanted_ || shuttingDown_; });
+    if (shuttingDown_) return;
+    restartWanted_ = false;
+    const bool wantInput = wantInput_;
+    lock.unlock();
+    start(requestedSampleRate_, requestedFramesPerBurst_, wantInput);
+    lock.lock();
+  }
+}
 
 int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool wantInput) {
   std::lock_guard<std::mutex> lock(mutex_);
   closeStreams();
   requestedSampleRate_ = sampleRate > 0 ? sampleRate : 48000;
   requestedFramesPerBurst_ = framesPerBurst > 0 ? framesPerBurst : 192;
-  ring_.resize(kRingSize);
+  wantInput_ = wantInput;
 
   if (!openOutput()) return -1;
   const bool inputOk = wantInput && openInput();
-  ring_.resize(kRingSize);  // drop anything captured while the streams were opening
+  ring_.reset();  // counter only: the storage stays put, the input callback may be live
   readPos_ = 0.0;
   readRate_ = 1.0;
   starveFade_ = kStarveFade;
@@ -74,10 +110,8 @@ bool AudioEngine::openOutput() {
   burst_ = std::max(1, burst);
   outputStream_->setBufferSizeInFrames(burst * 2);
   sampleRate_.store(outputStream_->getSampleRate());
-  capacity_ = std::max(kMaxFrames, burst * 8);
-  monoBuffer_.reset(new float[capacity_]);
-  outL_.reset(new float[capacity_]);
-  outR_.reset(new float[capacity_]);
+  // The buffers belong to the object, not to this stream: reallocating them here would
+  // pull the memory out from under a callback that is still running.
   chain.prepare(static_cast<float>(outputStream_->getSampleRate()), capacity_);
 
   result = outputStream_->requestStart();
@@ -154,8 +188,8 @@ void AudioEngine::updateLatency() {
 }
 
 void AudioEngine::onInputAudio(const float* data, int32_t numFrames) {
-  if (numFrames <= 0) return;
-  ring_.writeBlock(data, numFrames);
+  if (data == nullptr || numFrames <= 0) return;
+  ring_.writeBlock(data, std::min(numFrames, kRingSize));
 }
 
 void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels) {
@@ -243,9 +277,9 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
 
 void AudioEngine::onStreamError(oboe::Result error) {
   LOGW("stream error: %s", oboe::convertToText(error));
-  if (error == oboe::Result::ErrorDisconnected) {
-    start(requestedSampleRate_, requestedFramesPerBurst_, hasInput_.load());
-  }
+  // Reopening from this thread would close the very stream whose callback is on the
+  // stack, so the work is handed to the restart thread.
+  if (error == oboe::Result::ErrorDisconnected) requestRestart();
 }
 
 }  // namespace am

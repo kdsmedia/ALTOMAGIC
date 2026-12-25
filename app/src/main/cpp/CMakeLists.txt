@@ -8,7 +8,8 @@ find_package(oboe REQUIRED CONFIG)
 
 add_library(altomagic SHARED
         jni_bridge.cpp
-        AudioEngine.cpp)
+        AudioEngine.cpp
+        CrashHandler.cpp)
 
 target_include_directories(altomagic PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 

@@ -5,8 +5,10 @@
 #include <oboe/Oboe.h>
 
 #include <atomic>
+#include <condition_variable>
 #include <memory>
 #include <mutex>
+#include <thread>
 #include <vector>
 
 #include "dsp/Chain.h"
@@ -24,6 +26,10 @@ namespace am {
  */
 class FloatRing {
  public:
+  /** Clears the counter only: the storage is allocated once and never moved while
+   *  the input callback may be writing into it. */
+  void reset() { write_.store(0, std::memory_order_release); }
+
   void resize(int sizePow2) {
     size_ = sizePow2;
     mask_ = size_ - 1;
@@ -109,12 +115,22 @@ class AudioEngine {
     AudioEngine* engine_;
   };
 
+  void restartLoop();
+  void requestRestart();
+
   bool openOutput();
   bool openInput();
   void closeStreams();
   void updateLatency();
 
   std::mutex mutex_;
+  /** Restart requests never run on an Oboe thread: closing and reopening a stream from
+   *  inside its own error callback tears down buffers the audio thread is using. */
+  std::thread restartThread_;
+  std::mutex restartMutex_;
+  std::condition_variable restartCv_;
+  bool restartWanted_ = false;
+  bool shuttingDown_ = false;
   std::shared_ptr<oboe::AudioStream> inputStream_;
   std::shared_ptr<oboe::AudioStream> outputStream_;
   InputCallback inputCallback_{this};
@@ -126,8 +142,10 @@ class AudioEngine {
   std::unique_ptr<float[]> outL_;
   std::unique_ptr<float[]> outR_;
 
+  bool wantInput_ = true;
   int32_t requestedSampleRate_ = 48000;
   int32_t requestedFramesPerBurst_ = 192;
+  /** Fixed for the life of the object: the audio thread always owns this much. */
   int32_t capacity_ = 0;
   int32_t burst_ = 192;
   /** Fractional read position in the input ring, in absolute samples. */

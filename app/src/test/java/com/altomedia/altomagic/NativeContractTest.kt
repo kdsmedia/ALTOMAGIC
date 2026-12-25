@@ -20,6 +20,11 @@ class NativeContractTest {
         file.readText()
     }
 
+    private val extraNative: String by lazy {
+        listOf("src/main/cpp/CrashHandler.cpp", "app/src/main/cpp/CrashHandler.cpp")
+            .map { File(it) }.firstOrNull { it.exists() }?.readText() ?: ""
+    }
+
     private val bridge: String by lazy {
         val candidates = listOf("src/main/cpp/jni_bridge.cpp", "app/src/main/cpp/jni_bridge.cpp")
         candidates.map { File(it) }.firstOrNull { it.exists() }?.readText()
@@ -103,7 +108,8 @@ class NativeContractTest {
             .map { it.groupValues[1] }.toList()
         assertTrue("NativeEngine declares no externals", declared.size > 10)
         val missing = declared.filter { name ->
-            !bridge.contains("Java_com_altomedia_altomagic_audio_NativeEngine_$name(")
+            !bridge.contains("Java_com_altomedia_altomagic_audio_NativeEngine_$name(") &&
+                !extraNative.contains("Java_com_altomedia_altomagic_audio_NativeEngine_$name(")
         }
         assertEquals("declared in Kotlin but never exported by the bridge", emptyList<String>(), missing)
     }

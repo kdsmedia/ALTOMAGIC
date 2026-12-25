@@ -233,6 +233,30 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.17 release: the native engine stops freeing its own buffers (2026-12-25)
+
+The field report carried no Java stack, which points at the NDK. The audit found three
+real faults. (1) `AudioEngine::openOutput` reset `monoBuffer_`, `outL_` and `outR_` on
+every start, and `start()` ran from `onStreamError` - an Oboe thread - so a disconnect
+(cable out, screen off, route change) reallocated the buffers the audio callback was
+still writing into: use-after-free, and a death with no tombstone of ours. The buffers are
+now one fixed `kBufferFrames` allocation made in the constructor and never replaced, and
+`FloatRing::reset` clears the counter instead of `resize`-ing the vector under the input
+callback. (2) Reconnects move to `restartLoop()`, a private thread fed by
+`requestRestart()`, so no stream is closed from inside its own error callback. (3) Every
+JNI entry now rejects a null handle, and `nativeGetMeters` checks the array length.
+`CrashHandler.cpp` installs SIGSEGV/SIGABRT/SIGFPE/SIGILL/SIGBUS handlers in
+`JNI_OnLoad` and writes signal, fault address, backtrace and the `libaltomagic.so` mapping
+to `native_crash.txt`, which `CrashLog.take` prefers over the Java files; the matching
+unstripped libraries live in `ALTOMEDIA/symbols/` so `addr2line` can name the frames.
+On the Java side `KnobView.onDraw` returned a zero-radius `RadialGradient` whenever the
+layout handed it a tiny size - confirmed as `IllegalArgumentException: ending radius must
+be > 0` by `ViewSizeAuditTest` - and that is the mixer popup crash; it is fixed and the
+test now sweeps 0x0 up to 104x108. `CrashLog` also records `backgrounded` on stop and the
+memory level on trim, so a system kill in the background stops looking like a crash.
+versionCode 38, 8,234,468 bytes, sha256
+`a7617b4a916eb017589500ea8a595c77ecbe27423a60a8483d2e9e54c5c273a7`.
+
 ## 1.5.16 release: no dialog, no draw, no crash (2026-12-25)
 
 Field reports of force closes on a device with no trace - one while the app sat idle

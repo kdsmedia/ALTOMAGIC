@@ -2,9 +2,7 @@ package com.altomedia.altomagic.audio
 
 /** Thin JNI surface. Parameter ids must stay in sync with cpp/dsp/Params.h. */
 internal object NativeEngine {
-    init {
-        System.loadLibrary("altomagic")
-    }
+    private val loaded: Boolean = runCatching { System.loadLibrary("altomagic") }.isSuccess
 
     external fun nativeCreate(): Long
     external fun nativeDestroy(handle: Long)
@@ -26,4 +24,11 @@ internal object NativeEngine {
     external fun nativeSetTuner(handle: Long, active: Boolean)
     external fun nativePluck(handle: Long, freq: Float)
     external fun nativeGetMeters(handle: Long, out: FloatArray)
+
+    /** Points the fatal-signal handler at the file the next launch reads. */
+    fun installCrashHandler(path: String) {
+        if (loaded) runCatching { nativeSetCrashPath(path) }
+    }
+
+    private external fun nativeSetCrashPath(path: String)
 }

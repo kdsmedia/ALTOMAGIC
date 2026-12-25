@@ -51,6 +51,7 @@ class LevelMeters(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (width <= 0 || height <= 0) return
         val d = context.resources.displayMetrics.density
         val rowHeight = 12f * d
         val gap = 8f * d

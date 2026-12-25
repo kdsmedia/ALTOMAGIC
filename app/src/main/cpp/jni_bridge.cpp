@@ -8,7 +8,11 @@ using am::AudioEngine;
 
 namespace {
 
-AudioEngine* engine(jlong handle) { return reinterpret_cast<AudioEngine*>(handle); }
+/** A destroyed engine leaves a null handle behind; a JNI call that arrives afterwards
+ *  used to dereference it and take the process down. */
+AudioEngine* engine(jlong handle) {
+  return handle == 0 ? nullptr : reinterpret_cast<AudioEngine*>(handle);
+}
 
 int paramIdFor(int module, int param) {
   if (module < 0 || module >= am::kModuleCount) return -1;
@@ -27,46 +31,58 @@ Java_com_altomedia_altomagic_audio_NativeEngine_nativeCreate(JNIEnv*, jobject) {
 
 JNIEXPORT void JNICALL
 Java_com_altomedia_altomagic_audio_NativeEngine_nativeDestroy(JNIEnv*, jobject, jlong handle) {
+  if (engine(handle) == nullptr) return;
   delete engine(handle);
 }
 
 JNIEXPORT jint JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeStart(
     JNIEnv*, jobject, jlong handle, jint sampleRate, jint framesPerBurst, jboolean wantInput) {
-  return engine(handle)->start(sampleRate, framesPerBurst, wantInput == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return -1;
+  return e->start(sampleRate, framesPerBurst, wantInput == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL
 Java_com_altomedia_altomagic_audio_NativeEngine_nativeStop(JNIEnv*, jobject, jlong handle) {
-  engine(handle)->stop();
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->stop();
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetParam(
     JNIEnv*, jobject, jlong handle, jint module, jint param, jfloat value) {
+  AudioEngine* e = engine(handle);
   const int id = paramIdFor(module, param);
-  if (id >= 0) engine(handle)->params.value[id].store(value, std::memory_order_relaxed);
+  if (e != nullptr && id >= 0) e->params.value[id].store(value, std::memory_order_relaxed);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetEnabled(
     JNIEnv*, jobject, jlong handle, jint module, jboolean enabled) {
-  if (module >= 0 && module < am::kModuleCount) {
-    engine(handle)->params.enabled[module].store(enabled == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e != nullptr && module >= 0 && module < am::kModuleCount) {
+    e->params.enabled[module].store(enabled == JNI_TRUE);
   }
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetType(
     JNIEnv*, jobject, jlong handle, jint slot, jint type) {
-  if (slot >= 0 && slot < am::kTypeCount) engine(handle)->params.type[slot].store(type);
+  AudioEngine* e = engine(handle);
+  if (e != nullptr && slot >= 0 && slot < am::kTypeCount) e->params.type[slot].store(type);
 }
 
 JNIEXPORT void JNICALL
 Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetTempo(JNIEnv*, jobject, jlong handle,
                                                                jfloat bpm) {
-  engine(handle)->params.tempo.store(bpm);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.tempo.store(bpm);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetMute(
     JNIEnv*, jobject, jlong handle, jboolean muted) {
-  engine(handle)->params.muted.store(muted == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.muted.store(muted == JNI_TRUE);
 }
 
 // The order arrives as the pedal ids in the sequence the player wants. ParamStore
@@ -76,64 +92,85 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
     JNIEnv* env, jobject, jlong handle, jintArray order) {
   if (order == nullptr) return;
   const jsize n = env->GetArrayLength(order);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
   jint ids[am::kModuleCount];
   const jsize copy = n < am::kModuleCount ? n : am::kModuleCount;
   env->GetIntArrayRegion(order, 0, copy, ids);
-  engine(handle)->params.setChainOrder(ids, copy);
+  e->params.setChainOrder(ids, copy);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetPresetTrim(
     JNIEnv*, jobject, jlong handle, jfloat db) {
-  engine(handle)->params.presetTrimDb.store(db, std::memory_order_relaxed);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.presetTrimDb.store(db, std::memory_order_relaxed);
 }
 
 // Only flags the request: the fade-out, the tail clear and the fade-in all run on
 // the audio thread, so a preset change never cuts a block in half.
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSoftReset(
     JNIEnv*, jobject, jlong handle) {
-  engine(handle)->chain.requestSoftReset();
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->chain.requestSoftReset();
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHum(
     JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq, jfloat depth) {
-  engine(handle)->params.humNotch.store(enabled == JNI_TRUE);
-  engine(handle)->params.humFreq.store(freq);
-  engine(handle)->params.humDepth.store(depth);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.humNotch.store(enabled == JNI_TRUE);
+  e->params.humFreq.store(freq);
+  e->params.humDepth.store(depth);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetRumble(
     JNIEnv*, jobject, jlong handle, jboolean enabled) {
-  engine(handle)->params.rumble.store(enabled == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.rumble.store(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetLimiter(
     JNIEnv*, jobject, jlong handle, jboolean enabled) {
-  engine(handle)->params.limiter.store(enabled == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.limiter.store(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetCrosstalk(
     JNIEnv*, jobject, jlong handle, jboolean enabled) {
-  engine(handle)->params.crosstalk.store(enabled == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.crosstalk.store(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetDemoSource(
     JNIEnv*, jobject, jlong handle, jboolean enabled) {
-  engine(handle)->params.demoSource.store(enabled == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.demoSource.store(enabled == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetTuner(
     JNIEnv*, jobject, jlong handle, jboolean active) {
-  engine(handle)->params.tunerActive.store(active == JNI_TRUE);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.tunerActive.store(active == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativePluck(
     JNIEnv*, jobject, jlong handle, jfloat freq) {
-  engine(handle)->chain.pluck(freq);
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->chain.pluck(freq);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetMeters(
     JNIEnv* env, jobject, jlong handle, jfloatArray out) {
   AudioEngine* e = engine(handle);
+  if (e == nullptr || out == nullptr || env->GetArrayLength(out) < 10) return;
   const float values[10] = {
       e->chain.inputPeak(),  e->chain.outputPeak(), e->chain.gainReductionDb(),
       e->chain.gateOpen() ? 1.0f : 0.0f, e->chain.pitchHz(), e->chain.pitchConfidence(),

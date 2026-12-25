@@ -1,30 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.16",
+  "latest": "1.5.17",
   "mode": "flexible",
-  "version_name": "1.5.16",
-  "version_code": 37,
+  "version_name": "1.5.17",
+  "version_code": 38,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "56a0909a2d1ea8bb8273b65be5d3bfd2fea95b92e09b756690906666e95952d8",
-  "title": "ALTOMAGIC 1.5.16 — anti force close: popup & gambar panel diamankan",
-  "description": "Popup mixer, lembar OTA, dan penggambaran panel kini tidak bisa menjatuhkan aplikasi; kesalahan dicatat untuk diperbaiki.",
+  "sha256": "a7617b4a916eb017589500ea8a595c77ecbe27423a60a8483d2e9e54c5c273a7",
+  "title": "ALTOMAGIC 1.5.17 — perbaikan crash native audio + popup mixer",
+  "description": "Buffer audio tidak lagi dibebaskan saat stream reconnect, reconnect dipindah ke thread sendiri, JNI aman, knob radius 0 diperbaiki, dan crash native kini terekam lengkap.",
   "notes": [
-    "Setiap jendela (popup mixer pedal, lembar OTA, pengaturan, pilihan pedal, urutan efek, tentang) kini dibuka dengan pengaman: bila jendela belum siap, aplikasi tidak lagi force close melainkan mencatat kesalahannya.",
-    "Penggambaran panel diberi pengaman: bila satu frame gagal digambar, kesalahan dicatat dan aplikasi tetap hidup, bukan menutup mendadak.",
-    "Aplikasi menandai sesinya sendiri: bila sesi sebelumnya berakhir tanpa stack Java (misalnya crash native di driver audio/grafis atau proses dimatikan sistem), laporan berikutnya menyebutkan hal itu beserta versi, model HP, versi Android, dan ABI-nya.",
-    "Laporan kesalahan ditampilkan lebih awal saat aplikasi dibuka, sehingga kegagalan saat memuat preset atau OTA pun tetap bisa dilaporkan.",
-    "Tampilan dan suara tidak berubah dari 1.5.15."
+    "Mesin audio diperbaiki: buffer DSP tidak lagi dialokasikan ulang saat stream dibuka/ditutup. Sebelumnya, saat perangkat audio terputus (kabel TRRS lepas, layar mati, atau Android memindahkan rute), thread audio bisa memakai memori yang baru saja dibebaskan - ini penyebab force close tanpa pesan (crash native).",
+    "Pembukaan ulang stream (reconnect) tidak lagi dijalankan dari dalam callback error Oboe; pekerjaan itu dipindah ke thread khusus sehingga stream tidak menutup dirinya sendiri saat callback-nya masih berjalan.",
+    "Setiap fungsi JNI kini memeriksa handle mesin: panggilan setelah mesin dilepas tidak lagi membuat aplikasi mati.",
+    "Popup mixer pedal diperbaiki: knob dengan ukuran sangat kecil tidak lagi membuat gradien radius 0 yang melempar IllegalArgumentException (penyebab popup menutup aplikasi).",
+    "Penangkap crash native baru: bila terjadi crash di kode C++/Oboe, aplikasi menulis sinyal, alamat fault, dan backtrace ke berkas, lalu menampilkannya di kotak laporan saat dibuka lagi - lengkap dengan model HP dan versi Android.",
+    "Laporan kini membedakan: crash native, crash Java, atau aplikasi dihentikan sistem saat di latar belakang (bukan crash). Level tekanan memori juga dicatat."
   ],
   "changelog": [
-    "Setiap jendela (popup mixer pedal, lembar OTA, pengaturan, pilihan pedal, urutan efek, tentang) kini dibuka dengan pengaman: bila jendela belum siap, aplikasi tidak lagi force close melainkan mencatat kesalahannya.",
-    "Penggambaran panel diberi pengaman: bila satu frame gagal digambar, kesalahan dicatat dan aplikasi tetap hidup, bukan menutup mendadak.",
-    "Aplikasi menandai sesinya sendiri: bila sesi sebelumnya berakhir tanpa stack Java (misalnya crash native di driver audio/grafis atau proses dimatikan sistem), laporan berikutnya menyebutkan hal itu beserta versi, model HP, versi Android, dan ABI-nya.",
-    "Laporan kesalahan ditampilkan lebih awal saat aplikasi dibuka, sehingga kegagalan saat memuat preset atau OTA pun tetap bisa dilaporkan.",
-    "Tampilan dan suara tidak berubah dari 1.5.15."
+    "Mesin audio diperbaiki: buffer DSP tidak lagi dialokasikan ulang saat stream dibuka/ditutup. Sebelumnya, saat perangkat audio terputus (kabel TRRS lepas, layar mati, atau Android memindahkan rute), thread audio bisa memakai memori yang baru saja dibebaskan - ini penyebab force close tanpa pesan (crash native).",
+    "Pembukaan ulang stream (reconnect) tidak lagi dijalankan dari dalam callback error Oboe; pekerjaan itu dipindah ke thread khusus sehingga stream tidak menutup dirinya sendiri saat callback-nya masih berjalan.",
+    "Setiap fungsi JNI kini memeriksa handle mesin: panggilan setelah mesin dilepas tidak lagi membuat aplikasi mati.",
+    "Popup mixer pedal diperbaiki: knob dengan ukuran sangat kecil tidak lagi membuat gradien radius 0 yang melempar IllegalArgumentException (penyebab popup menutup aplikasi).",
+    "Penangkap crash native baru: bila terjadi crash di kode C++/Oboe, aplikasi menulis sinyal, alamat fault, dan backtrace ke berkas, lalu menampilkannya di kotak laporan saat dibuka lagi - lengkap dengan model HP dan versi Android.",
+    "Laporan kini membedakan: crash native, crash Java, atau aplikasi dihentikan sistem saat di latar belakang (bukan crash). Level tekanan memori juga dicatat."
   ],
   "packs": [
     {
@@ -38,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8201742,
+  "size_bytes": 8234468,
   "release_date": "2026-12-25"
 }

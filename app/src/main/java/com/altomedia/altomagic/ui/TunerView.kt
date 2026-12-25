@@ -78,6 +78,7 @@ class TunerView @JvmOverloads constructor(
     }
 
     override fun onDraw(canvas: Canvas) {
+        if (width <= 0 || height <= 0) return
         fill.color = 0xC0040608.toInt()
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), fill)
         canvas.save()
