@@ -25,6 +25,14 @@ class PanelRenderTest {
 
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
+    /** Plate pots of the selected pedal: three columns, two rows, 175 units apart. */
+    private val platePotX = listOf(217f, 317f, 416f)
+    private val platePotY = listOf(169f, 344f)
+
+    /** The gate cluster in the brand block: three pots on one row. */
+    private val gatePotX = listOf(1589f, 1666f, 1743f)
+    private val gatePotY = 354f
+
     @Test
     fun presetBankLoadsAll200Slots() {
         val repo = PresetRepository(context)
@@ -72,13 +80,11 @@ class PanelRenderTest {
             override fun onSettings(moduleId: String) = Unit
         }
 
-        // Strip geometry: it sits in the right cluster now, 190 wide, knobs 46 px below
-        // its top, so the block is clear of POWER and shares the row with the volume keys.
-        val stripLeft = 1920f - 346f
-        val stripRight = 1920f - 156f
-        assertTrue("the gate strip belongs on the right half", stripLeft > 960f)
-        val knobX = stripLeft + 6f + ((stripRight - stripLeft - 12f) / gate.primaryParams.size) * 0.5f
-        val knobY = 226f + 46f
+        // The cluster sits in the brand block, clear of the meter above it and of the
+        // TUNING keys beside it.
+        val knobX = gatePotX[0]
+        val knobY = gatePotY
+        assertTrue("the gate cluster belongs on the right half", knobX > 960f)
         val now = android.os.SystemClock.uptimeMillis()
         val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
         val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, knobX, knobY - 70f, 0)
@@ -130,10 +136,9 @@ class PanelRenderTest {
             override fun onSettings(moduleId: String) = Unit
         }
 
-        // First knob cell of the first deck plate (COMP), from the deck geometry:
-        // rowTop 380, first cell centre of a three-column plate.
-        val knobX = 168f
-        val knobY = 453f
+        // First pot of the plate (COMP): the top left cell of its three-column grid.
+        val knobX = platePotX[0]
+        val knobY = platePotY[0]
         fun drag(): Boolean {
             val now = android.os.SystemClock.uptimeMillis()
             val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
@@ -175,37 +180,41 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
 
-        // Deck geometry for the first plate: three columns, two rows of knob cells.
-        val centres = listOf(168f, 472f, 777f, 168f, 472f).mapIndexed { i, x ->
-            x to if (i < 3) 453f else 515f
-        }
-        // A drawn pot shows its amber value arc; a hidden one leaves nothing but plate.
-        fun litKnobs(bitmap: Bitmap): Int = centres.count { (cx, cy) ->
-            var amber = 0
-            for (x in (cx - 24).toInt() until (cx + 24).toInt()) {
-                for (y in (cy - 24).toInt() until (cy + 24).toInt()) {
+        // Deck geometry for the plate: three columns, two rows of knob cells.
+        val centres = listOf(
+            platePotX[0] to platePotY[0],
+            platePotX[1] to platePotY[0],
+            platePotX[2] to platePotY[0],
+            platePotX[0] to platePotY[1],
+            platePotX[1] to platePotY[1],
+        )
+        // An active pot burns its value arc; a bypassed one keeps the metal only. The
+        // accent hue changes with the palette, so the test compares a knob with itself.
+        fun arcPixels(bitmap: Bitmap, cx: Float, cy: Float): Int {
+            var lit = 0
+            for (x in (cx - 40).toInt() until (cx + 40).toInt()) {
+                for (y in (cy - 40).toInt() until (cy + 40).toInt()) {
                     val c = bitmap.getPixel(x, y)
                     val r = (c shr 16) and 0xFF
                     val g = (c shr 8) and 0xFF
                     val b = c and 0xFF
-                    if (r > 190 && g > 130 && b < 140) amber++
+                    val d = Math.hypot((x - cx).toDouble(), (y - cy).toDouble())
+                    if (d > 28 && d < 42 && r + g + b > 210 && (b > 150 || g > 150)) lit++
                 }
             }
-            amber > 20
+            return lit
         }
+        fun litKnobs(bitmap: Bitmap): Int = centres.count { (cx, cy) -> arcPixels(bitmap, cx, cy) > 40 }
 
         view.preset.setOn("comp", true)
         val on = frame(view)
         view.preset.setOn("comp", false)
         val off = frame(view)
 
-        assertEquals("an active pedal draws all five value arcs", 5, litKnobs(on))
+        assertEquals("an active pedal lights all five value arcs", 5, litKnobs(on))
         assertEquals("a bypassed pedal keeps its pots but drops the arcs", 0, litKnobs(off))
         // The pot bodies are still there in both states: only the brightness changes.
-        val platePots = listOf(168f, 472f, 777f, 168f, 472f).mapIndexed { i, x ->
-            x to if (i < 3) 453f else 515f
-        }
-        platePots.forEach { (cx, cy) ->
+        centres.forEach { (cx, cy) ->
             val brightOff = brightPixels(off, cx, cy)
             val brightOn = brightPixels(on, cx, cy)
             assertTrue("a bypassed plate still shows the pot at $cx (was $brightOff)", brightOff > 20)
@@ -233,19 +242,19 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
 
-        val gap = 8f
+        val gap = 10f
         val cellW = (1920f - 24f - gap * 9f) / 10f
-        val rowH = (1080f - 648f - 12f - gap) / 2f
+        val rowH = (1030f - 541f - 8f) / 2f
         fun knobOf(row: Int, col: Int): Pair<Float, Float> {
             val left = 12f + col * (cellW + gap)
-            val top = 648f + row * rowH
-            return (left + cellW / 2f) to (top + 94f)
+            val top = 541f + row * (rowH + 8f)
+            return (left + cellW / 2f) to (top + rowH * 0.545f)
         }
         // Ten columns, two rows, all of them inside the chassis and clear of each other.
         val centres = (0 until 2).flatMap { row -> (0 until 10).map { col -> knobOf(row, col) } }
         assertEquals(20, centres.size)
         centres.forEach { (x, y) ->
-            assertTrue("block at $x sits on the chassis", x > 0f && x < 1920f && y > 648f && y < 1068f)
+            assertTrue("switch at $x sits on the deck", x > 0f && x < 1920f && y > 541f && y < 1030f)
         }
         assertEquals("ten columns", 10, centres.map { it.first }.distinct().size)
         assertEquals("two rows", 2, centres.map { it.second }.distinct().size)
@@ -254,12 +263,12 @@ class PanelRenderTest {
         fun blockBrightness(bitmap: Bitmap): List<Int> = (0 until 2).flatMap { row ->
             (0 until 10).map { col ->
                 val left = 12f + col * (cellW + gap)
-                val top = 648f + row * rowH
+                val top = 541f + row * (rowH + 8f)
                 var n = 0
                 for (x in left.toInt() until (left + cellW).toInt()) {
-                    for (y in (top + 36f).toInt() until (top + rowH - 20f).toInt()) {
+                    for (y in (top + 36f).toInt() until (top + rowH - 40f).toInt()) {
                         val c = bitmap.getPixel(x, y)
-                        if ((((c shr 16) and 0xFF) + ((c shr 8) and 0xFF) + (c and 0xFF)) / 3 > 90) n++
+                        if ((((c shr 16) and 0xFF) + ((c shr 8) and 0xFF) + (c and 0xFF)) / 3 > 70) n++
                     }
                 }
                 n

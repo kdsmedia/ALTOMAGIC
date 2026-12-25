@@ -52,6 +52,20 @@ class LayoutTest {
         }
     }
 
+    /**
+     * The panel follows the layout mockup: five columns across the top and two rows of
+     * ten blocks below. These are the centres of the keys, in design units.
+     */
+    private val transportY = 347f
+    private val transportX = listOf(836f, 1023f, 1210f)
+    private val menuX = 615f
+    private val pageX = 1422f
+    private val rowY = listOf(56f, 152f, 248f, 344f)
+    private val gateKnobX = listOf(1589f, 1666f, 1743f)
+    private val gateKnobY = 354f
+    private val volumeX = listOf(1813f, 1848f, 1884f)
+    private val volumeY = 351f
+
     private fun panel(): Pair<PanelView, Recorder> {
         val view = PanelView(org.robolectric.RuntimeEnvironment.getApplication())
         view.powered = true
@@ -78,11 +92,11 @@ class LayoutTest {
     @Test
     fun presetTransportSitsUnderTheCentredLcd() {
         val (view, recorder) = panel()
-        // Three keys under the 860-wide display (y 318..364), 286 units each: the two
-        // arrows scroll the library, OFF drops it.
-        tap(view, 673f, 341f)
-        tap(view, 960f, 341f)
-        tap(view, 1246f, 341f)
+        // Three keys under the display (y 322..372), one third of its width each: the
+        // two arrows scroll the library, OFF drops it.
+        tap(view, transportX[0], transportY)
+        tap(view, transportX[1], transportY)
+        tap(view, transportX[2], transportY)
         assertEquals(listOf("presetPrev", "presetOff", "presetNext"), recorder.navs)
     }
 
@@ -92,20 +106,20 @@ class LayoutTest {
         // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO / PREV / NEXT / PEDAL. The two
         // PAGE keys step the knob deck instead of sending a nav event, so they are
         // checked separately below.
-        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 440f, it) }
-        tap(view, 1480f, 72f)
-        tap(view, 1480f, 276f)
+        rowY.forEach { tap(view, menuX, it) }
+        tap(view, pageX, rowY[0])
+        tap(view, pageX, rowY[3])
         assertEquals(listOf("tuner", "menu", "edit", "save", "tap", "pedals"), recorder.navs)
         // The upper key steps back (wrapping to the last pedal), the lower one steps
         // forward again, so the deck is always reachable with one hand.
         val before = view.pedalIndex
-        tap(view, 1480f, 140f)
+        tap(view, pageX, rowY[1])
         assertEquals(
             "the upper PAGE key must step back",
             (before + Modules.PEDALS.size - 1) % Modules.PEDALS.size,
             view.pedalIndex,
         )
-        tap(view, 1480f, 208f)
+        tap(view, pageX, rowY[2])
         assertEquals("the lower PAGE key must step forward", before, view.pedalIndex)
     }
 
@@ -113,11 +127,11 @@ class LayoutTest {
     fun holdingAnArrowScrollsTheLibrary() {
         val (view, recorder) = panel()
         val now = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 1246f, 341f, 0)
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, transportX[2], transportY, 0)
         view.dispatchTouchEvent(down)
         // Past the 420 ms delay the key repeats on its own, so a hold crosses banks.
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
-        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, 1246f, 341f, 0)
+        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, transportX[2], transportY, 0)
         view.dispatchTouchEvent(up)
         down.recycle()
         up.recycle()
@@ -130,8 +144,8 @@ class LayoutTest {
         val (view, recorder) = panel()
         // Every key on the chassis, tapped in one pass: the old PRESET popup key is gone
         // and nothing else took its place.
-        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 440f, it) }
-        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 1480f, it) }
+        rowY.forEach { tap(view, menuX, it) }
+        rowY.forEach { tap(view, pageX, it) }
         assertFalse("preset" in recorder.navs)
     }
 
@@ -143,11 +157,11 @@ class LayoutTest {
         assertEquals(emptyList<String>(), recorder.navs)
 
         // Volume keys beside the gate block: up, readout, down.
-        tap(view, 1793f, 284f)
+        tap(view, volumeX[0], volumeY)
         assertEquals(listOf("volUp"), recorder.navs)
-        tap(view, 1834f, 284f)
+        tap(view, volumeX[1], volumeY)
         assertEquals("the readout is not a key", listOf("volUp"), recorder.navs)
-        tap(view, 1875f, 284f)
+        tap(view, volumeX[2], volumeY)
         assertEquals(listOf("volUp", "volDown"), recorder.navs)
     }
 
@@ -156,16 +170,16 @@ class LayoutTest {
         val (view, recorder) = panel()
         // The chevron sits 31 px from the last gate pot: the finger slop around a knob
         // used to swallow this tap, so the gate console could not be opened at all.
-        tap(view, 1740f, 244f)
+        tap(view, 1764f, 306f)
         assertEquals(listOf("gate"), recorder.settings)
     }
 
     /** Header of pedal (row, col) on the bank: ten columns, two rows. */
     private fun pedalSwitch(row: Int = 0, i: Int = 0): Pair<Float, Float> {
-        val gap = 8f
+        val gap = 10f
         val cellW = (1920f - 24f - gap * 9f) / 10f
-        val rowH = (1080f - 648f - 12f - gap) / 2f
-        val top = 648f + row * rowH
+        val rowH = (1030f - 541f - 8f) / 2f
+        val top = 541f + row * (rowH + 8f)
         val left = 12f + i * (cellW + gap)
         return (left + cellW / 2f) to (top + 18f)
     }
@@ -227,10 +241,10 @@ class LayoutTest {
     fun holdingAVolumeKeyRampsIt() {
         val (view, recorder) = panel()
         val now = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 1793f, 284f, 0)
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, volumeX[0], volumeY, 0)
         view.dispatchTouchEvent(down)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
-        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, 1793f, 284f, 0)
+        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, volumeX[0], volumeY, 0)
         view.dispatchTouchEvent(up)
         down.recycle()
         up.recycle()

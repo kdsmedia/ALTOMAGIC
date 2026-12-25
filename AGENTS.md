@@ -233,6 +233,35 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.9 the panel is the mockup: navy glass, cyan neon, five columns (2026-12-25)
+
+- The reference image is the layout now, zone for zone. Everything is placed as a
+  fraction of `designW`/`DESIGN_H` in `buildGeometry`: pedal plate 0.5-25% of the width,
+  menu stack 25.7-38.4%, display 38.7-67.9% with the preset transport under it, page
+  stack 68.5-79.6%, brand and output cluster 80-99.5%. The top row ends at y 446, the
+  bank header sits at 478-528, the twenty blocks fill 541-1030, the status strip runs
+  1032-1080.
+- One plate, not two. `panels` holds the selected pedal only, and `deckModules[1]` (the
+  global block) is no longer drawn as a plate: it lives in the display as the amber
+  GLOBAL block, and its console opens from the chevron. Anything that walks
+  `deckModules` and indexes `panels` must use `getOrNull` or it crashes on the second
+  module.
+- Palette is the mockup's: chassis `#050C15`, glass `#14314A` to `#07131F`, edge
+  `#1E4A66`, cyan `#35D6FF`, amber `#F0A93B`, red `#E8443F`, white labels. The bank no
+  longer tints a block by pedal: every block is blue glass and the switch, its lamp and
+  the cyan rim report the state. `drawDeckGlow` paints that rim.
+- Pots are brushed chrome (`drawKnob`): highlight top left, knurled rim, dark pointer,
+  cyan travel arc. The plate labels are two lines - name over value - like the mockup,
+  and the deck block shows only lamp and value under the switch.
+- The SIGNAL/PEAK/CLIP/BYPASS lamps and POWER moved into the bottom strip; the top-left
+  diagnostic block and the top rail are gone, because the mockup puts the pedal plate
+  there. `drawStrip` owns that edge.
+- Transport keys start at the display's left edge: they used to reach into the menu
+  column and swallow the SAVE key.
+- LayoutTest and PanelRenderTest carry the numbers of this geometry (`platePotX`,
+  `gatePotX`, `menuX`, `pageX`, `transportX`). When the layout moves, those constants
+  move with it; the tests probe real touch events, so a stale number is a false failure.
+
 ## 1.5.8 the bank is switches, EDIT reorders the chain (2026-12-25)
 
 - The twenty bank blocks are **pedal switches**, not pots. The round part is a knurled
