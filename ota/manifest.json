@@ -1,32 +1,26 @@
 {
   "channel": "stable",
-  "latest": "1.5.20",
+  "latest": "1.5.21",
   "mode": "flexible",
-  "version_name": "1.5.20",
-  "version_code": 41,
+  "version_name": "1.5.21",
+  "version_code": 42,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "3b2fa389e5793e556da6c475b8e6e1d622f4a62cb7c068bc44fc728858f1b92a",
-  "title": "ALTOMAGIC 1.5.20 — crash native tape echo diperbaiki (DelayLine)",
-  "description": "SIGSEGV di DelayLine::readInterp diperbaiki: indeks delay dijepit, NaN/0 Hz ditolak, buffer tidak lagi dialokasikan ulang saat callback berjalan.",
+  "sha256": "0ffa65d435756c56fecb5fd2694423563a6e5b2ba32e889ef6c1be829370279c",
+  "title": "ALTOMAGIC 1.5.21 — mixer dinamis blok kiri dihapus, blok disiapkan kosong",
+  "description": "Mixer dinamis di blok kiri atas dihapus beserta seluruh kodenya; blok dibiarkan kosong untuk fitur berikutnya.",
   "notes": [
-    "Crash native yang Anda kirim berhasil diterjemahkan dari simbol: SIGSEGV di DelayLine::readInterp (TimeFx.h:29) dipanggil TapeEcho::process (Studio.h:245) dari Chain::process (Chain.h:583) di callback Oboe. Penyebabnya indeks buffer delay yang tidak valid.",
-    "DelayLine kini menolak delay NaN/inf, menolak baris yang belum di-prepare, tidak memakai operator % (pembagi nol), dan menjepit indeks ke dalam buffer. Terbukti: skenario yang sama (sample rate 0 Hz + delay NaN + feedback tak hingga) sebelumnya macet/mati, sekarang lewat dengan selamat.",
-    "Sample rate divalidasi di tiga lapis: AudioEngine (stream yang melaporkan 0 Hz diganti 48 kHz), Chain::prepare, dan tiap DelayLine. Sample rate 0 membuat semua koefisien filter jadi NaN dan LFO tape echo menghasilkan NaN - ini jalan masuknya.",
-    "OnePole::setCutoff tidak lagi menghasilkan koefisien NaN bila rate tidak masuk akal; TapeEcho menjinakkan wow/flutter non-finite.",
-    "Buffer DSP tidak mungkin lagi dialokasikan ulang saat callback berjalan: AudioEngine menghitung callback yang sedang aktif dan menunggu sampai nol sebelum prepare() mengganti buffer.",
-    "Backtrace native sekarang menyebut nama fungsi dan library sendiri (dladdr), jadi laporan berikutnya langsung terbaca tanpa perlu simbol terpisah. Baris mapping library juga dicari sampai ketemu, bukan hanya 4 KB pertama."
+    "Fitur MIXER DINAMIS di blok kiri atas dihapus seluruhnya (daftar pedal aktif, knob-nya, scroll, tombol < >, dan penanganan sentuhannya), karena mixer sudah tersedia di popup tiap pedal.",
+    "Blok kiri atas sekarang kosong: bingkai panel tetap ada dan disiapkan untuk fitur berikutnya.",
+    "Tes yang lama untuk mixer dinamis diganti dengan tes yang memastikan blok kosong itu tidak merespons sentuhan dan tidak mengubah satu pun nilai parameter."
   ],
   "changelog": [
-    "Crash native yang Anda kirim berhasil diterjemahkan dari simbol: SIGSEGV di DelayLine::readInterp (TimeFx.h:29) dipanggil TapeEcho::process (Studio.h:245) dari Chain::process (Chain.h:583) di callback Oboe. Penyebabnya indeks buffer delay yang tidak valid.",
-    "DelayLine kini menolak delay NaN/inf, menolak baris yang belum di-prepare, tidak memakai operator % (pembagi nol), dan menjepit indeks ke dalam buffer. Terbukti: skenario yang sama (sample rate 0 Hz + delay NaN + feedback tak hingga) sebelumnya macet/mati, sekarang lewat dengan selamat.",
-    "Sample rate divalidasi di tiga lapis: AudioEngine (stream yang melaporkan 0 Hz diganti 48 kHz), Chain::prepare, dan tiap DelayLine. Sample rate 0 membuat semua koefisien filter jadi NaN dan LFO tape echo menghasilkan NaN - ini jalan masuknya.",
-    "OnePole::setCutoff tidak lagi menghasilkan koefisien NaN bila rate tidak masuk akal; TapeEcho menjinakkan wow/flutter non-finite.",
-    "Buffer DSP tidak mungkin lagi dialokasikan ulang saat callback berjalan: AudioEngine menghitung callback yang sedang aktif dan menunggu sampai nol sebelum prepare() mengganti buffer.",
-    "Backtrace native sekarang menyebut nama fungsi dan library sendiri (dladdr), jadi laporan berikutnya langsung terbaca tanpa perlu simbol terpisah. Baris mapping library juga dicari sampai ketemu, bukan hanya 4 KB pertama."
+    "Fitur MIXER DINAMIS di blok kiri atas dihapus seluruhnya (daftar pedal aktif, knob-nya, scroll, tombol < >, dan penanganan sentuhannya), karena mixer sudah tersedia di popup tiap pedal.",
+    "Blok kiri atas sekarang kosong: bingkai panel tetap ada dan disiapkan untuk fitur berikutnya.",
+    "Tes yang lama untuk mixer dinamis diganti dengan tes yang memastikan blok kosong itu tidak merespons sentuhan dan tidak mengubah satu pun nilai parameter."
   ],
   "packs": [
     {
@@ -40,6 +34,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8251068,
+  "size_bytes": 8234773,
   "release_date": "2026-12-25"
 }

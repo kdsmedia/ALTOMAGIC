@@ -30,8 +30,6 @@ class PanelRenderTest {
      * Pots inside the ACTIVE PEDAL MIXER: three columns in the block and 108 units per
      * row, the first block starting under the panel header at y 91.
      */
-    private val platePotX = listOf(92f, 224f, 356f)
-    private val platePotY = listOf(177f, 285f)
 
     /** The gate cluster in the brand block: three pots on one row. */
     private val gatePotX = listOf(1589f, 1666f, 1743f)
@@ -108,11 +106,11 @@ class PanelRenderTest {
     }
 
     /**
-     * The ACTIVE PEDAL MIXER keeps one block per pedal that is on, in board order, and a
-     * bypassed pedal has no block at all - its pot cannot be grabbed anywhere.
+     * The left block carries no controls any more: the pedal mixer lives in its popup, so a
+     * drag over that block must not reach a parameter.
      */
     @Test
-    fun onlyActivePedalsGetAMixerBlock() {
+    fun theLeftBlockHoldsNoControls() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(1, 0).copy()
@@ -123,105 +121,41 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
 
-        val comp = Modules.byId("comp")
-        val compIndex = Modules.indexOf(comp.id)
-        val touched = mutableListOf<Int>()
+        val touched = mutableListOf<String>()
         view.listener = object : PanelView.Listener {
             override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) {
-                touched.add(moduleIndex)
+                touched.add("param")
             }
             override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
             override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
             override fun onFootHold(foot: com.altomedia.altomagic.model.FootDef) = Unit
-            override fun onNav(action: String) = Unit
+            override fun onNav(action: String) {
+                touched.add(action)
+            }
             override fun onType(moduleId: String, typeIndex: Int) = Unit
             override fun onLcdTap() = Unit
             override fun onSettings(moduleId: String) = Unit
         }
 
-        fun drag(cx: Float, cy: Float): Boolean {
-            val now = android.os.SystemClock.uptimeMillis()
-            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, cx, cy, 0)
-            val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, cx, cy - 70f, 0)
-            val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, cx, cy - 70f, 0)
-            val before = touched.size
-            view.onTouchEvent(down)
-            view.onTouchEvent(move)
-            view.onTouchEvent(up)
-            down.recycle()
-            move.recycle()
-            up.recycle()
-            return touched.size > before
-        }
-
-        view.preset.setOn("comp", true)
-        val kept = view.preset.value("comp", 0)
-        assertTrue("an active pedal shows its mixer and takes the drag", drag(platePotX[0], platePotY[0]))
-        assertTrue("the pot moves", view.preset.value("comp", 0) != kept)
-        assertEquals(compIndex, touched.last())
-
-        // Off: the block leaves the mixer, so nothing sits where the pot used to be and
-        // the value it had is still stored.
-        val moved = view.preset.value("comp", 0)
-        view.preset.setOn("comp", false)
-        assertFalse("a bypassed pedal has no pot to grab", drag(platePotX[0], platePotY[0]))
-        assertEquals("a bypassed pedal keeps its value", moved, view.preset.value("comp", 0), 0.001f)
-
-        view.preset.setOn("comp", true)
-        assertEquals("switching it back on restores the value", moved, view.preset.value("comp", 0), 0.001f)
-        render(view, "/tmp/panel-mixer.png")
-    }
-
-    /**
-     * Ten pedals on means ten blocks in one panel: the list scrolls, and a scroll never
-     * writes a parameter.
-     */
-    @Test
-    fun theMixerScrollsWithoutTouchingTheValues() {
-        val repo = PresetRepository(context)
-        val view = PanelView(context)
-        view.preset = repo.preset(1, 0).copy()
-        view.powered = true
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-        )
-        view.layout(0, 0, 1920, 1080)
-
         val before = Modules.PEDALS.associate { it.id to view.preset.value(it.id, 0) }
-        assertTrue("five active pedals must not fit one panel", view.mixerScrollOffset == 0f)
-        fun drag(fromY: Float, toY: Float, x: Float = 30f) {
-            val now = android.os.SystemClock.uptimeMillis()
-            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, fromY, 0)
-            val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, x, toY, 0)
-            val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, x, toY, 0)
-            view.onTouchEvent(down)
-            view.onTouchEvent(move)
-            view.onTouchEvent(up)
-            down.recycle()
-            move.recycle()
-            up.recycle()
+        for (x in listOf(40f, 150f, 300f, 430f)) {
+            for (y in listOf(120f, 250f, 380f, 430f)) {
+                val now = android.os.SystemClock.uptimeMillis()
+                val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, y, 0)
+                val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, x, y - 60f, 0)
+                val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, x, y - 60f, 0)
+                view.onTouchEvent(down)
+                view.onTouchEvent(move)
+                view.onTouchEvent(up)
+                down.recycle(); move.recycle(); up.recycle()
+            }
         }
-
-        // A drag upward walks the list; a drag back down returns to the first block.
-        drag(320f, 120f)
-        val scrolled = view.mixerScrollOffset
-        assertTrue("dragging up must scroll the mixer, was $scrolled", scrolled > 0f)
-        drag(120f, 320f)
-        assertEquals("dragging back returns to the top", 0f, view.mixerScrollOffset, 0.5f)
-
-        // The keys do the same without a drag, and stop at the end of the list.
-        repeat(20) { drag(418f, 418f, x = 452f) }
-        val end = view.mixerScrollOffset
-        assertTrue("the key walks down the list, was $end", end > 0f)
-
+        assertTrue("the empty block must not answer anything, got $touched", touched.isEmpty())
         before.forEach { (id, value) ->
-            assertEquals("scrolling must not move $id", value, view.preset.value(id, 0), 0.001f)
+            assertEquals("the empty block must not move $id", value, view.preset.value(id, 0), 0.001f)
         }
-        render(view, "/tmp/panel-mixer-scrolled.png")
+        render(view, "/tmp/panel-left-block-empty.png")
     }
-
-
 
     /**
      * The layout spec makes the bank twenty blocks, ten per row, and forbids hiding a

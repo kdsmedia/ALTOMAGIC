@@ -233,6 +233,21 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.21 release: the dynamic mixer left the left block (2026-12-25)
+
+The ACTIVE PEDAL MIXER list in the top-left block duplicated the per-pedal mixer popup, so
+it was removed whole: `MixerBlock`, `mixerBlocks`, `mixerViewport`, `mixerContent`,
+`mixerScroll`, the scroll-grab state, its knobs (which `layoutMixer` injected into `knobs`),
+the `mixerUp`/`mixerDown` nav keys and their repeat entries, `drawMixer`,
+`drawMixerBlock`, `drawMixerKeys`, `drawMixerScrollBar` and the touch branches that scrolled
+it or hit a block's ON pill. `preset` no longer calls `layoutMixer`. The block frame from
+`drawPanelsStatic` stays and is deliberately empty, ready for the next feature; the popup
+mixer (footswitch hold) is untouched. `onlyActivePedalsGetAMixerBlock` and
+`theMixerScrollsWithoutTouchingTheValues` were replaced by `theLeftBlockHoldsNoControls`,
+which sweeps 16 drags across the block and asserts no listener callback fires and no
+parameter moves. 137 tests pass. versionCode 42, 8,234,773 bytes, sha256
+`0ffa65d435756c56fecb5fd2694423563a6e5b2ba32e889ef6c1be829370279c`.
+
 ## 1.5.20 release: the tape-echo delay line crashed the audio callback (2026-12-25)
 
 The native trace from 1.5.18 was symbolised against `ALTOMEDIA/symbols` (the shipped .so is
