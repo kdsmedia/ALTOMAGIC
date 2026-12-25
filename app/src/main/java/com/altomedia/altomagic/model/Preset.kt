@@ -18,6 +18,8 @@ class Preset(
     val on: MutableMap<String, Boolean> = HashMap(),
     val types: MutableMap<String, Int> = HashMap(),
     val scenes: MutableList<BooleanArray> = MutableList(4) { defaultScene(it) },
+    /** Signal order of the pedals; see [Modules.sanitizeChain]. */
+    var chainOrder: List<String> = Modules.DEFAULT_CHAIN,
 ) {
     val slotLabel: String get() = "%02d-%s".format(bank, Modules.SLOTS[slot])
 
@@ -75,6 +77,7 @@ class Preset(
         on = on.toMutableMap(),
         types = types.toMutableMap(),
         scenes = scenes.map { it.copyOf() }.toMutableList(),
+        chainOrder = chainOrder.toList(),
     )
 
     /** Copies the musical state (knobs, on/off, types) of [other] into this preset. */
@@ -87,6 +90,7 @@ class Preset(
         types.putAll(other.types)
         scenes.clear()
         scenes.addAll(other.scenes.map { it.copyOf() })
+        chainOrder = other.chainOrder.toList()
         tempo = other.tempo
         trimDb = other.trimDb
         name = other.name
@@ -125,6 +129,7 @@ class Preset(
         })
         put("on", JSONObject().apply { on.forEach { (k, v) -> put(k, v) } })
         put("types", JSONObject().apply { types.forEach { (k, v) -> put(k, v) } })
+        put("chain", JSONArray(chainOrder))
         put("scenes", JSONArray().apply {
             scenes.forEach { scene -> put(JSONArray().apply { scene.forEach { put(it) } }) }
         })
@@ -196,6 +201,9 @@ class Preset(
                     val key = if (typeObj.has(m.id)) m.id else m.legacyIds.firstOrNull { typeObj.has(it) }
                     if (key != null) preset.types[m.id] = typeObj.optInt(key)
                 }
+            }
+            obj.optJSONArray("chain")?.let { arr ->
+                preset.chainOrder = Modules.sanitizeChain((0 until arr.length()).map { arr.optString(it) })
             }
             obj.optJSONArray("scenes")?.let { arr ->
                 for (i in 0 until minOf(4, arr.length())) {

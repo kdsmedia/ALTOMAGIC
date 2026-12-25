@@ -170,6 +170,7 @@ object AudioEngine {
             }
         }
         NativeEngine.nativeSetTempo(handle, preset.tempo)
+        setChainOrder(preset.chainOrder)
         setPresetTrim(preset.trimDb)
     }
 
@@ -187,6 +188,13 @@ object AudioEngine {
         val slot = Modules.byId(moduleId).typeSlot ?: return
         if (handle == 0L) return
         NativeEngine.nativeSetType(handle, slot, type)
+    }
+
+    /** Pushes the pedal order to the chain; the audio thread picks it up next block. */
+    fun setChainOrder(order: List<String>) {
+        val ids = Modules.sanitizeChain(order).map { Modules.indexOf(it) }.toIntArray()
+        if (handle == 0L) return
+        NativeEngine.nativeSetChainOrder(handle, ids)
     }
 
     fun setTempo(bpm: Float) {

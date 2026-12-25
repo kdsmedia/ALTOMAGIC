@@ -9,6 +9,8 @@
 // the board until its own DSP exists.
 #pragma once
 
+#include <array>
+
 #include <atomic>
 
 namespace am {
@@ -173,6 +175,23 @@ constexpr int kParamCount[kModuleCount] = {
     5,  // global
 };
 
+/**
+ * Signal order of the mono lane, which the EDIT screen lets the player rewrite.
+ *
+ * The gate is not a pedal and always leads. Everything after it is the order the
+ * chain shipped with, so a preset that never touched the order sounds identical to
+ * the build before this table existed.
+ *
+ * The stereo bus (vibrato, rotary, delay, tape, reverb) is not in this list: those
+ * stages hand a left/right pair to each other and are pinned after the lane.
+ */
+inline constexpr int kDefaultChainOrder[kModuleCount] = {
+    kGate,     kComp,      kWah,       kSwell,   kBooster,  kPitch,     kHarmonist,
+    kDrive,    kDist,      kFuzz,      kPreamp,  kEq,       kCab,       kAcoustic,
+    kChorus,   kFlanger,   kPhaser,    kTremolo, kRingMod,  kBitcrush,  kGraphicEq,
+    kSpring,   kVibrato,   kRotary,    kDelay,   kTapeEcho, kReverb,    kMaximizer,
+};
+
 struct ParamStore {
   std::atomic<float> value[ParamCount];
   std::atomic<bool> enabled[kModuleCount];
@@ -192,7 +211,46 @@ struct ParamStore {
    *  presets does not jump 12 dB louder or quieter. */
   std::atomic<float> presetTrimDb{0.0f};
 
+  /**
+   * Two copies of the mono-lane order. The UI fills the idle one and then flips the
+   * index, so the audio thread always walks a complete array and a reorder never
+   * lands in the middle of a block.
+   */
+  std::array<int, kModuleCount> order[2];
+  std::atomic<int> orderLive{0};
+
+  const int* chainOrder() const {
+    return order[orderLive.load(std::memory_order_acquire)].data();
+  }
+
+  /** Copies [ids]/[count] into the idle buffer, then publishes it. */
+  void setChainOrder(const int* ids, int count) {
+    const int idle = 1 - orderLive.load(std::memory_order_relaxed);
+    int* dst = order[idle].data();
+    bool seen[kModuleCount] = {};
+    int w = 0;
+    dst[w++] = kGate;
+    seen[kGate] = true;
+    for (int i = 0; i < count && w < kModuleCount; ++i) {
+      const int id = ids[i];
+      if (id < 0 || id >= kModuleCount || seen[id] || id == kGate || id == kGlobal) continue;
+      dst[w++] = id;
+      seen[id] = true;
+    }
+    // A preset written before a pedal existed still runs that pedal: whatever the
+    // caller left out keeps its factory place at the end of the lane.
+    for (int id = 0; id < kModuleCount && w < kModuleCount; ++id) {
+      if (seen[id] || id == kGlobal) continue;
+      dst[w++] = id;
+    }
+    while (w < kModuleCount) dst[w++] = kGlobal;
+    orderLive.store(idle, std::memory_order_release);
+  }
+
   ParamStore() {
+    for (int lane = 0; lane < 2; ++lane) {
+      for (int i = 0; i < kModuleCount; ++i) order[lane][i] = kDefaultChainOrder[i];
+    }
     static const float kDefaults[ParamCount] = {
         -55.0f, 120.0f, 55.0f, 5.0f, 60.0f, 100.0f,  // gate
         -24.0f, 4.0f, 8.0f, 180.0f, 50.0f, 100.0f,  // comp

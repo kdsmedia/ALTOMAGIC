@@ -347,128 +347,182 @@ class Chain {
     }
     if (params_->tunerActive.load(std::memory_order_relaxed)) pitch_.push(a_.data(), n);
 
-    // ---- mono modules with click-free bypass crossfades
     runMono(kGate, [&](float* buf) {
       gate_.process(buf, n, params_->get(GateThreshold),
                     params_->get(GateDecay) * 0.001f, params_->get(GateSens) / 100.0f,
                     params_->get(GateAttack), params_->get(GateHold),
                     params_->get(GateDepth) / 100.0f);
     });
-    runMono(kComp, [&](float* buf) {
+
+    // ---- the rest of the mono lane runs in the order the preset asks for
+    //
+    // The gate above is the input stage, not a pedal, so it stays in front of the
+    // lane. The EDIT screen rewrites this order, and `chainOrder()` hands back the
+    // buffer the UI is not writing to, so the walk is always a whole permutation.
+    const int* order = params_->chainOrder();
+    for (int slot = 0; slot < kModuleCount; ++slot) {
+      switch (order[slot]) {
+        case kComp:
+          runMono(kComp, [&](float* buf) {
       comp_.process(buf, n, params_->get(CompThreshold), params_->get(CompRatio),
                     params_->get(CompAttack), params_->get(CompRelease),
                     params_->get(CompLevel) / 100.0f);
       blendWet(buf, n, params_->get(CompMix) / 100.0f);
-    });
-    runMono(kWah, [&](float* buf) {
+          });
+          break;
+        case kWah:
+          runMono(kWah, [&](float* buf) {
       wah_.process(buf, n, params_->get(WahSens) / 100.0f, params_->get(WahAttack),
                    params_->get(WahDecay), params_->get(WahFreq), params_->get(WahReso));
       blendWet(buf, n, params_->get(WahMix) / 100.0f);
-    });
-    runMono(kSwell, [&](float* buf) {
+          });
+          break;
+        case kSwell:
+          runMono(kSwell, [&](float* buf) {
       swell_.process(buf, n, params_->get(SwellSens) / 100.0f, params_->get(SwellAttack),
                      params_->get(SwellCurve) / 100.0f, params_->get(SwellLevel) / 100.0f,
                      params_->get(SwellMix) / 100.0f);
-    });
-    runMono(kBooster, [&](float* buf) {
+          });
+          break;
+        case kBooster:
+          runMono(kBooster, [&](float* buf) {
       booster_.process(buf, n, params_->get(BoostGain), params_->get(BoostTone) / 100.0f,
                        params_->get(BoostLevel) / 100.0f, params_->get(BoostMix) / 100.0f);
-    });
-    runMono(kPitch, [&](float* buf) {
+          });
+          break;
+        case kPitch:
+          runMono(kPitch, [&](float* buf) {
       octaver_.process(buf, n, params_->getType(kTypePitch), params_->get(PitchOct1) / 100.0f,
                        params_->get(PitchOct2) / 100.0f, params_->get(PitchDry) / 100.0f,
                        params_->get(PitchTone) / 100.0f, params_->get(PitchMix) / 100.0f);
-    });
-    runMono(kHarmonist, [&](float* buf) {
+          });
+          break;
+        case kHarmonist:
+          runMono(kHarmonist, [&](float* buf) {
       harmonist_.process(buf, n, params_->getType(kTypeHarmonist), params_->get(HarmShift),
                          params_->get(HarmMix) / 100.0f, params_->get(HarmFeedback) / 100.0f,
                          params_->get(HarmVoice) / 100.0f);
-    });
-    runMono(kDrive, [&](float* buf) {
+          });
+          break;
+        case kDrive:
+          runMono(kDrive, [&](float* buf) {
       drive_.updateTone(params_->get(DriveBass), params_->get(DriveMiddle),
                         params_->get(DriveTreble), params_->get(DrivePresence));
       drive_.process(buf, n, params_->getType(kTypeDrive), params_->get(DriveGain) / 100.0f,
                      params_->get(DriveVolume) / 100.0f);
       blendWet(buf, n, params_->get(DriveMix) / 100.0f);
-    });
-    runMono(kDist, [&](float* buf) {
+          });
+          break;
+        case kDist:
+          runMono(kDist, [&](float* buf) {
       dist_.updateTone(params_->get(DistTone), params_->get(DistBite));
       dist_.process(buf, n, params_->getType(kTypeDist), params_->get(DistGain) / 100.0f,
                     params_->get(DistLevel) / 100.0f, params_->get(DistMix) / 100.0f);
-    });
-    runMono(kFuzz, [&](float* buf) {
+          });
+          break;
+        case kFuzz:
+          runMono(kFuzz, [&](float* buf) {
       fuzz_.updateTone(params_->get(FuzzTone));
       fuzz_.process(buf, n, params_->getType(kTypeFuzz), params_->get(FuzzGain) / 100.0f,
                     params_->get(FuzzBias) / 100.0f, params_->get(FuzzLevel) / 100.0f,
                     params_->get(FuzzMix) / 100.0f);
-    });
-    runMono(kPreamp, [&](float* buf) {
+          });
+          break;
+        case kPreamp:
+          runMono(kPreamp, [&](float* buf) {
       preamp_.updateTone(params_->get(PreampBass), params_->get(PreampMiddle),
                          params_->get(PreampTreble));
       preamp_.process(buf, n, params_->getType(kTypePreamp), params_->get(PreampGain) / 100.0f,
                       params_->get(PreampLevel) / 100.0f);
       blendWet(buf, n, params_->get(PreampMix) / 100.0f);
-    });
-    runMono(kEq, [&](float* buf) {
+          });
+          break;
+        case kEq:
+          runMono(kEq, [&](float* buf) {
       eq_.update(params_->get(EqBass), params_->get(EqLowMid), params_->get(EqMid),
                  params_->get(EqHighMid), params_->get(EqTreble), params_->get(EqFreq),
                  params_->get(EqQ));
       eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
-    });
-    runMono(kCab, [&](float* buf) {
+          });
+          break;
+        case kCab:
+          runMono(kCab, [&](float* buf) {
       cab_.update(params_->get(CabLowCut), params_->get(CabHighCut),
                   params_->get(CabPresence) / 100.0f, params_->get(CabReso) / 100.0f,
                   params_->get(CabMic) / 100.0f);
       cab_.process(buf, n, params_->getType(kTypeCab), params_->get(CabLevel) / 100.0f,
                    params_->get(CabMix) / 100.0f);
-    });
-    runMono(kChorus, [&](float* buf) {
+          });
+          break;
+        case kChorus:
+          runMono(kChorus, [&](float* buf) {
       chorus_.updateTone(params_->get(ChorusTone) / 100.0f);
       chorus_.process(buf, n, params_->get(ChorusRate), params_->get(ChorusDepth) / 100.0f,
                       params_->get(ChorusWidth) / 100.0f, params_->get(ChorusMix) / 100.0f);
-    });
-    runMono(kFlanger, [&](float* buf) {
+          });
+          break;
+        case kFlanger:
+          runMono(kFlanger, [&](float* buf) {
       flanger_.process(buf, n, params_->get(FlangerRate), params_->get(FlangerDepth) / 100.0f,
                        params_->get(FlangerFeedback) / 100.0f,
                        params_->get(FlangerManual) / 100.0f, params_->get(FlangerMix) / 100.0f);
-    });
-    runMono(kPhaser, [&](float* buf) {
+          });
+          break;
+        case kPhaser:
+          runMono(kPhaser, [&](float* buf) {
       phaser_.process(buf, n, params_->get(PhaserRate), params_->get(PhaserDepth) / 100.0f,
                       params_->get(PhaserFeedback) / 100.0f, params_->get(PhaserStages),
                       params_->get(PhaserMix) / 100.0f);
-    });
-    runMono(kTremolo, [&](float* buf) {
+          });
+          break;
+        case kTremolo:
+          runMono(kTremolo, [&](float* buf) {
       tremolo_.process(buf, n, params_->get(TremoloRate), params_->get(TremoloDepth) / 100.0f,
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
                        params_->get(TremoloMix) / 100.0f);
-    });
-    runMono(kAcoustic, [&](float* buf) {
+          });
+          break;
+        case kAcoustic:
+          runMono(kAcoustic, [&](float* buf) {
       acoustic_.update(params_->get(AcBody) / 100.0f, params_->get(AcTop) / 100.0f,
                        params_->get(AcReso) / 100.0f, params_->get(AcBrill) / 100.0f,
                        params_->get(AcTone) / 100.0f);
       acoustic_.process(buf, n, params_->get(AcMix) / 100.0f, params_->get(AcLevel) / 100.0f);
-    });
-    runMono(kRingMod, [&](float* buf) {
+          });
+          break;
+        case kRingMod:
+          runMono(kRingMod, [&](float* buf) {
       ringMod_.updateTone(params_->get(RingTone) / 100.0f);
       ringMod_.process(buf, n, params_->getType(kTypeRing), params_->get(RingFreq),
                        params_->get(RingMix) / 100.0f);
-    });
-    runMono(kBitcrush, [&](float* buf) {
+          });
+          break;
+        case kBitcrush:
+          runMono(kBitcrush, [&](float* buf) {
       bitcrush_.updateFilter(params_->getType(kTypeCrush), params_->get(CrushFilter) / 100.0f);
       bitcrush_.process(buf, n, params_->getType(kTypeCrush), params_->get(CrushBits) / 100.0f,
                         params_->get(CrushRate) / 100.0f, params_->get(CrushMix) / 100.0f);
-    });
-    runMono(kGraphicEq, [&](float* buf) {
+          });
+          break;
+        case kGraphicEq:
+          runMono(kGraphicEq, [&](float* buf) {
       graphic_.update(params_->get(Eq7B63), params_->get(Eq7B160), params_->get(Eq7B400),
                       params_->get(Eq7B1k), params_->get(Eq7B2k5), params_->get(Eq7B6k3),
                       params_->get(Eq7B12k));
       graphic_.process(buf, n, params_->get(Eq7Level) / 100.0f);
-    });
-    runMono(kSpring, [&](float* buf) {
+          });
+          break;
+        case kSpring:
+          runMono(kSpring, [&](float* buf) {
       spring_.process(buf, n, params_->getType(kTypeSpring), params_->get(SpringDwell) / 100.0f,
                       params_->get(SpringTone) / 100.0f, params_->get(SpringMix) / 100.0f,
                       params_->get(SpringSplash) / 100.0f);
-    });
+          });
+          break;
+        default:
+          break;
+      }
+    }
 
     // ---- stereo time-based effects (dry always passes, wet trails out on bypass)
     mixDelay_.setTarget(params_->isOn(kDelay) ? params_->get(DelayMix) / 100.0f : 0.0f,

@@ -23,3 +23,4 @@ node_modules/
 # release artifacts live in ALTOMEDIA/ on purpose
 !ALTOMEDIA/*.apk
 !ALTOMEDIA/*.aab
+.kotlin/

@@ -233,6 +233,34 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.8 the bank is switches, EDIT reorders the chain (2026-12-25)
+
+- The twenty bank blocks are **pedal switches**, not pots. The round part is a knurled
+  chrome footswitch (`PanelView.drawFootswitch`): no pointer, no tick ring, no value
+  arc, no rotary drag. Tap anywhere on the block toggles the pedal, long press opens the
+  mixer. The lamp and the number under the switch report the pedal's main parameter; the
+  knobs stay on the plate and in the popup.
+- Block chrome is navy glass (`0xFF16273A..0xFF08111B`) with a steel-blue edge, and the
+  ON colour (accent border + soft halo) is painted in the dynamic pass. Do not put
+  `preset.isOn` colours into `drawDeckStatic`: the layer cache keeps the stale colour.
+- `EDIT` opens `ChainOrderSheet`, the signal order of the mono lane. Moving a pedal
+  rewrites `preset.chainOrder`, calls `AudioEngine.setChainOrder` immediately, and
+  releases the preset (`releasePresetAndReport`) because the patch is now edited.
+- The chain that is heard is `kDefaultChainOrder` in `dsp/Params.h`, walked by
+  `Chain::processBlock`: gate first, the 20 mono pedals in order, then the stereo bus
+  (vibrato, rotary, delay, tape, reverb), then the maximizer. The stereo bus and the
+  maximizer are pinned: those stages hand a left/right pair to each other and to the
+  output. `Modules.DEFAULT_CHAIN` / `sanitizeChain` mirror that table and
+  `ChainOrderTest.kotlinOrderMatchesTheNativeTable` fails if they drift.
+- Presets store the order (`"chain"` in JSON). An older file without it loads the
+  factory order, so no patch changes sound on upgrade.
+- The LCD chain read-out walks the preset order, not the module table, and `fitText`
+  trims it so it never runs into `PAGE n/4`.
+- Not to be repeated: an edit script that slices `PanelView.kt` between two markers
+  must assert `start < end`. A backwards slice duplicated the file to 1.8M lines and the
+  Kotlin compiler answered with a ten-minute `OutOfMemoryError` instead of an error
+  message.
+
 ## 1.5.7 the layout spec wins: twenty blocks, pots never hidden (2026-12-25)
 
 `SPESIFIKASI LAYOUT DAN PENEMPATAN KONTROL` (pasted by the user, with a v1.54

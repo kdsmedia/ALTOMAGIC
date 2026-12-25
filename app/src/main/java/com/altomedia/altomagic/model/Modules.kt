@@ -532,6 +532,41 @@ object Modules {
      */
     val PEDALS: List<ModuleDef> = FX_MODULES
 
+    /**
+     * Pedals whose DSP hands a stereo pair from stage to stage. They are pinned after
+     * the mono lane: the EDIT screen can reorder the mono pedals, not these.
+     */
+    val STEREO_BUS: List<String> = listOf("vibrato", "rotary", "delay", "tapeecho", "reverb")
+
+    /** The maximizer is the output stage and always closes the chain. */
+    const val TAIL_ID = "maximizer"
+
+    /**
+     * The mono lane in the order the chain shipped with, mirrored by
+     * `kDefaultChainOrder` in `dsp/Params.h`. Only these pedals can be moved.
+     */
+    val MONO_LANE: List<String> = listOf(
+        "comp", "wah", "swell", "booster", "pitch", "harmonist", "drive", "dist", "fuzz",
+        "preamp", "eq", "cab", "acoustic", "chorus", "flanger", "phaser", "tremolo",
+        "ringmod", "bitcrush", "eq7", "spring",
+    )
+
+    /** Full factory order: mono lane, then the stereo bus, then the maximizer. */
+    val DEFAULT_CHAIN: List<String> = MONO_LANE + STEREO_BUS + TAIL_ID
+
+    /** True when [moduleId] may be dragged to another place in the chain. */
+    fun isMovable(moduleId: String): Boolean = moduleId in MONO_LANE
+
+    /**
+     * Keeps a stored order usable: known ids only, no duplicates, movable pedals in
+     * the order the preset asked for, and the pinned tail always last.
+     */
+    fun sanitizeChain(order: List<String>): List<String> {
+        val mono = order.filter { it in MONO_LANE }.distinct().toMutableList()
+        MONO_LANE.filter { it !in mono }.forEach { mono += it }
+        return mono + STEREO_BUS + TAIL_ID
+    }
+
     /** Fourteen switches per row: the two rows carry every pedal on the board. */
     const val PEDALS_PER_ROW = 14
 

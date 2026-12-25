@@ -39,6 +39,7 @@ import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PanelView
+import com.altomedia.altomagic.ui.ChainOrderSheet
 import com.altomedia.altomagic.ui.PedalPickerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import com.altomedia.altomagic.ui.SplashView
@@ -384,10 +385,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         haptic(6)
         when (action) {
             "menu" -> showSettings()
-            "edit" -> {
-                lcdPage = (lcdPage + 1) % 4
-                panel.lcdPage = lcdPage
-            }
+            "edit" -> showChainOrder()
             "exit" -> standby()
             "pageDown" -> {
                 lcdPage = (lcdPage + 3) % 4
@@ -425,6 +423,22 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     /** "PILIH PEDAL": the whole board in one list, each row opens its console. */
+    /**
+     * EDIT opens the signal order. Moving a pedal rewrites the mono lane of the
+     * preset and pushes the new order to the chain straight away, so the change is
+     * audible while the sheet is still open.
+     */
+    private fun showChainOrder() {
+        ChainOrderSheet(this, preset.chainOrder) { next ->
+            val manual = releasePresetAndReport()
+            preset.chainOrder = next
+            AudioEngine.setChainOrder(next)
+            panel.preset = preset
+            haptic(4)
+            toast("Urutan efek diperbarui" + manual)
+        }.show()
+    }
+
     private fun showPedalPicker() {
         PedalPickerSheet(this, preset) { moduleId -> onSettings(moduleId) }.show()
     }

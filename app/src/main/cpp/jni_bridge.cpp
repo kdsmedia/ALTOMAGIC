@@ -69,6 +69,19 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
   engine(handle)->params.muted.store(muted == JNI_TRUE);
 }
 
+// The order arrives as the pedal ids in the sequence the player wants. ParamStore
+// copies them into the idle buffer and flips the index, so this call never blocks the
+// audio thread and never tears a block apart mid-walk.
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetChainOrder(
+    JNIEnv* env, jobject, jlong handle, jintArray order) {
+  if (order == nullptr) return;
+  const jsize n = env->GetArrayLength(order);
+  jint ids[am::kModuleCount];
+  const jsize copy = n < am::kModuleCount ? n : am::kModuleCount;
+  env->GetIntArrayRegion(order, 0, copy, ids);
+  engine(handle)->params.setChainOrder(ids, copy);
+}
+
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetPresetTrim(
     JNIEnv*, jobject, jlong handle, jfloat db) {
   engine(handle)->params.presetTrimDb.store(db, std::memory_order_relaxed);
