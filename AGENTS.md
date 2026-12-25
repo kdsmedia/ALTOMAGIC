@@ -181,6 +181,22 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.5.1 the app no longer dies on POWER (2026-12-25)
+* Owner report: "aplikasi forceclose/menutup saat di buka". 1.5.0 declared
+  `NativeEngine.nativeSoftReset` and called it from `AudioEngine.applyPreset` (reached by
+  `launchEngine` the moment POWER is pressed), but `jni_bridge.cpp` never exported the
+  symbol: `UnsatisfiedLinkError` on the first preset apply, so the process died right
+  after the splash. The chain already had `requestSoftReset()` (fade out 6 ms, hold 20 ms,
+  fade in 10 ms, tails cleared inside the hold) - only the JNI entry point was missing.
+* Guard: `NativeContractTest.everyExternalFunctionHasAJniEntryPoint` reads NativeEngine.kt
+  and asserts each `external fun` has a `Java_com_altomedia_altomagic_audio_NativeEngine_<name>`
+  definition in the bridge. Run against 1.5.0 it reports `[nativeSoftReset]`.
+* Rule: a JVM-only test suite cannot see a missing JNI symbol. Any new `external fun` needs
+  a bridge function in the same commit, and the contract test is the only thing that checks
+  it without a device.
+* Lesson for verification: `nm -D --defined-only lib/arm64-v8a/libaltomagic.so` on the APK
+  lists the exported JNI names; diff it against the Kotlin externals before shipping.
+
 ## 1.4.1 the update button is always on screen (2026-12-24)
 * Owner report: "tidak ada tombol UPDATE setelah memeriksa pembaruan". Three causes, all
   fixed. (1) `OtaSheet` wrapped its height, so seven long notes plus the content packs

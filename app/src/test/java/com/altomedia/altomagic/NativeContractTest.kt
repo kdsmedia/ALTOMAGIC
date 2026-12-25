@@ -20,6 +20,12 @@ class NativeContractTest {
         file.readText()
     }
 
+    private val bridge: String by lazy {
+        val candidates = listOf("src/main/cpp/jni_bridge.cpp", "app/src/main/cpp/jni_bridge.cpp")
+        candidates.map { File(it) }.firstOrNull { it.exists() }?.readText()
+            ?: error("jni_bridge.cpp not found from ${File(".").absolutePath}")
+    }
+
     private fun arrayBody(name: String): String {
         val match = Regex("""$name\[[^\]]*]\s*=\s*\{(.*?)};""", RegexOption.DOT_MATCHES_ALL).find(header)
             ?: error("$name table not found in Params.h")
@@ -77,6 +83,25 @@ class NativeContractTest {
             declared.max() < slots.size,
         )
         assertEquals("each TypeSlot is used by one module", slots.size, declared.size)
+    }
+
+    /**
+     * A declared `external fun` without a `Java_...` entry point only fails on the
+     * device, as an UnsatisfiedLinkError the moment the app calls it - which is how
+     * 1.5.0 shipped a build that died on engine start (`nativeSoftReset`).
+     */
+    @Test
+    fun everyExternalFunctionHasAJniEntryPoint() {
+        val kotlin = File("src/main/java/com/altomedia/altomagic/audio/NativeEngine.kt")
+            .takeIf { it.exists() }
+            ?: File("app/src/main/java/com/altomedia/altomagic/audio/NativeEngine.kt")
+        val declared = Regex("""external fun (\w+)""").findAll(kotlin.readText())
+            .map { it.groupValues[1] }.toList()
+        assertTrue("NativeEngine declares no externals", declared.size > 10)
+        val missing = declared.filter { name ->
+            !bridge.contains("Java_com_altomedia_altomagic_audio_NativeEngine_$name(")
+        }
+        assertEquals("declared in Kotlin but never exported by the bridge", emptyList<String>(), missing)
     }
 
     @Test

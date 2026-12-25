@@ -74,6 +74,13 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
   engine(handle)->params.presetTrimDb.store(db, std::memory_order_relaxed);
 }
 
+// Only flags the request: the fade-out, the tail clear and the fade-in all run on
+// the audio thread, so a preset change never cuts a block in half.
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSoftReset(
+    JNIEnv*, jobject, jlong handle) {
+  engine(handle)->chain.requestSoftReset();
+}
+
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHum(
     JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq, jfloat depth) {
   engine(handle)->params.humNotch.store(enabled == JNI_TRUE);

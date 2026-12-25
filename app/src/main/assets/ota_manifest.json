@@ -1,31 +1,25 @@
 {
   "channel": "stable",
-  "latest": "1.5.0",
+  "latest": "1.5.1",
   "mode": "flexible",
-  "version_name": "1.5.0",
-  "version_code": 21,
+  "version_name": "1.5.1",
+  "version_code": 22,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "Pembaruan ALTOMAGIC 1.5.0",
-  "description": "Board 20 pedal, tombol POWER 3D, dan engine bersih tanpa klik.",
+  "title": "Perbaikan ALTOMAGIC 1.5.1",
+  "description": "Perbaikan aplikasi menutup sendiri saat dibuka, plus soft-reset anti-klik yang benar-benar aktif.",
   "notes": [
-    "Board kini 20 pedal, 10 tombol per baris: comp, wah, swell, boost, drive, dist, fuzz, preamp, cab, eq, pitch, harm, chorus, flanger, phaser, trem, delay, tape, reverb, spring",
-    "Modul kembar dihapus (ringmod, bitcrush, ping-pong, shimmer, IR, eq7, limiter, send/return); gate dan global tetap selalu aktif",
-    "Tombol POWER 3D: hijau saat aktif, merah saat siaga. Tombol preset hijau saat preset aktif, merah saat mode manual",
-    "Klik, crackle dan tail basi hilang: soft-reset anti-klik, fade starve/resync, dan pembersihan delay/reverb saat ganti preset",
-    "Dengung 50 Hz dan 8 harmonisanya dibuang, ditambah DC blocker dan noise floor: gate tidak lagi salah bunyi",
-    "200 preset kurasi ditulis ulang untuk 20 pedal dan diukur ulang supaya perpindahan preset tetap rata"
+    "Perbaikan force close: saat POWER ditekan, mesin audio memanggil fungsi native soft-reset yang belum pernah ditulis di library, sehingga Android langsung menghentikan aplikasi (UnsatisfiedLinkError).",
+    "Soft-reset kini benar-benar jalan di audio thread: fade turun 6 ms, senyap 20 ms untuk menulis preset baru, lalu fade naik 10 ms. Tail delay/reverb lama dibersihkan di jendela senyap itu.",
+    "Uji kontrak baru: setiap external fun di NativeEngine.kt wajib punya pasangan Java_... di jni_bridge.cpp, jadi build yang lupa implementasi native akan gagal di CI, bukan di HP."
   ],
   "changelog": [
-    "Board kini 20 pedal, 10 tombol per baris: comp, wah, swell, boost, drive, dist, fuzz, preamp, cab, eq, pitch, harm, chorus, flanger, phaser, trem, delay, tape, reverb, spring",
-    "Modul kembar dihapus (ringmod, bitcrush, ping-pong, shimmer, IR, eq7, limiter, send/return); gate dan global tetap selalu aktif",
-    "Tombol POWER 3D: hijau saat aktif, merah saat siaga. Tombol preset hijau saat preset aktif, merah saat mode manual",
-    "Klik, crackle dan tail basi hilang: soft-reset anti-klik, fade starve/resync, dan pembersihan delay/reverb saat ganti preset",
-    "Dengung 50 Hz dan 8 harmonisanya dibuang, ditambah DC blocker dan noise floor: gate tidak lagi salah bunyi",
-    "200 preset kurasi ditulis ulang untuk 20 pedal dan diukur ulang supaya perpindahan preset tetap rata"
+    "Perbaikan force close: saat POWER ditekan, mesin audio memanggil fungsi native soft-reset yang belum pernah ditulis di library, sehingga Android langsung menghentikan aplikasi (UnsatisfiedLinkError).",
+    "Soft-reset kini benar-benar jalan di audio thread: fade turun 6 ms, senyap 20 ms untuk menulis preset baru, lalu fade naik 10 ms. Tail delay/reverb lama dibersihkan di jendela senyap itu.",
+    "Uji kontrak baru: setiap external fun di NativeEngine.kt wajib punya pasangan Java_... di jni_bridge.cpp, jadi build yang lupa implementasi native akan gagal di CI, bukan di HP."
   ],
   "packs": [
     {
@@ -39,5 +33,5 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "release_date": "2026-12-24"
+  "release_date": "2026-12-25"
 }
