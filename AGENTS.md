@@ -18,14 +18,21 @@ $HOME/gradle-8.9/bin/gradle :app:testDebugUnitTest
 Toolchain: JDK 21, SDK platform 34 + build-tools 34.0.0, NDK 26.1.10909125, CMake 3.22.1,
 Gradle 8.9. Oboe comes from Maven (prefab), Play Core `app-update:2.1.0`.
 
+The sandbox is rebuilt from scratch sometimes and `$HOME/android-sdk` comes back empty. To
+restore it: `apt-get install -y openjdk-21-jdk-headless unzip`, unpack
+`commandlinetools-linux-*_latest.zip` into `$HOME/android-sdk/cmdline-tools/latest`, then
+`sdkmanager --licenses` and `sdkmanager --install "platform-tools" "platforms;android-34"
+"build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"`. `./gradlew` downloads Gradle 8.9
+and the dependencies itself, so no pre-seeded `$HOME/gradle-8.9` is required.
+
 Gradle builds take ~2-3 min on a cold native build; run long commands in the background and
 poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 
 ## Native DSP (`app/src/main/cpp`)
 * `dsp/Params.h` — `ParamStore` of atomics. **Param ids are ordered per module**, and the
-  30-module order (`gate, comp, wah, swell, booster, drive, dist, fuzz, preamp, cab, eq,
-  pitch, harmonist, chorus, flanger, phaser, tremolo, ringmod, bitcrush, delay, tapeecho,
-  pingpong, reverb, spring, shimmer, ir, eq7, limiter, sendret, global`) must match
+  22-module order (`gate, comp, wah, swell, booster, drive, dist, fuzz, preamp, cab, eq,
+  pitch, harmonist, chorus, flanger, phaser, tremolo, delay, tapeecho, reverb, spring,
+  global`) must match
   `model/Modules.kt`; `NativeContractTest` parses this header and fails the build if they
   drift. JNI maps `(module, param)` to an id with the `kBase`/`kParamCount` tables, and
   `TypeSlot` (18 slots) maps `(module mode)` to `ParamStore::type`.
