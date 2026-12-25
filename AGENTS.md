@@ -233,6 +233,30 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 2.0.0 ACTIVE PEDAL MIXER in the top left corner (2026-12-25)
+
+The left panel is no longer one pedal's plate: it is the mixer of every pedal that is
+on. `layoutMixer()` builds it from `Modules.PEDALS` filtered by `preset.isOn`, in
+board order, and `drawMixer()` paints it.
+
+- Header: `ACTIVE PEDAL MIXER`, `ACTIVE: nn`, `MIXERS: nn`, a status lamp, and a rule
+  under them. It is drawn outside the clip rect, so it stays put while the list
+  scrolls (`mixerViewport`, `mixerScroll`, `mixerContent`, `maxScroll()`).
+- One block per active pedal, none for a bypassed one; there is no three-mixer cap and
+  no "always compressor". Zero active pedals prints `NO ACTIVE PEDAL`.
+- A block is a glass frame with the pedal name, a red `ON` pill and one pot per
+  `primaryParams` entry: chrome knob, cyan ring, direction pointer, then a dark chip
+  with the parameter name over its value.
+- Pots outside the viewport are not registered in `knobs`: they used to swallow the
+  touches meant for the pedalboard blocks underneath (the bank taps went dead).
+- Scrolling: a drag inside the viewport that does not start on a pot moves the list,
+  and the `mixerUp` / `mixerDown` keys at the panel's bottom right step it by 0.8 of a
+  screen. Both are inert at the ends of the list, and neither ever writes a parameter.
+- The ON pill inside a block toggles its pedal; the block then leaves the mixer and the
+  preset keeps the values, which come back with the pedal.
+- Tests: `onlyActivePedalsGetAMixerBlock`, `theMixerScrollsWithoutTouchingTheValues`
+  (both probe real touch events), plus the pot centres `platePotX` / `platePotY`.
+
 ## 1.5.9 the panel is the mockup: navy glass, cyan neon, five columns (2026-12-25)
 
 - The reference image is the layout now, zone for zone. Everything is placed as a

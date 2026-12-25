@@ -56,11 +56,11 @@ class LayoutTest {
      * The panel follows the layout mockup: five columns across the top and two rows of
      * ten blocks below. These are the centres of the keys, in design units.
      */
-    private val transportY = 347f
-    private val transportX = listOf(836f, 1023f, 1210f)
+    private val transportY = 406f
+    private val transportX = listOf(846f, 1023f, 1201f)
     private val menuX = 615f
     private val pageX = 1422f
-    private val rowY = listOf(56f, 152f, 248f, 344f)
+    private val rowY = listOf(77f, 177f, 277f, 377f)
     private val gateKnobX = listOf(1589f, 1666f, 1743f)
     private val gateKnobY = 354f
     private val volumeX = listOf(1813f, 1848f, 1884f)

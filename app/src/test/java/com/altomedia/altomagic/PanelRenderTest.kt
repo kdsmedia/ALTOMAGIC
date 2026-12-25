@@ -9,6 +9,7 @@ import com.altomedia.altomagic.model.PresetRepository
 import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.PanelView
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,9 +26,12 @@ class PanelRenderTest {
 
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
 
-    /** Plate pots of the selected pedal: three columns, two rows, 175 units apart. */
-    private val platePotX = listOf(217f, 317f, 416f)
-    private val platePotY = listOf(169f, 344f)
+    /**
+     * Pots inside the ACTIVE PEDAL MIXER: three columns in the block and 108 units per
+     * row, the first block starting under the panel header at y 91.
+     */
+    private val platePotX = listOf(92f, 224f, 356f)
+    private val platePotY = listOf(177f, 285f)
 
     /** The gate cluster in the brand block: three pots on one row. */
     private val gatePotX = listOf(1589f, 1666f, 1743f)
@@ -104,12 +108,11 @@ class PanelRenderTest {
     }
 
     /**
-     * A bypassed pedal exposes no potentiometers: its knob cells are gone from the plate,
-     * so a drag where the pot used to be must not write to the preset. Turning the pedal
-     * back on restores the pot with the value it kept.
+     * The ACTIVE PEDAL MIXER keeps one block per pedal that is on, in board order, and a
+     * bypassed pedal has no block at all - its pot cannot be grabbed anywhere.
      */
     @Test
-    fun aBypassedPedalHidesItsPotentiometers() {
+    fun onlyActivePedalsGetAMixerBlock() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(1, 0).copy()
@@ -125,7 +128,7 @@ class PanelRenderTest {
         val touched = mutableListOf<Int>()
         view.listener = object : PanelView.Listener {
             override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) {
-                if (moduleIndex == compIndex) touched.add(paramIndex)
+                touched.add(moduleIndex)
             }
             override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
             override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
@@ -136,14 +139,11 @@ class PanelRenderTest {
             override fun onSettings(moduleId: String) = Unit
         }
 
-        // First pot of the plate (COMP): the top left cell of its three-column grid.
-        val knobX = platePotX[0]
-        val knobY = platePotY[0]
-        fun drag(): Boolean {
+        fun drag(cx: Float, cy: Float): Boolean {
             val now = android.os.SystemClock.uptimeMillis()
-            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
-            val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, knobX, knobY - 70f, 0)
-            val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, knobX, knobY - 70f, 0)
+            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, cx, cy, 0)
+            val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, cx, cy - 70f, 0)
+            val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, cx, cy - 70f, 0)
             val before = touched.size
             view.onTouchEvent(down)
             view.onTouchEvent(move)
@@ -154,22 +154,30 @@ class PanelRenderTest {
             return touched.size > before
         }
 
+        view.preset.setOn("comp", true)
+        val kept = view.preset.value("comp", 0)
+        assertTrue("an active pedal shows its mixer and takes the drag", drag(platePotX[0], platePotY[0]))
+        assertTrue("the pot moves", view.preset.value("comp", 0) != kept)
+        assertEquals(compIndex, touched.last())
+
+        // Off: the block leaves the mixer, so nothing sits where the pot used to be and
+        // the value it had is still stored.
+        val moved = view.preset.value("comp", 0)
         view.preset.setOn("comp", false)
-        val keptValue = view.preset.value("comp", 0)
-        assertTrue("a bypassed pedal must not take a pot drag", !drag())
-        assertEquals("hiding a pot must not erase its value", keptValue, view.preset.value("comp", 0), 0.001f)
+        assertFalse("a bypassed pedal has no pot to grab", drag(platePotX[0], platePotY[0]))
+        assertEquals("a bypassed pedal keeps its value", moved, view.preset.value("comp", 0), 0.001f)
 
         view.preset.setOn("comp", true)
-        assertTrue("an active pedal takes the drag again", drag())
-        assertTrue("the pot moves from the value it kept", view.preset.value("comp", 0) != keptValue)
+        assertEquals("switching it back on restores the value", moved, view.preset.value("comp", 0), 0.001f)
+        render(view, "/tmp/panel-mixer.png")
     }
 
     /**
-     * The plate of a bypassed pedal draws a note where its pots were, not the pots: the
-     * five knob centres of the COMP plate go dark while the pedal is off.
+     * Ten pedals on means ten blocks in one panel: the list scrolls, and a scroll never
+     * writes a parameter.
      */
     @Test
-    fun bypassedPlateKeepsItsPotsDimmed() {
+    fun theMixerScrollsWithoutTouchingTheValues() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(1, 0).copy()
@@ -180,51 +188,40 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
 
-        // Deck geometry for the plate: three columns, two rows of knob cells.
-        val centres = listOf(
-            platePotX[0] to platePotY[0],
-            platePotX[1] to platePotY[0],
-            platePotX[2] to platePotY[0],
-            platePotX[0] to platePotY[1],
-            platePotX[1] to platePotY[1],
-        )
-        // An active pot burns its value arc; a bypassed one keeps the metal only. The
-        // accent hue changes with the palette, so the test compares a knob with itself.
-        fun arcPixels(bitmap: Bitmap, cx: Float, cy: Float): Int {
-            var lit = 0
-            for (x in (cx - 40).toInt() until (cx + 40).toInt()) {
-                for (y in (cy - 40).toInt() until (cy + 40).toInt()) {
-                    val c = bitmap.getPixel(x, y)
-                    val r = (c shr 16) and 0xFF
-                    val g = (c shr 8) and 0xFF
-                    val b = c and 0xFF
-                    val d = Math.hypot((x - cx).toDouble(), (y - cy).toDouble())
-                    if (d > 28 && d < 42 && r + g + b > 210 && (b > 150 || g > 150)) lit++
-                }
-            }
-            return lit
+        val before = Modules.PEDALS.associate { it.id to view.preset.value(it.id, 0) }
+        assertTrue("five active pedals must not fit one panel", view.mixerScrollOffset == 0f)
+        fun drag(fromY: Float, toY: Float, x: Float = 30f) {
+            val now = android.os.SystemClock.uptimeMillis()
+            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, fromY, 0)
+            val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, x, toY, 0)
+            val up = android.view.MotionEvent.obtain(now, now + 32, android.view.MotionEvent.ACTION_UP, x, toY, 0)
+            view.onTouchEvent(down)
+            view.onTouchEvent(move)
+            view.onTouchEvent(up)
+            down.recycle()
+            move.recycle()
+            up.recycle()
         }
-        fun litKnobs(bitmap: Bitmap): Int = centres.count { (cx, cy) -> arcPixels(bitmap, cx, cy) > 40 }
 
-        view.preset.setOn("comp", true)
-        val on = frame(view)
-        view.preset.setOn("comp", false)
-        val off = frame(view)
+        // A drag upward walks the list; a drag back down returns to the first block.
+        drag(320f, 120f)
+        val scrolled = view.mixerScrollOffset
+        assertTrue("dragging up must scroll the mixer, was $scrolled", scrolled > 0f)
+        drag(120f, 320f)
+        assertEquals("dragging back returns to the top", 0f, view.mixerScrollOffset, 0.5f)
 
-        assertEquals("an active pedal lights all five value arcs", 5, litKnobs(on))
-        assertEquals("a bypassed pedal keeps its pots but drops the arcs", 0, litKnobs(off))
-        // The pot bodies are still there in both states: only the brightness changes.
-        centres.forEach { (cx, cy) ->
-            val brightOff = brightPixels(off, cx, cy)
-            val brightOn = brightPixels(on, cx, cy)
-            assertTrue("a bypassed plate still shows the pot at $cx (was $brightOff)", brightOff > 20)
-            assertTrue(
-                "an active plate burns brighter than a bypassed one at $cx ($brightOn vs $brightOff)",
-                brightOn > brightOff,
-            )
+        // The keys do the same without a drag, and stop at the end of the list.
+        repeat(20) { drag(418f, 418f, x = 452f) }
+        val end = view.mixerScrollOffset
+        assertTrue("the key walks down the list, was $end", end > 0f)
+
+        before.forEach { (id, value) ->
+            assertEquals("scrolling must not move $id", value, view.preset.value(id, 0), 0.001f)
         }
-        render(view, "/tmp/panel-bypassed.png")
+        render(view, "/tmp/panel-mixer-scrolled.png")
     }
+
+
 
     /**
      * The layout spec makes the bank twenty blocks, ten per row, and forbids hiding a
@@ -322,8 +319,9 @@ class PanelRenderTest {
     private fun keyTint(bitmap: Bitmap): Pair<Int, Int> {
         var red = 0
         var green = 0
-        for (x in 830 until 1090 step 2) {
-            for (y in 322 until 360 step 2) {
+        // The middle transport key inside the display block (x 946..1100, y 382..430).
+        for (x in 950 until 1096 step 2) {
+            for (y in 386 until 426 step 2) {
                 val c = bitmap.getPixel(x, y)
                 val r = (c shr 16) and 0xFF
                 val g = (c shr 8) and 0xFF

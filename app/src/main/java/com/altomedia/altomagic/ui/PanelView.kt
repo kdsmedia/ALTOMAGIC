@@ -58,6 +58,7 @@ class PanelView @JvmOverloads constructor(
     var preset: Preset = Preset.blank()
         set(value) {
             field = value
+            if (width > 0) layoutMixer()
             invalidate()
         }
 
@@ -154,6 +155,20 @@ class PanelView @JvmOverloads constructor(
 
     private val knobs = ArrayList<KnobHit>()
 
+    /** One block of the ACTIVE PEDAL MIXER: a pedal that is on, with its own pots. */
+    private class MixerBlock(val module: ModuleDef, var top: Float, var height: Float = 0f) {
+        val pillRect = RectF()
+    }
+
+    private val mixerBlocks = ArrayList<MixerBlock>()
+    private val mixerViewport = RectF()
+    private var mixerContent = 0f
+    private var mixerScroll = 0f
+    private var scrollGrabY = 0f
+    private var scrollGrabStart = 0f
+    private var scrollGrab = false
+    private var scrollMoved = false
+
     /** Deck index used by knobs that belong to the gate strip instead of a deck plate. */
     private val GATE_DECK = -1
 
@@ -161,7 +176,7 @@ class PanelView @JvmOverloads constructor(
     private val DECK_KNOB_BASE = 1000
     private val DECK_COLS = 10
     private val DECK_SLOTS = DECK_COLS * 2
-    private val DECK_KNOB_RADIUS = 46f
+    private val DECK_KNOB_RADIUS = 50f
     private val TWO_PI = (2.0 * Math.PI).toFloat()
     private val feet = ArrayList<FootHit>()
     private val navs = ArrayList<NavHit>()
@@ -170,6 +185,8 @@ class PanelView @JvmOverloads constructor(
     private val lcdRect = RectF()
     private val plateRect = RectF()
     private val brandRect = RectF()
+    private val navRect = RectF()
+    private val pageRect = RectF()
     private val meterRect = RectF()
     private val gateRect = RectF()
     private val volRect = RectF()
@@ -248,7 +265,8 @@ class PanelView @JvmOverloads constructor(
     private fun startRepeat(action: String?) {
         stopRepeat()
         if (action != "presetPrev" && action != "presetNext" &&
-            action != "volUp" && action != "volDown"
+            action != "volUp" && action != "volDown" &&
+            action != "mixerUp" && action != "mixerDown"
         ) {
             return
         }
@@ -305,13 +323,15 @@ class PanelView @JvmOverloads constructor(
         val navRight = w * 0.384f
         val pageLeft = w * 0.685f
         val pageRight = w * 0.796f
-        lcdRect.set(w * 0.387f, 13f, w * 0.679f, 314f)
+        navRect.set(navLeft - 6f, 5f, navRight + 6f, 446f)
+        pageRect.set(lcdRect.left - 8f, 5f, pageRight + 6f, 446f)
+        lcdRect.set(w * 0.387f, 5f, w * 0.679f, 446f)
         panels.add(RectF(plateRect))
 
-        // Preset transport: two arrows and OFF, wider than the screen above them.
-        val transportTop = 322f
-        val tLeft = lcdRect.left
-        val tW = (lcdRect.right - tLeft) / 3f
+        // Preset transport: two arrows and OFF, inside the display block, under the screen.
+        val transportTop = 382f
+        val tLeft = lcdRect.left + 14f
+        val tW = (lcdRect.right - 14f - tLeft) / 3f
         listOf("presetPrev", "presetOff", "presetNext").forEachIndexed { i, action ->
             val left = tLeft + tW * i
             navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + 50f)))
@@ -320,14 +340,14 @@ class PanelView @JvmOverloads constructor(
         // TUNER, MENU, EDIT, SAVE on the left of the screen; TEMPO and the page keys on
         // the right. Same height and rhythm on both sides.
         val menuH = 74f
-        val menuGap = 22f
+        val menuGap = 26f
         listOf("tuner", "menu", "edit", "save").forEachIndexed { i, action ->
-            val top = 19f + i * (menuH + menuGap)
-            navs.add(NavHit(action, RectF(navLeft, top, navRight, top + menuH)))
+            val top = 40f + i * (menuH + menuGap)
+            navs.add(NavHit(action, RectF(navLeft + 10f, top, navRight - 10f, top + menuH)))
         }
         listOf("tap", "pageDown", "pageUp", "pedals").forEachIndexed { i, action ->
-            val top = 19f + i * (menuH + menuGap)
-            navs.add(NavHit(action, RectF(pageLeft, top, pageRight, top + menuH)))
+            val top = 40f + i * (menuH + menuGap)
+            navs.add(NavHit(action, RectF(pageLeft + 10f, top, pageRight - 10f, top + menuH)))
         }
 
         // ---- output cluster inside the brand block
@@ -369,28 +389,18 @@ class PanelView @JvmOverloads constructor(
         navs.add(NavHit("volUp", RectF(volRect.left + 2f, volRect.top + 4f, volRect.left + volCell - 2f, volRect.bottom - 4f)))
         navs.add(NavHit("volDown", RectF(volRect.right - volCell + 2f, volRect.top + 4f, volRect.right - 2f, volRect.bottom - 4f)))
 
-        // ---- the pedal plate: a chip icon, the name, the power pill, the pedal and
-        // its potentiometers in three columns with the name over the value.
-        val onPill = RectF(plateRect.right - 108f, 16f, plateRect.right - 12f, 58f)
-        navs.add(NavHit("foot:${Modules.PEDALS[pedalIndex].id}", onPill))
-        navs.add(NavHit("settings:${Modules.PEDALS[pedalIndex].id}", RectF(plateRect.right - 34f, plateRect.top + 64f, plateRect.right - 12f, plateRect.top + 86f)))
-
-        val module = deckModules.first()
-        val potLeft = plateRect.left + 158f
-        val potRight = plateRect.right - 14f
-        val potTop = plateRect.top + 76f
-        val potBottom = plateRect.bottom - 14f
-        val cols = 3
-        val rows = ((module.primaryParams.size + cols - 1) / cols).coerceAtLeast(1)
-        val cellW = (potRight - potLeft) / cols
-        val cellH = (potBottom - potTop) / rows
-        module.primaryParams.forEachIndexed { pi, param ->
-            val cc = pi % cols
-            val rr = pi / cols
-            val cx = potLeft + cellW * (cc + 0.5f)
-            val cy = potTop + cellH * (rr + 0.5f)
-            knobs.add(KnobHit(0, Modules.indexOf(module.id), module.params.indexOf(param), cx, cy, min(min(cellW * 0.30f, cellH * 0.26f), 32f)))
-        }
+        // ---- ACTIVE PEDAL MIXER: one block per pedal that is on, in board order,
+        // scrolling inside the panel when the blocks do not fit.
+        mixerViewport.set(
+            plateRect.left + 10f,
+            plateRect.top + 86f,
+            plateRect.right - 52f,
+            plateRect.bottom - 10f,
+        )
+        // < > keys: hold or tap them to walk the mixer list when the blocks do not fit.
+        navs.add(NavHit("mixerUp", RectF(plateRect.right - 44f, plateRect.bottom - 98f, plateRect.right - 12f, plateRect.bottom - 54f)))
+        navs.add(NavHit("mixerDown", RectF(plateRect.right - 44f, plateRect.bottom - 50f, plateRect.right - 12f, plateRect.bottom - 6f)))
+        layoutMixer()
 
         // ---- the bank header: page number, the deck line, PREV and NEXT
         navs.add(NavHit("deckPrev", RectF(w - 306f, 478f, w - 182f, 528f)))
@@ -414,7 +424,7 @@ class PanelView @JvmOverloads constructor(
                 val slot = DeckSlot(index, module)
                 slot.frameRect.set(slotLeft, slotTop, slotLeft + bankW, slotTop + bankH)
                 slot.nameRect.set(slot.frameRect.left + 6f, slot.frameRect.top + 6f, slot.frameRect.right - 6f, slot.frameRect.top + 30f)
-                slot.knobCy = slot.frameRect.top + bankH * 0.545f
+                slot.knobCy = slot.frameRect.top + bankH * 0.44f
                 slot.primaryIndex = module.params.indexOf(module.primaryParams.first())
                 slots.add(slot)
                 feet.add(
@@ -475,6 +485,7 @@ class PanelView @JvmOverloads constructor(
         val c = Canvas(bitmap)
         drawChassis(c)
         drawStrip(c)
+        drawBlockFrames(c)
         drawLcdFrame(c)
         drawNavStatic(c)
         drawBrand(c)
@@ -521,6 +532,35 @@ class PanelView @JvmOverloads constructor(
      * The status strip along the bottom edge: the bank that is playing, the four
      * machine lamps and the POWER key.
      */
+    /**
+     * Four blocks make the top row: the pedal plate, the menu stack, the display with its
+     * transport and the brand cluster. They share one top edge and one floor, so the row
+     * reads as hardware panels rather than floating keys.
+     */
+    /**
+     * Four blocks make the top row: the pedal plate, the menu stack, the display with the
+     * page stack on its right, and the brand cluster. They share one top edge and one
+     * floor, so the row reads as hardware panels rather than floating keys.
+     */
+    private fun drawBlockFrames(c: Canvas) {
+        listOf(navRect, pageRect, brandRect).forEach { r ->
+            fill.shader = LinearGradient(
+                r.left, r.top, r.left, r.bottom,
+                intArrayOf(Palette.GLASS_TOP, 0xFF0A1B2A.toInt(), Palette.GLASS_BOT),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRoundRect(r, 10f, 10f, fill)
+            fill.shader = null
+            stroke.color = Palette.withAlpha(Palette.CYAN, 45)
+            stroke.strokeWidth = 3.4f
+            c.drawRoundRect(r, 11f, 11f, stroke)
+            stroke.color = Palette.EDGE
+            stroke.strokeWidth = 1.4f
+            c.drawRoundRect(r, 10f, 10f, stroke)
+        }
+    }
+
     private fun drawStrip(c: Canvas) {
         val top = 1032f
         fill.shader = LinearGradient(
@@ -904,7 +944,6 @@ class PanelView @JvmOverloads constructor(
 
     private fun drawPanelsStatic(c: Canvas) {
         val p = plateRect
-        // Navy glass under a bevelled edge, the same pane as the blocks below.
         fill.shader = LinearGradient(
             p.left, p.top, p.left, p.bottom,
             intArrayOf(Palette.GLASS_TOP, 0xFF0A1B2A.toInt(), Palette.GLASS_BOT),
@@ -913,37 +952,12 @@ class PanelView @JvmOverloads constructor(
         )
         c.drawRoundRect(p, 10f, 10f, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(Palette.CYAN, 60)
+        stroke.color = Palette.withAlpha(Palette.CYAN, 55)
         stroke.strokeWidth = 4f
         c.drawRoundRect(p, 11f, 11f, stroke)
         stroke.color = Palette.EDGE
         stroke.strokeWidth = 1.6f
         c.drawRoundRect(p, 10f, 10f, stroke)
-
-        // The little module chip in the corner, then the pedal's own name.
-        val chip = RectF(p.left + 14f, p.top + 12f, p.left + 60f, p.top + 56f)
-        fill.color = 0xFF0A2337.toInt()
-        c.drawRoundRect(chip, 7f, 7f, fill)
-        stroke.color = Palette.EDGE
-        stroke.strokeWidth = 1.2f
-        c.drawRoundRect(chip, 7f, 7f, stroke)
-        val module = deckModules.first()
-        fill.color = Palette.withAlpha(Palette.CYAN, 210)
-        c.drawRoundRect(RectF(chip.left + 8f, chip.top + 8f, chip.right - 8f, chip.top + 26f), 3f, 3f, fill)
-        fill.color = 0xFF123049.toInt()
-        c.drawRoundRect(RectF(chip.left + 8f, chip.top + 30f, chip.right - 8f, chip.bottom - 8f), 3f, 3f, fill)
-
-        drawText(
-            c,
-            fitText(module.title, p.width() - 190f, 25f),
-            chip.right + 12f,
-            p.top + 44f,
-            25f,
-            Palette.LABEL,
-            Paint.Align.LEFT,
-            spacing = 0.02f,
-        )
-        drawSettingsButton(c, p, module, cx = p.right - 24f, cy = p.top + 75f)
     }
 
     private fun drawKnobTicks(c: Canvas, knob: KnobHit) {
@@ -1020,9 +1034,7 @@ class PanelView @JvmOverloads constructor(
         if (powered) {
             drawStatusDynamic(canvas)
             drawLcdDynamic(canvas)
-            drawPlateStates(canvas)
-            drawKnobTicksAndLabels(canvas)
-            drawKnobs(canvas)
+            drawMixer(canvas)
             drawDeckGlow(canvas)
             drawDeckSwitches(canvas)
             drawGateStripDynamic(canvas)
@@ -1078,12 +1090,12 @@ class PanelView @JvmOverloads constructor(
         val module = deckModules.first()
         val on = preset.isOn(module.id)
 
-        drawText(c, "BANK %02d".format(bank), left, top + 32f, 13f, Palette.LCD_TEXT, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "BANK %02d".format(bank), left, top + 40f, 13f, Palette.LCD_TEXT, Paint.Align.LEFT, spacing = 0.14f)
         drawText(
             c,
             if (presetActive) "PRESET ${preset.slotLabel}" else "PRESET OFF",
             right,
-            top + 32f,
+            top + 40f,
             13f,
             if (presetActive) Palette.LCD_TEXT else Palette.AMBER,
             Paint.Align.RIGHT,
@@ -1093,18 +1105,18 @@ class PanelView @JvmOverloads constructor(
             c,
             fitText(if (presetActive) preset.name else "MANUAL MODE", right - left - 120f, 30f),
             left,
-            top + 82f,
-            30f,
+            top + 96f,
+            31f,
             Palette.LCD_BRIGHT,
             Paint.Align.LEFT,
             spacing = 0.02f,
         )
-        drawText(c, "%.0f BPM".format(preset.tempo), right, top + 78f, 17f, Palette.LCD_BRIGHT, Paint.Align.RIGHT, mono = true)
+        drawText(c, "%.0f BPM".format(preset.tempo), right, top + 92f, 17f, Palette.LCD_BRIGHT, Paint.Align.RIGHT, mono = true)
 
         // Two state blocks, exactly where the mockup puts them: the selected pedal and
         // the global block that colours the whole chain.
-        val blockTop = top + 98f
-        val blockBottom = top + 152f
+        val blockTop = top + 118f
+        val blockBottom = top + 182f
         val split = left + (right - left) * 0.40f
         rect.set(left, blockTop, split - 6f, blockBottom)
         fill.color = if (on) Palette.withAlpha(Palette.CYAN, 26) else 0x33060F18
@@ -1168,7 +1180,7 @@ class PanelView @JvmOverloads constructor(
             c,
             "${module.short.lowercase()} : ${if (on) "GLOBAL" else "OFF"}",
             left,
-            top + 176f,
+            top + 212f,
             10f,
             Palette.LCD_TEXT,
             Paint.Align.LEFT,
@@ -1178,7 +1190,7 @@ class PanelView @JvmOverloads constructor(
             c,
             "$DECK_SLOTS PEDAL PER BANK · HALAMAN ${deckPage + 1}/${(Modules.PEDALS.size + DECK_SLOTS - 1) / DECK_SLOTS} · URUT ${preset.chainOrder.indexOfFirst { it == module.id } + 1}",
             left,
-            top + 196f,
+            top + 234f,
             9.5f,
             Palette.withAlpha(Palette.LCD_TEXT, 190),
             Paint.Align.LEFT,
@@ -1193,13 +1205,13 @@ class PanelView @JvmOverloads constructor(
             c,
             fitText(chainText, right - left - 78f, 9.5f),
             left,
-            top + 240f,
+            top + 300f,
             9.5f,
             Palette.LCD_TEXT,
             Paint.Align.LEFT,
             mono = true,
         )
-        drawText(c, "PAGE ${lcdPage + 1}/4", right, top + 240f, 9.5f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+        drawText(c, "PAGE ${lcdPage + 1}/4", right, top + 300f, 9.5f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
     }
 
     /** Plate, ticks and labels for the gate strip under POWER. */
@@ -1259,8 +1271,8 @@ class PanelView @JvmOverloads constructor(
 
             // Lamp then value, bottom left of the block, as in the mockup.
             val f = slot.frameRect
-            val lampX = f.left + 30f
-            val lampY = f.bottom - 20f
+            val lampX = f.left + 34f
+            val lampY = f.top + slot.frameRect.height() * 0.78f
             fill.shader = null
             if (on) {
                 fill.color = Palette.withAlpha(Palette.CYAN, 70)
@@ -1401,121 +1413,217 @@ class PanelView @JvmOverloads constructor(
      * little pedal drawing beside the pots, and - for a bypassed pedal - the veil that
      * says its controls are waiting, instead of replacing the pots with text.
      */
-    private fun drawPlateStates(c: Canvas) {
-        val module = deckModules.first()
-        val plate = panels.firstOrNull() ?: return
-        val on = preset.isOn(module.id) || module.alwaysOn
-        drawPedalGlyph(c, plate, module.accent, on)
-
-        val pill = RectF(plate.right - 108f, 16f, plate.right - 12f, 58f)
-        if (on) {
-            fill.shader = LinearGradient(
-                pill.left, pill.top, pill.left, pill.bottom,
-                intArrayOf(0xFFFF5A50.toInt(), 0xFFB3161C.toInt()),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawRoundRect(pill, 19f, 19f, fill)
-            fill.shader = null
-            stroke.color = 0xFFFF8A80.toInt()
-            stroke.strokeWidth = 1.6f
-            c.drawRoundRect(pill, 19f, 19f, stroke)
-            fill.shader = RadialGradient(
-                pill.centerX(), pill.centerY(), 70f,
-                intArrayOf(0x66FF4438, 0x00FF4438),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawRoundRect(RectF(pill.left - 12f, pill.top - 12f, pill.right + 12f, pill.bottom + 12f), 26f, 26f, fill)
-            fill.shader = null
-            // power glyph then the word, both white on red
-            stroke.color = 0xFFFFFFFF.toInt()
-            stroke.strokeWidth = 2.2f
-            rect.set(pill.left + 13f, pill.centerY() - 8f, pill.left + 29f, pill.centerY() + 8f)
-            c.drawArc(rect, -70f, 320f, false, stroke)
-            c.drawLine(pill.left + 21f, pill.centerY() - 11f, pill.left + 21f, pill.centerY() - 2f, stroke)
-            drawText(c, "ON", pill.right - 16f, pill.centerY() + 6f, 15f, 0xFFFFFFFF.toInt(), Paint.Align.RIGHT, spacing = 0.08f)
-        } else {
-            fill.color = 0xFF152A3A.toInt()
-            c.drawRoundRect(pill, 19f, 19f, fill)
-            stroke.color = Palette.EDGE
-            stroke.strokeWidth = 1.4f
-            c.drawRoundRect(pill, 19f, 19f, stroke)
-            stroke.color = Palette.LABEL_DIM
-            stroke.strokeWidth = 1.8f
-            rect.set(pill.left + 13f, pill.centerY() - 8f, pill.left + 29f, pill.centerY() + 8f)
-            c.drawArc(rect, -70f, 320f, false, stroke)
-            c.drawLine(pill.left + 21f, pill.centerY() - 11f, pill.left + 21f, pill.centerY() - 2f, stroke)
-            drawText(c, "OFF", pill.right - 16f, pill.centerY() + 6f, 15f, Palette.LABEL_DIM, Paint.Align.RIGHT, spacing = 0.08f)
+    /** Rebuilds the mixer blocks and their pots for the current scroll offset. */
+    private fun layoutMixer() {
+        knobs.removeAll { it.deckIndex >= 0 }
+        mixerBlocks.clear()
+        val view = mixerViewport
+        val active = Modules.PEDALS.filter { preset.isOn(it.id) }
+        var y = 0f
+        active.forEach { module ->
+            val block = MixerBlock(module, y)
+            val cols = 3
+            val rows = ((module.primaryParams.size + cols - 1) / cols).coerceAtLeast(1)
+            val headerH = 32f
+            val cellH = 108f
+            val cellW = (view.width() - 12f) / cols
+            block.height = headerH + rows * cellH + 8f
+            block.pillRect.set(view.right - 74f, view.top + y + 6f, view.right - 8f, view.top + y + 28f)
+            module.primaryParams.forEachIndexed { pi, param ->
+                val cx = view.left + 6f + cellW * (pi % cols + 0.5f)
+                val cy = view.top + y + headerH + cellH * (pi / cols + 0.5f) - mixerScroll
+                // A pot scrolled out of the panel is not there, and must not answer a
+                // drag that belongs to the pedalboard underneath.
+                if (cy + 24f <= view.top || cy - 24f >= view.bottom) return@forEachIndexed
+                knobs.add(KnobHit(0, Modules.indexOf(module.id), module.params.indexOf(param), cx, cy, 24f))
+            }
+            mixerBlocks.add(block)
+            y += block.height + 10f
         }
+        mixerContent = if (active.isEmpty()) 0f else y - 10f
+        mixerScroll = mixerScroll.coerceIn(0f, maxScroll())
     }
 
-    /** A miniature stompbox beside the pots, the way the reference plate shows it. */
-    private fun drawPedalGlyph(c: Canvas, plate: RectF, accent: Int, on: Boolean) {
-        val body = RectF(plate.left + 18f, plate.top + 74f, plate.left + 140f, plate.bottom - 18f)
-        if (body.bottom - body.top < 40f) return
-        val alpha = if (on) 255 else 120
-        fill.shader = LinearGradient(
-            body.left, body.top, body.right, body.bottom,
-            intArrayOf(
-                Palette.withAlpha(0xFFE6EDF4.toInt(), alpha),
-                Palette.withAlpha(0xFF98A3AE.toInt(), alpha),
-                Palette.withAlpha(0xFF5A646E.toInt(), alpha),
-            ),
-            floatArrayOf(0f, 0.55f, 1f),
-            Shader.TileMode.CLAMP,
+    /** Where the mixer list sits, for tests and for the scroll keys. */
+    val mixerScrollOffset: Float get() = mixerScroll
+
+    private fun maxScroll(): Float = (mixerContent - mixerViewport.height()).coerceAtLeast(0f)
+
+    /** Steps the mixer list by one block; the keys repeat while they are held. */
+    private fun scrollMixer(direction: Int) {
+        val step = mixerViewport.height() * 0.8f
+        val next = (mixerScroll + direction * step).coerceIn(0f, maxScroll())
+        if (next == mixerScroll) return
+        mixerScroll = next
+        layoutMixer()
+        invalidate()
+    }
+
+    /**
+     * ACTIVE PEDAL MIXER: the header counts the pedals that are on, and one block per
+     * active pedal follows in board order. Nothing is drawn for a bypassed pedal, and the
+     * list scrolls inside the panel when the blocks do not fit.
+     */
+    private fun drawMixer(c: Canvas) {
+        val p = plateRect
+        val active = Modules.PEDALS.count { preset.isOn(it.id) }
+        drawText(
+            c,
+            "ACTIVE PEDAL MIXER",
+            p.left + 16f,
+            p.top + 32f,
+            16f,
+            Palette.LABEL,
+            Paint.Align.LEFT,
+            spacing = 0.04f,
         )
-        c.drawRoundRect(body, 10f, 10f, fill)
+        drawText(c, "ACTIVE: %02d".format(active), p.left + 16f, p.top + 54f, 9.5f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
+        drawText(c, "MIXERS: %02d".format(active), p.left + 118f, p.top + 54f, 9.5f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
         fill.shader = null
-        stroke.color = Palette.withAlpha(0xFF2B333B.toInt(), alpha)
-        stroke.strokeWidth = 2f
-        c.drawRoundRect(body, 10f, 10f, stroke)
-        // a bright jewel lamp at the top, two knobs, one footswitch
-        fill.color = Palette.withAlpha(if (on) Palette.CYAN else 0xFF44515C.toInt(), alpha)
-        c.drawCircle(body.centerX() - 20f, body.top + 18f, 5f, fill)
-        fill.color = Palette.withAlpha(0xFF9AA5AF.toInt(), alpha)
-        c.drawCircle(body.centerX() + 20f, body.top + 18f, 5f, fill)
-        listOf(0.30f, 0.70f).forEach { k ->
-            val kx = body.left + body.width() * k
-            val ky = body.top + body.height() * 0.45f
-            fill.shader = RadialGradient(
-                kx - 4f, ky - 4f, 22f,
-                intArrayOf(0xFFF2F7FB.toInt(), 0xFF9AA5AF.toInt(), 0xFF3A424B.toInt()),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(kx, ky, 16f, fill)
-            fill.shader = null
-            stroke.color = Palette.withAlpha(0xFF222A31.toInt(), alpha)
-            stroke.strokeWidth = 1.4f
-            c.drawCircle(kx, ky, 16f, stroke)
+        fill.color = if (active > 0) Palette.CYAN else 0xFF33414D.toInt()
+        c.drawCircle(p.right - 22f, p.top + 24f, 5f, fill)
+        if (active > 0) {
+            fill.color = Palette.withAlpha(Palette.CYAN, 70)
+            c.drawCircle(p.right - 22f, p.top + 24f, 10f, fill)
         }
-        val fx = body.centerX()
-        val fy = body.bottom - 34f
-        fill.shader = RadialGradient(
-            fx - 5f, fy - 6f, 40f,
-            intArrayOf(0xFFF4F9FD.toInt(), 0xFFB6C1CB.toInt(), 0xFF4C555E.toInt()),
+        stroke.color = Palette.withAlpha(Palette.CYAN, 60)
+        stroke.strokeWidth = 1f
+        c.drawLine(p.left + 12f, p.top + 66f, p.right - 12f, p.top + 66f, stroke)
+
+        if (active == 0) {
+            drawText(
+                c,
+                "NO ACTIVE PEDAL",
+                p.centerX(),
+                mixerViewport.centerY(),
+                12f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.10f,
+            )
+            return
+        }
+
+        c.save()
+        c.clipRect(mixerViewport)
+        mixerBlocks.forEach { block -> drawMixerBlock(c, block) }
+        c.restore()
+        drawMixerScrollBar(c)
+        drawMixerKeys(c)
+    }
+
+    private fun drawMixerBlock(c: Canvas, block: MixerBlock) {
+        val view = mixerViewport
+        val top = view.top + block.top - mixerScroll
+        if (top > view.bottom || top + block.height < view.top) return
+        val r = RectF(view.left, top, view.right, top + block.height)
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(0xFF12304A.toInt(), 0xFF0A1D2E.toInt()),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawCircle(fx, fy, 25f, fill)
+        c.drawRoundRect(r, 8f, 8f, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(0xFF1E262D.toInt(), alpha)
-        stroke.strokeWidth = 2f
-        c.drawCircle(fx, fy, 25f, stroke)
-        stroke.color = Palette.withAlpha(Palette.CYAN, if (on) 210 else 70)
-        stroke.strokeWidth = 1.6f
-        c.drawCircle(fx, fy, 18f, stroke)
+        stroke.color = Palette.EDGE
+        stroke.strokeWidth = 1.2f
+        c.drawRoundRect(r, 8f, 8f, stroke)
+
+        // header: pedal name and its ON pill
         drawText(
             c,
-            deckModules.first().short,
-            body.centerX(),
-            body.top + body.height() * 0.26f,
-            min(body.width() * 0.20f, 22f),
-            Palette.withAlpha(0xFF20262C.toInt(), alpha),
-            Paint.Align.CENTER,
-            spacing = 0.04f,
+            block.module.short,
+            r.left + 14f,
+            top + 22f,
+            12f,
+            Palette.LABEL,
+            Paint.Align.LEFT,
+            spacing = 0.08f,
         )
+        val pill = RectF(r.right - 74f, top + 6f, r.right - 8f, top + 28f)
+        fill.shader = LinearGradient(
+            pill.left, pill.top, pill.left, pill.bottom,
+            intArrayOf(0xFFFF5A50.toInt(), 0xFFB3161C.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(pill, 11f, 11f, fill)
+        fill.shader = null
+        drawText(c, "ON", pill.centerX(), pill.centerY() + 4.5f, 10f, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, spacing = 0.08f)
+        stroke.color = Palette.withAlpha(Palette.CYAN, 50)
+        stroke.strokeWidth = 1f
+        c.drawLine(r.left + 10f, top + 32f, r.right - 10f, top + 32f, stroke)
+
+        block.module.primaryParams.forEach { param ->
+            val pi = block.module.params.indexOf(param)
+            val knob = knobs.firstOrNull { it.moduleIndex == Modules.indexOf(block.module.id) && it.paramIndex == pi }
+                ?: return@forEach
+            drawKnob(c, knob, param.toNorm(preset.value(block.module.id, pi)), true, Palette.CYAN)
+            val chipTop = knob.cy + knob.r + 7f
+            val chipW = knob.r * 2f + 30f
+            rect.set(knob.cx - chipW / 2f, chipTop, knob.cx + chipW / 2f, chipTop + 30f)
+            fill.shader = null
+            fill.color = 0xD9061119.toInt()
+            c.drawRoundRect(rect, 4f, 4f, fill)
+            drawText(c, param.label, knob.cx, chipTop + 12.5f, 9.5f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.02f)
+            drawText(
+                c,
+                param.format(preset.value(block.module.id, pi)),
+                knob.cx,
+                chipTop + 24.5f,
+                10f,
+                Palette.LCD_BRIGHT,
+                Paint.Align.CENTER,
+                mono = true,
+            )
+        }
+    }
+
+    /** The < > column: tap or hold to walk the blocks, dimmed at the ends of the list. */
+    private fun drawMixerKeys(c: Canvas) {
+        val up = navs.first { it.action == "mixerUp" }.rect
+        val down = navs.first { it.action == "mixerDown" }.rect
+        val canUp = mixerScroll > 0f
+        val canDown = mixerScroll < maxScroll()
+        listOf(Triple(up, true, canUp), Triple(down, false, canDown)).forEach { (r, isUp, enabled) ->
+            fill.shader = null
+            fill.color = if (enabled) 0xFF123049.toInt() else 0xFF0A1723.toInt()
+            c.drawRoundRect(r, 6f, 6f, fill)
+            stroke.color = if (enabled) Palette.withAlpha(Palette.CYAN, 220) else Palette.EDGE_DIM
+            stroke.strokeWidth = 1.4f
+            c.drawRoundRect(r, 6f, 6f, stroke)
+            val cx = r.centerX()
+            val cy = r.centerY()
+            val s = 7f
+            path.reset()
+            if (isUp) {
+                path.moveTo(cx, cy - s)
+                path.lineTo(cx + s, cy + s * 0.7f)
+                path.lineTo(cx - s, cy + s * 0.7f)
+            } else {
+                path.moveTo(cx, cy + s)
+                path.lineTo(cx + s, cy - s * 0.7f)
+                path.lineTo(cx - s, cy - s * 0.7f)
+            }
+            path.close()
+            fill.color = if (enabled) Palette.CYAN else 0xFF3A4A58.toInt()
+            c.drawPath(path, fill)
+        }
+    }
+
+    /** A thin thumb on the right edge tells the player there is more than one screen. */
+    private fun drawMixerScrollBar(c: Canvas) {
+        val max = maxScroll()
+        if (max <= 0f) return
+        val view = mixerViewport
+        val trackTop = view.top + 2f
+        val trackBottom = view.bottom - 2f
+        fill.color = Palette.withAlpha(0xFF0A1B2A.toInt(), 200)
+        c.drawRoundRect(RectF(view.right - 5f, trackTop, view.right - 1f, trackBottom), 2f, 2f, fill)
+        val h = (trackBottom - trackTop) * (view.height() / mixerContent)
+        val y = trackTop + (trackBottom - trackTop - h) * (mixerScroll / max)
+        fill.color = Palette.withAlpha(Palette.CYAN, 190)
+        c.drawRoundRect(RectF(view.right - 5f, y, view.right - 1f, y + h), 2f, 2f, fill)
     }
 
     private fun drawSettingsButton(
@@ -1549,13 +1657,16 @@ class PanelView @JvmOverloads constructor(
 
         if (enabled) {
             fill.shader = RadialGradient(
-                cx, cy, r + 20f,
-                intArrayOf(Palette.withAlpha(accent, 90), Palette.withAlpha(accent, 0)),
+                cx, cy, r + 22f,
+                intArrayOf(Palette.withAlpha(accent, 120), Palette.withAlpha(accent, 0)),
                 null,
                 Shader.TileMode.CLAMP,
             )
-            c.drawCircle(cx, cy, r + 20f, fill)
+            c.drawCircle(cx, cy, r + 22f, fill)
             fill.shader = null
+            stroke.color = Palette.withAlpha(accent, 210)
+            stroke.strokeWidth = 3f
+            c.drawCircle(cx, cy, r + 5f, stroke)
         }
 
         fill.color = Palette.withAlpha(0xFF04080C.toInt(), alpha)
@@ -1869,6 +1980,12 @@ class PanelView @JvmOverloads constructor(
                         holdHandler.postDelayed(footHoldTick, FOOT_HOLD_MS)
                     }
                 }
+                if (mixerViewport.contains(x, y)) {
+                    scrollGrab = true
+                    scrollMoved = false
+                    scrollGrabY = y
+                    scrollGrabStart = mixerScroll
+                }
                 pressedNav = navs.firstOrNull { it.rect.contains(x, y) }
                 startRepeat(pressedNav?.action)
                 pressedLegend = legends.firstOrNull { it.rect.contains(x, y) }
@@ -1878,6 +1995,19 @@ class PanelView @JvmOverloads constructor(
                 val held = pressedFoot
                 if (held != null && !held.rect.contains(x, y)) {
                     holdHandler.removeCallbacks(footHoldTick)
+                }
+                if (scrollGrab && dragKnob == null) {
+                    val target = scrollGrabStart + (scrollGrabY - y)
+                    if (abs(target - scrollGrabStart) > 3f) scrollMoved = true
+                    if (scrollMoved) {
+                        val clamped = target.coerceIn(0f, maxScroll())
+                        if (clamped != mixerScroll) {
+                            mixerScroll = clamped
+                            layoutMixer()
+                            invalidate()
+                        }
+                    }
+                    return true
                 }
                 dragKnob?.let { knob ->
                     val module = Modules.ALL[knob.moduleIndex]
@@ -1894,6 +2024,25 @@ class PanelView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                if (scrollGrab) {
+                    scrollGrab = false
+                    if (!scrollMoved) {
+                        // A tap that was not a scroll hits a block's ON pill: the pedal
+                        // switches off and its block leaves the mixer.
+                        val block = mixerBlocks.firstOrNull { b ->
+                            val top = mixerViewport.top + b.top - mixerScroll
+                            RectF(mixerViewport.left, top, mixerViewport.right, top + b.height).contains(x, y) &&
+                                x > mixerViewport.right - 84f && y < top + 32f
+                        }
+                        if (block != null) {
+                            selectPedal(block.module.id)
+                            listener?.onFoot(
+                                FootDef(block.module.id, FootKind.FX, block.module.short, moduleId = block.module.id, index = 0),
+                            )
+                        }
+                    }
+                    return true
+                }
                 dragKnob?.let { knob ->
                     if (dragMoved) listener?.onParamCommit(knob.moduleIndex, knob.paramIndex)
                     dragKnob = null
@@ -1926,6 +2075,8 @@ class PanelView @JvmOverloads constructor(
                     when {
                         nav.action.startsWith("settings:") ->
                             listener?.onSettings(nav.action.removePrefix("settings:"))
+                        nav.action == "mixerUp" -> scrollMixer(-1)
+                        nav.action == "mixerDown" -> scrollMixer(1)
                         nav.action == "deckPrev" || nav.action == "pageDown" -> stepPedal(-1)
                         nav.action == "deckNext" || nav.action == "pageUp" -> stepPedal(1)
                         // A held arrow already stepped on its own.
@@ -1952,6 +2103,8 @@ class PanelView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
+                scrollGrab = false
+                scrollMoved = false
                 dragKnob = null
                 pressedFoot = null
                 holdHandler.removeCallbacks(footHoldTick)
