@@ -233,6 +233,19 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.9 release: ACTIVE PEDAL MIXER ships as an OTA (2026-12-25)
+
+- versionCode 30, versionName 1.5.9. APK in `ALTOMEDIA/altomagic.apk` and
+  `ALTOMEDIA/ALTOMAGIC-release.apk`, 8,202,047 bytes, sha256
+  `9d67cc80501b849aa011f280c68612e45557928389c3c75756bd3a02a0a4e095`; `aapt2` confirms
+  code 30 / name 1.5.9.
+- `ALTOMEDIA/version.json` and `ota/manifest.json` name that hash. The bundled
+  `app/src/main/assets/ota_manifest.json` must keep `"sha256": ""`: it travels inside the
+  APK it would otherwise describe, and `UpdateManagerTest` enforces the empty hash plus a
+  matching version name and URL. Rebuild order that converges: clear the bundled hash,
+  build, copy the APK, then stamp the hash into the two external manifests only.
+- 130 tests green on this build.
+
 ## 2.0.0 ACTIVE PEDAL MIXER in the top left corner (2026-12-25)
 
 The left panel is no longer one pedal's plate: it is the mixer of every pedal that is

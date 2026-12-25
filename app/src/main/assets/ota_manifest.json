@@ -1,34 +1,35 @@
 {
   "channel": "stable",
-  "latest": "1.5.8",
+  "latest": "1.5.9",
   "mode": "flexible",
-  "version_name": "1.5.8",
-  "version_code": 29,
+  "version_name": "1.5.9",
+  "version_code": 30,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.8 — 20 tombol pedal, urutan efek bisa diatur",
-  "description": "Bank bawah kini dua puluh tombol pedal (footswitch chrome), bukan potensio. Tombol EDIT membuka pengaturan urutan efek.",
+  "title": "ALTOMAGIC 1.5.9 — ACTIVE PEDAL MIXER dinamis dengan gulir",
+  "description": "Panel kiri atas menjadi mixer dinamis: satu blok per pedal ON dengan potensio, label, dan nilai masing-masing, bisa digulir dengan tombol ▲▼.",
   "notes": [
-    "Bank bawah sekarang dua puluh tombol pedal: setiap blok punya footswitch chrome knurled, tanpa pointer dan tanpa ring tick, jadi jelas ini saklar pedal dan bukan potensio yang diputar.",
-    "Sentuh di mana saja pada blok untuk ON/OFF pedal, tekan tahan untuk membuka popup mixer. Lampu dan angka di bawah tombol menunjukkan parameter utama pedal itu (mis. 55 % / SENS).",
-    "Blok pedal memakai panel navy glass dengan tepi baja biru; saat pedal ON hanya bingkai dan halo yang menyala, warna status digambar di lapisan dinamis sehingga tidak pernah tertinggal saat pedal dimatikan.",
-    "Tombol EDIT sekarang membuka urutan efek (lane mono): geser pedal dengan tombol atas dan bawah, dan perubahan langsung terdengar karena urutan dikirim ke mesin audio saat itu juga.",
-    "Urutan sinyal benar-benar dipakai DSP: gate selalu di depan, dua puluh pedal mono berjalan sesuai urutan, sedangkan bus stereo (vibrato, rotary, delay, tape, reverb) dan limiter tetap terkunci karena stage itu saling menyerahkan pasangan kiri/kanan sampai output.",
-    "Urutan disimpan di preset. Preset lama tanpa data urutan otomatis memakai urutan pabrik, jadi tidak ada patch yang berubah bunyi setelah update.",
-    "Baris chain di layar LCD mengikuti urutan preset dan dipotong rapi (…) supaya tidak menabrak indikator PAGE di kanan.",
-    "Semua fungsi lama tetap ada: tap ON/OFF, tekan tahan mixer, popup mixer dengan slider, preset bank, tuner, tempo, gate, volume, dan OTA."
+    "Panel kiri atas sekarang ACTIVE PEDAL MIXER: satu blok mixer untuk setiap pedal yang sedang ON, jumlahnya mengikuti pedal aktif (0 = NO ACTIVE PEDAL, 27 = 27 blok), bukan lagi mixer Compressor yang tetap.",
+    "Header panel menampilkan ACTIVE: nn dan MIXERS: nn plus lampu status, dan header tetap terlihat saat daftar mixer digulir.",
+    "Setiap blok punya identitas sendiri: nama pedal, pil ON merah, dan potensio sesuai jenis pedal (COMP 5, DRIVE 3, DELAY 4, dan seterusnya) - knob chrome dengan cincin neon biru, penunjuk arah, serta chip gelap berisi nama parameter di atas nilai live.",
+    "Daftar mixer bisa digulir: tombol ▲ dan ▼ di sudut kanan bawah panel (tahan untuk berulang) atau geser langsung di area daftar. Gulir tidak pernah mengubah nilai parameter.",
+    "Pedal OFF kehilangan bloknya tetapi nilai parameter tetap tersimpan; begitu dinyalakan lagi blok muncul kembali dengan nilai yang sama, bukan kembali ke default.",
+    "Blok yang tergulir keluar panel tidak lagi mencuri sentuhan, jadi blok pedalboard di bawahnya tetap bisa ditekan.",
+    "Tata letak mengikuti desain: empat blok di baris atas (mixer, menu TUNER/MENU/EDIT/SAVE, layar dengan transport di dalamnya plus tumpukan PAGE, dan cluster brand/MASTER) berbagi satu garis atas dan satu lantai; pedalboard 20 blok dan strip status di bawah.",
+    "Semua fungsi lama tetap ada: tap ON/OFF pedal, tekan tahan mixer, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
   ],
   "changelog": [
-    "Papan pedal sekarang dua puluh blok: 2 baris x 10 kolom, setiap pedal punya bingkai sendiri dengan header nama + kode model, satu knob, nama parameter, nilai parameter, dan lampu ON/OFF.",
-    "Potensio tidak pernah disembunyikan lagi. Pedal yang OFF tetap menampilkan knob dan nilainya, hanya tampil redup, dan kontrolnya baru aktif setelah pedal dinyalakan - sesuai spesifikasi layout bagian 10 dan 11.",
-    "Panel kiri menjadi Active Pedal Mixer: ikon pedal, pil ON/BYPASS, potensio lengkap dengan nama dan nilai (satu baris per potensio), plus keterangan saat pedal sedang bypass.",
-    "Menyentuh blok pedal sekarang sekaligus memilih pedal itu, jadi mixer di panel kiri langsung berganti ke pedal yang disentuh; tekan singkat tetap ON/OFF dan tekan tahan tetap membuka popup mixer.",
-    "Baris chain di layar LCD hanya menampilkan pedal yang sedang aktif, sehingga tidak lagi menabrak indikator PAGE di kanan.",
-    "Karena satu halaman berisi 20 pedal, halaman kedua memuat pedal tambahan (ring mod, bitcrusher, EQ-7, limiter, vibrato, rotary, acoustic). Tombol PREV/NEXT dan PAGE berpindah halaman mengikuti pedal yang dipilih.",
-    "Semua fungsi lama tetap ada: tap ON/OFF, tekan tahan mixer, popup mixer dengan slider, preset bank, tuner, tempo, gate, volume, dan OTA."
+    "Panel kiri atas sekarang ACTIVE PEDAL MIXER: satu blok mixer untuk setiap pedal yang sedang ON, jumlahnya mengikuti pedal aktif (0 = NO ACTIVE PEDAL, 27 = 27 blok), bukan lagi mixer Compressor yang tetap.",
+    "Header panel menampilkan ACTIVE: nn dan MIXERS: nn plus lampu status, dan header tetap terlihat saat daftar mixer digulir.",
+    "Setiap blok punya identitas sendiri: nama pedal, pil ON merah, dan potensio sesuai jenis pedal (COMP 5, DRIVE 3, DELAY 4, dan seterusnya) - knob chrome dengan cincin neon biru, penunjuk arah, serta chip gelap berisi nama parameter di atas nilai live.",
+    "Daftar mixer bisa digulir: tombol ▲ dan ▼ di sudut kanan bawah panel (tahan untuk berulang) atau geser langsung di area daftar. Gulir tidak pernah mengubah nilai parameter.",
+    "Pedal OFF kehilangan bloknya tetapi nilai parameter tetap tersimpan; begitu dinyalakan lagi blok muncul kembali dengan nilai yang sama, bukan kembali ke default.",
+    "Blok yang tergulir keluar panel tidak lagi mencuri sentuhan, jadi blok pedalboard di bawahnya tetap bisa ditekan.",
+    "Tata letak mengikuti desain: empat blok di baris atas (mixer, menu TUNER/MENU/EDIT/SAVE, layar dengan transport di dalamnya plus tumpukan PAGE, dan cluster brand/MASTER) berbagi satu garis atas dan satu lantai; pedalboard 20 blok dan strip status di bawah.",
+    "Semua fungsi lama tetap ada: tap ON/OFF pedal, tekan tahan mixer, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
   ],
   "packs": [
     {
@@ -42,5 +43,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "release_date": "2026-12-25"
+  "release_date": "2026-12-25",
+  "sha256": ""
 }
