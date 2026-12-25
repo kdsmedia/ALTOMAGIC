@@ -396,6 +396,105 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
+            id = "ringmod", title = "RING MODULATOR", short = "RING", code = "RM-3", accent = VIOLET,
+            cols = 3, weight = 0.98f,
+            params = listOf(
+                p("freq", "FREQ", 20f, 4000f, 440f, "Hz", log = true),
+                p("mix", "MIX", 0f, 100f, 40f, "%"),
+                p("tone", "TONE", 0f, 100f, 55f, "%"),
+            ),
+            types = listOf("SINE", "TRIANGLE", "SQUARE"),
+            typeColors = listOf(GREEN, CYAN, VIOLET),
+            typeSlot = 11,
+            mixIds = listOf("mix"),
+        ),
+        ModuleDef(
+            id = "bitcrush", title = "BITCRUSHER LO-FI", short = "CRUSH", code = "BC-4", accent = RED,
+            cols = 2, weight = 0.9f,
+            params = listOf(
+                p("bits", "BITS", 2f, 16f, 8f, "BIT"),
+                p("rate", "SAMPLE RATE", 0f, 100f, 55f, "%"),
+                p("mix", "MIX", 0f, 100f, 40f, "%"),
+                p("filter", "FILTER", 0f, 100f, 50f, "%", primary = false),
+            ),
+            types = listOf("RETRO", "CRUSH", "TELEPHONE"),
+            typeColors = listOf(AMBER, RED, CYAN),
+            typeSlot = 12,
+            mixIds = listOf("mix"),
+        ),
+        ModuleDef(
+            id = "eq7", title = "7-BAND GRAPHIC EQ", short = "EQ-7", code = "EQ-7", accent = CYAN,
+            cols = 4, weight = 1.24f,
+            params = listOf(
+                p("b63", "63 Hz", 0f, 100f, 50f, "%"),
+                p("b160", "160 Hz", 0f, 100f, 50f, "%"),
+                p("b400", "400 Hz", 0f, 100f, 50f, "%"),
+                p("b1k", "1 kHz", 0f, 100f, 50f, "%"),
+                p("b2k5", "2.5 kHz", 0f, 100f, 50f, "%"),
+                p("b6k3", "6.3 kHz", 0f, 100f, 50f, "%"),
+                p("b12k", "12 kHz", 0f, 100f, 50f, "%"),
+                p("level", "LEVEL", 0f, 100f, 50f, "%", primary = false),
+            ),
+            mixIds = listOf("level"),
+        ),
+        ModuleDef(
+            id = "maximizer", title = "LIMITER MAXIMIZER", short = "LIMIT", code = "LM-1", accent = GREEN,
+            cols = 2, weight = 0.9f,
+            params = listOf(
+                p("threshold", "THRESHOLD", -24f, 0f, -6f, "dB", decimals = 1),
+                p("ceiling", "CEILING", -12f, 0f, -0.5f, "dB", decimals = 1),
+                p("release", "RELEASE", 10f, 500f, 80f, "ms", log = true),
+                p("gain", "GAIN", -12f, 24f, 0f, "dB", decimals = 1),
+            ),
+            types = listOf("SOFT", "TAPE", "BRICKWALL"),
+            typeColors = listOf(CYAN, AMBER, RED),
+            typeSlot = 13,
+            mixIds = listOf("gain"),
+        ),
+        ModuleDef(
+            id = "vibrato", title = "VIBRATO", short = "VIB", code = "VB-1", accent = CYAN,
+            cols = 3, weight = 0.94f,
+            params = listOf(
+                p("rate", "RATE", 0.1f, 12f, 4.5f, "Hz", log = true, decimals = 1),
+                p("depth", "DEPTH", 0f, 100f, 40f, "%"),
+                p("shape", "SHAPE", 0f, 100f, 30f, "%"),
+                p("stereo", "STEREO", 0f, 100f, 40f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%"),
+            ),
+            mixIds = listOf("mix"),
+        ),
+        ModuleDef(
+            id = "rotary", title = "ROTARY SPEAKER", short = "ROTARY", code = "RT-2", accent = AMBER,
+            cols = 3, weight = 1.08f,
+            params = listOf(
+                p("slow", "SLOW RATE", 0.2f, 2f, 0.8f, "Hz", log = true, decimals = 2),
+                p("fast", "FAST RATE", 3f, 12f, 6.5f, "Hz", log = true, decimals = 1),
+                p("accel", "ACCEL", 0f, 100f, 55f, "%"),
+                p("depth", "DEPTH", 0f, 100f, 70f, "%"),
+                p("balance", "BALANCE", 0f, 100f, 50f, "%"),
+                p("width", "STEREO WIDTH", 0f, 100f, 60f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%"),
+            ),
+            types = listOf("SLOW", "FAST", "BRAKE"),
+            typeColors = listOf(CYAN, ORANGE, AMBER),
+            typeSlot = 14,
+            mixIds = listOf("mix"),
+        ),
+        ModuleDef(
+            id = "acoustic", title = "ACOUSTIC SIM", short = "ACOUSTIC", code = "AS-3", accent = GREEN,
+            cols = 3, weight = 1.06f,
+            params = listOf(
+                p("body", "BODY", 0f, 100f, 50f, "%"),
+                p("top", "TOP", 0f, 100f, 50f, "%"),
+                p("reso", "RESO", 0f, 100f, 50f, "%"),
+                p("brilliance", "BRILLIANCE", 0f, 100f, 50f, "%"),
+                p("tone", "TONE", 0f, 100f, 55f, "%"),
+                p("level", "LEVEL", 0f, 100f, 55f, "%"),
+                p("mix", "MIX", 0f, 100f, 100f, "%"),
+            ),
+            mixIds = listOf("level", "mix"),
+        ),
+        ModuleDef(
             id = "global", title = "GLOBAL / MIX", short = "GLOBAL", code = "GL-1", accent = ORANGE, cols = 3,
             weight = 1.06f, alwaysOn = true,
             params = listOf(
@@ -425,13 +524,16 @@ object Modules {
     val FX_MODULES: List<ModuleDef> = ALL.filter { !it.alwaysOn }
 
     /**
-     * The 20 pedals, in chain order, ten to a row: exactly two rows of ten on the
-     * board. Every one of them is a pedal a guitarist already knows - there is no
-     * second EQ, no second cab sim and no ping-pong on top of the delay.
+     * The pedals, in chain order, twelve to a row: two full rows of the board.
+     * Every one of them is a pedal a guitarist already knows - there is no second
+     * cab sim and no ping-pong on top of the delay. The 30-module spec still has
+     * four families to add (shimmer, cab IR, ping-pong, fx loop); they arrive with
+     * their own DSP, not as a rename of an existing pedal.
      */
     val PEDALS: List<ModuleDef> = FX_MODULES
 
-    const val PEDALS_PER_ROW = 10
+    /** Fourteen switches per row: the two rows carry every pedal on the board. */
+    const val PEDALS_PER_ROW = 14
 
     val PEDAL_ROWS: List<List<ModuleDef>> = PEDALS.chunked(PEDALS_PER_ROW)
 

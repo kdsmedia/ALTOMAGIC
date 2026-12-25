@@ -1,0 +1,448 @@
+SPESIFIKASI LENGKAP PENGEMBANGAN 20 PEDAL EFEK
+ALTOMAGIC DSP GUITAR
+
+TUJUAN
+Integrasikan 20 jenis pedal efek gitar ke dalam ALTOMAGIC DSP GUITAR. Seluruh fitur yang sudah ada wajib dipertahankan. Pengembangan harus dilakukan secara bertahap, terstruktur, dan kompatibel dengan sistem aplikasi yang sedang berjalan.
+
+ATURAN UTAMA
+1. Jangan menghapus fitur, modul, preset, fungsi, maupun kode lama yang masih digunakan.
+2. Jangan mengganti sistem lama secara menyeluruh tanpa alasan teknis yang kuat.
+3. Periksa struktur proyek dan sistem DSP yang sudah ada sebelum melakukan perubahan.
+4. Integrasikan fitur baru ke sistem yang tersedia, bukan membuat sistem terpisah yang merusak kompatibilitas.
+5. Pastikan seluruh 20 pedal benar-benar berfungsi secara DSP, bukan hanya tombol atau tampilan visual.
+6. Jangan menyatakan pekerjaan selesai sebelum seluruh fungsi diuji.
+7. Pertahankan kompatibilitas dengan perangkat Android dan arsitektur aplikasi yang digunakan.
+
+A. DAFTAR 20 PEDAL EFEK DAN PARAMETER
+
+1. COMPRESSOR
+Fungsi: Mengendalikan rentang dinamika sinyal gitar agar volume lebih stabil.
+Parameter:
+- Threshold
+- Ratio
+- Attack
+- Release
+- Makeup Gain
+- Knee
+- Mix
+
+2. NOISE GATE
+Fungsi: Mengurangi noise ketika sinyal gitar berada di bawah ambang batas.
+Parameter:
+- Threshold
+- Attack
+- Release
+- Hold
+- Range
+- Hysteresis
+
+3. OVERDRIVE
+Fungsi: Menghasilkan karakter distorsi ringan hingga sedang seperti amplifier yang didorong.
+Parameter:
+- Drive
+- Tone
+- Level
+- Bass
+- Treble
+- Mix
+
+4. DISTORTION
+Fungsi: Menghasilkan distorsi gitar yang lebih kuat dan agresif.
+Parameter:
+- Gain
+- Tone
+- Level
+- Bass
+- Mid
+- Treble
+- Presence
+- Mix
+
+5. FUZZ
+Fungsi: Menghasilkan karakter fuzz yang tebal, kasar, dan sustain panjang.
+Parameter:
+- Fuzz
+- Tone
+- Level
+- Bias
+- Gate
+- Texture
+- Mix
+
+6. EQUALIZER (EQ)
+Fungsi: Mengatur frekuensi rendah, menengah, dan tinggi.
+Parameter:
+- Low
+- Low Mid
+- Mid
+- High Mid
+- High
+- Frequency
+- Q
+- Gain
+Sediakan pengaturan frekuensi dan gain untuk setiap band yang didukung.
+
+7. WAH-WAH
+Fungsi: Menghasilkan perubahan karakter frekuensi seperti pedal wah.
+Parameter:
+- Position
+- Range
+- Resonance
+- Q
+- Sensitivity
+- Mix
+Sediakan kontrol posisi yang dapat digerakkan secara manual. Jika perangkat mendukung kontrol ekspresi, sediakan integrasi yang sesuai.
+
+8. CHORUS
+Fungsi: Membuat suara gitar terasa lebih lebar dan berlapis.
+Parameter:
+- Rate
+- Depth
+- Delay
+- Mix
+- Width
+- Tone
+
+9. FLANGER
+Fungsi: Menghasilkan efek sapuan frekuensi dengan karakter jet atau metalik.
+Parameter:
+- Rate
+- Depth
+- Feedback
+- Manual
+- Delay
+- Mix
+
+10. PHASER
+Fungsi: Menghasilkan pergeseran fase yang bergerak.
+Parameter:
+- Rate
+- Depth
+- Feedback
+- Stages
+- Center Frequency
+- Mix
+
+11. TREMOLO
+Fungsi: Mengatur perubahan volume secara periodik.
+Parameter:
+- Rate
+- Depth
+- Waveform
+- Shape
+- Stereo
+- Mix
+
+12. VIBRATO
+Fungsi: Mengubah pitch secara periodik tanpa mencampurkan sinyal kering seperti chorus.
+Parameter:
+- Rate
+- Depth
+- Shape
+- Mix
+- Stereo
+
+13. DELAY
+Fungsi: Mengulang sinyal gitar sesuai waktu tunda yang diatur.
+Parameter:
+- Time
+- Feedback
+- Mix
+- Level
+- High Cut
+- Low Cut
+- Ping Pong
+- Sync
+
+14. REVERB
+Fungsi: Memberikan simulasi ruang dan pantulan suara.
+Parameter:
+- Type
+- Decay
+- Pre-Delay
+- Size
+- Damping
+- Low Cut
+- High Cut
+- Mix
+
+15. PITCH SHIFTER
+Fungsi: Menggeser nada sinyal gitar ke atas atau ke bawah.
+Parameter:
+- Semitone
+- Cents
+- Fine Tune
+- Mix
+- Tracking
+- Level
+
+16. OCTAVER
+Fungsi: Menambahkan suara satu atau beberapa oktaf di atas atau di bawah nada asli.
+Parameter:
+- Octave Down
+- Octave Up
+- Dry Level
+- Tone
+- Tracking
+- Mix
+
+17. ACOUSTIC SIMULATOR
+Fungsi: Mengubah karakter suara gitar elektrik agar mendekati karakter gitar akustik.
+Parameter:
+- Body
+- Top
+- Resonance
+- Brilliance
+- Tone
+- Level
+- Mix
+
+18. ROTARY SPEAKER SIMULATOR
+Fungsi: Meniru karakter speaker rotary dengan modulasi dan gerakan stereo.
+Parameter:
+- Slow Rate
+- Fast Rate
+- Acceleration
+- Depth
+- Balance
+- Stereo Width
+- Mix
+
+19. AMP SIMULATOR / PREAMP
+Fungsi: Menyediakan karakter amplifier dan tahap preamp virtual.
+Parameter:
+- Amp Model
+- Gain
+- Volume
+- Bass
+- Mid
+- Treble
+- Presence
+- Master
+- Bright
+- Sag
+
+20. CABINET SIMULATOR / IR LOADER
+Fungsi: Mensimulasikan karakter kabinet dan mikrofon, termasuk pemuatan impulse response (IR) jika didukung.
+Parameter:
+- Cabinet
+- IR Selection
+- Mic Position
+- Mic Distance
+- Low Cut
+- High Cut
+- Level
+- Mix
+
+Catatan: Parameter dan rentang nilai dapat disesuaikan dengan kemampuan mesin DSP, tetapi setiap parameter yang ditampilkan wajib benar-benar terhubung ke pemrosesan audio.
+
+B. PERILAKU TOMBOL PEDAL
+
+1. SHORT PRESS
+- Ketukan singkat pada pedal berfungsi mengaktifkan atau menonaktifkan pedal.
+- Status ON/OFF harus terlihat jelas.
+- Perubahan status langsung diterapkan pada jalur pemrosesan DSP.
+- Ketukan singkat tidak boleh membuka mixer.
+
+2. LONG PRESS
+- Tekan dan tahan pedal sekitar 500 milidetik untuk membuka popup Pedal Mixer khusus pedal tersebut.
+- Long Press hanya membuka mixer apabila pedal dalam keadaan ON.
+- Jika pedal OFF, jangan tampilkan kontrol potensio atau parameter aktif.
+- Long Press tidak boleh sekaligus menjalankan fungsi Short Press.
+- Gunakan mekanisme deteksi tekan-tahan yang mencegah klik ganda atau perubahan status yang tidak disengaja.
+- Sediakan penanganan sentuhan yang stabil pada perangkat Android.
+
+C. PEDAL MIXER INDIVIDUAL
+
+Setiap pedal wajib memiliki popup mixer sendiri. Isi mixer harus menyesuaikan jenis pedal yang dipilih.
+
+Ketentuan:
+1. Tampilkan nama pedal dan status ON/OFF.
+2. Tampilkan hanya parameter yang relevan dengan pedal tersebut.
+3. Setiap kontrol harus terhubung langsung ke parameter DSP yang sesuai.
+4. Tampilkan nilai numerik parameter secara akurat.
+5. Sediakan tombol Reset untuk mengembalikan nilai pedal ke pengaturan default.
+6. Sediakan kontrol Bypass jika diperlukan, tanpa menghapus nilai parameter.
+7. Sediakan tombol tutup popup.
+8. Perubahan nilai harus diterapkan secara real-time atau dengan jeda pemrosesan yang tidak mengganggu permainan.
+9. Ketika popup ditutup, nilai parameter tetap tersimpan.
+10. Setiap pedal memiliki nilai parameter independen; perubahan pada satu pedal tidak boleh mengubah parameter pedal lain.
+
+D. ATURAN KEMUNCULAN POTENSIOMETER
+
+Ini merupakan ketentuan wajib.
+
+1. Potensiometer/knob/slider hanya boleh ditampilkan untuk pedal yang sedang aktif (ON).
+2. Pedal OFF tidak boleh menampilkan blok potensio, knob, slider, atau kontrol parameter aktif pada area kontrol pedal.
+3. Ketika pedal diubah menjadi OFF, blok kontrol potensio pedal tersebut harus disembunyikan.
+4. Ketika pedal diubah kembali menjadi ON, kontrol potensio muncul kembali dengan nilai terakhir yang tersimpan.
+5. Jika beberapa pedal ON, hanya kelompok kontrol milik pedal-pedal ON tersebut yang boleh ditampilkan.
+6. Jika seluruh pedal OFF, tidak boleh ada blok potensio pedal yang ditampilkan.
+7. Menyembunyikan kontrol tidak boleh menghapus nilai, preset, atau konfigurasi pedal.
+8. Status visibilitas harus selalu mengikuti status ON/OFF aktual, bukan status visual sementara.
+9. Terapkan aturan ini secara konsisten pada seluruh 20 pedal, termasuk ketika preset dimuat atau urutan pedal diubah.
+
+E. STANDAR POTENSIOMETER PREMIUM 3D/4D
+
+Seluruh blok potensio harus memiliki tampilan khusus, mewah, dan berkualitas premium dengan kesan 3D/4D. Ketentuan ini berlaku untuk semua pedal yang aktif.
+
+Karakter visual:
+- Bentuk knob memiliki kedalaman dan volume tiga dimensi yang jelas.
+- Gunakan beberapa lapisan permukaan untuk menciptakan kesan fisik.
+- Tampilkan bevel, tepi bertingkat, highlight, dan bayangan yang realistis.
+- Gunakan material bergaya metal, brushed aluminum, atau material premium yang sesuai.
+- Kombinasikan pantulan cahaya, pencahayaan terarah, dan ambient occlusion secara wajar.
+- Indikator posisi knob harus terlihat jelas.
+- Berikan kesan glossy atau matte sesuai karakter kontrol.
+- Animasi rotasi atau perubahan posisi harus halus.
+- Hindari tampilan datar yang menyerupai slider standar tanpa kedalaman.
+- Pastikan teks nama parameter dan nilai tetap terbaca.
+- Jangan mengorbankan performa audio demi efek visual.
+
+Interaksi:
+1. Knob dapat dikendalikan melalui sentuhan dan gerakan jari.
+2. Perubahan posisi harus menghasilkan perubahan nilai yang presisi.
+3. Tampilkan nilai numerik saat pengguna mengatur knob.
+4. Sediakan rentang minimum, maksimum, nilai awal, dan satuan yang sesuai.
+5. Sediakan reset per parameter dan reset seluruh parameter pedal.
+6. Gerakan knob harus halus, responsif, dan tidak meloncat secara tidak wajar.
+7. Jika slider pendamping digunakan, nilainya harus tersinkron dengan knob.
+8. Kontrol harus nyaman digunakan pada layar Android berukuran kecil maupun besar.
+9. Pastikan sentuhan pada knob tidak memicu fungsi Short Press atau Long Press pedal di belakangnya.
+
+F. PEMROSESAN DSP DAN KUALITAS AUDIO
+
+1. Setiap pedal harus memiliki algoritma DSP yang sesuai dengan fungsi efeknya.
+2. Jangan membuat seluruh pedal hanya sebagai perubahan volume atau filter sederhana yang tidak sesuai dengan karakter efek.
+3. Setiap parameter harus memengaruhi algoritma pedal yang bersangkutan.
+4. Pemrosesan harus berjalan secara real-time.
+5. Gunakan floating-point processing jika sesuai dengan arsitektur DSP.
+6. Terapkan parameter smoothing/interpolation agar perubahan nilai tidak menimbulkan bunyi klik atau pop.
+7. Hindari clipping digital yang tidak diinginkan.
+8. Hindari crackling, noise tambahan, dropout, dan glitch.
+9. Hindari operasi berat, alokasi memori, atau pemblokiran proses pada audio callback.
+10. Gunakan buffer audio secara efisien.
+11. Pisahkan proses rendering visual dari proses audio.
+12. Pastikan perubahan parameter UI dikirim ke mesin DSP dengan mekanisme yang aman untuk thread audio.
+13. Terapkan bypass yang benar sehingga sinyal dapat melewati efek tanpa artefak.
+14. Pastikan kombinasi beberapa efek tetap stabil dan tidak menyebabkan lonjakan CPU atau latensi berlebihan.
+15. Perhatikan gain staging agar gabungan efek tidak menghasilkan level yang terlalu tinggi.
+
+G. URUTAN SIGNAL CHAIN DEFAULT
+
+Gunakan urutan awal berikut:
+1. Noise Gate
+2. Compressor
+3. Wah-Wah
+4. Overdrive
+5. Distortion
+6. Fuzz
+7. Equalizer (EQ)
+8. Amp Simulator / Preamp
+9. Cabinet Simulator / IR Loader
+10. Acoustic Simulator
+11. Pitch Shifter
+12. Octaver
+13. Chorus
+14. Flanger
+15. Phaser
+16. Tremolo
+17. Vibrato
+18. Rotary Speaker Simulator
+19. Delay
+20. Reverb
+
+Ketentuan signal chain:
+- Pengguna dapat mengubah urutan pedal dengan drag-and-drop.
+- Urutan pada tampilan harus sama dengan urutan pemrosesan DSP.
+- Perubahan urutan langsung diterapkan pada jalur audio dengan aman.
+- Status ON/OFF setiap pedal harus tetap dipertahankan ketika urutan berubah.
+- Nilai parameter setiap pedal tidak boleh berubah akibat pemindahan posisi.
+- Pastikan perpindahan urutan tidak menimbulkan suara putus, klik, atau gangguan audio.
+
+H. SISTEM PRESET
+
+Sediakan preset individual dan preset gabungan.
+
+Preset individual:
+- Menyimpan parameter untuk satu pedal.
+- Memuat kembali parameter pedal tersebut tanpa mengubah pedal lain.
+- Mendukung penyimpanan preset buatan pengguna jika sistem aplikasi memungkinkan.
+
+Preset gabungan:
+- Menyimpan status ON/OFF seluruh pedal.
+- Menyimpan seluruh nilai parameter.
+- Menyimpan urutan signal chain.
+- Menyimpan konfigurasi efek yang digunakan.
+- Saat dimuat, seluruh konfigurasi harus dipulihkan secara konsisten.
+
+Sediakan contoh preset awal:
+1. CLEAN
+2. BLUES
+3. ROCK
+4. METAL
+5. LEAD
+6. AMBIENT
+
+Preset harus dapat disimpan dan dimuat tanpa menghilangkan preset lama yang sudah tersedia di aplikasi.
+
+I. OPTIMASI PERFORMA
+
+1. Optimalkan penggunaan CPU dan RAM.
+2. Hindari pemrosesan pedal yang OFF jika tidak diperlukan.
+3. Gunakan pengelolaan buffer yang efisien.
+4. Hindari pembuatan objek atau alokasi memori berulang pada jalur audio real-time.
+5. Pastikan animasi knob tidak menghambat pemrosesan audio.
+6. Hindari kebocoran memori ketika popup mixer dibuka dan ditutup berulang kali.
+7. Pastikan aplikasi tetap responsif ketika banyak pedal aktif.
+8. Perhatikan latensi input dan output audio.
+9. Terapkan pengelolaan sumber daya yang sesuai untuk perangkat Android dengan spesifikasi berbeda.
+10. Jika perangkat tidak mampu menjalankan seluruh efek sekaligus, tangani kondisi tersebut secara aman dan informatif tanpa membuat aplikasi crash.
+
+J. PENGUJIAN WAJIB
+
+Lakukan pengujian berikut:
+1. Uji setiap pedal secara individual.
+2. Uji fungsi Short Press ON/OFF pada setiap pedal.
+3. Uji Long Press sekitar 500 ms untuk membuka mixer.
+4. Pastikan Long Press tidak memicu Short Press.
+5. Pastikan mixer hanya membuka kontrol pedal yang dipilih.
+6. Pastikan potensio hanya muncul ketika pedal ON.
+7. Pastikan potensio hilang ketika pedal OFF.
+8. Pastikan nilai parameter tetap tersimpan setelah pedal OFF lalu ON kembali.
+9. Uji reset parameter dan reset seluruh pedal.
+10. Uji perubahan parameter secara real-time.
+11. Uji seluruh 20 pedal aktif secara bersamaan jika perangkat mendukung.
+12. Uji kombinasi 2, 5, 10, dan 20 pedal aktif.
+13. Uji perubahan urutan signal chain.
+14. Uji penyimpanan dan pemuatan preset individual.
+15. Uji penyimpanan dan pemuatan preset gabungan.
+16. Uji kualitas suara, clipping, noise, crackling, dropout, dan glitch.
+17. Uji penggunaan CPU, RAM, dan latensi.
+18. Uji stabilitas ketika popup mixer dibuka dan ditutup berulang kali.
+19. Uji tampilan dan interaksi pada berbagai ukuran layar Android.
+20. Pastikan fitur lama tetap berfungsi setelah integrasi.
+
+K. KRITERIA SELESAI
+
+Pengembangan baru dapat dinyatakan selesai apabila:
+- Seluruh 20 pedal tersedia.
+- Setiap pedal memiliki pemrosesan DSP yang benar dan dapat digunakan.
+- Short Press dan Long Press berjalan sesuai ketentuan.
+- Setiap pedal memiliki mixer individual.
+- Potensiometer hanya tampil untuk pedal yang ON.
+- Potensiometer memiliki tampilan premium 3D/4D dan dapat dikendalikan dengan baik.
+- Parameter tersimpan dan dipulihkan dengan benar.
+- Signal chain dapat diubah dan sesuai dengan jalur DSP.
+- Preset individual dan gabungan berfungsi.
+- Performa audio stabil dan layak digunakan.
+- Seluruh pengujian wajib telah dilakukan.
+- Tidak ada fitur lama yang hilang atau rusak.
+
+INSTRUKSI AKHIR KEPADA PENGEMBANG
+
+Periksa terlebih dahulu kode sumber ALTOMAGIC DSP GUITAR yang tersedia. Identifikasi struktur aplikasi, mesin audio, sistem efek, pengelolaan parameter, preset, dan komponen UI yang sudah berjalan. Setelah itu, integrasikan seluruh spesifikasi ini ke proyek yang ada secara bertahap.
+
+Jangan menghapus, menyederhanakan, atau mengganti fitur lama hanya demi mempermudah integrasi. Jangan membuat tombol yang hanya terlihat aktif tetapi tidak menjalankan fungsi DSP sesungguhnya. Jangan membuat kontrol parameter yang tidak terhubung ke mesin audio.
+
+Pastikan setiap pedal, mixer, knob, parameter, preset, dan perubahan signal chain bekerja secara nyata. Setelah implementasi, lakukan pengujian menyeluruh dan laporkan bagian yang berhasil, bagian yang belum didukung, serta kendala teknis yang ditemukan. Jangan mengklaim semua fitur selesai apabila masih ada bagian yang belum berfungsi atau belum diuji.

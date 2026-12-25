@@ -310,9 +310,9 @@ class PanelRenderTest {
         view.presetActive = true
         view.bankNames = repo.bank(20).map { it.name }
         render(view, "/tmp/panel-pedal-last.png")
-        // The board is two rows of ten and the deck follows the selected pedal.
-        assertEquals("spring", Modules.deck(view.pedalIndex)[0].id)
-        assertEquals(20, Modules.pedalFoot(0).size + Modules.pedalFoot(1).size)
+        // The board is two rows of fourteen and the deck follows the selected pedal.
+        assertEquals("acoustic", Modules.deck(view.pedalIndex)[0].id)
+        assertEquals(27, Modules.pedalFoot(0).size + Modules.pedalFoot(1).size)
     }
 
     @Test

@@ -1199,7 +1199,7 @@ class PanelView @JvmOverloads constructor(
             drawText(c, chain, left, top + 172f, 10f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
             drawText(
                 c,
-                "${Modules.PEDALS.size} PEDALS · 10 PER ROW",
+                "${Modules.PEDALS.size} PEDALS · ${Modules.PEDALS_PER_ROW} PER ROW",
                 left,
                 top + 194f,
                 9.5f,

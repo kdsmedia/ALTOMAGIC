@@ -2,10 +2,11 @@
 // Module order here must match model/Modules.kt; each module owns a contiguous
 // block of ParamId values so JNI can map (module, param) -> id with kBase.
 //
-// 22 modules: the always-on gate and global block plus the 20 pedals the panel
-// shows, ten per row. Anything that duplicated another pedal (a second EQ, a
-// second cab sim, ping-pong on top of delay) was removed so every button on the
-// board is a sound a player recognises.
+// 29 modules: the always-on gate and global block plus the 27 pedals the panel
+// shows, fourteen per row. The board carries every pedal the 20-pedal spec names
+// plus the extra families from the 30-module audit; anything that would only
+// duplicate another pedal (a second cab sim, ping-pong on top of delay) stays off
+// the board until its own DSP exists.
 #pragma once
 
 #include <atomic>
@@ -34,6 +35,13 @@ enum ModuleIndex : int {
   kTapeEcho,
   kReverb,
   kSpring,
+  kRingMod,
+  kBitcrush,
+  kGraphicEq,
+  kMaximizer,
+  kVibrato,
+  kRotary,
+  kAcoustic,
   kGlobal,
   kModuleCount
 };
@@ -51,6 +59,10 @@ enum TypeSlot : int {
   kTypeHarmonist,
   kTypeTape,
   kTypeSpring,
+  kTypeRing,
+  kTypeCrush,
+  kTypeMaximizer,
+  kTypeRotary,
   kTypeCount
 };
 
@@ -100,6 +112,20 @@ enum ParamId : int {
   ReverbDecay, ReverbPreDelay, ReverbTone, ReverbMix,
   // spring
   SpringDwell, SpringTone, SpringMix, SpringSplash,
+  // ring mod
+  RingFreq, RingMix, RingTone,
+  // bitcrush
+  CrushBits, CrushRate, CrushMix, CrushFilter,
+  // seven-band graphic eq
+  Eq7B63, Eq7B160, Eq7B400, Eq7B1k, Eq7B2k5, Eq7B6k3, Eq7B12k, Eq7Level,
+  // maximizer
+  MaxThreshold, MaxCeiling, MaxRelease, MaxGain,
+  // vibrato
+  VibRate, VibDepth, VibShape, VibStereo, VibMix,
+  // rotary speaker
+  RotSlow, RotFast, RotAccel, RotDepth, RotBalance, RotWidth, RotMix,
+  // acoustic simulator
+  AcBody, AcTop, AcReso, AcBrill, AcTone, AcLevel, AcMix,
   // global
   InputTrim, MasterVol, MixBlend, PhoneVol, SendReturn,
   ParamCount
@@ -111,7 +137,8 @@ constexpr int kBase[kModuleCount] = {
     PreampGain, CabLowCut, EqBass, PitchOct1,
     HarmShift, ChorusRate, FlangerRate, PhaserRate,
     TremoloRate, DelayTime, TapeTime, ReverbDecay,
-    SpringDwell, InputTrim,
+    SpringDwell, RingFreq, CrushBits, Eq7B63, MaxThreshold, VibRate, RotSlow, AcBody,
+    InputTrim,
 };
 
 constexpr int kParamCount[kModuleCount] = {
@@ -136,6 +163,13 @@ constexpr int kParamCount[kModuleCount] = {
     4,  // tape echo
     4,  // reverb
     4,  // spring
+    3,  // ring mod
+    4,  // bitcrush
+    8,  // seven-band graphic eq
+    4,  // maximizer
+    5,  // vibrato
+    7,  // rotary speaker
+    7,  // acoustic simulator
     5,  // global
 };
 
@@ -181,6 +215,13 @@ struct ParamStore {
         420.0f, 25.0f, 38.0f, 30.0f,  // tape echo
         2.6f, 24.0f, 55.0f, 28.0f,  // reverb
         45.0f, 55.0f, 28.0f, 30.0f,  // spring
+        440.0f, 40.0f, 55.0f,  // ring mod
+        8.0f, 55.0f, 40.0f, 50.0f,  // bitcrush
+        50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f,  // seven-band graphic eq
+        -6.0f, -0.5f, 80.0f, 0.0f,  // maximizer
+        4.5f, 40.0f, 30.0f, 40.0f, 100.0f,  // vibrato
+        0.8f, 6.5f, 55.0f, 70.0f, 50.0f, 60.0f, 100.0f,  // rotary speaker
+        50.0f, 50.0f, 50.0f, 50.0f, 55.0f, 55.0f, 100.0f,  // acoustic simulator
         0.0f, 72.0f, 100.0f, 60.0f, 50.0f,  // global
     };
     for (int i = 0; i < ParamCount; ++i) value[i].store(kDefaults[i]);

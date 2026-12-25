@@ -13,15 +13,15 @@ import org.robolectric.annotation.Config
 class ModulesTest {
 
     @Test
-    fun theBoardIsTwentyPedalsTenPerRow() {
-        assertEquals(22, Modules.ALL.size)
-        assertEquals(20, Modules.PEDALS.size)
-        assertEquals(20, Modules.FX_MODULES.size)
-        // Exactly two rows, ten switches each, every pedal reachable from the board.
+    fun theBoardIsTwentySevenPedalsFourteenPerRow() {
+        assertEquals(29, Modules.ALL.size)
+        assertEquals(27, Modules.PEDALS.size)
+        assertEquals(27, Modules.FX_MODULES.size)
+        // Exactly two rows, every pedal reachable from the board.
         assertEquals(2, Modules.PEDAL_ROWS.size)
-        assertEquals(listOf(10, 10), Modules.PEDAL_ROWS.map { it.size })
+        assertEquals(listOf(14, 13), Modules.PEDAL_ROWS.map { it.size })
         assertEquals(Modules.PEDALS, Modules.PEDAL_ROWS.flatten())
-        assertEquals(20, Modules.pedalFoot(0).size + Modules.pedalFoot(1).size)
+        assertEquals(27, Modules.pedalFoot(0).size + Modules.pedalFoot(1).size)
         assertEquals(Modules.PEDALS, Modules.pedalFoot(0).map { Modules.byId(it.moduleId!!) } +
             Modules.pedalFoot(1).map { Modules.byId(it.moduleId!!) })
     }
@@ -31,14 +31,14 @@ class ModulesTest {
         assertEquals(2, Modules.deck(0).size)
         assertEquals(Modules.PEDALS.first().id, Modules.deck(0)[0].id)
         assertEquals("global", Modules.deck(0)[1].id)
-        assertEquals(Modules.PEDALS.last().id, Modules.deck(19)[0].id)
+        assertEquals(Modules.PEDALS.last().id, Modules.deck(26)[0].id)
         // Out-of-range asks clamp instead of throwing.
         assertEquals(Modules.PEDALS.last().id, Modules.deck(99)[0].id)
     }
 
     @Test
     fun knobCountMatchesDspParamCount() {
-        assertEquals(116, Modules.ALL.sumOf { it.params.size })
+        assertEquals(154, Modules.ALL.sumOf { it.params.size })
     }
 
     @Test
@@ -77,7 +77,7 @@ class ModulesTest {
 
     @Test
     fun pedalListCarriesEveryRequestedModel() {
-        // The "PILIH PEDAL" list must show exactly these 20 pedals with these codes.
+        // The "PILIH PEDAL" list must show exactly these pedals with these codes.
         val expected = listOf(
             "COMPRESSOR" to "CP-2",
             "AUTO WAH" to "AW-1",
@@ -99,6 +99,13 @@ class ModulesTest {
             "TAPE ECHO" to "TE-7",
             "HALL REVERB" to "RV-7",
             "SPRING REVERB" to "SR-5",
+            "RING MODULATOR" to "RM-3",
+            "BITCRUSHER LO-FI" to "BC-4",
+            "7-BAND GRAPHIC EQ" to "EQ-7",
+            "LIMITER MAXIMIZER" to "LM-1",
+            "VIBRATO" to "VB-1",
+            "ROTARY SPEAKER" to "RT-2",
+            "ACOUSTIC SIM" to "AS-3",
         )
         val board = Modules.PEDALS.map { it.title.uppercase() to it.code }
         assertEquals(expected, board)
@@ -107,7 +114,7 @@ class ModulesTest {
             Modules.ALL.size,
             Modules.ALL.map { it.code }.distinct().size,
         )
-        // Exactly 20 pedal models plus the always-on gate and the global block.
-        assertEquals(22, Modules.ALL.map { it.code }.distinct().size)
+        // Every pedal model plus the always-on gate and the global block.
+        assertEquals(29, Modules.ALL.map { it.code }.distinct().size)
     }
 }

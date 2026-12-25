@@ -42,21 +42,25 @@ class NativeContractTest {
         val native = enumBody.split(',')
             .map { it.trim() }
             .filter { it.isNotEmpty() && it != "kModuleCount" }
-        // Both halves of the contract, spelled out: the 22 native indices in order
-        // and the 22 Kotlin module ids in the same order.
+        // Both halves of the contract, spelled out: the 29 native indices in order
+        // and the 29 Kotlin module ids in the same order.
         val expectedNative = listOf(
             "kGate", "kComp", "kWah", "kSwell", "kBooster", "kDrive", "kDist", "kFuzz",
             "kPreamp", "kCab", "kEq", "kPitch", "kHarmonist", "kChorus", "kFlanger",
-            "kPhaser", "kTremolo", "kDelay", "kTapeEcho", "kReverb", "kSpring", "kGlobal",
+            "kPhaser", "kTremolo", "kDelay", "kTapeEcho", "kReverb", "kSpring",
+            "kRingMod", "kBitcrush", "kGraphicEq", "kMaximizer", "kVibrato", "kRotary",
+            "kAcoustic", "kGlobal",
         )
         val expectedIds = listOf(
             "gate", "comp", "wah", "swell", "booster", "drive", "dist", "fuzz",
             "preamp", "cab", "eq", "pitch", "harmonist", "chorus", "flanger",
-            "phaser", "tremolo", "delay", "tapeecho", "reverb", "spring", "global",
+            "phaser", "tremolo", "delay", "tapeecho", "reverb", "spring",
+            "ringmod", "bitcrush", "eq7", "maximizer", "vibrato", "rotary",
+            "acoustic", "global",
         )
         assertEquals("native module indices", expectedNative, native)
         assertEquals("Kotlin module ids", expectedIds, Modules.ALL.map { it.id })
-        assertEquals(22, native.size)
+        assertEquals(29, native.size)
     }
 
     @Test

@@ -1,7 +1,9 @@
 // Full signal chain: trim/DC/hum filter + notch bank/noise floor -> gate -> comp ->
 // wah -> swell -> boost -> octaver -> harmonizer -> drive -> dist -> fuzz -> preamp
-// -> eq -> cab -> chorus -> flanger -> phaser -> tremolo -> spring -> delay -> tape
-// -> reverb -> blend/master/safety limiter, with metering and a tuner tap.
+// -> eq -> cab -> acoustic -> chorus -> flanger -> phaser -> tremolo -> ring mod
+// -> bitcrusher -> seven-band eq -> spring -> vibrato -> rotary -> delay -> tape
+// -> reverb -> maximizer -> blend, master and safety limiter, with metering and a
+// tuner tap.
 #pragma once
 
 #include <atomic>
@@ -9,7 +11,9 @@
 #include "Color.h"
 #include "Common.h"
 #include "Dirt.h"
+#include "Extra.h"
 #include "ModFx.h"
+#include "Motion.h"
 #include "Modules.h"
 #include "Params.h"
 #include "Studio.h"
@@ -222,6 +226,10 @@ class Chain {
     modR_.assign(maxBlock, 0.0f);
     dlyL_.assign(maxBlock, 0.0f);
     dlyR_.assign(maxBlock, 0.0f);
+    limDryL_.assign(maxBlock, 0.0f);
+    limDryR_.assign(maxBlock, 0.0f);
+    srDryL_.assign(maxBlock, 0.0f);
+    srDryR_.assign(maxBlock, 0.0f);
 
     gate_.prepare(sr);
     floor_.prepare(sr);
@@ -245,6 +253,13 @@ class Chain {
     delay_.prepare(sr);
     tape_.prepare(sr);
     reverb_.prepare(sr);
+    ringMod_.prepare(sr);
+    bitcrush_.prepare(sr);
+    graphic_.prepare(sr);
+    maximizer_.prepare(sr);
+    vibrato_.prepare(sr);
+    rotary_.prepare(sr);
+    acoustic_.prepare(sr);
     pitch_.prepare(sr);
     demo_.prepare(sr);
 
@@ -427,6 +442,28 @@ class Chain {
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
                        params_->get(TremoloMix) / 100.0f);
     });
+    runMono(kAcoustic, [&](float* buf) {
+      acoustic_.update(params_->get(AcBody) / 100.0f, params_->get(AcTop) / 100.0f,
+                       params_->get(AcReso) / 100.0f, params_->get(AcBrill) / 100.0f,
+                       params_->get(AcTone) / 100.0f);
+      acoustic_.process(buf, n, params_->get(AcMix) / 100.0f, params_->get(AcLevel) / 100.0f);
+    });
+    runMono(kRingMod, [&](float* buf) {
+      ringMod_.updateTone(params_->get(RingTone) / 100.0f);
+      ringMod_.process(buf, n, params_->getType(kTypeRing), params_->get(RingFreq),
+                       params_->get(RingMix) / 100.0f);
+    });
+    runMono(kBitcrush, [&](float* buf) {
+      bitcrush_.updateFilter(params_->getType(kTypeCrush), params_->get(CrushFilter) / 100.0f);
+      bitcrush_.process(buf, n, params_->getType(kTypeCrush), params_->get(CrushBits) / 100.0f,
+                        params_->get(CrushRate) / 100.0f, params_->get(CrushMix) / 100.0f);
+    });
+    runMono(kGraphicEq, [&](float* buf) {
+      graphic_.update(params_->get(Eq7B63), params_->get(Eq7B160), params_->get(Eq7B400),
+                      params_->get(Eq7B1k), params_->get(Eq7B2k5), params_->get(Eq7B6k3),
+                      params_->get(Eq7B12k));
+      graphic_.process(buf, n, params_->get(Eq7Level) / 100.0f);
+    });
     runMono(kSpring, [&](float* buf) {
       spring_.process(buf, n, params_->getType(kTypeSpring), params_->get(SpringDwell) / 100.0f,
                       params_->get(SpringTone) / 100.0f, params_->get(SpringMix) / 100.0f,
@@ -467,6 +504,19 @@ class Chain {
     std::copy(a_.begin(), a_.begin() + n, modL_.data());
     std::copy(a_.begin(), a_.begin() + n, modR_.data());
 
+    // ---- stereo modulation pedals: each side gets its own LFO phase
+    runStereo(kVibrato, [&](float* l, float* r) {
+      vibrato_.process(l, r, n, params_->get(VibRate), params_->get(VibDepth) / 100.0f,
+                       params_->get(VibShape) / 100.0f, params_->get(VibStereo) / 100.0f,
+                       params_->get(VibMix) / 100.0f);
+    });
+    runStereo(kRotary, [&](float* l, float* r) {
+      rotary_.process(l, r, n, params_->getType(kTypeRotary), params_->get(RotSlow),
+                      params_->get(RotFast), params_->get(RotAccel) / 100.0f,
+                      params_->get(RotDepth) / 100.0f, params_->get(RotBalance) / 100.0f,
+                      params_->get(RotWidth) / 100.0f, params_->get(RotMix) / 100.0f);
+    });
+
     delay_.process(modL_.data(), modR_.data(), n, params_->getType(kTypeDelay),
                    params_->get(DelayTime), params_->get(DelayFeedback) / 100.0f,
                    params_->get(DelayTone) / 100.0f, params_->get(DelayMod) / 100.0f,
@@ -480,6 +530,19 @@ class Chain {
                     params_->get(ReverbDecay), params_->get(ReverbPreDelay),
                     params_->get(ReverbTone) / 100.0f, mixReverb_, modL_.data(),
                     modR_.data());
+
+    // ---- output maximizer (LM-1), linked stereo, ahead of the master volume
+    bypass_[kMaximizer].setTarget(params_->isOn(kMaximizer) ? 1.0f : 0.0f, 0.02f, sr_);
+    std::copy(modL_.begin(), modL_.begin() + n, limDryL_.begin());
+    std::copy(modR_.begin(), modR_.begin() + n, limDryR_.begin());
+    maximizer_.process(modL_.data(), modR_.data(), n, params_->getType(kTypeMaximizer),
+                       params_->get(MaxThreshold), params_->get(MaxCeiling),
+                       params_->get(MaxRelease), params_->get(MaxGain));
+    for (int i = 0; i < n; ++i) {
+      const float m = bypass_[kMaximizer].next();
+      modL_[i] = limDryL_[i] * (1.0f - m) + modL_[i] * m;
+      modR_[i] = limDryR_[i] * (1.0f - m) + modR_[i] * m;
+    }
 
     // ---- blend, master, safety limiter
     const float blend = params_->get(MixBlend) / 100.0f;
@@ -583,6 +646,27 @@ class Chain {
     for (int i = 0; i < n; ++i) buf[i] = a_[i] * (1.0f - m) + buf[i] * m;
   }
 
+  /**
+   * Stereo sibling of runMono, for the pedals that must move both channels on
+   * their own phase (vibrato, rotary). A pedal that is fully bypassed is skipped
+   * entirely, so an OFF pedal costs nothing.
+   */
+  template <typename Fn>
+  void runStereo(int module, Fn&& fn) {
+    const bool on = params_->isOn(module);
+    bypass_[module].setTarget(on ? 1.0f : 0.0f, 0.02f, sr_);
+    if (!on && bypass_[module].value() <= 0.0001f) return;
+    std::copy(modL_.begin(), modL_.begin() + curN_, srDryL_.begin());
+    std::copy(modR_.begin(), modR_.begin() + curN_, srDryR_.begin());
+    fn(modL_.data(), modR_.data());
+    SmoothedValue& g = bypass_[module];
+    for (int i = 0; i < curN_; ++i) {
+      const float m = g.next();
+      modL_[i] = srDryL_[i] * (1.0f - m) + modL_[i] * m;
+      modR_[i] = srDryR_[i] * (1.0f - m) + modR_[i] * m;
+    }
+  }
+
   template <typename Fn>
   void runMono(int module, Fn&& fn) {
     const bool on = params_->isOn(module);
@@ -606,7 +690,8 @@ class Chain {
   int maxBlock_ = 512;
   int curN_ = 0;
 
-  std::vector<float> a_, b_, dry_, modL_, modR_, dlyL_, dlyR_;
+  std::vector<float> a_, b_, dry_, modL_, modR_, dlyL_, dlyR_, limDryL_, limDryR_;
+  std::vector<float> srDryL_, srDryR_;
 
   Gate gate_;
   NoiseFloor floor_;
@@ -630,6 +715,13 @@ class Chain {
   Delay delay_;
   TapeEcho tape_;
   Reverb reverb_;
+  RingMod ringMod_;
+  Bitcrush bitcrush_;
+  GraphicEq graphic_;
+  Maximizer maximizer_;
+  Vibrato vibrato_;
+  Rotary rotary_;
+  Acoustic acoustic_;
   PitchDetector pitch_;
   DemoString demo_;
 
@@ -663,6 +755,13 @@ class Chain {
     spring_.reset();
     octaver_.reset();
     harmonist_.reset();
+    ringMod_.reset();
+    bitcrush_.reset();
+    graphic_.reset();
+    maximizer_.reset();
+    vibrato_.reset();
+    rotary_.reset();
+    acoustic_.reset();
     chorus_.reset();
     flanger_.reset();
     phaser_.reset();
