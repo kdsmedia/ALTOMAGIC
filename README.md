@@ -2,9 +2,10 @@
 
 ALTOMAGIC is a **native Android app** (`com.altomedia.altomagic`, API 26+, fixed landscape
 16:9) that turns a phone plus a **TRRS 3.5 mm headset jack** into a guitar multi-FX
-processor: **30 FX blocks** (28 stompable plus a noise gate and a global mixer), 151
-knobs, 25 footswitches, **200 curated presets** (20 banks x 10 slots), a per-module
-console popup, chromatic tuner, TRRS calibration and OTA updates. The whole hardware
+processor: **20 pedals** (plus a noise gate and a global mixer that are always in the
+chain), 116 knobs, 20 footswitches in two rows of ten, **200 curated presets** (20 banks
+x 10 slots), a per-module console popup, chromatic tuner, TRRS calibration and OTA
+updates. The whole hardware
 panel is drawn on a canvas that matches the reference artwork (`tampilan aplikasi.jpg`).
 
 ## Panel controls
@@ -136,18 +137,16 @@ app/src/main/
 ### Audio path
 
 ```
-TRRS mic in -> ring buffer -> input trim -> DC block -> 75 Hz high-pass -> hum notch
+TRRS mic in -> ring buffer -> input trim -> DC block -> 75 Hz high-pass -> 8 hum notches
    -> crosstalk -> gate -> compressor -> auto-wah -> slow gear -> clean boost
    -> octaver -> pitch harmonizer -> drive (4x OS) -> distortion -> fuzz
-   -> analog preamp (4x OS) -> 3-band EQ -> 7-band graphic EQ -> speaker cab
-   -> cab IR (convolution) -> chorus -> flanger -> phaser -> tremolo -> ring mod
-   -> bitcrush -> spring reverb -> shimmer reverb -> FX send/return -> limiter
-   -> delay -> tape echo -> ping-pong delay -> reverb
+   -> analog preamp (4x OS) -> 3-band EQ -> speaker cab -> chorus -> flanger
+   -> phaser -> tremolo -> delay -> tape echo -> reverb -> spring reverb
    -> mix/blend -> master -> DC block -> safety limiter (-0.7 dBFS) -> headphones
 ```
 
 Every stompable block runs through a click-free bypass crossfade and keeps its own MIX
-knob, so the whole 28-block chain can be auditioned at once.
+knob, so the whole 20-pedal chain can be auditioned at once.
 
 **No hum, no hiss, no clipping.** The 75 Hz high-pass and the DC blockers sit outside
 every preset, so no patch can reintroduce mains hum, ground rumble or a DC offset. All
@@ -172,28 +171,33 @@ landscape screen. The chassis (brushed texture, plates, labels, ticks) is cached
 bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 
 * Knobs: vertical drag, double tap resets to the default, value bubble while moving.
-* Footswitches: bank down/up, 4 scenes, 4 CTRL functions and 7 FX on/off switches
-  (mapped to the visible deck page). TUNER and TEMPO sit beside the LCD.
+* Footswitches: the 20 pedals themselves, ten to a row, each switch toggling its own
+  pedal. TUNER, TEMPO, PREV/NEXT and PEDAL sit beside the LCD.
+* POWER is a raised 3D key: green while the chain runs, red in standby. The preset key
+  under the LCD is green while a preset drives the chain and red in manual mode.
+* The knob deck shows the selected pedal's console plus the pinned global block; PREV /
+  NEXT (and the PAGE keys) walk the 20 pedals.
 * LCD: page 1 shows the deck chain, pages 2-4 show per-module values; tap to cycle.
 * Nav: MENU (settings), EDIT/PAGE (LCD pages), PEDAL (module picker), SAVE, EXIT (standby).
 
 ## Features
 
-* **30 blocks, 28 stompable** — the audit's 17 core models plus 13 more:
-  * core: noise gate (NG-9), compressor (CP-2), auto-wah (AW-1), slow gear (SG-1),
-    clean boost (CB-0), tube driver (OD-1), hi-gain dist (DS-3), vintage fuzz (FZ-4),
-    analog preamp (AP-5), speaker cab (CB-1), 3-band EQ (EQ-3), octaver (OC-1),
-    chorus (CH-5), flanger (FL-6), phaser (PH-7), stereo tremolo (TR-8), hall reverb (RV-7)
-  * added: pitch harmonizer (PS-2), ring modulator (RM-3), bitcrush lo-fi (BC-4),
-    spring reverb (SR-5), shimmer reverb (SH-6), tape echo (TE-7), ping-pong delay (PP-8),
-    cab IR loader (IR-9), 7-band graphic EQ (EQ-7), limiter/maximizer (LM-1),
-    FX send/return (FX-0)
-  * plus the global mixer (GL-1): input trim, master, blend, phones, send/return.
+* **20 pedals, 10 per row** — one of each model a player already knows:
+  * compressor (CP-2), auto-wah (AW-1), slow gear (SG-1), clean boost (CB-0),
+    tube driver (OD-1), hi-gain dist (DS-3), vintage fuzz (FZ-4), analog preamp (AP-5),
+    speaker cab (CB-1), 3-band EQ (EQ-3), octaver (OC-1), pitch harmonizer (PS-2),
+    chorus (CH-5), flanger (FL-6), phaser (PH-7), stereo tremolo (TR-8),
+    analog delay (DL-4), tape echo (TE-7), hall reverb (RV-7), spring reverb (SR-5)
+  * plus the always-on noise gate (NG-9) and the global mixer (GL-1): input trim,
+    master, blend, phones, send/return.
+  * the duplicate blocks (ring mod, bitcrush, ping-pong, shimmer, IR loader, 7-band EQ,
+    limiter, send/return) were removed: a second EQ or a second reverb never earned its
+    footswitch.
 * **Module console**: the small button in every plate header opens a popup with the module's
   full parameter set at large size, mode chips, an ON/BYPASS pill, a highlighted MIX knob,
   drag + double-tap-to-reset knobs, RESET and DONE.
-* **Four module decks**: 7 FX blocks per deck page plus the pinned global block, with
-  PREV/NEXT DECK paging; the footswitches follow the visible deck.
+* **One knob deck**: the selected pedal's console plus the pinned global block, with
+  PREV/NEXT stepping through the 20 pedals; every pedal has its switch on the board.
 * **200 presets** across 20 themed banks x 10 slots (01-A .. 20-J), searchable with
   favourites and user saves.
 * **Chromatic tuner** (autocorrelation pitch detection, A4 435-445 Hz, auto-mute).
@@ -201,11 +205,11 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
   cancellation.
 * **Scenes and CTRL**: 4 on/off snapshots per preset plus lead boost, delay freeze, mod
   swell and amp channel switches.
-* **30 blok FX** (gate, comp, wah, slow gear, boost, drive, dist, fuzz, preamp, cab,
-  eq, octaver, harmonizer, chorus, flanger, phaser, tremolo, ring mod, bit crush, delay,
-  tape echo, ping-pong, reverb, spring, shimmer, cab IR, eq7, limiter, send/return,
-  global) di empat deck, 151 potentiometer, popup tiap modul dengan grup
-  **MIX / OUTPUT** terpisah sesuai kebutuhan modul.
+* **20 pedal, 10 tombol per baris** (comp, wah, slow gear, boost, drive, dist, fuzz,
+  preamp, cab, eq, octaver, harmonizer, chorus, flanger, phaser, tremolo, delay,
+  tape echo, reverb, spring) ditambah gate dan global yang selalu aktif: 116
+  potentiometer, popup tiap modul dengan grup **MIX / OUTPUT** terpisah sesuai
+  kebutuhan modul.
 * **OTA otomatis**: popup muncul sendiri ±1,2 detik setelah aplikasi dibuka
   (dan saat resume) dengan tombol utama **Update Aplikasi**, tombol **NANTI**,
   catatan rilis dan paket konten. Cek manual: MENU → CEK UPDATE.

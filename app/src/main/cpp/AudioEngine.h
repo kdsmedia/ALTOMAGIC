@@ -13,6 +13,15 @@
 
 namespace am {
 
+/**
+ * Input ring with a fractional read pointer.
+ *
+ * Capture and playback are two Oboe streams, so their clocks differ by a few ppm.
+ * Reading whole blocks at a fixed rate made the ring slowly drain or overflow, and
+ * every correction was a hard jump: that is the stutter and the "kretek" crackle on
+ * a long take. Reading at a *slightly* adjustable rate (a few cents of pitch, which
+ * nobody hears) keeps the occupancy pinned instead.
+ */
 class FloatRing {
  public:
   void resize(int sizePow2) {
@@ -20,31 +29,25 @@ class FloatRing {
     mask_ = size_ - 1;
     data_.assign(size_, 0.0f);
     write_.store(0);
-    read_.store(0);
   }
   void writeBlock(const float* src, int n) {
-    int w = write_.load(std::memory_order_relaxed);
+    const int w = write_.load(std::memory_order_relaxed);
     for (int i = 0; i < n; ++i) data_[(w + i) & mask_] = src[i];
     write_.store(w + n, std::memory_order_release);
   }
-  int available() const {
-    return write_.load(std::memory_order_acquire) - read_.load(std::memory_order_relaxed);
+  int writeIndex() const { return write_.load(std::memory_order_acquire); }
+
+  /** Linear interpolation at a fractional absolute index. */
+  inline float sampleAt(double pos) const {
+    const int i0 = static_cast<int>(pos);
+    const float f = static_cast<float>(pos - i0);
+    return data_[i0 & mask_] * (1.0f - f) + data_[(i0 + 1) & mask_] * f;
   }
-  int readBlock(float* dst, int n) {
-    int r = read_.load(std::memory_order_relaxed);
-    const int avail = write_.load(std::memory_order_acquire) - r;
-    const int take = std::min(n, avail);
-    for (int i = 0; i < take; ++i) dst[i] = data_[(r + i) & mask_];
-    read_.store(r + take, std::memory_order_release);
-    return take;
-  }
-  void drop(int n) { read_.store(read_.load(std::memory_order_relaxed) + n); }
 
  private:
   std::vector<float> data_;
   int size_ = 0, mask_ = 0;
   std::atomic<int> write_{0};
-  std::atomic<int> read_{0};
 };
 
 class AudioEngine {
@@ -127,7 +130,11 @@ class AudioEngine {
   int32_t requestedFramesPerBurst_ = 192;
   int32_t capacity_ = 0;
   int32_t burst_ = 192;
-  int resyncFade_ = 0;
+  /** Fractional read position in the input ring, in absolute samples. */
+  double readPos_ = 0.0;
+  /** Read rate relative to nominal; the drift controller nudges it by a few ppm. */
+  double readRate_ = 1.0;
+  int starveFade_ = 0;
 
   std::atomic<bool> running_{false};
   std::atomic<bool> hasInput_{false};

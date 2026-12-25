@@ -79,13 +79,24 @@ class LayoutTest {
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO / PAGE / PAGE / PEDAL.
+        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO / PREV / NEXT / PEDAL. The two
+        // PAGE keys step the knob deck instead of sending a nav event, so they are
+        // checked separately below.
         listOf(72f, 140f, 208f, 276f).forEach { tap(view, 440f, it) }
-        listOf(72f, 140f, 208f, 276f).forEach { tap(view, 1480f, it) }
+        tap(view, 1480f, 72f)
+        tap(view, 1480f, 276f)
+        assertEquals(listOf("tuner", "menu", "edit", "save", "tap", "pedals"), recorder.navs)
+        // The upper key steps back (wrapping to the last pedal), the lower one steps
+        // forward again, so the deck is always reachable with one hand.
+        val before = view.pedalIndex
+        tap(view, 1480f, 140f)
         assertEquals(
-            listOf("tuner", "menu", "edit", "save", "tap", "pageDown", "pageUp", "pedals"),
-            recorder.navs,
+            "the upper PAGE key must step back",
+            (before + Modules.PEDALS.size - 1) % Modules.PEDALS.size,
+            view.pedalIndex,
         )
+        tap(view, 1480f, 208f)
+        assertEquals("the lower PAGE key must step forward", before, view.pedalIndex)
     }
 
     @Test

@@ -94,11 +94,11 @@ class PresetBankTest {
     fun banksFollowTheTenRecipes() {
         // Bank 4 (metal) must drive the distortion, bank 1 (clean) must not.
         assertTrue(presets.first { it.bank == 4 }.isOn("dist"))
-        assertTrue(presets.first { it.bank == 4 }.isOn("eq7"))
+        assertTrue(presets.first { it.bank == 4 }.isOn("eq"))
         assertTrue(presets.first { it.bank == 1 }.isOn("comp"))
         assertTrue(!presets.first { it.bank == 1 }.isOn("dist"))
         assertTrue(presets.first { it.bank == 2 }.isOn("spring"))
-        assertTrue(presets.first { it.bank == 5 }.isOn("pingpong"))
-        assertTrue(presets.first { it.bank == 8 }.isOn("shimmer"))
+        assertTrue(presets.first { it.bank == 5 }.isOn("delay"))
+        assertTrue(presets.first { it.bank == 8 }.isOn("reverb"))
     }
 }

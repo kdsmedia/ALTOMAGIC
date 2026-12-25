@@ -37,95 +37,6 @@ class DelayLine {
   float sr_ = 48000.0f;
 };
 
-class Modulation {
- public:
-  enum Type { kChorus = 0, kFlanger = 1, kPhaser = 2, kTremolo = 3 };
-
-  void prepare(float sr) {
-    sr_ = sr;
-    lineL_.prepare(sr, 0.12f);
-    lineR_.prepare(sr, 0.12f);
-    lfoL_.setPhase(0.0f);
-    lfoR_.setPhase(0.25f);
-    reset();
-  }
-
-  void reset() {
-    lineL_.clear();
-    lineR_.clear();
-    for (int i = 0; i < 4; ++i) {
-      apL_[i].reset();
-      apR_[i].reset();
-    }
-    phL_ = 0.0f;
-    phR_ = 0.0f;
-  }
-
-  void process(float* in, int n, int type, float speedHz, float depthNorm, float widthNorm,
-               float regenNorm, float mixNorm, float* outL, float* outR) {
-    const float speed = clampf(speedHz, 0.02f, 12.0f);
-    lfoL_.setRate(speed, sr_);
-    lfoR_.setRate(speed, sr_);
-
-    const float depth = 0.0015f + depthNorm * 0.008f;   // 1.5 ms .. 9.5 ms
-    const float baseDelay = type == kFlanger ? 0.0012f : 0.012f;
-    const float feedback = type == kFlanger ? regenNorm * 0.85f : regenNorm * 0.45f;
-    const float mix = mixNorm;
-    const float spread = 0.15f + widthNorm * 0.85f;
-
-    for (int i = 0; i < n; ++i) {
-      const float x = in[i];
-      float wetL, wetR;
-
-      if (type == kPhaser) {
-        const float modL = 400.0f + 1400.0f * (0.5f + 0.5f * lfoL_.next()) * (0.3f + depthNorm);
-        const float modR = 400.0f + 1400.0f * (0.5f + 0.5f * lfoR_.next()) * (0.3f + depthNorm);
-        if ((i & 7) == 0) {
-          for (int s = 0; s < 4; ++s) {
-            apL_[s].setBandpass(sr_, modL * (1.0f + s * 0.35f), 1.2f);
-            apR_[s].setBandpass(sr_, modR * (1.0f + s * 0.35f), 1.2f);
-          }
-        }
-        float yL = x, yR = x;
-        for (int s = 0; s < 4; ++s) {
-          yL = apL_[s].process(yL);
-          yR = apR_[s].process(yR);
-        }
-        phL_ = yL + feedback * phL_;
-        phR_ = yR + feedback * phR_;
-        wetL = phL_ * 0.6f;
-        wetR = phR_ * 0.6f;
-      } else if (type == kTremolo) {
-        const float mL = 0.5f + 0.5f * lfoL_.next();
-        const float mR = 0.5f + 0.5f * lfoR_.next();
-        const float depthT = depthNorm;
-        wetL = x * (1.0f - depthT + depthT * mL);
-        wetR = x * (1.0f - depthT + depthT * mR);
-        outL[i] = wetL;
-        outR[i] = wetR;
-        continue;
-      } else {
-        const float modL = (0.5f + 0.5f * lfoL_.next()) * depth;
-        const float modR = (0.5f + 0.5f * lfoR_.next()) * depth * spread;
-        wetL = lineL_.readInterp((baseDelay + modL) * sr_);
-        wetR = lineR_.readInterp((baseDelay + modR) * sr_);
-        lineL_.write(x + wetL * feedback);
-        lineR_.write(x + wetR * feedback);
-      }
-
-      outL[i] = x * (1.0f - mix * 0.5f) + wetL * mix;
-      outR[i] = x * (1.0f - mix * 0.5f) + wetR * mix;
-    }
-  }
-
- private:
-  float sr_ = 48000.0f;
-  DelayLine lineL_, lineR_;
-  Lfo lfoL_, lfoR_;
-  Biquad apL_[4], apR_[4];
-  float phL_ = 0.0f, phR_ = 0.0f;
-};
-
 class Delay {
  public:
   enum Type { kDigital = 0, kAnalog = 1, kTape = 2 };
@@ -143,26 +54,34 @@ class Delay {
     lpL_.reset();
     lpR_.reset();
     wowPhase_ = 0.0f;
+    smoothedSamples_ = -1.0f;
   }
 
   void process(float* inL, float* inR, int n, int type, float timeMs, float feedbackNorm,
-               float toneNorm, float modNorm, float mixNorm, float* outL, float* outR) {
+               float toneNorm, float modNorm, SmoothedValue& mixRamp, float* outL, float* outR) {
     const float delayMs = clampf(timeMs, 10.0f, 2000.0f);
-    const float feedback = feedbackNorm * 0.92f;
+    // 0.85 is the most a delay can repeat before the last echoes outlive the phrase
+    // and the next preset inherits them ("berekor").
+    const float feedback = clampf(feedbackNorm, 0.0f, 1.0f) * 0.85f;
     const float toneHz = 800.0f + toneNorm * 9000.0f;
     lpL_.setCutoff(sr_, type == kDigital ? 16000.0f : toneHz);
     lpR_.setCutoff(sr_, type == kDigital ? 16000.0f : toneHz);
     const float wowDepth = (type == kTape ? 0.0022f : 0.0006f) * modNorm;
     const float wowInc = 0.7f / sr_;
-    const float mix = mixNorm;
+    // TIME is a knob, so the read pointer has to glide: stepping it straight to the
+    // new distance cut the waveform and clicked on every turn.
+    const float targetSamples = delayMs * 0.001f * sr_;
+    if (smoothedSamples_ < 0.0f) smoothedSamples_ = targetSamples;
+    const float glide = 1.0f - std::exp(-1.0f / (0.080f * sr_));
 
     for (int i = 0; i < n; ++i) {
+      smoothedSamples_ += glide * (targetSamples - smoothedSamples_);
       wowPhase_ += wowInc;
       if (wowPhase_ >= 1.0f) wowPhase_ -= 1.0f;
       const float wow = std::sin(2.0f * kPi * wowPhase_) * wowDepth;
 
-      const float dL = (delayMs * (1.0f + wow)) * 0.001f * sr_;
-      const float dR = (delayMs * (1.0f - wow * 0.6f)) * 0.001f * sr_;
+      const float dL = smoothedSamples_ * (1.0f + wow);
+      const float dR = smoothedSamples_ * (1.0f - wow * 0.6f);
 
       float wetL = lineL_.readInterp(dL);
       float wetR = lineR_.readInterp(dR);
@@ -179,6 +98,7 @@ class Delay {
       lineL_.write(inL[i] + wetR * feedback);
       lineR_.write(inR[i] + wetL * feedback);
 
+      const float mix = mixRamp.next();
       outL[i] = inL[i] + wetL * mix;
       outR[i] = inR[i] + wetR * mix;
     }
@@ -189,6 +109,7 @@ class Delay {
   DelayLine lineL_, lineR_;
   OnePole lpL_, lpR_;
   float wowPhase_ = 0.0f;
+  float smoothedSamples_ = -1.0f;
 };
 
 class Reverb {
@@ -230,17 +151,16 @@ class Reverb {
   }
 
   void process(float* inL, float* inR, int n, int type, float decaySeconds, float preDelayMs,
-               float toneNorm, float mixNorm, float* outL, float* outR) {
+               float toneNorm, SmoothedValue& mixRamp, float* outL, float* outR) {
     const float decayNorm = clampf(std::log(std::max(0.05f, decaySeconds) / 0.3f) / std::log(40.0f),
                                    0.0f, 1.0f);
-    const float feedback = clampf(0.62f + decayNorm * 0.35f, 0.3f, 0.97f);
+    const float feedback = clampf(0.62f + decayNorm * 0.30f, 0.3f, 0.92f);
     const float damp = clampf(0.65f - decayNorm * 0.35f + (type == kSpring ? 0.2f : 0.0f), 0.05f, 0.9f);
     const float preSamples = clampf(preDelayMs, 0.0f, 200.0f) * 0.001f * sr_;
     const float toneHz = 900.0f + toneNorm * 9000.0f;
     toneL_.setCutoff(sr_, toneHz);
     toneR_.setCutoff(sr_, toneHz);
     const float shimmer = type == kShimmer ? 0.35f : 0.0f;
-    const float mix = mixNorm;
     lfo_.setRate(0.35f, sr_);
 
     for (int i = 0; i < n; ++i) {
@@ -267,6 +187,7 @@ class Reverb {
       const float wetL = toneL_.lp(accL) * 0.28f;
       const float wetR = toneR_.lp(accR) * 0.28f;
 
+      const float mix = mixRamp.next();
       outL[i] = inL[i] + wetL * mix;
       outR[i] = inR[i] + wetR * mix;
     }

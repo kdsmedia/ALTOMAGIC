@@ -64,16 +64,20 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * Overlays are plain `Dialog`s styled by `ui/UiKit.kt` (`UiKit.sheet(...)`, trailing lambda
   is the close handler — `onClose` is the last parameter).
 
-## Module system (30 FX blocks + global)
+## Module system (20 pedals + gate + global)
 * `model/Modules.kt` is the single source of truth: module order **must** match
   `ModuleIndex` in `cpp/dsp/Params.h`, and each module owns a contiguous `ParamId` block
   (`kBase` / `kParamCount` in Params.h) so JNI maps `(module, param)` without a table.
 * `ParamDef` carries unit, range, default, log scaling and `primary`. Plates show only
   primary knobs (max 8 cells); the console popup shows every knob.
-* 151 knobs, 18 mode slots. Four decks of **7** FX plates (`Modules.PAGES` = chunked(7),
-  so 28 blocks divide evenly and no page is short); `Modules.GLOBAL` is pinned next to the
-  deck on every page. `PanelView.deckPage` rebuilds geometry and the static layer, and
-  `Modules.bottomFoot(page)` remaps the 7 FX footswitches to the visible deck.
+* 116 knobs, 11 mode slots. The board is **20 pedals, ten to a row** (`Modules.PEDALS`);
+  `Modules.deck(index)` returns the selected pedal's plate plus `Modules.GLOBAL`, and
+  `PanelView.pedalIndex` + `stepPedal(delta)` (wrap-around over `Modules.PEDALS.size`)
+  rebuild geometry and the static layer. Every pedal has its own footswitch on the board,
+  so there is no deck-to-footswitch remapping any more.
+* The gate (NG-9) is always on and is not a pedal: its three knobs live in a strip under
+  the POWER key (`PanelView` `gateRect`), and the model keeps `Modules.GATE` out of
+  `PEDALS` so the board stays 20 wide.
 * Each plate header has a small console button (`navs` entry `settings:<id>`); it opens
   `ui/ModuleSheet.kt` (big `KnobView`s, mode chips, ON/BYPASS pill, MIX highlight).
 * `Preset.fromJson` pre-fills every module with factory values, so presets written before
@@ -102,6 +106,19 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * `buildOtaSheet(...)` returns the sheet view so render tests can draw it (see
   `OtaTest`), and OTA tests must run with `@GraphicsMode(NATIVE)` or the canvas stays
   blank.
+
+## Preset levels
+* `model/PresetLevels.kt` holds one measured dB trim per preset, applied as a master gain
+  (`presetTrimDb`) before the safety limiter. The engine clamps it to -6 .. +6 dB on
+  purpose: more than that pushed quiet patches into the limiter and made them crackle.
+* Regenerate after touching `CuratedPresets`: run `PresetDumpTest` (writes
+  `/tmp/altomagic-presets.json`), build `tools/presetcheck.cpp`
+  (`g++ -O2 -std=c++17 -I app/src/main/cpp tools/presetcheck.cpp -o /tmp/presetcheck`),
+  then set `trim = target - rms` per preset with `target = -13.5` and clamp to +-6.
+  The 1.5.0 library measures **-13.7 .. -12.1 dBFS RMS (1.6 dB window), peak 0.919**.
+* Recipes must carry their own gain staging (boosters after a wah, cab level, drive
+  volume). If a family lands more than 6 dB below the rest, fix the recipe - do not widen
+  the trim clamp.
 
 ## Visual verification without an emulator
 There is no KVM in this container, so use Robolectric native graphics:

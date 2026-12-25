@@ -11,7 +11,10 @@ namespace am {
 namespace {
 constexpr int32_t kMaxFrames = 4096;
 constexpr int kRingSize = 16384;  // power of two, hard ceiling only
-constexpr int kResyncFade = 64;   // short ramp after the ring is re-aligned
+constexpr int kStarveFade = 96;   // ramp after the ring ran dry or was re-aligned
+/** Largest read-rate correction: 0.3 % is ~5 cents, below what a guitar shows. */
+constexpr double kMaxDrift = 0.003;
+constexpr double kDriftGain = 0.05;
 }  // namespace
 
 AudioEngine::AudioEngine() {
@@ -32,7 +35,9 @@ int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool want
   if (!openOutput()) return -1;
   const bool inputOk = wantInput && openInput();
   ring_.resize(kRingSize);  // drop anything captured while the streams were opening
-  resyncFade_ = kResyncFade;
+  readPos_ = 0.0;
+  readRate_ = 1.0;
+  starveFade_ = kStarveFade;
   hasInput_.store(inputOk);
   params.demoSource.store(!inputOk);
   running_.store(true);
@@ -157,25 +162,47 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   if (numFrames > capacity_) numFrames = capacity_;
   float* mono = monoBuffer_.get();
 
-  // Latency is the ring occupancy, so pin it: anything above the target is stale
-  // audio that only adds delay. A short ramp hides the jump.
-  const int targetFrames = std::max<int>(numFrames, burst_ * 2);
-  const int available = ring_.available();
-  // Only re-align on a real overflow: a tight margin made the fade fire every
-  // callback, which is heard as a constant warble on top of every effect.
-  if (available > targetFrames + burst_ * 4) {
-    ring_.drop(available - targetFrames);
-    resyncFade_ = kResyncFade;
+  // Occupancy is the input latency. Hold it at two bursts: any more is stale audio
+  // that only adds delay, any less risks running dry mid-block.
+  const int target = std::max<int>(numFrames, burst_) * 2;
+  const int w = ring_.writeIndex();
+  int occupancy = w - static_cast<int>(readPos_);
+  if (occupancy > kRingSize - 4 || occupancy < 0) {
+    // A real overflow (or the counter wrapped): re-align once, then fade back in.
+    readPos_ = static_cast<double>(w - target);
+    occupancy = target;
+    starveFade_ = kStarveFade;
   }
-  const int got = ring_.readBlock(mono, numFrames);
+
+  // Nudge the read rate instead of jumping the pointer: the ring can then neither
+  // drain nor overflow, which is what used to crackle on every long take.
+  const double err = static_cast<double>(occupancy - target) / static_cast<double>(target);
+  const double want = 1.0 + clampf(static_cast<float>(err * kDriftGain), -kMaxDrift, kMaxDrift);
+  readRate_ += (want - readRate_) * 0.02;
+
+  int got = 0;
+  double pos = readPos_;
+  const double end = static_cast<double>(w) - 2.0;
+  for (; got < numFrames && pos <= end; ++got, pos += readRate_) {
+    mono[got] = ring_.sampleAt(pos);
+  }
   if (got < numFrames) {
     std::fill(mono + got, mono + numFrames, 0.0f);
-    xruns_.fetch_add(1);
+    // Nothing captured yet (or the input stopped): resume at the newest sample
+    // rather than replaying history.
+    pos = end > 0.0 ? end : 0.0;
+    if (hasInput_.load()) {
+      xruns_.fetch_add(1);
+      starveFade_ = kStarveFade;
+    }
   }
-  if (resyncFade_ > 0) {
-    const int fade = std::min(resyncFade_, numFrames);
+  readPos_ = pos;
+
+  // A dry block and a re-alignment both leave a step in the waveform; ramp it out.
+  if (starveFade_ > 0) {
+    const int fade = std::min(starveFade_, numFrames);
     for (int i = 0; i < fade; ++i) mono[i] *= static_cast<float>(i) / fade;
-    resyncFade_ -= fade;
+    starveFade_ -= fade;
   }
 
   chain.resetMeters();

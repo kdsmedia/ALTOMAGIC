@@ -2,7 +2,10 @@
 // Module order here must match model/Modules.kt; each module owns a contiguous
 // block of ParamId values so JNI can map (module, param) -> id with kBase.
 //
-// 30 modules, 151 knobs: the ALTOMAGIC 1.4.0 board (17 core models + 13 more).
+// 22 modules: the always-on gate and global block plus the 20 pedals the panel
+// shows, ten per row. Anything that duplicated another pedal (a second EQ, a
+// second cab sim, ping-pong on top of delay) was removed so every button on the
+// board is a sound a player recognises.
 #pragma once
 
 #include <atomic>
@@ -27,18 +30,10 @@ enum ModuleIndex : int {
   kFlanger,
   kPhaser,
   kTremolo,
-  kRingMod,
-  kBitCrush,
   kDelay,
   kTapeEcho,
-  kPingPong,
   kReverb,
   kSpring,
-  kShimmer,
-  kIr,
-  kEq7,
-  kLimiter,
-  kSendRet,
   kGlobal,
   kModuleCount
 };
@@ -54,15 +49,8 @@ enum TypeSlot : int {
   kTypeDelay,
   kTypeReverb,
   kTypeHarmonist,
-  kTypeRingMod,
-  kTypeCrush,
   kTypeTape,
-  kTypePingPong,
   kTypeSpring,
-  kTypeShimmer,
-  kTypeIr,
-  kTypeLimiter,
-  kTypeSendRet,
   kTypeCount
 };
 
@@ -104,30 +92,14 @@ enum ParamId : int {
   PhaserRate, PhaserDepth, PhaserFeedback, PhaserStages, PhaserMix,
   // tremolo
   TremoloRate, TremoloDepth, TremoloShape, TremoloStereo, TremoloMix,
-  // ringmod
-  RingFreq, RingTone, RingMix,
-  // bitcrush
-  CrushBits, CrushRate, CrushTone, CrushMix,
   // delay
   DelayTime, DelayFeedback, DelayTone, DelayMod, DelayMix,
   // tape echo
   TapeTime, TapeFlutter, TapeFeedback, TapeMix,
-  // ping-pong
-  PingTime, PingFeedback, PingSpread, PingMix,
   // reverb
   ReverbDecay, ReverbPreDelay, ReverbTone, ReverbMix,
   // spring
   SpringDwell, SpringTone, SpringMix, SpringSplash,
-  // shimmer
-  ShimmerDecay, ShimmerAmount, ShimmerMix, ShimmerLowCut,
-  // ir
-  IrLowCut, IrHighCut, IrLevel, IrMix,
-  // eq7
-  Eq7Low, Eq7LowMid, Eq7Mid, Eq7K1, Eq7K25, Eq7K63, Eq7High, Eq7Level,
-  // limiter
-  LimThreshold, LimCeiling, LimRelease, LimGain,
-  // send/return
-  SendLevel, ReturnLevel, SendBlend, SendPhase,
   // global
   InputTrim, MasterVol, MixBlend, PhoneVol, SendReturn,
   ParamCount
@@ -138,10 +110,8 @@ constexpr int kBase[kModuleCount] = {
     BoostGain, DriveGain, DistGain, FuzzGain,
     PreampGain, CabLowCut, EqBass, PitchOct1,
     HarmShift, ChorusRate, FlangerRate, PhaserRate,
-    TremoloRate, RingFreq, CrushBits, DelayTime,
-    TapeTime, PingTime, ReverbDecay, SpringDwell,
-    ShimmerDecay, IrLowCut, Eq7Low, LimThreshold,
-    SendLevel, InputTrim,
+    TremoloRate, DelayTime, TapeTime, ReverbDecay,
+    SpringDwell, InputTrim,
 };
 
 constexpr int kParamCount[kModuleCount] = {
@@ -162,18 +132,10 @@ constexpr int kParamCount[kModuleCount] = {
     5,  // flanger
     5,  // phaser
     5,  // tremolo
-    3,  // ringmod
-    4,  // bitcrush
     5,  // delay
     4,  // tape echo
-    4,  // ping-pong
     4,  // reverb
     4,  // spring
-    4,  // shimmer
-    4,  // ir
-    8,  // eq7
-    4,  // limiter
-    4,  // send/return
     5,  // global
 };
 
@@ -215,18 +177,10 @@ struct ParamStore {
         0.25f, 50.0f, 35.0f, 45.0f, 45.0f,  // flanger
         0.4f, 60.0f, 30.0f, 4.0f, 50.0f,  // phaser
         4.0f, 55.0f, 30.0f, 40.0f, 100.0f,  // tremolo
-        220.0f, 50.0f, 40.0f,  // ringmod
-        8.0f, 12.0f, 50.0f, 35.0f,  // bitcrush
         380.0f, 38.0f, 55.0f, 20.0f, 32.0f,  // delay
         420.0f, 25.0f, 38.0f, 30.0f,  // tape echo
-        380.0f, 40.0f, 65.0f, 30.0f,  // ping-pong
         2.6f, 24.0f, 55.0f, 28.0f,  // reverb
         45.0f, 55.0f, 28.0f, 30.0f,  // spring
-        60.0f, 45.0f, 30.0f, 120.0f,  // shimmer
-        70.0f, 5200.0f, 75.0f, 100.0f,  // ir
-        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 50.0f,  // eq7
-        -6.0f, -1.0f, 120.0f, 0.0f,  // limiter
-        100.0f, 100.0f, 100.0f, 0.0f,  // send/return
         0.0f, 72.0f, 100.0f, 60.0f, 50.0f,  // global
     };
     for (int i = 0; i < ParamCount; ++i) value[i].store(kDefaults[i]);

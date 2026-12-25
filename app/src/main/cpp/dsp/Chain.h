@@ -1,7 +1,6 @@
-// Full signal chain: trim/DC/75 Hz hum filter/hum notch -> gate -> comp -> wah ->
-// swell -> boost -> octaver -> harmonizer -> drive -> dist -> fuzz -> preamp ->
-// eq -> eq7 -> cab -> cab IR -> chorus -> flanger -> phaser -> tremolo -> ring ->
-// crush -> spring -> shimmer -> send/return -> limiter -> delay -> tape -> ping-pong
+// Full signal chain: trim/DC/hum filter + notch bank/noise floor -> gate -> comp ->
+// wah -> swell -> boost -> octaver -> harmonizer -> drive -> dist -> fuzz -> preamp
+// -> eq -> cab -> chorus -> flanger -> phaser -> tremolo -> spring -> delay -> tape
 // -> reverb -> blend/master/safety limiter, with metering and a tuner tap.
 #pragma once
 
@@ -225,6 +224,7 @@ class Chain {
     dlyR_.assign(maxBlock, 0.0f);
 
     gate_.prepare(sr);
+    floor_.prepare(sr);
     comp_.prepare(sr);
     wah_.prepare(sr);
     swell_.prepare(sr);
@@ -241,24 +241,14 @@ class Chain {
     flanger_.prepare(sr);
     phaser_.prepare(sr);
     tremolo_.prepare(sr);
-    ringmod_.prepare(sr);
-    crush_.prepare(sr);
     spring_.prepare(sr);
-    shimmer_.prepare(sr);
-    sendret_.prepare(sr);
-    limiter_.prepare(sr);
     delay_.prepare(sr);
     tape_.prepare(sr);
-    pingpong_.prepare(sr);
     reverb_.prepare(sr);
-    ir_.prepare(sr);
-    eq7_.prepare(sr);
     pitch_.prepare(sr);
     demo_.prepare(sr);
 
-    hum1_.reset();
-    hum2_.reset();
-    hum3_.reset();
+    for (int i = 0; i < kHumNotches; ++i) hum_[i].reset();
     // 75 Hz high-pass, always on: it is the wall between mains hum / handling
     // rumble and everything downstream. The gate detector cannot be fooled by hum
     // that never reaches it, and no preset can switch it off.
@@ -270,10 +260,12 @@ class Chain {
     dcOut_.reset();
     xDelay_.prepare(sr, 0.01f);
 
+    resetState_ = kResetIdle;
+    resetFade_ = 0;
+    softResetPending_.store(false);
     for (int i = 0; i < kModuleCount; ++i) bypass_[i].reset(0.0f, 0.02f, sr);
     mixDelay_.reset(0.0f, 0.2f, sr);
     mixTape_.reset(0.0f, 0.2f, sr);
-    mixPing_.reset(0.0f, 0.2f, sr);
     mixReverb_.reset(0.0f, 0.2f, sr);
     masterGain_.reset(0.0f, 0.05f, sr);
     muteGain_.reset(1.0f, 0.01f, sr);
@@ -284,14 +276,21 @@ class Chain {
   void process(const float* in, int n, float* outL, float* outR) {
     if (n > maxBlock_) n = maxBlock_;
     curN_ = n;
+    if (softResetPending_.exchange(false, std::memory_order_acquire) && resetState_ == kResetIdle) {
+      resetState_ = kResetFadeOut;
+      resetFade_ = kResetFadeSamples;
+    }
     const float trim = dbToLin(params_->get(InputTrim));
     const bool hum = params_->humNotch.load(std::memory_order_relaxed);
     const float humFreq = params_->humFreq.load(std::memory_order_relaxed);
     const float humDepth = clampf(params_->humDepth.load(std::memory_order_relaxed), 0.0f, 1.0f);
     if (hum) {
-      hum1_.setNotch(sr_, humFreq, 22.0f);
-      hum2_.setNotch(sr_, humFreq * 2.0f, 24.0f);
-      hum3_.setNotch(sr_, humFreq * 3.0f, 26.0f);
+      // Buzz is the whole harmonic series of the mains, not one tone. Eight narrow
+      // notches (50..400 Hz) take it down without hollowing out the guitar: at Q 14
+      // each one is only a few Hz wide, so the low E at 82 Hz is untouched.
+      for (int i = 0; i < kHumNotches; ++i) {
+        hum_[i].setNotch(sr_, humFreq * static_cast<float>(i + 1), 14.0f + i * 0.5f);
+      }
     }
     // Optional second high-pass below the guitar range: with the fixed 75 Hz stage
     // it doubles the slope under 45 Hz, which is where floor rumble lives.
@@ -309,9 +308,8 @@ class Chain {
       x = humHp_.process(x);
       if (hum) {
         const float dry = x;
-        float notched = hum1_.process(x);
-        notched = hum2_.process(notched);
-        notched = hum3_.process(notched);
+        float notched = x;
+        for (int k = 0; k < kHumNotches; ++k) notched = hum_[k].process(notched);
         x = dry + (notched - dry) * humDepth;
       }
       if (rumble) x = rumble_.process(x);
@@ -321,6 +319,13 @@ class Chain {
       }
       xDelay_.write(x);
       a_[i] = flushDenorm(x);
+    }
+
+    // Always-on expander: hiss and jack noise drop 20 dB between notes, and a note
+    // never crosses its -68 dBFS threshold, so nothing is ever chopped.
+    floor_.process(a_.data(), n, -68.0f, 2.0f, 20.0f);
+
+    for (int i = 0; i < n; ++i) {
       dry_[i] = a_[i];
       const float abs = std::fabs(a_[i]);
       if (abs > inputPeak_) inputPeak_ = abs;
@@ -395,23 +400,12 @@ class Chain {
                  params_->get(EqQ));
       eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
     });
-    runMono(kEq7, [&](float* buf) {
-      eq7_.setGains(params_->get(Eq7Low), params_->get(Eq7LowMid), params_->get(Eq7Mid),
-                    params_->get(Eq7K1), params_->get(Eq7K25), params_->get(Eq7K63),
-                    params_->get(Eq7High));
-      eq7_.process(buf, n, params_->get(Eq7Level) / 100.0f);
-    });
     runMono(kCab, [&](float* buf) {
       cab_.update(params_->get(CabLowCut), params_->get(CabHighCut),
                   params_->get(CabPresence) / 100.0f, params_->get(CabReso) / 100.0f,
                   params_->get(CabMic) / 100.0f);
       cab_.process(buf, n, params_->getType(kTypeCab), params_->get(CabLevel) / 100.0f,
                    params_->get(CabMix) / 100.0f);
-    });
-    runMono(kIr, [&](float* buf) {
-      ir_.process(buf, n, params_->getType(kTypeIr), params_->get(IrLowCut),
-                  params_->get(IrHighCut), params_->get(IrLevel) / 100.0f);
-      blendWet(buf, n, params_->get(IrMix) / 100.0f);
     });
     runMono(kChorus, [&](float* buf) {
       chorus_.updateTone(params_->get(ChorusTone) / 100.0f);
@@ -433,35 +427,10 @@ class Chain {
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
                        params_->get(TremoloMix) / 100.0f);
     });
-    runMono(kRingMod, [&](float* buf) {
-      ringmod_.process(buf, n, params_->getType(kTypeRingMod), params_->get(RingFreq),
-                       params_->get(RingTone) / 100.0f, params_->get(RingMix) / 100.0f);
-    });
-    runMono(kBitCrush, [&](float* buf) {
-      crush_.process(buf, n, params_->getType(kTypeCrush), params_->get(CrushBits),
-                     params_->get(CrushRate), params_->get(CrushTone) / 100.0f,
-                     params_->get(CrushMix) / 100.0f);
-    });
     runMono(kSpring, [&](float* buf) {
       spring_.process(buf, n, params_->getType(kTypeSpring), params_->get(SpringDwell) / 100.0f,
                       params_->get(SpringTone) / 100.0f, params_->get(SpringMix) / 100.0f,
                       params_->get(SpringSplash) / 100.0f);
-    });
-    runMono(kShimmer, [&](float* buf) {
-      shimmer_.process(buf, n, params_->getType(kTypeShimmer),
-                       params_->get(ShimmerDecay) / 100.0f,
-                       params_->get(ShimmerAmount) / 100.0f,
-                       params_->get(ShimmerMix) / 100.0f, params_->get(ShimmerLowCut));
-    });
-    runMono(kSendRet, [&](float* buf) {
-      sendret_.process(buf, n, params_->getType(kTypeSendRet), params_->get(SendLevel) / 100.0f,
-                       params_->get(ReturnLevel) / 100.0f, params_->get(SendBlend) / 100.0f,
-                       params_->get(SendPhase) / 100.0f);
-    });
-    runMono(kLimiter, [&](float* buf) {
-      limiter_.process(buf, n, params_->getType(kTypeLimiter), params_->get(LimThreshold),
-                       params_->get(LimCeiling), params_->get(LimRelease),
-                       params_->get(LimGain));
     });
 
     // ---- stereo time-based effects (dry always passes, wet trails out on bypass)
@@ -469,10 +438,30 @@ class Chain {
                         params_->isOn(kDelay) ? 0.25f : 1.2f, sr_);
     mixTape_.setTarget(params_->isOn(kTapeEcho) ? params_->get(TapeMix) / 100.0f : 0.0f,
                        params_->isOn(kTapeEcho) ? 0.25f : 1.2f, sr_);
-    mixPing_.setTarget(params_->isOn(kPingPong) ? params_->get(PingMix) / 100.0f : 0.0f,
-                       params_->isOn(kPingPong) ? 0.25f : 1.2f, sr_);
     mixReverb_.setTarget(params_->isOn(kReverb) ? params_->get(ReverbMix) / 100.0f : 0.0f,
                          params_->isOn(kReverb) ? 0.25f : 1.2f, sr_);
+
+    // A time effect that is switched off keeps its loop running, so its tail would
+    // be waiting the next time the module is switched on. Once the wet has faded to
+    // zero, empty the line exactly once.
+    if (params_->isOn(kDelay)) {
+      delayDirty_ = true;
+    } else if (delayDirty_ && mixDelay_.value() <= 0.0001f) {
+      delay_.reset();
+      delayDirty_ = false;
+    }
+    if (params_->isOn(kTapeEcho)) {
+      tapeDirty_ = true;
+    } else if (tapeDirty_ && mixTape_.value() <= 0.0001f) {
+      tape_.reset();
+      tapeDirty_ = false;
+    }
+    if (params_->isOn(kReverb)) {
+      reverbDirty_ = true;
+    } else if (reverbDirty_ && mixReverb_.value() <= 0.0001f) {
+      reverb_.reset();
+      reverbDirty_ = false;
+    }
 
     // Mono chain feeds both sides; the time effects create the stereo image.
     std::copy(a_.begin(), a_.begin() + n, modL_.data());
@@ -481,20 +470,15 @@ class Chain {
     delay_.process(modL_.data(), modR_.data(), n, params_->getType(kTypeDelay),
                    params_->get(DelayTime), params_->get(DelayFeedback) / 100.0f,
                    params_->get(DelayTone) / 100.0f, params_->get(DelayMod) / 100.0f,
-                   mixDelay_.target(), dlyL_.data(), dlyR_.data());
+                   mixDelay_, dlyL_.data(), dlyR_.data());
 
     tape_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeTape),
                   params_->get(TapeTime), params_->get(TapeFlutter) / 100.0f,
-                  params_->get(TapeFeedback) / 100.0f, mixTape_.target());
-
-    pingpong_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypePingPong),
-                      params_->get(PingTime), params_->get(PingFeedback) / 100.0f,
-                      params_->get(PingSpread) / 100.0f, mixPing_.target(),
-                      params_->tempo.load(std::memory_order_relaxed));
+                  params_->get(TapeFeedback) / 100.0f, mixTape_);
 
     reverb_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeReverb),
                     params_->get(ReverbDecay), params_->get(ReverbPreDelay),
-                    params_->get(ReverbTone) / 100.0f, mixReverb_.target(), modL_.data(),
+                    params_->get(ReverbTone) / 100.0f, mixReverb_, modL_.data(),
                     modR_.data());
 
     // ---- blend, master, safety limiter
@@ -502,10 +486,13 @@ class Chain {
     // Unity at 100 %: the earlier 2.5x "loudness" boost drove the limiter into
     // saturation and made every patch sound crushed.
     const float master = clampf(params_->get(MasterVol) / 100.0f, 0.0f, 1.0f);
-    const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 1.1f;
+    const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 0.7f;
     // Preset trim: measured per patch so ROCK and CLEAN arrive at the same level.
+    // +18 dB of "trim" pushed every clean patch into the limiter, which is what
+    // made them crackle. Six dB either way still matches the quietest and loudest
+    // patch without asking the output stage for headroom it does not have.
     const float presetTrim = dbToLin(
-        clampf(params_->presetTrimDb.load(std::memory_order_relaxed), -24.0f, 18.0f));
+        clampf(params_->presetTrimDb.load(std::memory_order_relaxed), -9.0f, 6.0f));
     masterGain_.setTarget(master * phones * presetTrim, 0.05f, sr_);
     const bool limiter = params_->limiter.load(std::memory_order_relaxed);
     const bool muted = params_->muted.load(std::memory_order_relaxed);
@@ -514,7 +501,25 @@ class Chain {
     for (int i = 0; i < n; ++i) {
       const float wetL = modL_[i] * blend + dry_[i] * (1.0f - blend);
       const float wetR = modR_[i] * blend + dry_[i] * (1.0f - blend);
-      const float g = masterGain_.next() * muteGain_.next();
+      float resetGain = 1.0f;
+      if (resetState_ == kResetFadeOut) {
+        resetGain = static_cast<float>(resetFade_) / kResetFadeSamples;
+        if (--resetFade_ <= 0) {
+          clearTails();
+          resetState_ = kResetHold;
+          resetFade_ = kResetHoldSamples;
+        }
+      } else if (resetState_ == kResetHold) {
+        resetGain = 0.0f;
+        if (--resetFade_ <= 0) {
+          resetState_ = kResetFadeIn;
+          resetFade_ = kResetInSamples;
+        }
+      } else if (resetState_ == kResetFadeIn) {
+        resetGain = 1.0f - static_cast<float>(resetFade_) / kResetInSamples;
+        if (--resetFade_ <= 0) resetState_ = kResetIdle;
+      }
+      const float g = masterGain_.next() * muteGain_.next() * resetGain;
       // DC blocker on the way out: a patch that carries offset would thump the
       // amp and eat headroom, and the speaker would read it as a hum.
       const float dcL = dcOut_.process(wetL * g);
@@ -541,6 +546,16 @@ class Chain {
     const float shaped = kKnee + (kCeiling - kKnee) * std::tanh(over);
     return x < 0.0f ? -shaped : shaped;
   }
+
+  /**
+   * Asks the audio thread to empty every delay, reverb and shaper state.
+   *
+   * A preset change moves dozens of knobs at once, so the old patch's tail kept
+   * ringing over the new one ("berekor") and the jump in every filter coefficient
+   * clicked. The reset runs behind a short fade: down, clear, up. Never call the
+   * clear from the UI thread - it would tear a block in half.
+   */
+  void requestSoftReset() { softResetPending_.store(true, std::memory_order_release); }
 
   void resetMeters() {
     inputPeak_ = 0.0f;
@@ -594,6 +609,7 @@ class Chain {
   std::vector<float> a_, b_, dry_, modL_, modR_, dlyL_, dlyR_;
 
   Gate gate_;
+  NoiseFloor floor_;
   Swell swell_;
   Booster booster_;
   Compressor comp_;
@@ -604,34 +620,66 @@ class Chain {
   Preamp preamp_;
   Cab cab_;
   Eq eq_;
-  GraphicEq7 eq7_;
   Harmonist harmonist_;
   Chorus chorus_;
   Flanger flanger_;
   Phaser phaser_;
   Tremolo tremolo_;
-  RingMod ringmod_;
-  BitCrusher crush_;
   Octaver octaver_;
   SpringReverb spring_;
-  ShimmerReverb shimmer_;
-  FxSendReturn sendret_;
-  LimiterMax limiter_;
-  CabIr ir_;
   Delay delay_;
   TapeEcho tape_;
-  PingPong pingpong_;
   Reverb reverb_;
   PitchDetector pitch_;
   DemoString demo_;
 
-  Biquad hum1_, hum2_, hum3_, humHp_, rumble_, dc_, dcOut_;
+  /** Mains hum is a harmonic series, not a single tone: 50..400 Hz. */
+  static constexpr int kHumNotches = 8;
+  Biquad hum_[kHumNotches];
+  Biquad humHp_, rumble_, dc_, dcOut_;
   DelayLine xDelay_;
 
   SmoothedValue bypass_[kModuleCount];
-  SmoothedValue mixDelay_, mixTape_, mixPing_, mixReverb_, masterGain_, muteGain_;
+  SmoothedValue mixDelay_, mixTape_, mixReverb_, masterGain_, muteGain_;
 
   float inputPeak_ = 0.0f, outputPeak_ = 0.0f;
+  bool delayDirty_ = false, tapeDirty_ = false, reverbDirty_ = false;
+
+  // ---- soft reset (fade out, clear the tails, fade in)
+  enum ResetState { kResetIdle = 0, kResetFadeOut, kResetHold, kResetFadeIn };
+  std::atomic<bool> softResetPending_{false};
+  int resetState_ = kResetIdle;
+  int resetFade_ = 0;
+  // 6 ms down, 20 ms of silence for the UI to write the new patch, 10 ms up. The
+  // hold is what makes a preset change silent while the knobs jump.
+  static constexpr int kResetFadeSamples = 288;   // 6 ms at 48 kHz
+  static constexpr int kResetHoldSamples = 960;   // 20 ms
+  static constexpr int kResetInSamples = 480;     // 10 ms
+
+  void clearTails() {
+    delay_.reset();
+    tape_.reset();
+    reverb_.reset();
+    spring_.reset();
+    octaver_.reset();
+    harmonist_.reset();
+    chorus_.reset();
+    flanger_.reset();
+    phaser_.reset();
+    drive_.reset();
+    dist_.reset();
+    fuzz_.reset();
+    preamp_.reset();
+    cab_.reset();
+    eq_.reset();
+    for (int i = 0; i < kHumNotches; ++i) hum_[i].reset();
+    humHp_.reset();
+    rumble_.reset();
+    dc_.reset();
+    dcOut_.reset();
+    floor_.prepare(sr_);
+    gate_.prepare(sr_);
+  }
 };
 
 }  // namespace am

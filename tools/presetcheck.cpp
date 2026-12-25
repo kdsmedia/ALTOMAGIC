@@ -178,14 +178,12 @@ std::vector<Preset> load(const char* path) {
 const char* kIds[am::kModuleCount] = {
     "gate", "comp", "wah", "swell", "booster", "drive", "dist", "fuzz", "preamp",
     "cab", "eq", "pitch", "harmonist", "chorus", "flanger", "phaser", "tremolo",
-    "ringmod", "bitcrush", "delay", "tapeecho", "pingpong", "reverb", "spring",
-    "shimmer", "ir", "eq7", "limiter", "sendret", "global"};
+    "delay", "tapeecho", "reverb", "spring", "global"};
 
 // Type slots in the order Modules.kt assigns them.
 const char* kTypeIds[am::kTypeCount] = {
     "drive", "preamp", "dist", "fuzz", "cab", "pitch", "delay", "reverb",
-    "harmonist", "ringmod", "bitcrush", "tapeecho", "pingpong", "spring",
-    "shimmer", "ir", "limiter", "sendret"};
+    "harmonist", "tapeecho", "spring"};
 
 int moduleIndex(const std::string& id) {
   for (int i = 0; i < am::kModuleCount; ++i)

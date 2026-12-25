@@ -342,31 +342,6 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "ringmod", title = "RING MODULATOR", short = "RING", code = "RM-3", accent = RED, cols = 2, weight = 0.86f,
-            params = listOf(
-                p("freq", "FREQ", 20f, 4000f, 220f, "Hz", log = true),
-                p("tone", "TONE", 0f, 100f, 50f, "%"),
-                p("mix", "MIX", 0f, 100f, 40f, "%"),
-            ),
-            types = listOf("SINE", "TRIANGLE", "SQUARE"),
-            typeColors = listOf(CYAN, GREEN, RED),
-            typeSlot = 9,
-            mixIds = listOf("mix"),
-        ),
-        ModuleDef(
-            id = "bitcrush", title = "BITCRUSH LO-FI", short = "CRUSH", code = "BC-4", accent = VIOLET, cols = 2, weight = 0.86f,
-            params = listOf(
-                p("bits", "BITS", 3f, 16f, 8f, "ST"),
-                p("rate", "RATE", 1f, 48f, 12f, "kHz", decimals = 1),
-                p("tone", "TONE", 0f, 100f, 50f, "%"),
-                p("mix", "MIX", 0f, 100f, 35f, "%"),
-            ),
-            types = listOf("RETRO", "CRUSH", "TELEPHONE"),
-            typeColors = listOf(AMBER, RED, CYAN),
-            typeSlot = 10,
-            mixIds = listOf("mix"),
-        ),
-        ModuleDef(
             id = "delay", title = "ANALOG DELAY", short = "DLY", code = "DL-4", accent = GREEN, cols = 3, weight = 1.04f,
             params = listOf(
                 p("time", "TIME", 20f, 1500f, 380f, "ms", log = true),
@@ -390,21 +365,7 @@ object Modules {
             ),
             types = listOf("SPACE", "RE-201", "WORN"),
             typeColors = listOf(CYAN, ORANGE, AMBER),
-            typeSlot = 11,
-            mixIds = listOf("mix"),
-        ),
-        ModuleDef(
-            id = "pingpong", title = "PING-PONG DELAY", short = "PINGPONG", code = "PP-8", accent = GREEN,
-            cols = 3, weight = 1.04f,
-            params = listOf(
-                p("time", "TIME", 40f, 1200f, 380f, "ms", log = true),
-                p("feedback", "FEEDBACK", 0f, 95f, 40f, "%"),
-                p("spread", "SPREAD", 0f, 100f, 65f, "%"),
-                p("mix", "MIX", 0f, 100f, 30f, "%"),
-            ),
-            types = listOf("STEREO", "SYNC", "WIDE"),
-            typeColors = listOf(GREEN, CYAN, VIOLET),
-            typeSlot = 12,
+            typeSlot = 9,
             mixIds = listOf("mix"),
         ),
         ModuleDef(
@@ -431,77 +392,8 @@ object Modules {
             ),
             types = listOf("TANK-1", "TANK-2", "VINTAGE"),
             typeColors = listOf(YELLOW, AMBER, ORANGE),
-            typeSlot = 13,
+            typeSlot = 10,
             mixIds = listOf("mix"),
-        ),
-        ModuleDef(
-            id = "shimmer", title = "SHIMMER REVERB", short = "SHIMMER", code = "SH-6", accent = VIOLET,
-            cols = 3, weight = 0.98f,
-            params = listOf(
-                p("decay", "DECAY", 0f, 100f, 60f, "%"),
-                p("shimmer", "SHIMMER", 0f, 100f, 45f, "%"),
-                p("mix", "MIX", 0f, 100f, 30f, "%"),
-                p("lowcut", "LOW CUT", 20f, 400f, 120f, "Hz", log = true, primary = false),
-            ),
-            types = listOf("OCT-UP", "FIFTH", "DUAL"),
-            typeColors = listOf(VIOLET, CYAN, GREEN),
-            typeSlot = 14,
-            mixIds = listOf("mix"),
-        ),
-        ModuleDef(
-            id = "ir", title = "CAB IR LOADER", short = "IR", code = "IR-9", accent = CYAN, cols = 3, weight = 1f,
-            params = listOf(
-                p("lowcut", "LOW CUT", 40f, 300f, 70f, "Hz", log = true),
-                p("highcut", "HIGH CUT", 2500f, 12000f, 5200f, "Hz", log = true),
-                p("level", "LEVEL", 0f, 100f, 75f, "%"),
-                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
-            ),
-            types = listOf("1X12", "2X12", "4X12"),
-            typeColors = listOf(CYAN, GREEN, AMBER),
-            typeSlot = 15,
-            mixIds = listOf("level", "mix"),
-        ),
-        ModuleDef(
-            id = "eq7", title = "7-BAND GRAPHIC EQ", short = "EQ7", code = "EQ-7", accent = CYAN, cols = 4, weight = 1.16f,
-            params = listOf(
-                p("b63", "63 Hz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("b160", "160 Hz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("b400", "400 Hz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("b1k", "1 kHz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("b25k", "2.5 kHz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("b63k", "6.3 kHz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("b12k", "12 kHz", -12f, 12f, 0f, "dB", decimals = 1),
-                p("level", "LEVEL", 0f, 100f, 50f, "%", primary = false),
-            ),
-            mixIds = listOf("level"),
-        ),
-        ModuleDef(
-            id = "limiter", title = "LIMITER MAXIMIZER", short = "LIMIT", code = "LM-1", accent = AMBER,
-            cols = 3, weight = 1f,
-            params = listOf(
-                p("threshold", "THRESHOLD", -24f, 0f, -6f, "dB"),
-                p("ceiling", "CEILING", -6f, 0f, -1f, "dB", decimals = 1),
-                p("release", "RELEASE", 20f, 500f, 120f, "ms", log = true),
-                p("gain", "GAIN", 0f, 24f, 0f, "dB", decimals = 1),
-            ),
-            types = listOf("SOFT", "TAPE", "BRICKWALL"),
-            typeColors = listOf(CYAN, AMBER, ORANGE),
-            typeSlot = 16,
-            mixIds = listOf("gain"),
-        ),
-        ModuleDef(
-            id = "sendret", title = "FX SEND / RETURN", short = "SEND", code = "FX-0", accent = AMBER,
-            cols = 3, weight = 1f,
-            params = listOf(
-                p("send", "SEND", 0f, 100f, 100f, "%"),
-                p("return", "RETURN", 0f, 100f, 100f, "%"),
-                p("blend", "BLEND", 0f, 100f, 100f, "%"),
-                p("phase", "PHASE", 0f, 100f, 0f, "%", primary = false),
-            ),
-            types = listOf("SERIES", "PARALLEL", "SAFE"),
-            typeColors = listOf(AMBER, CYAN, GREEN),
-            typeSlot = 17,
-            mixIds = listOf("send", "return", "blend"),
         ),
         ModuleDef(
             id = "global", title = "GLOBAL / MIX", short = "GLOBAL", code = "GL-1", accent = ORANGE, cols = 3,
@@ -533,31 +425,30 @@ object Modules {
     val FX_MODULES: List<ModuleDef> = ALL.filter { !it.alwaysOn }
 
     /**
-     * Module decks: 7 FX plates per page. The 28 FX blocks divide evenly, so every
-     * page (and every footswitch row) looks the same instead of leaving a short
-     * page at the end.
+     * The 20 pedals, in chain order, ten to a row: exactly two rows of ten on the
+     * board. Every one of them is a pedal a guitarist already knows - there is no
+     * second EQ, no second cab sim and no ping-pong on top of the delay.
      */
-    val PAGES: List<List<ModuleDef>> = FX_MODULES.chunked(7)
+    val PEDALS: List<ModuleDef> = FX_MODULES
 
-    val PAGE_COUNT: Int get() = PAGES.size
+    const val PEDALS_PER_ROW = 10
 
-    fun page(index: Int): List<ModuleDef> = PAGES[index.coerceIn(0, PAGES.size - 1)]
+    val PEDAL_ROWS: List<List<ModuleDef>> = PEDALS.chunked(PEDALS_PER_ROW)
+
+    fun pedalRow(index: Int): List<ModuleDef> = PEDAL_ROWS[index.coerceIn(0, PEDAL_ROWS.lastIndex)]
+
+    fun pedalIndex(moduleId: String): Int =
+        PEDALS.indexOfFirst { it.id == moduleId }.coerceAtLeast(0)
+
+    /** What the knob deck shows: the selected pedal's console plus the global block. */
+    fun deck(pedal: Int): List<ModuleDef> =
+        listOf(PEDALS[pedal.coerceIn(0, PEDALS.lastIndex)], GLOBAL)
 
     /** Ten presets per bank, so the shipped library is 20 banks x 10 = 200. */
     val SLOTS = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")
 
     const val BANK_COUNT = 20
 
-    /**
-     * Upper foot row. TUNER and TEMPO are not here: they are panel keys beside the
-     * display, where they are reachable without bending down.
-     */
-    val TOP_FOOT: List<FootDef> = buildList {
-        add(FootDef("bankDown", FootKind.BANK_DOWN, "BANK DOWN"))
-        add(FootDef("bankUp", FootKind.BANK_UP, "BANK UP"))
-        for (i in 1..4) add(FootDef("scene$i", FootKind.SCENE, "SCENE $i", index = i - 1))
-        for (i in 1..4) add(FootDef("ctrl$i", FootKind.CTRL, "CTRL $i", index = i - 1))
-    }
 
     /**
      * Preset transport: the only place a preset is selected. The arrows walk the whole
@@ -574,13 +465,10 @@ object Modules {
         FootDef("presetNext", FootKind.PRESET_NEXT, "▶"),
     )
 
-    /** Eight FX switches follow the visible deck page. */
-    fun fxFoot(pageIndex: Int): List<FootDef> =
-        page(pageIndex).mapIndexed { i, m -> FootDef("fx${i + 1}", FootKind.FX, "FX ${i + 1}", moduleId = m.id, index = i) }
-
     /**
-     * The preset transport lives under the LCD now, so the foot rows only carry the FX
-     * switches. [PRESET_TRANSPORT] stays as the single source of the transport ids.
+     * Footswitch row: ten pedals, each switch toggling its own module. The row index
+     * is the board row (0 = top), so the switch under a pedal is always the pedal.
      */
-    fun bottomFoot(pageIndex: Int): List<FootDef> = fxFoot(pageIndex)
+    fun pedalFoot(row: Int): List<FootDef> =
+        pedalRow(row).mapIndexed { i, m -> FootDef(m.id, FootKind.FX, m.short, moduleId = m.id, index = i) }
 }

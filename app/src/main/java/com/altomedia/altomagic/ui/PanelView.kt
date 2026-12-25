@@ -77,10 +77,10 @@ class PanelView @JvmOverloads constructor(
             invalidate()
         }
 
-    /** Module deck page (0-based). Changing it rebuilds the plate geometry. */
-    var deckPage: Int = 0
+    /** Which of the 20 pedals the knob deck is showing. */
+    var pedalIndex: Int = 0
         set(value) {
-            val next = value.coerceIn(0, Modules.PAGE_COUNT - 1)
+            val next = value.coerceIn(0, Modules.PEDALS.size - 1)
             if (next == field) return
             field = next
             if (width > 0) {
@@ -90,8 +90,8 @@ class PanelView @JvmOverloads constructor(
             invalidate()
         }
 
-    /** Modules shown on the current deck page plus the pinned global block. */
-    val deckModules: List<ModuleDef> get() = Modules.page(deckPage) + Modules.GLOBAL
+    /** The selected pedal's console plus the pinned global block. */
+    val deckModules: List<ModuleDef> get() = Modules.deck(pedalIndex)
 
     /** True while a stored preset drives the chain; false in manual mode. */
     var presetActive: Boolean = false
@@ -272,7 +272,7 @@ class PanelView @JvmOverloads constructor(
 
         // Gate potentiometers sit right under POWER: the gate never leaves the chain,
         // so its three controls belong next to the switch, not in a deck page.
-        gateRect.set(20f, 260f, 240f, 368f)
+        gateRect.set(20f, 258f, 240f, 374f)
         val gate = Modules.byId(Modules.ALWAYS_ON_ID)
         val gateIndex = Modules.indexOf(gate.id)
         // Attack, hold and depth stay in the module console behind the chevron; the
@@ -292,7 +292,7 @@ class PanelView @JvmOverloads constructor(
                     gateIndex,
                     pi,
                     gateRect.left + 6f + gateStep * (pi + 0.5f),
-                    gateRect.top + 52f,
+                    gateRect.top + 46f,
                     18f,
                 ),
             )
@@ -348,7 +348,7 @@ class PanelView @JvmOverloads constructor(
 
         val deckTop = 644f
         val rowH = (DESIGN_H - deckTop - 10f) / 2f
-        listOf(Modules.TOP_FOOT, Modules.bottomFoot(deckPage)).forEachIndexed { row, list ->
+        listOf(Modules.pedalFoot(0), Modules.pedalFoot(1)).forEachIndexed { row, list ->
             val top = deckTop + 6f + row * rowH
             val cellW = (designW - 24f) / list.size
             val contentTop = top + (rowH - 196f) / 2f
@@ -366,6 +366,24 @@ class PanelView @JvmOverloads constructor(
                 )
             }
         }
+    }
+
+    /** Moves the knob deck to another pedal. Selection is visual only. */
+    fun stepPedal(delta: Int) {
+        val n = Modules.PEDALS.size
+        pedalIndex = ((pedalIndex + delta) % n + n) % n
+        buildGeometry()
+        renderStatic()
+        invalidate()
+    }
+
+    /** Shows [moduleId]'s console on the deck, if it is one of the 20 pedals. */
+    fun selectPedal(moduleId: String) {
+        if (Modules.PEDALS.none { it.id == moduleId }) return
+        pedalIndex = Modules.pedalIndex(moduleId)
+        buildGeometry()
+        renderStatic()
+        invalidate()
     }
 
     private fun buildNoise() {
@@ -552,9 +570,14 @@ class PanelView @JvmOverloads constructor(
     private fun drawNavStatic(c: Canvas) {
         navs.filter { it.action in NAV_ACTIONS }.forEach { nav ->
             when (nav.action) {
-                "exit" -> drawButton(c, nav.rect, "POWER", accent = Palette.RED)
+                "exit" -> drawPower(c, nav.rect)
                 "presetPrev" -> drawTransport(c, nav.rect, "◀")
-                "presetOff" -> drawTransport(c, nav.rect, "OFF")
+                "presetOff" -> drawTransport(
+                    c,
+                    nav.rect,
+                    if (presetActive) "ON" else "OFF",
+                    accent = if (presetActive) 0xFF39E06A.toInt() else 0xFFE04B4B.toInt(),
+                )
                 "presetNext" -> drawTransport(c, nav.rect, "▶")
                 "tuner" -> drawButton(c, nav.rect, "TUNER", accent = Palette.CYAN)
                 "tap" -> drawButton(c, nav.rect, "TEMPO", accent = Palette.AMBER)
@@ -569,22 +592,100 @@ class PanelView @JvmOverloads constructor(
         drawText(c, "ENCODER", encCx, encCy + 50f, 9f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.14f)
     }
 
+    /**
+     * POWER: a raised, domed key. Green with a soft halo when the chain is running,
+     * red when it is not, so the state reads from across a stage.
+     */
+    private fun drawPower(c: Canvas, r: RectF) {
+        val on = powered
+        val tint = if (on) 0xFF39E06A.toInt() else 0xFFE04B4B.toInt()
+        val cx = r.centerX()
+        val cy = r.centerY()
+        val radius = r.height() * 0.40f
+
+        fill.color = 0x66000000
+        c.drawRoundRect(RectF(r.left + 1f, r.top + 4f, r.right + 1f, r.bottom + 4f), 7f, 7f, fill)
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(0xFF3B434D.toInt(), 0xFF232A32.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, 7f, 7f, fill)
+        fill.shader = null
+
+        if (on) {
+            fill.shader = RadialGradient(
+                cx, cy, radius * 2.1f,
+                intArrayOf(Palette.withAlpha(tint, 120), Palette.withAlpha(tint, 0)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(cx, cy, radius * 2.1f, fill)
+            fill.shader = null
+        }
+
+        // The dome: light from the top left, shadow at the bottom right.
+        fill.shader = RadialGradient(
+            cx - radius * 0.35f, cy - radius * 0.40f, radius * 1.7f,
+            intArrayOf(
+                Palette.withAlpha(tint, if (on) 255 else 190),
+                Palette.withAlpha(tint, if (on) 210 else 120),
+                0xFF1A1E23.toInt(),
+            ),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, radius, fill)
+        fill.shader = null
+        stroke.color = 0xCC000000.toInt()
+        stroke.strokeWidth = 2f
+        c.drawCircle(cx, cy, radius, stroke)
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 60)
+        stroke.strokeWidth = 1.2f
+        c.drawCircle(cx, cy - radius * 0.08f, radius * 0.82f, stroke)
+
+        drawText(
+            c,
+            if (on) "POWER ON" else "POWER OFF",
+            cx + radius + 16f,
+            cy + 5f,
+            12f,
+            if (on) 0xFF7CFFA8.toInt() else 0xFFFF8A8A.toInt(),
+            Paint.Align.LEFT,
+            spacing = 0.10f,
+        )
+    }
+
     /** Big preset transport key: the three buttons under the LCD. */
-    private fun drawTransport(c: Canvas, r: RectF, label: String) {
+    private fun drawTransport(c: Canvas, r: RectF, label: String, accent: Int? = null) {
         fill.color = 0x55000000
         c.drawRoundRect(RectF(r.left + 1f, r.top + 3f, r.right + 1f, r.bottom + 3f), 6f, 6f, fill)
         fill.shader = LinearGradient(
             r.left, r.top, r.left, r.bottom,
-            intArrayOf(0xFF3C444E.toInt(), 0xFF232A32.toInt()),
+            if (accent != null) {
+                intArrayOf(Palette.withAlpha(accent, 90), 0xFF232A32.toInt())
+            } else {
+                intArrayOf(0xFF3C444E.toInt(), 0xFF232A32.toInt())
+            },
             null,
             Shader.TileMode.CLAMP,
         )
         c.drawRoundRect(r, 6f, 6f, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(Palette.CYAN, 130)
-        stroke.strokeWidth = 1.4f
+        stroke.color = accent?.let { Palette.withAlpha(it, 220) } ?: Palette.withAlpha(Palette.CYAN, 130)
+        stroke.strokeWidth = if (accent != null) 2.2f else 1.4f
         c.drawRoundRect(r, 6f, 6f, stroke)
-        drawText(c, label, r.centerX(), r.centerY() + 8f, 22f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
+        drawText(
+            c,
+            label,
+            r.centerX(),
+            r.centerY() + 8f,
+            22f,
+            accent ?: Palette.LABEL,
+            Paint.Align.CENTER,
+            spacing = 0.10f,
+        )
     }
 
     private fun navLabel(action: String): String = when (action) {
@@ -768,7 +869,7 @@ class PanelView @JvmOverloads constructor(
         val y = 622f
         drawText(
             c,
-            "MODULE DECK ${deckPage + 1}/${Modules.PAGE_COUNT}",
+            "PEDAL ${pedalIndex + 1}/${Modules.PEDALS.size}",
             24f,
             y,
             10f,
@@ -790,7 +891,7 @@ class PanelView @JvmOverloads constructor(
             drawButton(
                 c,
                 hit.rect,
-                if (hit.action == "deckPrev") "◀  PREV DECK" else "NEXT DECK  ▶",
+                if (hit.action == "deckPrev") "◀  PREV" else "NEXT  ▶",
             )
         }
     }
@@ -861,7 +962,7 @@ class PanelView @JvmOverloads constructor(
         FootKind.TAP -> "TAP TEMPO"
         FootKind.SCENE -> "SCENE ${foot.index + 1}"
         FootKind.CTRL -> "CTRL ${foot.index + 1}"
-        FootKind.FX -> "FX ${foot.index + 1} · ${SHORT_NAMES[foot.moduleId] ?: "FX"}"
+        FootKind.FX -> Modules.byId(foot.moduleId!!).code
         FootKind.PRESET -> "PRESET ${Modules.SLOTS[foot.index]}"
         FootKind.PRESET_PREV -> "PRESET −"
         FootKind.PRESET_OFF -> "PRESET OFF"
@@ -1013,7 +1114,7 @@ class PanelView @JvmOverloads constructor(
             drawText(c, chain, left, top + 172f, 10f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
             drawText(
                 c,
-                "DECK ${deckPage + 1}/${Modules.PAGE_COUNT} · ${Modules.FX_MODULES.size} FX BLOCKS",
+                "${Modules.PEDALS.size} PEDALS · 10 PER ROW",
                 left,
                 top + 194f,
                 9.5f,
@@ -1442,7 +1543,7 @@ class PanelView @JvmOverloads constructor(
             }
 
             val label = when (foot.foot.kind) {
-                FootKind.FX -> preset.typeName(foot.foot.moduleId!!)
+                FootKind.FX -> Modules.byId(foot.foot.moduleId!!).short
                 FootKind.PRESET ->
                     if (foot.foot.index == slot) preset.name else bankNames.getOrElse(foot.foot.index) { "PRESET ${Modules.SLOTS[foot.foot.index]}" }
                 FootKind.TAP -> "%.0f BPM".format(preset.tempo)
@@ -1598,8 +1699,8 @@ class PanelView @JvmOverloads constructor(
                     when {
                         nav.action.startsWith("settings:") ->
                             listener?.onSettings(nav.action.removePrefix("settings:"))
-                        nav.action == "deckPrev" -> deckPage -= 1
-                        nav.action == "deckNext" -> deckPage += 1
+                        nav.action == "deckPrev" || nav.action == "pageDown" -> stepPedal(-1)
+                        nav.action == "deckNext" || nav.action == "pageUp" -> stepPedal(1)
                         // A held arrow already stepped on its own.
                         repeated && nav.action == heldAction -> Unit
                         else -> listener?.onNav(nav.action)
@@ -1678,6 +1779,5 @@ class PanelView @JvmOverloads constructor(
             "menu", "edit", "exit", "tuner", "tap", "pageDown", "pageUp", "save",
             "presetPrev", "presetOff", "presetNext", "pedals",
         )
-        val SHORT_NAMES: Map<String, String> = Modules.ALL.associate { it.id to it.short }
     }
 }

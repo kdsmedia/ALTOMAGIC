@@ -2,6 +2,8 @@ package com.altomedia.altomagic.audio
 
 import android.content.Context
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import kotlin.math.max
@@ -12,6 +14,10 @@ import kotlin.math.pow
  * preset into it, and keeps smoothed metering values for the panel.
  */
 object AudioEngine {
+
+    /** Long enough to clear the chain's fade-out, short enough to be invisible. */
+    private const val PRESET_WRITE_DELAY_MS = 10L
+    private val handler = Handler(Looper.getMainLooper())
 
     private var handle = 0L
     private val meterScratch = FloatArray(10)
@@ -137,7 +143,22 @@ object AudioEngine {
     private fun smooth(previous: Float, target: Float, decay: Float): Float =
         max(target, previous * decay)
 
+    /**
+     * Loads [preset] into the chain without a click.
+     *
+     * The chain fades out first, holds silence for ~20 ms and fades back in, so the
+     * parameter writes have to land inside that window: writing them immediately
+     * would step every gain and filter at once, which is the "snare" burst heard
+     * when switching patches.
+     */
     fun applyPreset(preset: Preset) {
+        if (handle == 0L) return
+        softReset()
+        handler.postDelayed({ writePreset(preset) }, PRESET_WRITE_DELAY_MS)
+    }
+
+    /** Applies [preset] immediately. Tests and the very first load use this. */
+    fun writePreset(preset: Preset) {
         if (handle == 0L) return
         Modules.ALL.forEachIndexed { index, module ->
             module.params.forEachIndexed { i, _ ->
@@ -171,6 +192,15 @@ object AudioEngine {
     fun setTempo(bpm: Float) {
         if (handle == 0L) return
         NativeEngine.nativeSetTempo(handle, bpm)
+    }
+
+    /**
+     * Empties every delay/reverb tail and filter state behind a short fade. Called
+     * when a preset is loaded so the previous patch cannot ring over the new one.
+     */
+    fun softReset() {
+        if (handle == 0L) return
+        NativeEngine.nativeSoftReset(handle)
     }
 
     /** Level trim of the loaded preset (dB), matched by measurement across the library. */

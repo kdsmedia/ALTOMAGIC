@@ -13,8 +13,8 @@ import com.altomedia.altomagic.model.Preset
 
 /**
  * "PILIH PEDAL": the whole pedalboard as one list, each row carrying the printed model
- * code (NG-9, CP-2, AW-1, OD-1, DS-3, FZ-4, CH-5, FL-6, PH-7, TR-8, EQ-3, DL-4, RV-7,
- * CB-1, ...). Tapping a row opens that pedal's console.
+ * code (CP-2, AW-1, SG-1, CB-0, OD-1, DS-3, FZ-4, AP-5, CB-1, EQ-3, OC-1, PS-2, CH-5,
+ * FL-6, PH-7, TR-8, DL-4, TE-7, RV-7, SR-5). Tapping a row opens that pedal's console.
  */
 class PedalPickerSheet(
     context: Context,
@@ -27,8 +27,8 @@ class PedalPickerSheet(
     }
 
     companion object {
-        /** Rows of the picker: every pedal in chain order, global last. */
-        fun pedals(): List<ModuleDef> = Modules.ALL
+        /** Rows of the picker: the 20 pedals in chain order, global last. */
+        fun pedals(): List<ModuleDef> = Modules.PEDALS + Modules.GLOBAL
 
         fun build(
             context: Context,

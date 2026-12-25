@@ -116,183 +116,176 @@ object CuratedPresets {
     // Each recipe is the audit's chain for that bank family, with the slot index
     // nudging a couple of knobs so the ten presets in a bank are not identical.
 
-    private fun Voice.limiter(mode: Int, threshold: Float, ceiling: Float, release: Float, gain: Float) {
+    private fun Voice.cab(mode: Int, lowCut: Float, highCut: Float, level: Float, mic: Float = 0.5f) {
         set(
-            "limiter",
-            "threshold" to threshold, "ceiling" to ceiling,
-            "release" to release, "gain" to gain,
+            "cab",
+            "lowcut" to lowCut, "highcut" to highCut, "presence" to 0.5f,
+            "reso" to 0.45f, "mic" to mic, "level" to level, "mix" to 1f,
         )
-        type("limiter", mode)
-    }
-
-    private fun Voice.cabIr(mode: Int, lowCut: Float, highCut: Float, level: Float) {
-        set("ir", "lowcut" to lowCut, "highcut" to highCut, "level" to level, "mix" to 1f)
-        type("ir", mode)
+        type("cab", mode)
     }
 
     private fun Voice.clean(slot: Int) {
         val drift = slot * 0.03f
         set(
-            "comp", "threshold" to 0.35f, "ratio" to 0.45f, "attack" to 0.25f,
-            "release" to 0.50f, "level" to 0.68f,
+            "comp", "threshold" to 0.86f, "ratio" to 0.16f, "attack" to 0.30f,
+            "release" to 0.50f, "level" to 0.85f, "mix" to 1f,
         )
-        set("chorus", "rate" to 0.25f + drift, "depth" to 0.45f, "mix" to 0.35f)
-        set("reverb", "decay" to 0.45f + drift, "tone" to 0.45f, "mix" to 0.32f)
-        cabIr(0, 0.0f, 0.78f, 0.75f)
-        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
+        set("chorus", "rate" to 0.25f + drift, "depth" to 0.45f, "width" to 0.6f, "mix" to 0.30f)
+        set("reverb", "decay" to 0.40f + drift, "tone" to 0.45f, "mix" to 0.26f)
+        set("booster", "gain" to 0.62f, "tone" to 0.55f, "level" to 0.75f, "mix" to 1f)
+        cab(0, 0.05f, 0.72f, 1f)
     }
 
     private fun Voice.blues(slot: Int) {
         val drift = slot * 0.02f
         set(
-            "drive", "gain" to 0.48f + drift, "bass" to 0.54f, "middle" to 0.64f,
-            "treble" to 0.60f, "presence" to 0.52f, "volume" to 0.72f,
+            "drive", "gain" to 0.44f + drift, "bass" to 0.54f, "middle" to 0.64f,
+            "treble" to 0.60f, "presence" to 0.52f, "volume" to 0.88f, "mix" to 1f,
         )
         type("drive", slot % 3)
-        set("spring", "dwell" to 0.45f, "tone" to 0.55f, "mix" to 0.28f, "splash" to 0.30f)
-        type("spring", slot % 3)
-        cabIr(1, 0.0f, 0.70f, 0.75f)
-        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
+        set("spring", "dwell" to 0.45f, "tone" to 0.55f, "mix" to 0.26f, "splash" to 0.30f)
+        cab(1, 0.05f, 0.66f, 0.85f)
     }
 
     private fun Voice.rock(slot: Int) {
         val drift = slot * 0.02f
         set("gate", "threshold" to 0.28f, "decay" to 0.50f, "sens" to 0.58f)
         set(
-            "drive", "gain" to 0.62f + drift, "bass" to 0.52f, "middle" to 0.62f,
-            "treble" to 0.64f, "presence" to 0.58f, "volume" to 0.72f,
+            "drive", "gain" to 0.52f + drift, "bass" to 0.50f, "middle" to 0.62f,
+            "treble" to 0.62f, "presence" to 0.56f, "volume" to 0.56f, "mix" to 1f,
         )
         type("drive", 1)
         set(
             "tapeecho", "time" to 0.38f, "flutter" to 0.22f,
-            "feedback" to 0.34f, "mix" to 0.26f,
+            "feedback" to 0.30f, "mix" to 0.22f,
         )
         type("tapeecho", slot % 3)
-        cabIr(2, 0.0f, 0.68f, 0.76f)
-        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
+        cab(2, 0.05f, 0.64f, 0.70f)
     }
 
     private fun Voice.metal(slot: Int) {
         val drift = slot * 0.015f
         set("gate", "threshold" to 0.46f, "decay" to 0.40f, "sens" to 0.70f)
         set(
-            "dist", "gain" to 0.74f + drift, "tone" to 0.62f,
-            "bite" to 0.68f, "level" to 0.70f,
+            "dist", "gain" to 0.66f + drift, "tone" to 0.60f,
+            "bite" to 0.64f, "level" to 0.58f, "mix" to 1f,
         )
         type("dist", slot % 3)
         set(
-            "eq7", "b63" to 0.62f, "b160" to 0.54f, "b400" to 0.38f, "b1k" to 0.46f,
-            "b25k" to 0.58f, "b63k" to 0.66f, "b12k" to 0.55f,
+            "eq", "bass" to 0.60f, "lowmid" to 0.44f, "mid" to 0.34f,
+            "highmid" to 0.56f, "treble" to 0.62f, "level" to 0.55f,
         )
-        cabIr(2, 0.0f, 0.64f, 0.76f)
-        limiter(2, 0.88f, 0.90f, 0.40f, 0.10f)
+        cab(2, 0.10f, 0.60f, 0.70f)
     }
 
     private fun Voice.lead(slot: Int) {
         val drift = slot * 0.015f
         set("gate", "threshold" to 0.35f, "decay" to 0.50f, "sens" to 0.60f)
         set(
-            "drive", "gain" to 0.72f + drift, "bass" to 0.54f, "middle" to 0.70f,
-            "treble" to 0.64f, "presence" to 0.58f, "volume" to 0.75f,
+            "drive", "gain" to 0.62f + drift, "bass" to 0.54f, "middle" to 0.70f,
+            "treble" to 0.62f, "presence" to 0.58f, "volume" to 0.40f, "mix" to 1f,
         )
         type("drive", 3)
         set(
-            "pingpong", "time" to 0.42f, "feedback" to 0.38f,
-            "spread" to 0.65f, "mix" to 0.32f,
+            "delay", "time" to 0.40f, "feedback" to 0.32f, "tone" to 0.58f,
+            "modulation" to 0.20f, "mix" to 0.26f,
         )
-        type("pingpong", slot % 3)
-        cabIr(2, 0.0f, 0.70f, 0.76f)
-        limiter(1, 0.88f, 0.92f, 0.45f, 0.10f)
+        type("delay", slot % 3)
+        set("harmonist", "shift" to 0.55f, "mix" to 0.22f, "feedback" to 0.20f, "voice" to 0.5f)
+        cab(2, 0.05f, 0.66f, 0.70f)
     }
 
     private fun Voice.funk(slot: Int) {
         val drift = slot * 0.02f
         set(
-            "comp", "threshold" to 0.58f, "ratio" to 0.66f, "attack" to 0.18f,
-            "release" to 0.38f, "level" to 0.74f,
+            "comp", "threshold" to 0.86f, "ratio" to 0.20f, "attack" to 0.22f,
+            "release" to 0.40f, "level" to 0.85f, "mix" to 1f,
         )
         set(
             "wah", "sens" to 0.60f + drift, "attack" to 0.32f, "decay" to 0.46f,
-            "freq" to 0.44f, "reso" to 0.65f,
+            "freq" to 0.44f, "reso" to 0.60f, "mix" to 0.85f,
         )
-        cabIr(0, 0.0f, 0.74f, 0.75f)
-        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
+        set("booster", "gain" to 0.95f, "tone" to 0.55f, "level" to 0.80f, "mix" to 1f)
+        cab(0, 0.05f, 0.70f, 1f)
     }
 
     private fun Voice.modulation(slot: Int) {
         if (slot % 2 == 0) {
             set(
-                "flanger", "rate" to 0.28f + slot * 0.03f, "depth" to 0.65f,
-                "feedback" to 0.55f, "mix" to 0.45f,
+                "flanger", "rate" to 0.28f + slot * 0.03f, "depth" to 0.60f,
+                "feedback" to 0.50f, "mix" to 0.40f,
             )
         } else {
             set(
                 "phaser", "rate" to 0.32f + slot * 0.03f, "depth" to 0.52f,
-                "feedback" to 0.40f, "mix" to 0.48f,
+                "feedback" to 0.36f, "mix" to 0.42f,
             )
         }
         set(
-            "tremolo", "rate" to 0.45f, "depth" to 0.55f,
-            "shape" to 0.35f + slot * 0.04f,
+            "tremolo", "rate" to 0.45f, "depth" to 0.50f,
+            "shape" to 0.35f + slot * 0.04f, "mix" to 1f,
         )
-        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
+        set("chorus", "rate" to 0.30f, "depth" to 0.40f, "mix" to 0.28f)
+        set("booster", "gain" to 0.92f, "tone" to 0.55f, "level" to 0.80f, "mix" to 1f)
+        cab(0, 0.05f, 0.70f, 1f)
     }
 
     private fun Voice.shoegaze(slot: Int) {
         set(
-            "fuzz", "gain" to 0.68f, "bias" to 0.50f, "tone" to 0.48f,
-            "level" to 0.66f,
+            "fuzz", "gain" to 0.58f, "bias" to 0.50f, "tone" to 0.46f,
+            "level" to 0.30f, "mix" to 1f,
         )
         type("fuzz", slot % 3)
         set(
-            "shimmer", "decay" to 0.72f, "shimmer" to 0.45f + slot * 0.03f,
-            "mix" to 0.52f, "lowcut" to 0.35f,
+            "reverb", "decay" to 0.62f, "predelay" to 0.30f,
+            "tone" to 0.40f, "mix" to 0.42f,
         )
-        type("shimmer", slot % 3)
+        set("chorus", "rate" to 0.22f, "depth" to 0.60f, "mix" to 0.40f)
         set(
             "tapeecho", "time" to 0.56f, "flutter" to 0.35f,
-            "feedback" to 0.48f, "mix" to 0.40f,
+            "feedback" to 0.42f, "mix" to 0.32f,
         )
-        limiter(1, 0.88f, 0.92f, 0.45f, 0.10f)
     }
 
     private fun Voice.bassAcoustic(slot: Int) {
         set(
-            "pitch", "oct1" to 0.45f, "oct2" to 0.35f, "dry" to 0.65f, "tone" to 0.55f,
+            "pitch", "oct1" to 0.45f, "oct2" to 0.30f, "dry" to 0.70f,
+            "tone" to 0.55f, "mix" to 0.45f,
         )
         type("pitch", slot % 3)
         set(
-            "eq7", "b63" to 0.72f, "b160" to 0.64f, "b400" to 0.46f, "b1k" to 0.48f,
-            "b25k" to 0.54f, "b63k" to 0.62f, "b12k" to 0.58f,
+            "eq", "bass" to 0.70f, "lowmid" to 0.58f, "mid" to 0.44f,
+            "highmid" to 0.50f, "treble" to 0.56f, "level" to 0.65f,
         )
-        cabIr(1, 0.12f, 0.68f, 0.78f)
-        limiter(0, 0.88f, 0.92f, 0.45f, 0.10f)
+        set("booster", "gain" to 0.62f, "tone" to 0.50f, "level" to 0.75f, "mix" to 1f)
+        cab(1, 0.15f, 0.62f, 1f)
     }
 
     private fun Voice.experimental(slot: Int) {
         val drift = slot * 0.04f
-        if (slot % 2 == 0) {
-            set(
-                "bitcrush", "bits" to 0.35f, "rate" to 0.45f,
-                "tone" to 0.55f, "mix" to 0.45f,
-            )
-            type("bitcrush", slot % 3)
-        } else {
-            set(
-                "ringmod", "freq" to 0.30f + drift, "tone" to 0.45f, "mix" to 0.55f,
-            )
-            type("ringmod", slot % 3)
-        }
         set(
-            "harmonist", "shift" to 0.58f, "mix" to 0.38f,
-            "feedback" to 0.35f, "voice" to 0.50f,
+            "harmonist", "shift" to 0.50f + drift, "mix" to 0.30f,
+            "feedback" to 0.30f, "voice" to 0.50f,
         )
         type("harmonist", slot % 3)
         set(
-            "preamp", "gain" to 0.30f + slot * 0.025f, "bass" to 0.52f,
-            "middle" to 0.48f, "treble" to 0.55f, "level" to 0.62f,
+            "preamp", "gain" to 0.24f + slot * 0.02f, "bass" to 0.52f,
+            "middle" to 0.48f, "treble" to 0.55f, "level" to 0.56f, "mix" to 1f,
         )
         type("preamp", slot % 3)
-        limiter(2, 0.88f, 0.90f, 0.45f, 0.10f)
+        if (slot % 2 == 0) {
+            set(
+                "swell", "sens" to 0.55f, "attack" to 0.70f,
+                "curve" to 0.55f, "level" to 1f, "mix" to 1f,
+            )
+        } else {
+            set(
+                "delay", "time" to 0.60f, "feedback" to 0.44f, "tone" to 0.50f,
+                "modulation" to 0.45f, "mix" to 0.34f,
+            )
+        }
+        set("booster", "gain" to 0.58f, "tone" to 0.55f, "level" to 0.75f, "mix" to 1f)
+        set("reverb", "decay" to 0.55f, "tone" to 0.45f, "mix" to 0.34f)
     }
 }

@@ -219,6 +219,104 @@ static void humPass() {
   check(humOut < -60.0, "mains hum above -60 dBFS at the output");
 }
 
+/**
+ * Clicks and pops.
+ *
+ * A clipped wave legitimately moves fast, so the test compares the largest
+ * sample-to-sample step *at the switch* with the largest step the same patch makes
+ * once it is settled. A ramp keeps the two in the same range; a hard jump does not.
+ */
+struct StepStats { double pre, at, post; };
+
+static StepStats measureSwitch(bool presetChange) {
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n);
+  const double w = 2.0 * M_PI * 220.0 / 48000.0;
+  double ph = 0.0;
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, n);
+  p.value[am::MixBlend].store(100.0f);
+  if (presetChange) {
+    p.value[am::ReverbDecay].store(4.0f);
+    p.value[am::ReverbMix].store(60.0f);
+    p.enabled[am::kReverb].store(true);
+    p.enabled[am::kGlobal].store(true);
+  }
+  StepStats st{0.0, 0.0, 0.0};
+  double prev = 0.0;
+  bool have = false;
+  const int switchBlock = 200;
+  for (int b = 0; b < 400; ++b) {
+    if (!presetChange && b >= switchBlock && b % 12 == 0) {
+      p.enabled[(b / 12) % am::kModuleCount].store(true);
+    }
+    if (b == switchBlock) {
+      if (presetChange) {
+        p.value[am::DriveGain].store(90.0f);
+        p.value[am::DriveVolume].store(80.0f);
+        p.value[am::DriveBass].store(20.0f);
+        p.value[am::ReverbDecay].store(0.5f);
+        p.value[am::ReverbMix].store(10.0f);
+        p.enabled[am::kDrive].store(true);
+        chain.requestSoftReset();
+      }
+    }
+    for (int i = 0; i < n; ++i) { in[i] = 0.2f * std::sin(ph); ph += w; }
+    chain.process(in.data(), n, l.data(), r.data());
+    for (int i = 0; i < n; ++i) {
+      const double step = have ? std::fabs(l[i] - prev) : 0.0;
+      prev = l[i];
+      have = true;
+      if (b < switchBlock - 20) st.pre = std::max(st.pre, step);
+      else if (b >= switchBlock && b < switchBlock + 20) st.at = std::max(st.at, step);
+      else if (b >= 320) st.post = std::max(st.post, step);
+    }
+  }
+  return st;
+}
+
+static void clickPass() {
+  const StepStats toggle = measureSwitch(false);
+  const StepStats preset = measureSwitch(true);
+  const double refToggle = std::max(toggle.pre, toggle.post);
+  const double refPreset = std::max(preset.pre, preset.post);
+  std::printf("largest step: module switch %.2e (settled %.2e), preset change %.2e (settled %.2e)\n",
+              toggle.at, refToggle, preset.at, refPreset);
+  check(toggle.at < refToggle * 1.8 + 5e-3, "switching a module clicks");
+  check(preset.at < refPreset * 1.8 + 5e-3, "changing preset clicks");
+}
+
+/** Buzz, not just hum: mains harmonics plus switching hash must stay quiet. */
+static void buzzPass() {
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n);
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, n);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  double ph = 0.0;
+  // -46 dBFS of buzz between the notes, with no note playing at all.
+  for (int b = 0; b < 200; ++b) {
+    for (int i = 0; i < n; ++i) {
+      double v = 0.0;
+      for (int h = 1; h <= 8; ++h) v += std::sin(ph * h) / h;
+      in[i] = 0.006f * (float)v;
+      ph += 2.0 * M_PI * 50.0 / 48000.0;
+    }
+    chain.process(in.data(), n, l.data(), r.data());
+  }
+  double peak = 0.0;
+  for (int i = 0; i < n; ++i) peak = std::max(peak, (double)std::fabs(l[i]));
+  const double inDb = 20.0 * std::log10(0.006 * 2.7);
+  const double outDb = 20.0 * std::log10(std::max(peak, 1e-9));
+  std::printf("buzz floor in %6.1f dBFS -> out %6.1f dBFS\n", inDb, outDb);
+  check(outDb < inDb - 20.0, "buzz between the notes is not suppressed");
+}
+
 /** A DC offset at the input must not survive to the output. */
 static void dcPass() {
   am::ParamStore p;
@@ -259,16 +357,12 @@ static void silencePass() {
     // Wet mixes at zero so this measures hiss and DC, not a legitimate 12 s tail.
     p.value[am::DelayMix].store(0.0f);
     p.value[am::TapeMix].store(0.0f);
-    p.value[am::PingMix].store(0.0f);
     p.value[am::ReverbMix].store(0.0f);
     p.value[am::SpringMix].store(0.0f);
-    p.value[am::ShimmerMix].store(0.0f);
     p.value[am::ChorusMix].store(0.0f);
     p.value[am::FlangerMix].store(0.0f);
     p.value[am::PhaserMix].store(0.0f);
     p.value[am::TremoloMix].store(0.0f);
-    p.value[am::RingMix].store(0.0f);
-    p.value[am::CrushMix].store(0.0f);
     p.value[am::HarmMix].store(0.0f);
     p.value[am::PitchMix].store(0.0f);
     double ph = 0.0;
@@ -300,12 +394,8 @@ static void silencePass() {
     p.value[am::ReverbDecay].store(12.0f);
     p.value[am::ReverbMix].store(100.0f);
     p.value[am::SpringMix].store(100.0f);
-    p.value[am::ShimmerMix].store(100.0f);
-    p.value[am::ShimmerAmount].store(100.0f);
-    p.value[am::ShimmerDecay].store(100.0f);
     p.value[am::DelayFeedback].store(95.0f);
     p.value[am::TapeFeedback].store(95.0f);
-    p.value[am::PingFeedback].store(95.0f);
     double ph = 0.0;
     for (int b = 0; b < 80; ++b) {
       for (int i = 0; i < n; ++i) { in[i] = 0.2f * std::sin(ph); ph += 0.028; }
@@ -344,24 +434,18 @@ static void stabilityPass() {
     p.value[am::PhaserFeedback].store(90.0f);
     p.value[am::DelayFeedback].store(95.0f);
     p.value[am::TapeFeedback].store(95.0f);
-    p.value[am::PingFeedback].store(95.0f);
     p.value[am::ReverbDecay].store(12.0f);
     p.value[am::ReverbMix].store(100.0f);
     p.value[am::SpringDwell].store(100.0f);
     p.value[am::SpringMix].store(100.0f);
-    p.value[am::ShimmerDecay].store(100.0f);
-    p.value[am::ShimmerMix].store(100.0f);
-    p.value[am::ShimmerAmount].store(100.0f);
     p.value[am::HarmFeedback].store(60.0f);
     p.value[am::HarmMix].store(100.0f);
-    p.value[am::LimGain].store(24.0f);
     p.value[am::DriveGain].store(100.0f);
     p.value[am::DistGain].store(100.0f);
     p.value[am::FuzzGain].store(100.0f);
     p.value[am::PreampGain].store(100.0f);
-    p.value[am::Eq7Low].store(12.0f);
-    p.value[am::Eq7LowMid].store(12.0f);
-    p.value[am::Eq7High].store(12.0f);
+    p.value[am::EqBass].store(100.0f);
+    p.value[am::EqTreble].store(100.0f);
 
     const int n = 256;
     std::vector<float> in(n), l(n), r(n);
@@ -412,6 +496,8 @@ int main() {
 
   std::printf("== hum, DC and self-noise\n");
   humPass();
+  buzzPass();
+  clickPass();
   dcPass();
   silencePass();
 

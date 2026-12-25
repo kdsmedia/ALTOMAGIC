@@ -1,22 +1,23 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.4.3",
-  "version_code": 20,
+  "version_name": "1.5.0",
+  "version_code": 21,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "a93a4e4167aff55df4b8c890cec2f83e0b5ce4fb6543674b16aeb116dc4fad25",
-  "size_bytes": 8168761,
+  "sha256": "708c6ba36c3def42ecfe347f34a2f74aea2deef8c3dc0ee7bac9df3780c14b99",
+  "size_bytes": 8103361,
   "release_date": "2026-12-24",
-  "title": "Pembaruan ALTOMAGIC 1.4.3",
-  "description": "Paket konten, popup yang tidak terpotong, dan tombol HUBUNGKAN yang lebih rapi.",
+  "title": "Pembaruan ALTOMAGIC 1.5.0",
+  "description": "Board 20 pedal, tombol POWER 3D, dan engine bersih tanpa klik.",
   "changelog": [
-    "Tombol GET paket konten kini benar-benar memasang preset: 6 patch Metal Lead masuk ke bank 99",
-    "Paket konten diunduh dengan verifikasi SHA-256 sendiri dan tiga mirror (API GitHub, raw, jsDelivr)",
-    "Popup pembaruan tidak lagi terpotong: tombol GET dan UNDUH selalu terlihat di layar landscape",
-    "Popup SETING mengikuti ukuran jendela sebenarnya, jadi tidak terpotong kiri dan kanan di HP berponi",
-    "Tombol HUBUNGKAN diberi jarak dari teks status"
+    "Board kini 20 pedal, 10 tombol per baris: comp, wah, swell, boost, drive, dist, fuzz, preamp, cab, eq, pitch, harm, chorus, flanger, phaser, trem, delay, tape, reverb, spring",
+    "Modul kembar dihapus (ringmod, bitcrush, ping-pong, shimmer, IR, eq7, limiter, send/return); gate dan global tetap selalu aktif",
+    "Tombol POWER 3D: hijau saat aktif, merah saat siaga. Tombol preset hijau saat preset aktif, merah saat mode manual",
+    "Klik, crackle dan tail basi hilang: soft-reset anti-klik, fade starve/resync, dan pembersihan delay/reverb saat ganti preset",
+    "Dengung 50 Hz dan 8 harmonisanya dibuang, ditambah DC blocker dan noise floor: gate tidak lagi salah bunyi",
+    "200 preset kurasi ditulis ulang untuk 20 pedal dan diukur ulang: seluruh library kini hanya beda 1,6 dB"
   ],
   "packs": [
     {

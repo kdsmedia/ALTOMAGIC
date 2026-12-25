@@ -122,35 +122,33 @@ class PanelRenderTest {
     }
 
     @Test
-    fun panelRendersSecondDeckPage() {
+    fun panelRendersASelectedPedal() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(1, 2).copy()
         view.bank = 1
         view.slot = 2
-        view.deckPage = 1
+        view.pedalIndex = 1
         view.powered = true
         view.bankNames = repo.bank(1).map { it.name }
         render(view, "/tmp/panel-deck2.png")
     }
 
     @Test
-    fun panelRendersLastDeckPage() {
+    fun panelRendersTheLastPedal() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(20, 9).copy()
         view.bank = 20
         view.slot = 9
-        view.deckPage = Modules.PAGE_COUNT - 1
+        view.pedalIndex = Modules.PEDALS.size - 1
         view.powered = true
         view.presetActive = true
         view.bankNames = repo.bank(20).map { it.name }
-        render(view, "/tmp/panel-deck-last.png")
-        // The four newest blocks must be on that page and be hittable.
-        val page = Modules.page(Modules.PAGE_COUNT - 1).map { it.id }
-        assertTrue(page.contains("eq7"))
-        assertTrue(page.contains("limiter"))
-        assertTrue(Modules.bottomFoot(Modules.PAGE_COUNT - 1).size == Modules.page(Modules.PAGE_COUNT - 1).size)
+        render(view, "/tmp/panel-pedal-last.png")
+        // The board is two rows of ten and the deck follows the selected pedal.
+        assertEquals("spring", Modules.deck(view.pedalIndex)[0].id)
+        assertEquals(20, Modules.pedalFoot(0).size + Modules.pedalFoot(1).size)
     }
 
     @Test
@@ -189,7 +187,7 @@ class PanelRenderTest {
             override fun onType(moduleId: String, typeIndex: Int) = Unit
             override fun onToggle(moduleId: String, enabled: Boolean) = Unit
         }
-        for (id in listOf("drive", "preamp", "chorus", "delay", "gate", "global", "shimmer", "eq7")) {
+        for (id in listOf("drive", "preamp", "chorus", "delay", "gate", "global", "reverb", "eq")) {
             val view = ModuleSheet.create(context, Modules.byId(id), preset, callback) {}
             view.measure(
                 View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),

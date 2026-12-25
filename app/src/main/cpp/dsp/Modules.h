@@ -31,14 +31,18 @@ class Gate {
   void process(float* b, int n, float thresholdDb, float releaseSeconds, float sensNorm,
                float attackMs, float holdMs, float depthNorm) {
     const float openThr = dbToLin(thresholdDb);
-    const float closeThr = openThr * 0.72f;
+    // Wide hysteresis: the gate must not re-open on the noise it just closed over.
+    const float closeThr = openThr * 0.55f;
     const float release = std::max(0.03f, releaseSeconds);
     const float relCoef = std::exp(-1.0f / (release * sr_));
     const float attack = std::max(0.0002f, attackMs * 0.001f);
     const float atkCoef = std::exp(-1.0f / (attack * sr_));
     const float openCoef = atkCoef;
     const float closeCoef = std::exp(-1.0f / (release * 0.6f * sr_));
-    const float sens = 0.9f + sensNorm * 3.4f;
+    // A detector boost of 4x turned mains buzz into a trigger, so the gate
+    // machine-gunned on every 50 Hz peak: that is the "snare" burst and the
+    // "kretek" chop. 2x is enough to catch a quiet pick and deaf to the floor.
+    const float sens = 0.7f + sensNorm * 1.3f;
     const int holdSamples = std::max(1, static_cast<int>(holdMs * 0.001f * sr_));
     // Depth is how far the gate ducks when closed: 100 % mutes, 0 % never touches
     // the signal.
@@ -73,6 +77,50 @@ class Gate {
   float env_ = 0.0f, gain_ = 0.0f;
   int hold_ = 0;
   bool open_ = false;
+};
+
+/**
+ * Always-on downward expander that lives right after the hum filters.
+ *
+ * Mains buzz, hiss and a dirty jack sit far below any note, so a gentle 2:1
+ * expansion below -68 dBFS takes 20 dB off the noise floor without ever touching
+ * a pick, a decay or a muted string. This is the block that makes the panel quiet
+ * between notes; the noise gate module stays available for a hard mute.
+ */
+class NoiseFloor {
+ public:
+  void prepare(float sr) {
+    sr_ = sr;
+    env_ = 0.0f;
+    gain_ = 1.0f;
+  }
+
+  void process(float* b, int n, float thresholdDb, float ratio, float maxDuckDb) {
+    const float thr = dbToLin(thresholdDb);
+    const float atk = std::exp(-1.0f / (0.003f * sr_));
+    const float rel = std::exp(-1.0f / (0.300f * sr_));
+    const float smooth = std::exp(-1.0f / (0.015f * sr_));
+    const float floorGain = dbToLin(-maxDuckDb);
+    const float slope = 1.0f - 1.0f / std::max(1.0f, ratio);
+
+    for (int i = 0; i < n; ++i) {
+      const float x = b[i];
+      const float rect = std::fabs(x);
+      env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
+      float target = 1.0f;
+      if (env_ < thr && env_ > 1.0e-7f) {
+        target = clampf(dbToLin(linToDb(env_ / thr) * slope), floorGain, 1.0f);
+      }
+      gain_ = flushDenorm(target + smooth * (gain_ - target));
+      b[i] = x * gain_;
+    }
+  }
+
+  float gain() const { return gain_; }
+
+ private:
+  float sr_ = 48000.0f;
+  float env_ = 0.0f, gain_ = 1.0f;
 };
 
 class Compressor {
