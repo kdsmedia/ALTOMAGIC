@@ -1,30 +1,36 @@
 {
   "channel": "stable",
-  "latest": "1.5.5",
+  "latest": "1.5.6",
   "mode": "flexible",
-  "version_name": "1.5.5",
-  "version_code": 26,
+  "version_name": "1.5.6",
+  "version_code": 27,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "40355d29eabf159dc84d31716ae049b797842e4fdd7503640575bca2b6cd7062",
-  "title": "ALTOMAGIC 1.5.5 — tekan tahan buka pedal mixer, pedal OFF tanpa potensio",
-  "description": "Tekan singkat = ON/OFF, tekan tahan = Popup Pedal Mixer, dan potensio hanya muncul saat pedal ON.",
+  "sha256": "bce445506e0d06e7c90035e76439f40106f2de067d1aef0ac212bf16ffb78223",
+  "title": "ALTOMAGIC 1.5.6 — tujuh pedal DSP baru, papan jadi 27 switch",
+  "description": "Vibrato, rotary speaker, acoustic sim, ring mod, bitcrusher, EQ-7, dan limiter maximizer kini berjalan sebagai algoritma DSP asli.",
   "notes": [
-    "Tekan singkat tombol pedal = ON/OFF seperti biasa. Tekan dan TAHAN (±0,5 detik) pada pedal yang sedang ON sekarang membuka Popup Pedal Mixer untuk pedal itu - jalur cepat ke semua parameternya tanpa mencari chevron.",
-    "Popup hanya terbuka untuk pedal yang ON. Menahan pedal yang OFF tidak membuka apa pun dan tidak ikut menyalakannya, jadi satu penahanan tidak pernah dihitung dua kali (tidak dobel ON/OFF).",
-    "Potensio hanya ada saat pedal ON. Pedal yang di-bypass kini benar-benar bersih: knob, label, tick, dan chip tipe disembunyikan, diganti keterangan BYPASS · POTENSIO DISEMBUNYIKAN. Nilai parameter tidak hilang - begitu pedal dinyalakan lagi, semua knob kembali di posisi terakhir.",
-    "Popup mixer dapat slider presisi 1000 langkah di bawah setiap knob, jadi nilai bisa disetel halus tanpa harus memutar; RESET memindahkan knob dan slider bersama.",
-    "Menekan BYPASS di dalam popup langsung menutup popup dan menyembunyikan potensio pedal itu, sesuai aturan visibilitas."
+    "Tujuh pedal baru dengan DSP sungguhan: VIBRATO (VB-1), ROTARY SPEAKER (RT-2), ACOUSTIC SIM (AS-3), RING MODULATOR (RM-3), BITCRUSHER (BC-4), 7-BAND GRAPHIC EQ (EQ-7), dan LIMITER MAXIMIZER (LM-1).",
+    "VIBRATO memodulasi pitch lewat delay pendek yang disapu LFO - tanpa jalur kering di dalam pedal, jadi bukan chorus. SHAPE memindahkan gelombang LFO dari sinus ke segitiga lalu kotak, dan STEREO menggeser fase LFO antara kanal kiri dan kanan.",
+    "ROTARY SPEAKER meniru Leslie: rotor horn dan drum berputar pada rate berbeda, masing-masing dengan Doppler dan modulasi amplitudo sendiri. Tiga mode SLOW / FAST / BRAKE, dan ACCEL menentukan berapa lama rotor berjalan menuju kecepatan baru.",
+    "ACOUSTIC SIM memberi resonansi air, body, dan top plate plus shelf brilliance, sehingga gitar elektrik mendekati karakter akustik tanpa mengubah level berlebihan.",
+    "RING MODULATOR memakai carrier yang jalan bebas, jadi tidak butuh pitch tracking. BITCRUSHER memotong bit dan menahan sampel, dengan mode RETRO / CRUSH / TELEPHONE (band-limited).",
+    "EQ-7 adalah equalizer grafis tujuh band (63 Hz, 160 Hz, 400 Hz, 1 kHz, 2.5 kHz, 6.3 kHz, 12 kHz) plus LEVEL. LM-1 adalah limiter peak linked-stereo di tahap akhir, sebelum master volume, dengan mode SOFT / TAPE / BRICKWALL.",
+    "Papan tombol kini 27 pedal, empat belas switch per baris, dan tulisan di footer mengikuti jumlah itu. Vibrato dan rotary benar-benar stereo: setiap kanal bergerak pada fase LFO sendiri.",
+    "Pedal yang OFF tetap tidak memakan CPU: pedal stereo yang di-bypass dilewati seluruhnya, dan nilai parameter tetap tersimpan seperti sebelumnya."
   ],
   "changelog": [
-    "Tekan singkat tombol pedal = ON/OFF seperti biasa. Tekan dan TAHAN (±0,5 detik) pada pedal yang sedang ON sekarang membuka Popup Pedal Mixer untuk pedal itu - jalur cepat ke semua parameternya tanpa mencari chevron.",
-    "Popup hanya terbuka untuk pedal yang ON. Menahan pedal yang OFF tidak membuka apa pun dan tidak ikut menyalakannya, jadi satu penahanan tidak pernah dihitung dua kali (tidak dobel ON/OFF).",
-    "Potensio hanya ada saat pedal ON. Pedal yang di-bypass kini benar-benar bersih: knob, label, tick, dan chip tipe disembunyikan, diganti keterangan BYPASS · POTENSIO DISEMBUNYIKAN. Nilai parameter tidak hilang - begitu pedal dinyalakan lagi, semua knob kembali di posisi terakhir.",
-    "Popup mixer dapat slider presisi 1000 langkah di bawah setiap knob, jadi nilai bisa disetel halus tanpa harus memutar; RESET memindahkan knob dan slider bersama.",
-    "Menekan BYPASS di dalam popup langsung menutup popup dan menyembunyikan potensio pedal itu, sesuai aturan visibilitas."
+    "Tujuh pedal baru dengan DSP sungguhan: VIBRATO (VB-1), ROTARY SPEAKER (RT-2), ACOUSTIC SIM (AS-3), RING MODULATOR (RM-3), BITCRUSHER (BC-4), 7-BAND GRAPHIC EQ (EQ-7), dan LIMITER MAXIMIZER (LM-1).",
+    "VIBRATO memodulasi pitch lewat delay pendek yang disapu LFO - tanpa jalur kering di dalam pedal, jadi bukan chorus. SHAPE memindahkan gelombang LFO dari sinus ke segitiga lalu kotak, dan STEREO menggeser fase LFO antara kanal kiri dan kanan.",
+    "ROTARY SPEAKER meniru Leslie: rotor horn dan drum berputar pada rate berbeda, masing-masing dengan Doppler dan modulasi amplitudo sendiri. Tiga mode SLOW / FAST / BRAKE, dan ACCEL menentukan berapa lama rotor berjalan menuju kecepatan baru.",
+    "ACOUSTIC SIM memberi resonansi air, body, dan top plate plus shelf brilliance, sehingga gitar elektrik mendekati karakter akustik tanpa mengubah level berlebihan.",
+    "RING MODULATOR memakai carrier yang jalan bebas, jadi tidak butuh pitch tracking. BITCRUSHER memotong bit dan menahan sampel, dengan mode RETRO / CRUSH / TELEPHONE (band-limited).",
+    "EQ-7 adalah equalizer grafis tujuh band (63 Hz, 160 Hz, 400 Hz, 1 kHz, 2.5 kHz, 6.3 kHz, 12 kHz) plus LEVEL. LM-1 adalah limiter peak linked-stereo di tahap akhir, sebelum master volume, dengan mode SOFT / TAPE / BRICKWALL.",
+    "Papan tombol kini 27 pedal, empat belas switch per baris, dan tulisan di footer mengikuti jumlah itu. Vibrato dan rotary benar-benar stereo: setiap kanal bergerak pada fase LFO sendiri.",
+    "Pedal yang OFF tetap tidak memakan CPU: pedal stereo yang di-bypass dilewati seluruhnya, dan nilai parameter tetap tersimpan seperti sebelumnya."
   ],
   "packs": [
     {
@@ -38,6 +44,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8119872,
+  "size_bytes": 8202226,
   "release_date": "2026-12-25"
 }

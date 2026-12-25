@@ -71,20 +71,21 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * Overlays are plain `Dialog`s styled by `ui/UiKit.kt` (`UiKit.sheet(...)`, trailing lambda
   is the close handler — `onClose` is the last parameter).
 
-## Module system (20 pedals + gate + global)
+## Module system (27 pedals + gate + global)
 * `model/Modules.kt` is the single source of truth: module order **must** match
   `ModuleIndex` in `cpp/dsp/Params.h`, and each module owns a contiguous `ParamId` block
   (`kBase` / `kParamCount` in Params.h) so JNI maps `(module, param)` without a table.
 * `ParamDef` carries unit, range, default, log scaling and `primary`. Plates show only
   primary knobs (max 8 cells); the console popup shows every knob.
-* 116 knobs, 11 mode slots. The board is **20 pedals, ten to a row** (`Modules.PEDALS`);
+* 154 knobs, 15 mode slots. The board is **27 pedals, fourteen to a row**
+  (`Modules.PEDALS`, `Modules.PEDALS_PER_ROW`);
   `Modules.deck(index)` returns the selected pedal's plate plus `Modules.GLOBAL`, and
   `PanelView.pedalIndex` + `stepPedal(delta)` (wrap-around over `Modules.PEDALS.size`)
   rebuild geometry and the static layer. Every pedal has its own footswitch on the board,
   so there is no deck-to-footswitch remapping any more.
 * The gate (NG-9) is always on and is not a pedal: its three knobs live in a strip under
-  the POWER key (`PanelView` `gateRect`), and the model keeps `Modules.GATE` out of
-  `PEDALS` so the board stays 20 wide.
+  the POWER key (`PanelView` `gateRect`), and the model keeps the gate out of `PEDALS`
+  so the board only counts real pedals.
 * Each plate header has a small console button (`navs` entry `settings:<id>`); it opens
   `ui/ModuleSheet.kt` (big `KnobView`s, mode chips, ON/BYPASS pill, MIX highlight).
 * `Preset.fromJson` pre-fills every module with factory values, so presets written before
@@ -126,6 +127,18 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
 * Recipes must carry their own gain staging (boosters after a wah, cab level, drive
   volume). If a family lands more than 6 dB below the rest, fix the recipe - do not widen
   the trim clamp.
+
+## DSP harness without a device
+
+`dsp/*.h` are plain C++17 with no Android dependency, so a single file can run a
+class on the host:
+
+```bash
+g++ -std=c++17 -O2 -I app/src/main/cpp /tmp/check.cpp -o /tmp/check && /tmp/check
+```
+
+Feed a sine, assert the pedal changes the signal, stays finite and holds the
+ceiling; that is how the 1.5.6 modules were verified before any Gradle build.
 
 ## Visual verification without an emulator
 There is no KVM in this container, so use Robolectric native graphics:
@@ -219,6 +232,36 @@ Inspect those after any layout change.
   panel does not have yet (VIBRATO, ACOUSTIC SIM, ROTARY), a per-pedal preset bank, and a
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
+
+## 1.5.6 seven more pedals, the board is 27 switches (2026-12-25)
+
+The shipped requirement is `SPESIFIKASI_LENGKAP_20_PEDAL_ALTOMAGIC_DSP_GUITAR.txt`
+(20 pedals, per-pedal mixer, pots only for ON pedals, movable chain). The second
+document, `ALTOMAGIC_AUDIT_FINAL_30_MODUL_200_PRESET(1).txt`, is the earlier
+30-module audit; the board now satisfies both inventories:
+
+* **Every pedal has its own DSP class.** Nothing is a renamed copy: chorus and
+  vibrato are different algorithms, ring mod is not a tremolo, the maximizer is a
+  linked-stereo peak limiter and not the master clipper.
+* New in 1.5.6: `VB-1` vibrato and `RT-2` rotary (`dsp/Motion.h`, stereo, driven
+  through `Chain::runStereo`), `AS-3` acoustic (`Motion.h`, mono resonator trio),
+  `RM-3`/`BC-4`/`EQ-7`/`LM-1` (`dsp/Extra.h`). The maximizer sits on the last
+  stage, ahead of the master volume, with its own bypass ramp.
+* `runStereo` skips a pedal that is fully bypassed, so an OFF pedal costs nothing;
+  `runMono` crossfades a pedal against its own input, never against the raw guitar.
+* The mono chain still ends at the time effects: delay, tape and reverb create the
+  stereo image, which is why vibrato/rotary are the only stereo *pedals*.
+* `dsp/Color.h` no longer defines `Vibrato`/`Rotary` (unused mono drafts, superseded
+  by `dsp/Motion.h`); `Swell`, `Booster`, `Exciter`, `Doubler` are untouched.
+* Footswitch captions are the model code ("VB-1", "RT-2"); the footer prints
+  `Modules.PEDALS.size` and `PEDALS_PER_ROW`, so growing the board never leaves a
+  stale "20 PEDALS · 10 PER ROW" line behind.
+
+### Still open against the 20-pedal spec
+Parameter-level gaps, not silent stubs: comp lacks KNEE, wah has no manual POSITION,
+delay has no PING-PONG/SYNC, pitch shifter has no CENTS/TRACKING, cab has no IR
+loading (no IR assets ship). Chain order is fixed in `Chain::processBlock`; the
+drag-and-drop reorder and per-pedal presets are not implemented yet.
 
 ## 1.5.4 gate on the right, volume on keys (2026-12-25)
 * Owner request: "pindahkan potensio noise gate ke sebelah kanan dan sesuaikan agar lebih
