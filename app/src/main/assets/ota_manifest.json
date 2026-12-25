@@ -1,31 +1,33 @@
 {
   "channel": "stable",
-  "latest": "1.5.17",
+  "latest": "1.5.18",
   "mode": "flexible",
-  "version_name": "1.5.17",
-  "version_code": 38,
+  "version_name": "1.5.18",
+  "version_code": 39,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.17 — perbaikan crash native audio + popup mixer",
-  "description": "Buffer audio tidak lagi dibebaskan saat stream reconnect, reconnect dipindah ke thread sendiri, JNI aman, knob radius 0 diperbaiki, dan crash native kini terekam lengkap.",
+  "title": "ALTOMAGIC 1.5.18 — perekam jejak: tahu persis kenapa aplikasi berhenti",
+  "description": "Aplikasi mencatat langkah terakhir, memori, thread, status audio, dan main-thread stall; laporan menyebut versi penulis dan versi terpasang.",
   "notes": [
-    "Mesin audio diperbaiki: buffer DSP tidak lagi dialokasikan ulang saat stream dibuka/ditutup. Sebelumnya, saat perangkat audio terputus (kabel TRRS lepas, layar mati, atau Android memindahkan rute), thread audio bisa memakai memori yang baru saja dibebaskan - ini penyebab force close tanpa pesan (crash native).",
-    "Pembukaan ulang stream (reconnect) tidak lagi dijalankan dari dalam callback error Oboe; pekerjaan itu dipindah ke thread khusus sehingga stream tidak menutup dirinya sendiri saat callback-nya masih berjalan.",
-    "Setiap fungsi JNI kini memeriksa handle mesin: panggilan setelah mesin dilepas tidak lagi membuat aplikasi mati.",
-    "Popup mixer pedal diperbaiki: knob dengan ukuran sangat kecil tidak lagi membuat gradien radius 0 yang melempar IllegalArgumentException (penyebab popup menutup aplikasi).",
-    "Penangkap crash native baru: bila terjadi crash di kode C++/Oboe, aplikasi menulis sinyal, alamat fault, dan backtrace ke berkas, lalu menampilkannya di kotak laporan saat dibuka lagi - lengkap dengan model HP dan versi Android.",
-    "Laporan kini membedakan: crash native, crash Java, atau aplikasi dihentikan sistem saat di latar belakang (bukan crash). Level tekanan memori juga dicatat."
+    "Aplikasi kini merekam jejak kerjanya sendiri (waktu, langkah terakhir, pemakaian memori native & Java, jumlah thread, status audio, dan lama main thread tidak merespons). Jejak ini tidak hilang walau proses dibunuh sistem, dan ikut ditampilkan di kotak laporan.",
+    "Judul kotak laporan menyebutkan versi yang MENULIS laporan dan versi yang terpasang, sehingga tidak tertukar lagi antar versi.",
+    "Panel kembali digambar dengan akselerasi GPU: seluruh seni tombol sudah berupa bitmap simpanan, jadi jalur software (yang memakai memori 8 MB tambahan dan menyalin frame di main thread) tidak diperlukan lagi.",
+    "android:largeHeap diaktifkan sebagai pengaman tambahan terhadap pembunuhan proses karena tekanan memori.",
+    "Penangkap sinyal native sekarang meneruskan sinyal ke penangan sebelumnya (milik ART), sehingga tidak mengganggu penanganan NullPointerException milik Android; bila crash native terjadi, berkas backtrace tetap ditulis.",
+    "Pemasangan APK OTA dicatat di jejak sebagai 'pasang apk: aplikasi ditutup sistem untuk memasang', supaya penutupan yang normal itu tidak lagi dianggap crash.",
+    "Setiap popup dan lembar (mixer, OTA, pengaturan) dicatat di jejak sehingga laporan berikutnya menunjukkan persis langkah terakhir sebelum aplikasi berhenti."
   ],
   "changelog": [
-    "Mesin audio diperbaiki: buffer DSP tidak lagi dialokasikan ulang saat stream dibuka/ditutup. Sebelumnya, saat perangkat audio terputus (kabel TRRS lepas, layar mati, atau Android memindahkan rute), thread audio bisa memakai memori yang baru saja dibebaskan - ini penyebab force close tanpa pesan (crash native).",
-    "Pembukaan ulang stream (reconnect) tidak lagi dijalankan dari dalam callback error Oboe; pekerjaan itu dipindah ke thread khusus sehingga stream tidak menutup dirinya sendiri saat callback-nya masih berjalan.",
-    "Setiap fungsi JNI kini memeriksa handle mesin: panggilan setelah mesin dilepas tidak lagi membuat aplikasi mati.",
-    "Popup mixer pedal diperbaiki: knob dengan ukuran sangat kecil tidak lagi membuat gradien radius 0 yang melempar IllegalArgumentException (penyebab popup menutup aplikasi).",
-    "Penangkap crash native baru: bila terjadi crash di kode C++/Oboe, aplikasi menulis sinyal, alamat fault, dan backtrace ke berkas, lalu menampilkannya di kotak laporan saat dibuka lagi - lengkap dengan model HP dan versi Android.",
-    "Laporan kini membedakan: crash native, crash Java, atau aplikasi dihentikan sistem saat di latar belakang (bukan crash). Level tekanan memori juga dicatat."
+    "Aplikasi kini merekam jejak kerjanya sendiri (waktu, langkah terakhir, pemakaian memori native & Java, jumlah thread, status audio, dan lama main thread tidak merespons). Jejak ini tidak hilang walau proses dibunuh sistem, dan ikut ditampilkan di kotak laporan.",
+    "Judul kotak laporan menyebutkan versi yang MENULIS laporan dan versi yang terpasang, sehingga tidak tertukar lagi antar versi.",
+    "Panel kembali digambar dengan akselerasi GPU: seluruh seni tombol sudah berupa bitmap simpanan, jadi jalur software (yang memakai memori 8 MB tambahan dan menyalin frame di main thread) tidak diperlukan lagi.",
+    "android:largeHeap diaktifkan sebagai pengaman tambahan terhadap pembunuhan proses karena tekanan memori.",
+    "Penangkap sinyal native sekarang meneruskan sinyal ke penangan sebelumnya (milik ART), sehingga tidak mengganggu penanganan NullPointerException milik Android; bila crash native terjadi, berkas backtrace tetap ditulis.",
+    "Pemasangan APK OTA dicatat di jejak sebagai 'pasang apk: aplikasi ditutup sistem untuk memasang', supaya penutupan yang normal itu tidak lagi dianggap crash.",
+    "Setiap popup dan lembar (mixer, OTA, pengaturan) dicatat di jejak sehingga laporan berikutnya menunjukkan persis langkah terakhir sebelum aplikasi berhenti."
   ],
   "packs": [
     {

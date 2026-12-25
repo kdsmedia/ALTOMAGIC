@@ -305,10 +305,13 @@ object ApkUpdater {
      */
     fun install(context: Context, file: File): Boolean {
         if (!canInstall(context)) {
+            com.altomedia.altomagic.Trail.line("pasang apk: minta izin sumber tak dikenal")
             pending = file
             requestInstallPermission(context)
             return false
         }
+        // The system stops this process to install, so the trail records it explicitly.
+        com.altomedia.altomagic.Trail.line("pasang apk: aplikasi ditutup sistem untuk memasang")
         val uri = runCatching {
             FileProvider.getUriForFile(context, authority(context), file)
         }.getOrNull() ?: return false

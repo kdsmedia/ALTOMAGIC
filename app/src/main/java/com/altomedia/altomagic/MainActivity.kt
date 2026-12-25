@@ -103,6 +103,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         CrashLog.install(this)
+        Trail.start(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enterImmersive()
 
@@ -113,9 +114,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
         root = FrameLayout(this)
         panel = PanelView(this)
-        // The panel is drawn on the CPU: its artwork is cached bitmaps, and stepping out
-        // of the hardware canvas keeps driver-specific gradient and path faults away.
-        panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         splash = SplashView(this)
         panel.visibility = View.GONE
 
@@ -139,6 +137,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
         loadPreset(1, 0, quiet = true)
         scheduleOtaCheck()
+        Trail.line("siap · bank=${bank} slot=${slot + 1}")
     }
 
     /**
@@ -147,14 +146,16 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
      * wrong here is recorded and the app keeps running.
      */
     private fun showSheet(sheet: Dialog) {
+        Trail.line("buka ${sheet.javaClass.simpleName}")
         runCatching { sheet.show() }
             .onFailure { CrashLog.record(this, sheet.javaClass.simpleName, it) }
     }
 
     private fun showCrashReport(trace: String) {
         val pad = (14 * resources.displayMetrics.density).toInt()
+        val trail = Trail.read(this)?.takeLast(4000)
         val body = android.widget.TextView(this).apply {
-            text = trace
+            text = if (trail.isNullOrBlank()) trace else trace + "\n\n--- jejak terakhir ---\n" + trail
             setTextIsSelectable(true)
             typeface = android.graphics.Typeface.MONOSPACE
             textSize = 9f
@@ -162,11 +163,18 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         }
         val scroll = android.widget.ScrollView(this).apply { addView(body) }
         androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Laporan kesalahan terakhir")
+            .setTitle("Laporan · tertulis oleh ${producingVersion(trace)} · terpasang v${BuildConfig.VERSION_NAME}")
             .setMessage("Kirimkan teks ini supaya kesalahannya bisa diperbaiki.")
             .setView(scroll)
             .setPositiveButton("TUTUP", null)
             .show()
+    }
+
+    /** The report names the build that wrote it, which is not always the installed one. */
+    private fun producingVersion(trace: String): String {
+        Regex("""·\s*(\d+\.\d+\.\d+)\s*\((\d+)\)""").find(trace)?.let { return "v" + it.groupValues[1] }
+        Regex("""ALTOMAGIC\s+(\d+\.\d+\.\d+)""").find(trace)?.let { return "v" + it.groupValues[1] }
+        return "v?"
     }
 
     /**
@@ -183,6 +191,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onResume() {
         super.onResume()
+        Trail.line("resume")
         // Coming back from "install unknown apps": finish the install we queued.
         if (ApkUpdater.hasPending()) ApkUpdater.installPending(this)
         pendingOta?.let { info ->
@@ -194,6 +203,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onStop() {
         super.onStop()
+        Trail.line("stop")
         CrashLog.sessionBackgrounded(this)
     }
 
@@ -259,7 +269,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private fun launchEngine(wantInput: Boolean) {
         started = true
+        Trail.line("power on · input=$wantInput")
         val ok = AudioEngine.start(this, wantInput, audioSettings)
+        Trail.line("engine ok=$ok sr=${AudioEngine.sampleRate} in=${AudioEngine.hasInput} xruns=${AudioEngine.xruns}")
         applyGainStaging()
         if (!ok) {
             toast("ENGINE GAGAL DIBUKA · COBA LAGI")
@@ -882,6 +894,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     private fun showOta(info: UpdateManager.UpdateInfo?, quiet: Boolean = false, attempt: Int = 0) {
+        Trail.line("ota tawaran=${info?.versionName ?: "-"} quiet=$quiet attempt=$attempt")
         if (info == null) {
             if (!quiet) toast("SISTEM SUDAH TERBARU · v${BuildConfig.VERSION_NAME}")
             return
@@ -898,6 +911,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             return
         }
         pendingOta = null
+        Trail.line("ota tampil v${info.versionName}")
         if (!isShowingOta()) {
             otaSheet = OtaSheet(this, info, updateManager) {
                 // A content pack just landed in the preset bank: pick up the new names

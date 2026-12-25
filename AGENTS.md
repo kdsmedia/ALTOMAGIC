@@ -233,6 +233,23 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.18 release: a trail that outlives the process (2026-12-25)
+
+1.5.17 came back with "berhenti tanpa stack Java saat di depan layar" and no
+`native_crash.txt`, so the process is being killed, not crashing on a signal. `Trail`
+writes a rolling file of what the app did - start, resume, stop, power on, engine result,
+every sheet by class name, every OTA offer, the installer hand-off - plus a memory sample
+every 15 s (native MB, Java MB, threads, audio state) and a watchdog that notes a main
+thread silent for more than 6 s. That file survives SIGKILL, and the report prints the last
+4 000 characters under "jejak terakhir". The report title now names the build that wrote it
+and the build installed, so a stale report cannot be mistaken for a new crash again.
+`settle`: the panel is back on the GPU (the artwork is cached bitmaps, so the software
+layer was only costing an 8 MB frame buffer and a main-thread copy per frame) and
+`android:largeHeap` is on. The native signal handler now chains to the previous handler
+(ART's, for null checks) before re-raising, instead of replacing it, so it cannot turn a
+Java NullPointerException into a hard kill. versionCode 39, 8,234,699 bytes, sha256
+`09b0dc986e5cfbd7c12cbd1239c75d0c4f322578de48c86f069bf3ad1378699c`.
+
 ## 1.5.17 release: the native engine stops freeing its own buffers (2026-12-25)
 
 The field report carried no Java stack, which points at the NDK. The audit found three

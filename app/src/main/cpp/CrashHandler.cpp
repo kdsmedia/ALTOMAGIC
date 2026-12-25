@@ -17,6 +17,9 @@ namespace {
 
 char gPath[512] = {0};
 
+struct sigaction gPrevious[5];
+const int gSignals[5] = {SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS};
+
 struct Backtrace {
   uintptr_t frames[32];
   int count;
@@ -71,7 +74,25 @@ void writeLibraryMapping(int fd) {
   }
 }
 
-void handleSignal(int sig, siginfo_t* info, void*) {
+/** Hands the signal back to the handler that was there before us (ART installs one for
+ *  its null checks); killing it here would turn every NullPointerException into a crash. */
+[[noreturn]] void chainToPrevious(int sig, siginfo_t* info, void* context) {
+  for (int i = 0; i < 5; ++i) {
+    if (gSignals[i] != sig) continue;
+    if (gPrevious[i].sa_flags & SA_SIGINFO) {
+      if (gPrevious[i].sa_sigaction != nullptr) gPrevious[i].sa_sigaction(sig, info, context);
+    } else if (gPrevious[i].sa_handler != SIG_IGN && gPrevious[i].sa_handler != SIG_DFL &&
+               gPrevious[i].sa_handler != nullptr) {
+      gPrevious[i].sa_handler(sig);
+    }
+    sigaction(sig, &gPrevious[i], nullptr);
+    break;
+  }
+  raise(sig);
+  _exit(128 + sig);
+}
+
+void handleSignal(int sig, siginfo_t* info, void* context) {
   if (gPath[0] != '\0') {
     const int fd = open(gPath, O_WRONLY | O_CREAT | O_TRUNC, 0600);
     if (fd >= 0) {
@@ -86,12 +107,7 @@ void handleSignal(int sig, siginfo_t* info, void*) {
       close(fd);
     }
   }
-  ::signal(SIGSEGV, SIG_DFL);
-  ::signal(SIGABRT, SIG_DFL);
-  ::signal(SIGFPE, SIG_DFL);
-  ::signal(SIGILL, SIG_DFL);
-  ::signal(SIGBUS, SIG_DFL);
-  ::raise(sig);
+  chainToPrevious(sig, info, context);
 }
 
 void install() {
@@ -99,8 +115,8 @@ void install() {
   action.sa_sigaction = handleSignal;
   action.sa_flags = SA_SIGINFO | SA_ONSTACK;
   sigemptyset(&action.sa_mask);
-  for (int sig : {SIGSEGV, SIGABRT, SIGFPE, SIGILL, SIGBUS}) {
-    sigaction(sig, &action, nullptr);
+  for (int i = 0; i < 5; ++i) {
+    sigaction(gSignals[i], &action, &gPrevious[i]);
   }
 }
 
