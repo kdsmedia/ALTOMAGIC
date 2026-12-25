@@ -41,11 +41,11 @@ class PanelRenderTest {
     }
 
     /**
-     * The gate never leaves the chain, so its potentiometers live in the strip under
-     * POWER. They must be hittable there and must write through to the preset.
+     * The gate never leaves the chain, so its potentiometers live in the right cluster,
+     * beside the volume keys. They must be hittable there and must write through.
      */
     @Test
-    fun gatePotentiometersSitUnderPowerAndRespond() {
+    fun gatePotentiometersSitInTheRightClusterAndRespond() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(1, 0).copy()
@@ -67,14 +67,17 @@ class PanelRenderTest {
             override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
             override fun onNav(action: String) = Unit
             override fun onType(moduleId: String, typeIndex: Int) = Unit
-            override fun onEncoder(delta: Float) = Unit
-            override fun onLcdTap() = Unit
+                override fun onLcdTap() = Unit
             override fun onSettings(moduleId: String) = Unit
         }
 
-        // Strip geometry: 20..240 wide, knobs on the row 62 px below its top.
-        val knobX = 20f + 6f + ((240f - 20f - 12f) / gate.primaryParams.size) * 0.5f
-        val knobY = 260f + 52f
+        // Strip geometry: it sits in the right cluster now, 190 wide, knobs 46 px below
+        // its top, so the block is clear of POWER and shares the row with the volume keys.
+        val stripLeft = 1920f - 346f
+        val stripRight = 1920f - 156f
+        assertTrue("the gate strip belongs on the right half", stripLeft > 960f)
+        val knobX = stripLeft + 6f + ((stripRight - stripLeft - 12f) / gate.primaryParams.size) * 0.5f
+        val knobY = 226f + 46f
         val now = android.os.SystemClock.uptimeMillis()
         val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
         val move = android.view.MotionEvent.obtain(now, now + 16, android.view.MotionEvent.ACTION_MOVE, knobX, knobY - 70f, 0)
@@ -91,6 +94,59 @@ class PanelRenderTest {
         down.recycle()
         move.recycle()
         up.recycle()
+    }
+
+    /** Draws the panel as it stands, cached layer included. */
+    private fun frame(view: PanelView): Bitmap {
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        return bitmap
+    }
+
+    /** Red and green pixels inside the ON/OFF key under the display. */
+    private fun keyTint(bitmap: Bitmap): Pair<Int, Int> {
+        var red = 0
+        var green = 0
+        for (x in 830 until 1090 step 2) {
+            for (y in 322 until 360 step 2) {
+                val c = bitmap.getPixel(x, y)
+                val r = (c shr 16) and 0xFF
+                val g = (c shr 8) and 0xFF
+                val b = c and 0xFF
+                if (r > g + 40 && r > b + 40) red++
+                if (g > r + 40 && g > b + 40) green++
+            }
+        }
+        return red to green
+    }
+
+    /**
+     * The middle transport key must follow the preset: green ON while a preset drives the
+     * chain, red OFF in manual mode. It used to be baked into the cached layer, so it kept
+     * whatever colour it had when the panel was first laid out.
+     */
+    @Test
+    fun theOnOffKeyUnderTheDisplayFollowsThePreset() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.bank = 1
+        view.slot = 0
+        view.powered = true
+        view.presetActive = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        val (onRed, onGreen) = keyTint(frame(view))
+        assertTrue("a live preset must show a green ON key, red=$onRed green=$onGreen", onGreen > onRed)
+
+        view.presetActive = false
+        val (offRed, offGreen) = keyTint(frame(view))
+        assertTrue("manual mode must show a red OFF key, red=$offRed green=$offGreen", offRed > offGreen)
+        assertTrue("the key really changed colour", offRed > onRed)
     }
 
     private fun render(view: PanelView, name: String, w: Int = 1920, h: Int = 1080) {

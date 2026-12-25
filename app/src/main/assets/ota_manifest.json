@@ -1,25 +1,31 @@
 {
   "channel": "stable",
-  "latest": "1.5.3",
+  "latest": "1.5.4",
   "mode": "flexible",
-  "version_name": "1.5.3",
-  "version_code": 24,
+  "version_name": "1.5.4",
+  "version_code": 25,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.3 — preset dan pedal tidak lagi bentrok",
-  "description": "Preset dan pedal kini saling menyingkirkan: begitu satu pedal digerakkan tangan, mode preset otomatis mati.",
+  "title": "ALTOMAGIC 1.5.4 — noise gate pindah ke kanan, volume pakai tombol ▲ ▼, OFF benar-benar merah",
+  "description": "Potensio noise gate kini di sisi kanan sebaris dengan meter IN/OUT, volume aplikasi memakai tombol ▲ (persen) ▼ di sampingnya, dan tombol ON/OFF di bawah layar berubah merah saat preset mati.",
   "notes": [
-    "Preset dan pedal tidak bisa lagi aktif bersamaan: menekan tombol pedal, mengganti tipe pedal, atau memakai switch CTRL otomatis mematikan mode preset (tombol PRESET jadi merah, LCD menulis MANUAL MODE). Suara tidak berubah, hanya kepemilikan board yang pindah ke tangan Anda.",
-    "Memuat preset lagi lewat panah atau PRESET 1-4 langsung mengambil alih board: semua pedal kembali mengikuti preset, termasuk pedal yang tadi dinyalakan manual.",
-    "Switch CTRL 1-4 sekarang juga memperbarui model preset, jadi pedal delay atau chorus yang dinyalakan CTRL ikut menyala di board (dulu hanya di engine), dan saat dimatikan kembali ke keadaan semula termasuk tipe preamp."
+    "Tombol ON/OFF di bawah layar sekarang benar-benar mengikuti keadaan: hijau ON saat preset memegang board, merah OFF saat mode manual. Dulu warnanya terkunci pada keadaan ketika panel pertama digambar, jadi selalu hijau walau preset sudah mati.",
+    "Potensio NOISE GATE pindah ke sisi kanan panel: sebaris dengan meter IN/OUT dan tombol volume, jadi tiga potensio yang dipakai di tengah lagu ada di satu tempat. Kolom kiri sekarang bersih, hanya untuk POWER.",
+    "Volume aplikasi tidak lagi berupa knob encoder: sekarang tombol ▲ / angka persen / ▼ sebaris di samping blok noise gate. Satu tekan = 5%, tahan tombol untuk naik atau turun cepat, dan angkanya tampil besar di tengah.",
+    "Volume disimpan sebagai setelan aplikasi, bukan setelan preset: pindah preset, muat preset, atau tutup-buka aplikasi tidak lagi mengubah level yang sudah Anda set.",
+    "Tombol POWER ikut dirapikan ke bawah kolom kiri, dan warna POWER ON/OFF sekarang langsung berubah begitu mesin dinyalakan (dulu sempat tetap merah walau sudah bunyi).",
+    "Chevron kecil di blok NOISE GATE akhirnya bisa ditekan untuk membuka Attack, Hold dan Depth; dulu area sentuhnya tertutup jari potensio di sebelahnya."
   ],
   "changelog": [
-    "Preset dan pedal tidak bisa lagi aktif bersamaan: menekan tombol pedal, mengganti tipe pedal, atau memakai switch CTRL otomatis mematikan mode preset (tombol PRESET jadi merah, LCD menulis MANUAL MODE). Suara tidak berubah, hanya kepemilikan board yang pindah ke tangan Anda.",
-    "Memuat preset lagi lewat panah atau PRESET 1-4 langsung mengambil alih board: semua pedal kembali mengikuti preset, termasuk pedal yang tadi dinyalakan manual.",
-    "Switch CTRL 1-4 sekarang juga memperbarui model preset, jadi pedal delay atau chorus yang dinyalakan CTRL ikut menyala di board (dulu hanya di engine), dan saat dimatikan kembali ke keadaan semula termasuk tipe preamp."
+    "Tombol ON/OFF di bawah layar sekarang benar-benar mengikuti keadaan: hijau ON saat preset memegang board, merah OFF saat mode manual. Dulu warnanya terkunci pada keadaan ketika panel pertama digambar, jadi selalu hijau walau preset sudah mati.",
+    "Potensio NOISE GATE pindah ke sisi kanan panel: sebaris dengan meter IN/OUT dan tombol volume, jadi tiga potensio yang dipakai di tengah lagu ada di satu tempat. Kolom kiri sekarang bersih, hanya untuk POWER.",
+    "Volume aplikasi tidak lagi berupa knob encoder: sekarang tombol ▲ / angka persen / ▼ sebaris di samping blok noise gate. Satu tekan = 5%, tahan tombol untuk naik atau turun cepat, dan angkanya tampil besar di tengah.",
+    "Volume disimpan sebagai setelan aplikasi, bukan setelan preset: pindah preset, muat preset, atau tutup-buka aplikasi tidak lagi mengubah level yang sudah Anda set.",
+    "Tombol POWER ikut dirapikan ke bawah kolom kiri, dan warna POWER ON/OFF sekarang langsung berubah begitu mesin dinyalakan (dulu sempat tetap merah walau sudah bunyi).",
+    "Chevron kecil di blok NOISE GATE akhirnya bisa ditekan untuk membuka Attack, Hold dan Depth; dulu area sentuhnya tertutup jari potensio di sebelahnya."
   ],
   "packs": [
     {

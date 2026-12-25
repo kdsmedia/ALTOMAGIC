@@ -300,6 +300,10 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     @VisibleForTesting
     internal fun isModuleOn(moduleId: String): Boolean = preset.isOn(moduleId)
 
+    /** The app output volume, as the panel keys and the SETING page leave it. */
+    @VisibleForTesting
+    internal fun outputVolume(): Float = audioSettings.outputVolume
+
     @VisibleForTesting
     internal fun isPresetActive(): Boolean = presetActive
 
@@ -329,6 +333,12 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onParamCommit(moduleIndex: Int, paramIndex: Int) {
         haptic(4)
+        // MASTER VOL is app-wide: store it when the drag ends, so the panel keys, the
+        // knob and the SETING page cannot drift apart on the next preset load.
+        val module = Modules.ALL[moduleIndex]
+        if (module.id == "global" && paramIndex == 1) {
+            audioSettings.outputVolume = preset.value("global", 1)
+        }
     }
 
     override fun onFoot(foot: FootDef) {
@@ -391,10 +401,27 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             "presetPrev" -> stepPreset(-1)
             "presetNext" -> stepPreset(1)
             "presetOff" -> presetOff()
+            "volUp" -> stepVolume(VOLUME_STEP)
+            "volDown" -> stepVolume(-VOLUME_STEP)
             "pedals" -> showPedalPicker()
             "tuner" -> toggleTuner()
             "tap" -> tapTempo()
         }
+    }
+
+    /**
+     * The volume keys on the panel step the app output volume. It is stored in the audio
+     * settings, not in the preset, so the level survives a preset change and a restart;
+     * `applyGainStaging` pushes it back into the chain on every load.
+     */
+    private fun stepVolume(delta: Float) {
+        val index = Modules.indexOf("global")
+        val value = (audioSettings.outputVolume + delta).coerceIn(0f, 100f)
+        audioSettings.outputVolume = value
+        preset.setValue("global", 1, value)
+        panel.preset = preset
+        AudioEngine.setParam(index, 1, value)
+        haptic(3)
     }
 
     /** "PILIH PEDAL": the whole board in one list, each row opens its console. */
@@ -416,15 +443,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         val was = presetActive
         releasePreset()
         return if (was) " · MANUAL" else ""
-    }
-
-    override fun onEncoder(delta: Float) {
-        val index = Modules.ALL.indexOfFirst { it.id == "global" }
-        val param = Modules.byId("global").params[1]
-        val value = (preset.value("global", 1) + delta * 100f).coerceIn(param.min, param.max)
-        preset.setValue("global", 1, value)
-        panel.preset = preset
-        AudioEngine.setParam(index, 1, value)
     }
 
     override fun onSettings(moduleId: String) {
@@ -845,6 +863,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     companion object {
         private const val REQ_MIC = 101
+
+        /** One press of a volume key: 5 % is fine enough and five presses cross the range. */
+        private const val VOLUME_STEP = 5f
 
         /** Test seam: lets a Robolectric launch simulate an older installed build. */
         @Volatile

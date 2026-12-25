@@ -46,7 +46,6 @@ class PanelView @JvmOverloads constructor(
         fun onFoot(foot: FootDef)
         fun onNav(action: String)
         fun onType(moduleId: String, typeIndex: Int)
-        fun onEncoder(delta: Float)
         fun onLcdTap()
         fun onSettings(moduleId: String)
     }
@@ -98,12 +97,18 @@ class PanelView @JvmOverloads constructor(
         set(value) {
             if (field == value) return
             field = value
+            // The ON/OFF key under the display is painted in the cached layer, so it has
+            // to be drawn again or it keeps the colour it had at startup.
+            if (width > 0) renderStatic()
             invalidate()
         }
 
     var powered: Boolean = false
         set(value) {
+            if (field == value) return
             field = value
+            // The POWER key lives in the cached layer, so it has to be drawn again.
+            if (width > 0) renderStatic()
             invalidate()
         }
 
@@ -140,8 +145,8 @@ class PanelView @JvmOverloads constructor(
     private val lcdRect = RectF()
     private val meterRect = RectF()
     private val gateRect = RectF()
-    private var encCx = 0f
-    private var encCy = 0f
+    private val volRect = RectF()
+    private val volReadRect = RectF()
     private var ctrlCx = 0f
     private var ctrlCy = 0f
 
@@ -177,13 +182,12 @@ class PanelView @JvmOverloads constructor(
     private var pressedLegend: LegendHit? = null
     private var lastTapKnob: KnobHit? = null
     private var lastTapAt = 0L
-    private var encoderDragY = 0f
-    private var encoderActive = false
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Palette.labelType }
     private val rect = RectF()
+    private val path = Path()
 
     private val animator = object : Runnable {
         override fun run() {
@@ -204,7 +208,11 @@ class PanelView @JvmOverloads constructor(
 
     private fun startRepeat(action: String?) {
         stopRepeat()
-        if (action != "presetPrev" && action != "presetNext") return
+        if (action != "presetPrev" && action != "presetNext" &&
+            action != "volUp" && action != "volDown"
+        ) {
+            return
+        }
         repeatAction = action
         repeatHandler.postDelayed(repeatTick, REPEAT_DELAY_MS)
     }
@@ -268,11 +276,18 @@ class PanelView @JvmOverloads constructor(
             val top = lcdRect.top + i * (MENU_H + MENU_GAP)
             navs.add(NavHit(action, RectF(lcdRect.right + MENU_GAP, top, lcdRect.right + MENU_GAP + MENU_W, top + MENU_H)))
         }
-        navs.add(NavHit("exit", RectF(20f, 196f, 240f, 252f)))
+        // POWER closes the left column, level with the volume row on the right: the gate
+        // moved out of this corner, so the key sits where the column ends.
+        navs.add(NavHit("exit", RectF(20f, 262f, 240f, 314f)))
 
-        // Gate potentiometers sit right under POWER: the gate never leaves the chain,
-        // so its three controls belong next to the switch, not in a deck page.
-        gateRect.set(20f, 258f, 240f, 374f)
+        meterRect.set(designW - 346f, 158f, designW - 100f, 186f)
+        ctrlCx = designW - 54f
+        ctrlCy = 176f
+
+        // Gate potentiometers live in the right cluster, right of the meter and beside
+        // the volume keys: the gate never leaves the chain, so its three controls belong
+        // next to the output stage, not in a deck page.
+        gateRect.set(designW - 346f, 226f, designW - 156f, 342f)
         val gate = Modules.byId(Modules.ALWAYS_ON_ID)
         val gateIndex = Modules.indexOf(gate.id)
         // Attack, hold and depth stay in the module console behind the chevron; the
@@ -298,11 +313,16 @@ class PanelView @JvmOverloads constructor(
             )
         }
 
-        meterRect.set(designW - 346f, 158f, designW - 100f, 186f)
-        encCx = designW - 300f
-        encCy = 252f
-        ctrlCx = designW - 54f
-        ctrlCy = 176f
+        // App volume: one row of three - up, readout, down - beside the gate block.
+        volRect.set(designW - 148f, 254f, designW - 24f, 314f)
+        val volCell = volRect.width() / 3f
+        volReadRect.set(volRect.left + volCell + 3f, volRect.top + 8f, volRect.right - volCell - 3f, volRect.bottom - 8f)
+        navs.add(
+            NavHit("volUp", RectF(volRect.left + 4f, volRect.top + 6f, volRect.left + volCell - 3f, volRect.bottom - 6f)),
+        )
+        navs.add(
+            NavHit("volDown", RectF(volRect.right - volCell + 3f, volRect.top + 6f, volRect.right - 4f, volRect.bottom - 6f)),
+        )
 
         val rowTop = 380f
         val rowBottom = 600f
@@ -416,6 +436,7 @@ class PanelView @JvmOverloads constructor(
         drawBrand(c)
         drawMeterFrame(c)
         drawGateStripStatic(c)
+        drawVolumeStatic(c)
         drawPanelsStatic(c)
         drawDeckPager(c)
         drawFootStatic(c)
@@ -580,16 +601,78 @@ class PanelView @JvmOverloads constructor(
                 )
                 "presetNext" -> drawTransport(c, nav.rect, "▶")
                 "tuner" -> drawButton(c, nav.rect, "TUNER", accent = Palette.CYAN)
+                "volUp" -> drawVolumeKey(c, nav.rect, up = true)
+                "volDown" -> drawVolumeKey(c, nav.rect, up = false)
                 "tap" -> drawButton(c, nav.rect, "TEMPO", accent = Palette.AMBER)
                 else -> drawButton(c, nav.rect, navLabel(nav.action))
             }
         }
-        fill.color = 0xFF1D232A.toInt()
-        c.drawCircle(encCx, encCy, 34f, fill)
-        stroke.color = 0xFF3A424C.toInt()
-        stroke.strokeWidth = 1.2f
-        c.drawCircle(encCx, encCy, 34f, stroke)
-        drawText(c, "ENCODER", encCx, encCy + 50f, 9f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.14f)
+    }
+
+    /**
+     * The app volume sits beside the gate as one row: a key up, a readout, a key down.
+     * It replaces the old ENCODER dial, which did the same job with a drag.
+     */
+    private fun drawVolumeStatic(c: Canvas) {
+        val r = volRect
+        fill.shader = null
+        fill.color = 0x66000000
+        c.drawRoundRect(RectF(r.left + 3f, r.top + 6f, r.right + 3f, r.bottom + 6f), 8f, 8f, fill)
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(Palette.PANEL_HI, Palette.PANEL, 0xFF13161A.toInt()),
+            floatArrayOf(0f, 0.35f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, 7f, 7f, fill)
+        fill.shader = null
+        stroke.color = 0xFF000000.toInt()
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(r, 7f, 7f, stroke)
+
+        fill.color = 0xFF0A2430.toInt()
+        c.drawRoundRect(volReadRect, 4f, 4f, fill)
+        stroke.color = Palette.withAlpha(Palette.CYAN, 70)
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(volReadRect, 4f, 4f, stroke)
+
+        drawText(c, "VOLUME", r.centerX(), r.top - 9f, 9f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.14f)
+    }
+
+    /** The percentage between the two volume keys. */
+    private fun drawVolumeDynamic(c: Canvas) {
+        drawText(
+            c,
+            "%.0f%%".format(preset.value("global", 1)),
+            volReadRect.centerX(),
+            volReadRect.centerY() + 5f,
+            12f,
+            Palette.CYAN,
+            Paint.Align.CENTER,
+            mono = true,
+        )
+    }
+
+    /** A raised key carrying one volume triangle. */
+    private fun drawVolumeKey(c: Canvas, r: RectF, up: Boolean) {
+        drawButton(c, r, "")
+        val cx = r.centerX()
+        val cy = r.centerY()
+        val s = 8f
+        path.reset()
+        if (up) {
+            path.moveTo(cx, cy - s)
+            path.lineTo(cx + s, cy + s)
+            path.lineTo(cx - s, cy + s)
+        } else {
+            path.moveTo(cx, cy + s)
+            path.lineTo(cx + s, cy - s)
+            path.lineTo(cx - s, cy - s)
+        }
+        path.close()
+        fill.shader = null
+        fill.color = Palette.CYAN
+        c.drawPath(path, fill)
     }
 
     /**
@@ -985,7 +1068,7 @@ class PanelView @JvmOverloads constructor(
             drawLegends(canvas)
             drawMeter(canvas)
             drawFootDynamic(canvas)
-            drawEncoder(canvas)
+            drawVolumeDynamic(canvas)
             drawControlKnob(canvas)
             drawBubble(canvas)
         } else {
@@ -1451,32 +1534,6 @@ class PanelView @JvmOverloads constructor(
         )
     }
 
-    private fun drawEncoder(c: Canvas) {
-        val cx = encCx
-        val cy = encCy
-        val volume = preset.value("global", 1) / 100f
-        fill.shader = RadialGradient(
-            cx - 8f, cy - 10f, 32f,
-            intArrayOf(0xFFC7CED6.toInt(), 0xFF848C95.toInt(), 0xFF2B2F34.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawCircle(cx, cy, 24f, fill)
-        fill.shader = null
-        val angle = Math.toRadians((135f + 270f * volume).toDouble())
-        stroke.color = 0xFFFFFFFF.toInt()
-        stroke.strokeWidth = 2.4f
-        stroke.strokeCap = Paint.Cap.ROUND
-        c.drawLine(
-            cx + (cos(angle) * 8).toFloat(),
-            cy + (sin(angle) * 8).toFloat(),
-            cx + (cos(angle) * 20).toFloat(),
-            cy + (sin(angle) * 20).toFloat(),
-            stroke,
-        )
-        stroke.strokeCap = Paint.Cap.BUTT
-    }
-
     private fun drawControlKnob(c: Canvas) {
         val cx = ctrlCx
         val cy = ctrlCy
@@ -1615,7 +1672,12 @@ class PanelView @JvmOverloads constructor(
         val y = (event.y - offY) / scale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                val knob = knobs.firstOrNull { hypot(x - it.cx, y - it.cy) <= it.r + 24f }
+                // Inside an explicit key only the knob's own radius counts: the gate
+                // chevron sits 31 px from its last pot, and the 24 px finger slop used
+                // to swallow it.
+                val onKey = navs.any { it.rect.contains(x, y) }
+                val slop = if (onKey) 0f else 24f
+                val knob = knobs.firstOrNull { hypot(x - it.cx, y - it.cy) <= it.r + slop }
                 if (knob != null) {
                     val module = Modules.ALL[knob.moduleIndex]
                     val param = module.params[knob.paramIndex]
@@ -1643,13 +1705,6 @@ class PanelView @JvmOverloads constructor(
                 pressedNav = navs.firstOrNull { it.rect.contains(x, y) }
                 startRepeat(pressedNav?.action)
                 pressedLegend = legends.firstOrNull { it.rect.contains(x, y) }
-                if (pressedNav == null && pressedFoot == null && pressedLegend == null &&
-                    hypot(x - encCx, y - encCy) < 42f
-                ) {
-                    encoderActive = true
-                    encoderDragY = y
-                    return true
-                }
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
@@ -1665,12 +1720,6 @@ class PanelView @JvmOverloads constructor(
                     showBubble(knob, param.format(value))
                     return true
                 }
-                if (encoderActive) {
-                    val delta = (encoderDragY - y) / 300f
-                    encoderDragY = y
-                    listener?.onEncoder(delta)
-                    return true
-                }
                 return true
             }
             MotionEvent.ACTION_UP -> {
@@ -1678,10 +1727,6 @@ class PanelView @JvmOverloads constructor(
                     if (dragMoved) listener?.onParamCommit(knob.moduleIndex, knob.paramIndex)
                     dragKnob = null
                     bubbleUntil = SystemClock.uptimeMillis() + 800
-                    return true
-                }
-                if (encoderActive) {
-                    encoderActive = false
                     return true
                 }
                 val foot = feet.firstOrNull { it.rect.contains(x, y) }
@@ -1724,7 +1769,6 @@ class PanelView @JvmOverloads constructor(
             }
             MotionEvent.ACTION_CANCEL -> {
                 dragKnob = null
-                encoderActive = false
                 pressedFoot = null
                 pressedNav = null
                 pressedLegend = null
@@ -1777,7 +1821,7 @@ class PanelView @JvmOverloads constructor(
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
             "menu", "edit", "exit", "tuner", "tap", "pageDown", "pageUp", "save",
-            "presetPrev", "presetOff", "presetNext", "pedals",
+            "presetPrev", "presetOff", "presetNext", "pedals", "volUp", "volDown",
         )
     }
 }

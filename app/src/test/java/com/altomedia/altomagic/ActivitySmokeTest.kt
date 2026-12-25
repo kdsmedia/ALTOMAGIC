@@ -140,6 +140,33 @@ class ActivitySmokeTest {
     }
 
     @Test
+    fun volumeKeysStepTheAppVolume() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val start = activity.outputVolume()
+
+        // One press is one 5 % step, and the value is app-wide, not per preset.
+        activity.onNav("volUp")
+        assertEquals(start + 5f, activity.outputVolume(), 0.01f)
+        activity.onNav("volDown")
+        activity.onNav("volDown")
+        assertEquals(start - 5f, activity.outputVolume(), 0.01f)
+
+        repeat(40) { activity.onNav("volUp") }
+        assertEquals(100f, activity.outputVolume(), 0.01f)
+        repeat(40) { activity.onNav("volDown") }
+        assertEquals(0f, activity.outputVolume(), 0.01f)
+
+        // Loading another preset must not drag the level back.
+        activity.onNav("volUp")
+        val level = activity.outputVolume()
+        activity.onNav("presetNext")
+        assertEquals(level, activity.outputVolume(), 0.01f)
+
+        controller.pause().stop().destroy()
+    }
+
+    @Test
     fun presetTransportScrollsTheWholeLibrary() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()

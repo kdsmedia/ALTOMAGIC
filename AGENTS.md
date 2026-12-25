@@ -188,6 +188,34 @@ Inspect those after any layout change.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
 
+## 1.5.4 gate on the right, volume on keys (2026-12-25)
+* Owner request: "pindahkan potensio noise gate ke sebelah kanan dan sesuaikan agar lebih
+  rapi" plus "pengaturan volume aplikasi buat saja dengan tombol (100%) agar lebih praktis
+  sebaris di samping blok potensio noise gate".
+* Panel geometry (`PanelView.buildGeometry`): the gate strip left the corner under POWER and
+  now sits in the right cluster, `gateRect = (designW-346, 226) - (designW-156, 342)`, its
+  left edge level with the IN/OUT meter. POWER moved down to `(20, 262) - (240, 314)` so the
+  left column ends level with the new volume row instead of leaving a hole.
+* The ENCODER dial is gone. `volRect = (designW-148, 254) - (designW-24, 314)` holds one row
+  of three cells: `volUp` key, `volReadRect` percentage readout, `volDown` key. Both keys are
+  in `NAV_ACTIONS` and in `startRepeat`, so a hold ramps the level; `LayoutTest` taps them at
+  (1793, 284) and (1875, 284).
+* Volume = `global` param 1 (MASTER VOL). `MainActivity.stepVolume` writes the audio setting
+  as well as the param, so `applyGainStaging` cannot snap the level back on the next preset
+  load; `onParamCommit` stores it too when the deck knob is dragged. `VOLUME_STEP = 5f`.
+* Three bugs fixed on the way. `powered` and `presetActive` now re-render the static layer:
+  both keys are painted into the cached bitmap, so the POWER key could stay red while the
+  chain ran and the ON/OFF key under the display stayed green in manual mode (owner report:
+  "saat preset off harus menampilkan tombol off warna merah, jangan selalu hijau on"). And a
+  key under the finger no longer loses to the 24 px finger slop around a knob - the gate
+  chevron sat 31 px from its last pot and could never be tapped. Guards:
+  `LayoutTest.gateAndVolumeShareTheRightCluster`, `holdingAVolumeKeyRampsIt`,
+  `gateChevronOpensTheConsoleBesideItsPots` (fails without the slop fix),
+  `ActivitySmokeTest.volumeKeysStepTheAppVolume`,
+  `PanelRenderTest.gatePotentiometersSitInTheRightClusterAndRespond`, and
+  `PanelRenderTest.theOnOffKeyUnderTheDisplayFollowsThePreset`, which counts red and green
+  pixels inside the key so it fails whenever the colour stops following `presetActive`.
+
 ## 1.5.3 preset and pedals never share the board (2026-12-25)
 * Owner report: "preset dan pedal masih aktif bersamaan, seharusnya otomatis off jika
   salah satunya aktif". Only the FX *footswitch* released the preset; the pedal console

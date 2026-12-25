@@ -27,6 +27,7 @@ class LayoutTest {
 
     private class Recorder : PanelView.Listener {
         val navs = ArrayList<String>()
+        val settings = ArrayList<String>()
         var lcdTaps = 0
         override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) = Unit
         override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
@@ -35,11 +36,12 @@ class LayoutTest {
             navs += action
         }
         override fun onType(moduleId: String, typeIndex: Int) = Unit
-        override fun onEncoder(delta: Float) = Unit
         override fun onLcdTap() {
             lcdTaps++
         }
-        override fun onSettings(moduleId: String) = Unit
+        override fun onSettings(moduleId: String) {
+            settings += moduleId
+        }
     }
 
     private fun panel(): Pair<PanelView, Recorder> {
@@ -123,6 +125,46 @@ class LayoutTest {
         listOf(72f, 140f, 208f, 276f).forEach { tap(view, 440f, it) }
         listOf(72f, 140f, 208f, 276f).forEach { tap(view, 1480f, it) }
         assertFalse("preset" in recorder.navs)
+    }
+
+    @Test
+    fun gateAndVolumeShareTheRightCluster() {
+        val (view, recorder) = panel()
+        // The gate pots left the corner under POWER: that spot is bare chassis now.
+        tap(view, 130f, 340f)
+        assertEquals(emptyList<String>(), recorder.navs)
+
+        // Volume keys beside the gate block: up, readout, down.
+        tap(view, 1793f, 284f)
+        assertEquals(listOf("volUp"), recorder.navs)
+        tap(view, 1834f, 284f)
+        assertEquals("the readout is not a key", listOf("volUp"), recorder.navs)
+        tap(view, 1875f, 284f)
+        assertEquals(listOf("volUp", "volDown"), recorder.navs)
+    }
+
+    @Test
+    fun gateChevronOpensTheConsoleBesideItsPots() {
+        val (view, recorder) = panel()
+        // The chevron sits 31 px from the last gate pot: the finger slop around a knob
+        // used to swallow this tap, so the gate console could not be opened at all.
+        tap(view, 1740f, 244f)
+        assertEquals(listOf("gate"), recorder.settings)
+    }
+
+    @Test
+    fun holdingAVolumeKeyRampsIt() {
+        val (view, recorder) = panel()
+        val now = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 1793f, 284f, 0)
+        view.dispatchTouchEvent(down)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
+        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, 1793f, 284f, 0)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        up.recycle()
+        val steps = recorder.navs.count { it == "volUp" }
+        assertTrue("holding ▲ should ramp the volume, was $steps", steps > 3)
     }
 
     @Test
