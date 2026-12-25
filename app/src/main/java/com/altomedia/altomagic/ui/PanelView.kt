@@ -423,8 +423,11 @@ class PanelView @JvmOverloads constructor(
                 val slot = DeckSlot(index, module)
                 slot.frameRect.set(slotLeft, slotTop, slotLeft + bankW, slotTop + bankH)
                 slot.nameRect.set(slot.frameRect.left + 6f, slot.frameRect.top + 6f, slot.frameRect.right - 6f, slot.frameRect.top + 30f)
-                slot.bodyRect.set(slotLeft + 16f, slotTop + 40f, slotLeft + bankW - 16f, slotTop + bankH - 14f)
-                slot.knobCy = slot.bodyRect.bottom - 38f
+                val switchCx = slotLeft + bankW / 2f
+                val switchCy = slotTop + bankH * 0.46f
+                val switchR = minOf(bankW, bankH) * 0.30f
+                slot.bodyRect.set(switchCx - switchR, switchCy - switchR, switchCx + switchR, switchCy + switchR)
+                slot.knobCy = switchCy
                 slot.primaryIndex = module.params.indexOf(module.primaryParams.first())
                 slots.add(slot)
                 feet.add(
@@ -979,28 +982,32 @@ class PanelView @JvmOverloads constructor(
     private fun drawDeckStatic(c: Canvas) {
         slots.forEach { slot ->
             val f = slot.frameRect
+            val box = RectF(f.left + 4f, f.top + 4f, f.right - 4f, f.bottom - 4f)
             fill.shader = LinearGradient(
-                f.left, f.top, f.left, f.bottom,
-                intArrayOf(Palette.GLASS_TOP, 0xFF0C1F31.toInt(), Palette.GLASS_BOT),
+                box.left, box.top, box.left, box.bottom,
+                intArrayOf(Palette.GLASS_TOP, 0xFF0B1E2F.toInt(), Palette.GLASS_BOT),
                 floatArrayOf(0f, 0.5f, 1f),
                 Shader.TileMode.CLAMP,
             )
-            c.drawRoundRect(f, 8f, 8f, fill)
+            c.drawRoundRect(box, 12f, 12f, fill)
             fill.shader = null
-            fill.color = 0x14FFFFFF
-            c.drawRoundRect(RectF(f.left + 1f, f.top + 1f, f.right - 1f, f.top + 2.5f), 4f, 4f, fill)
-            stroke.color = Palette.EDGE
-            stroke.strokeWidth = 1.2f
-            c.drawRoundRect(f, 8f, 8f, stroke)
+            stroke.color = Palette.withAlpha(0xFF3E7CA8.toInt(), 210)
+            stroke.strokeWidth = 2.4f
+            c.drawRoundRect(box, 12f, 12f, stroke)
 
-            val r = slot.nameRect
-            fill.color = 0x66061019
-            c.drawRoundRect(RectF(r.left + 6f, r.top, r.right - 6f, r.bottom), 4f, 4f, fill)
+            // name plate: a dark bar inset at the top of the block
+            val plate = RectF(box.left + 10f, box.top + 9f, box.right - 10f, box.top + 43f)
+            fill.color = 0xFF0A1B2A.toInt()
+            c.drawRoundRect(plate, 7f, 7f, fill)
+            stroke.color = Palette.withAlpha(0xFF3E7CA8.toInt(), 170)
+            stroke.strokeWidth = 1.6f
+            c.drawRoundRect(plate, 7f, 7f, stroke)
+
             drawText(
                 c,
                 slot.module.short,
-                r.centerX(),
-                r.centerY() + 4f,
+                plate.centerX(),
+                plate.centerY() + 4f,
                 12f,
                 Palette.LABEL,
                 Paint.Align.CENTER,
@@ -1263,67 +1270,154 @@ class PanelView @JvmOverloads constructor(
     }
 
     /**
-     * One button per pedal, shaped like a stompbox: a metal body with the name above it
-     * and a single LED below. A pedal that is on lights its own body and LED; the block
-     * and the board around it stay exactly as they were.
+     * One button per pedal, drawn as the stompbox of the mockup: a knurled metal collar,
+     * a hex plate, the amber ring that lights when the pedal is on, a brushed dome in the
+     * middle and a blue LED below it. Nothing else sits on the block.
      */
     private fun drawDeckSwitches(c: Canvas) {
         slots.forEach { slot ->
             val on = preset.isOn(slot.module.id)
             val b = slot.bodyRect
-            val alpha = if (on) 255 else 150
+            val cx = b.centerX()
+            val cy = b.centerY()
+            val r = b.width() / 2f
+            val f = slot.frameRect
+            val rim = if (on) 255 else 105
 
+            // the switch sits proud of the block: shadow, then the knurled collar
             fill.shader = null
-            fill.color = 0x55000000
-            c.drawRoundRect(RectF(b.left + 2f, b.top + 4f, b.right + 2f, b.bottom + 5f), 10f, 10f, fill)
-            fill.shader = LinearGradient(
-                b.left, b.top, b.left, b.bottom,
+            fill.color = 0x77000000
+            c.drawCircle(cx, cy + r * 0.16f, r * 1.02f, fill)
+            fill.shader = RadialGradient(
+                cx - r * 0.30f, cy - r * 0.34f, r * 1.45f,
                 intArrayOf(
-                    Palette.withAlpha(0xFFC9D5DF.toInt(), alpha),
-                    Palette.withAlpha(0xFF8A97A3.toInt(), alpha),
-                    Palette.withAlpha(0xFF56616C.toInt(), alpha),
-                    Palette.withAlpha(0xFF2A333C.toInt(), alpha),
+                    Palette.withAlpha(0xFFF2F6F9.toInt(), rim),
+                    Palette.withAlpha(0xFFB4BEC7.toInt(), rim),
+                    Palette.withAlpha(0xFF77828C.toInt(), rim),
+                    Palette.withAlpha(0xFF454F58.toInt(), rim),
                 ),
-                floatArrayOf(0f, 0.42f, 0.78f, 1f),
+                floatArrayOf(0f, 0.45f, 0.8f, 1f),
                 Shader.TileMode.CLAMP,
             )
-            c.drawRoundRect(b, 10f, 10f, fill)
+            c.drawCircle(cx, cy, r, fill)
             fill.shader = null
-            fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), alpha / 6)
-            c.drawRoundRect(RectF(b.left + 3f, b.top + 3f, b.right - 3f, b.top + 8f), 5f, 5f, fill)
-            stroke.color = if (on) Palette.withAlpha(Palette.CYAN, 235) else Palette.withAlpha(0xFF1B2530.toInt(), 220)
-            stroke.strokeWidth = if (on) 2.4f else 1.4f
-            c.drawRoundRect(b, 10f, 10f, stroke)
+            // knurling: fine teeth around the whole circumference
+            stroke.strokeWidth = 1.6f
+            for (k in 0 until 132) {
+                val ang = (k / 132f) * TWO_PI
+                val kx = cos(ang)
+                val ky = sin(ang)
+                stroke.color = if (k % 2 == 0) {
+                    Palette.withAlpha(0xFFFBFDFF.toInt(), rim / 2)
+                } else {
+                    Palette.withAlpha(0xFF12181D.toInt(), rim / 2)
+                }
+                c.drawLine(cx + kx * r * 0.90f, cy + ky * r * 0.90f, cx + kx * r * 0.995f, cy + ky * r * 0.995f, stroke)
+            }
+            stroke.color = Palette.withAlpha(0xFF2B333B.toInt(), rim)
+            stroke.strokeWidth = 1.4f
+            c.drawCircle(cx, cy, r * 0.995f, stroke)
+            // groove between collar and plate
+            fill.color = Palette.withAlpha(0xFF14191E.toInt(), rim)
+            c.drawCircle(cx, cy, r * 0.87f, fill)
 
-            // four screws, so the slab reads as hardware and not as a printed card
-            listOf(
-                b.left + 10f to b.top + 10f,
-                b.right - 10f to b.top + 10f,
-                b.left + 10f to b.bottom - 10f,
-                b.right - 10f to b.bottom - 10f,
-            ).forEach { (sx, sy) ->
-                fill.color = Palette.withAlpha(0xFF1B242D.toInt(), alpha)
-                c.drawCircle(sx, sy, 2.6f, fill)
+            // the hex plate the lamp ring runs around
+            val plate = Path()
+            val plateR = r * 0.84f
+            for (k in 0 until 6) {
+                val ang = Math.toRadians(30.0 + k * 60.0).toFloat()
+                val px = cx + cos(ang) * plateR
+                val py = cy + sin(ang) * plateR
+                if (k == 0) plate.moveTo(px, py) else plate.lineTo(px, py)
+            }
+            plate.close()
+            fill.shader = LinearGradient(
+                cx, cy - plateR, cx, cy + plateR,
+                intArrayOf(
+                    Palette.withAlpha(0xFFF7FAFC.toInt(), rim),
+                    Palette.withAlpha(0xFFC3CDD6.toInt(), rim),
+                    Palette.withAlpha(0xFF848F99.toInt(), rim),
+                ),
+                floatArrayOf(0f, 0.5f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawPath(plate, fill)
+            fill.shader = null
+            stroke.color = Palette.withAlpha(0xFF39424B.toInt(), rim)
+            stroke.strokeWidth = 1.2f
+            c.drawPath(plate, stroke)
+
+            // the amber ring: the only light on the button, dead when the pedal is off
+            val ringR = r * 0.70f
+            if (on) {
+                for (pass in 3 downTo 1) {
+                    stroke.color = Palette.withAlpha(0xFFFF7A18.toInt(), 40 + pass * 12)
+                    stroke.strokeWidth = r * 0.13f + pass * r * 0.10f
+                    c.drawCircle(cx, cy, ringR, stroke)
+                }
+            }
+            stroke.color = if (on) 0xFFFF8A1E.toInt() else Palette.withAlpha(0xFF4C3A20.toInt(), 190)
+            stroke.strokeWidth = r * 0.13f
+            c.drawCircle(cx, cy, ringR, stroke)
+            if (on) {
+                stroke.color = 0xFFFFCE86.toInt()
+                stroke.strokeWidth = r * 0.045f
+                c.drawCircle(cx, cy, ringR, stroke)
             }
 
-            // the LED: the only thing that reports the state of the pedal
-            val lx = b.centerX()
-            val ly = slot.knobCy
+            // brushed dome
+            fill.shader = RadialGradient(
+                cx - r * 0.14f, cy - r * 0.16f, r * 0.95f,
+                intArrayOf(
+                    Palette.withAlpha(0xFFFFFFFF.toInt(), rim),
+                    Palette.withAlpha(0xFFE3EAEF.toInt(), rim),
+                    Palette.withAlpha(0xFFB0BBC4.toInt(), rim),
+                    Palette.withAlpha(0xFF6E7883.toInt(), rim),
+                ),
+                floatArrayOf(0f, 0.4f, 0.78f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(cx, cy, r * 0.58f, fill)
+            fill.shader = null
+            // spun metal: faint concentric turns
+            stroke.strokeWidth = 0.8f
+            stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 16)
+            for (k in 1..10) c.drawCircle(cx, cy, r * 0.58f * (k / 11f), stroke)
+            stroke.color = Palette.withAlpha(0xFF39424B.toInt(), rim)
+            stroke.strokeWidth = 1.3f
+            c.drawCircle(cx, cy, r * 0.58f, stroke)
+
+            // blue LED under the switch, bottom left of the block
+            val lx = f.left + f.width() * 0.22f
+            val ly = f.top + f.height() * 0.86f
             if (on) {
                 fill.shader = RadialGradient(
-                    lx, ly, 22f,
-                    intArrayOf(Palette.withAlpha(Palette.CYAN, 150), 0x00000000),
-                    null,
+                    lx, ly, r * 0.72f,
+                    intArrayOf(
+                        Palette.withAlpha(0xFF2FB6FF.toInt(), 120),
+                        Palette.withAlpha(0xFF2FB6FF.toInt(), 60),
+                        0x00000000,
+                    ),
+                    floatArrayOf(0f, 0.45f, 1f),
                     Shader.TileMode.CLAMP,
                 )
-                c.drawCircle(lx, ly, 22f, fill)
+                c.drawCircle(lx, ly, r * 0.72f, fill)
                 fill.shader = null
             }
-            fill.color = if (on) Palette.CYAN else 0xFF1A242E.toInt()
-            c.drawCircle(lx, ly, 6.5f, fill)
-            stroke.color = if (on) Palette.withAlpha(0xFFFFFFFF.toInt(), 200) else 0xFF2C3A46.toInt()
+            fill.shader = RadialGradient(
+                lx - 2.5f, ly - 2.5f, 9f,
+                intArrayOf(
+                    if (on) 0xFFE8F8FF.toInt() else 0xFF23303C.toInt(),
+                    if (on) 0xFF49BDF5.toInt() else 0xFF16202A.toInt(),
+                ),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(lx, ly, 8f, fill)
+            fill.shader = null
+            stroke.color = if (on) Palette.withAlpha(0xFFFFFFFF.toInt(), 220) else 0xFF2C3A46.toInt()
             stroke.strokeWidth = 1.2f
-            c.drawCircle(lx, ly, 6.5f, stroke)
+            c.drawCircle(lx, ly, 8f, stroke)
         }
     }
 
@@ -1921,7 +2015,7 @@ class PanelView @JvmOverloads constructor(
             if (!preset.isOn(slot.module.id)) return@forEach
             val b = slot.bodyRect
             fill.shader = RadialGradient(
-                b.centerX(), b.centerY(), b.width() * 0.85f,
+                b.centerX(), b.centerY(), b.width() * 0.95f,
                 intArrayOf(Palette.withAlpha(Palette.CYAN, 70), Palette.withAlpha(Palette.CYAN, 0)),
                 null,
                 Shader.TileMode.CLAMP,

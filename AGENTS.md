@@ -233,6 +233,19 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.11 release: the pedal button is the stompbox of the mockup (2026-12-25)
+
+The button is a disc now, not a slab: knurled collar (132 teeth), hex plate, amber ring
+that lights with a three pass glow when the pedal is on, brushed dome with spun-metal
+turns, and a blue LED with a halo at 22% / 86% of the block. `DeckSlot.bodyRect` is the
+square around the disc, `slot.knobCy` is its centre, so the glow and the hit area follow
+it. Off drops every metal layer to about 105/255 alpha and kills the ring and the LED.
+
+versionCode 32, 8,202,033 bytes, sha256
+`d6b8d800b49e120fb9f1a09bc13845dc6c7c68d457bc999bf835919db2058fc0`. 131 tests, the two
+mirror-download tests still trip over the jsdelivr TLS handshake in this JDK.
+Snapshots: `/tmp/panel-bank.png` (on), `/tmp/panel-bank-off.png` (off).
+
 ## 1.5.10 release: the BLOK 4 pedalboard ships (2026-12-25)
 
 versionCode 31, versionName 1.5.10, 8,202,039 bytes, sha256
