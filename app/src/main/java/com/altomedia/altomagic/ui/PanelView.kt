@@ -204,6 +204,13 @@ class PanelView @JvmOverloads constructor(
     private var offX = 0f
     private var offY = 0f
     private var staticLayer: Bitmap? = null
+    private var switchOn: Bitmap? = null
+    private var switchOff: Bitmap? = null
+    private var glowArt: Bitmap? = null
+    private var glowHalf = 0f
+    private var artR = 0f
+    private var artPad = 0f
+    private val dstRect = RectF()
     private var noiseShader: Shader? = null
 
     private var dragKnob: KnobHit? = null
@@ -505,6 +512,7 @@ class PanelView @JvmOverloads constructor(
         drawDeckPager(c)
         drawDeckStatic(c)
         staticLayer = bitmap
+        buildSwitchArt()
     }
 
     private fun drawChassis(c: Canvas) {
@@ -1286,220 +1294,195 @@ class PanelView @JvmOverloads constructor(
         slots.forEach { slot ->
             val on = preset.isOn(slot.module.id)
             val b = slot.bodyRect
-            val cx = b.centerX()
-            val cy = b.centerY()
+            if (b.width() <= 2f) return@forEach
             val r = b.width() / 2f
-            if (r <= 2f) return@forEach
-            val f = slot.frameRect
-            val rim = if (on) 255 else 105
-
-            // the switch sits proud of the block: shadow, then the knurled collar
-            fill.shader = null
-            fill.color = 0x77000000
-            c.drawCircle(cx, cy + r * 0.16f, r * 1.02f, fill)
-            fill.shader = RadialGradient(
-                cx - r * 0.30f, cy - r * 0.34f, r * 1.45f,
-                intArrayOf(
-                    Palette.withAlpha(0xFFF2F6F9.toInt(), rim),
-                    Palette.withAlpha(0xFFB4BEC7.toInt(), rim),
-                    Palette.withAlpha(0xFF77828C.toInt(), rim),
-                    Palette.withAlpha(0xFF454F58.toInt(), rim),
-                ),
-                floatArrayOf(0f, 0.45f, 0.8f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(cx, cy, r, fill)
-            fill.shader = null
-            // knurling: fine teeth around the whole circumference
-            stroke.strokeWidth = 1.6f
-            for (k in 0 until 132) {
-                val ang = (k / 132f) * TWO_PI
-                val kx = cos(ang)
-                val ky = sin(ang)
-                stroke.color = if (k % 2 == 0) {
-                    Palette.withAlpha(0xFFFBFDFF.toInt(), rim / 2)
-                } else {
-                    Palette.withAlpha(0xFF12181D.toInt(), rim / 2)
-                }
-                c.drawLine(cx + kx * r * 0.90f, cy + ky * r * 0.90f, cx + kx * r * 0.995f, cy + ky * r * 0.995f, stroke)
+            val art = if (on) switchOn else switchOff
+            if (art != null && abs(r - artR) < 0.5f) {
+                dstRect.set(b.left - artPad, b.top - artPad, b.right + artPad, b.bottom + artPad)
+                c.drawBitmap(art, null, dstRect, null)
+            } else {
+                drawSwitch(c, b.centerX(), b.centerY(), r, on)
             }
-            stroke.color = Palette.withAlpha(0xFF2B333B.toInt(), rim)
-            stroke.strokeWidth = 1.4f
-            c.drawCircle(cx, cy, r * 0.995f, stroke)
-            // groove between collar and plate
-            fill.color = Palette.withAlpha(0xFF14191E.toInt(), rim)
-            c.drawCircle(cx, cy, r * 0.87f, fill)
-
-            // the hex plate the lamp ring runs around
-            val plate = Path()
-            val plateR = r * 0.84f
-            for (k in 0 until 6) {
-                val ang = Math.toRadians(30.0 + k * 60.0).toFloat()
-                val px = cx + cos(ang) * plateR
-                val py = cy + sin(ang) * plateR
-                if (k == 0) plate.moveTo(px, py) else plate.lineTo(px, py)
-            }
-            plate.close()
-            fill.shader = LinearGradient(
-                cx, cy - plateR, cx, cy + plateR,
-                intArrayOf(
-                    Palette.withAlpha(0xFFF7FAFC.toInt(), rim),
-                    Palette.withAlpha(0xFFC3CDD6.toInt(), rim),
-                    Palette.withAlpha(0xFF848F99.toInt(), rim),
-                ),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawPath(plate, fill)
-            fill.shader = null
-            stroke.color = Palette.withAlpha(0xFF39424B.toInt(), rim)
-            stroke.strokeWidth = 1.2f
-            c.drawPath(plate, stroke)
-
-            // the amber ring: the only light on the button, dead when the pedal is off
-            val ringR = r * 0.70f
-            if (on) {
-                for (pass in 3 downTo 1) {
-                    stroke.color = Palette.withAlpha(0xFFFF7A18.toInt(), 40 + pass * 12)
-                    stroke.strokeWidth = r * 0.13f + pass * r * 0.10f
-                    c.drawCircle(cx, cy, ringR, stroke)
-                }
-            }
-            stroke.color = if (on) 0xFFFF8A1E.toInt() else Palette.withAlpha(0xFF4C3A20.toInt(), 190)
-            stroke.strokeWidth = r * 0.13f
-            c.drawCircle(cx, cy, ringR, stroke)
-            if (on) {
-                stroke.color = 0xFFFFCE86.toInt()
-                stroke.strokeWidth = r * 0.045f
-                c.drawCircle(cx, cy, ringR, stroke)
-            }
-
-            // brushed dome
-            fill.shader = RadialGradient(
-                cx - r * 0.14f, cy - r * 0.16f, r * 0.95f,
-                intArrayOf(
-                    Palette.withAlpha(0xFFFFFFFF.toInt(), rim),
-                    Palette.withAlpha(0xFFE3EAEF.toInt(), rim),
-                    Palette.withAlpha(0xFFB0BBC4.toInt(), rim),
-                    Palette.withAlpha(0xFF6E7883.toInt(), rim),
-                ),
-                floatArrayOf(0f, 0.4f, 0.78f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(cx, cy, r * 0.58f, fill)
-            fill.shader = null
-            // spun metal: faint concentric turns
-            stroke.strokeWidth = 0.8f
-            stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 16)
-            for (k in 1..10) c.drawCircle(cx, cy, r * 0.58f * (k / 11f), stroke)
-            stroke.color = Palette.withAlpha(0xFF39424B.toInt(), rim)
-            stroke.strokeWidth = 1.3f
-            c.drawCircle(cx, cy, r * 0.58f, stroke)
-
-            // blue LED under the switch, bottom left of the block
-            val lx = f.left + f.width() * 0.22f
-            val ly = f.top + f.height() - 32f
-            if (on) {
-                fill.shader = RadialGradient(
-                    lx, ly, r * 0.72f,
-                    intArrayOf(
-                        Palette.withAlpha(0xFF23E05C.toInt(), 150),
-                        Palette.withAlpha(0xFF1FD652.toInt(), 70),
-                        0x00000000,
-                    ),
-                    floatArrayOf(0f, 0.45f, 1f),
-                    Shader.TileMode.CLAMP,
-                )
-                c.drawCircle(lx, ly, r * 0.72f, fill)
-                fill.shader = null
-            }
-            fill.shader = RadialGradient(
-                lx - 2.5f, ly - 2.5f, 9f,
-                intArrayOf(
-                    if (on) 0xFFEFFFF2.toInt() else 0xFF23303C.toInt(),
-                    if (on) 0xFF2BE465.toInt() else 0xFF16202A.toInt(),
-                ),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(lx, ly, 8f, fill)
-            fill.shader = null
-            stroke.color = if (on) Palette.withAlpha(0xFFFFFFFF.toInt(), 220) else 0xFF2C3A46.toInt()
-            stroke.strokeWidth = 1.2f
-            c.drawCircle(lx, ly, 8f, stroke)
+            drawLed(c, slot.frameRect, r, on)
         }
     }
 
-    /** Chromed, knurled pedal switch: bright when the pedal is on, dull when bypassed. */
-    private fun drawFootswitch(c: Canvas, cx: Float, cy: Float, r: Float, accent: Int, on: Boolean) {
-        val alpha = if (on) 255 else 120
-        fill.shader = null
-        fill.color = 0x55000000
-        c.drawOval(RectF(cx - r * 0.95f, cy + r * 0.45f, cx + r * 0.95f, cy + r * 1.15f), fill)
+    /** Green with a halo when the pedal is live, dark and dead when it is bypassed. */
+    private fun drawLed(c: Canvas, f: RectF, r: Float, on: Boolean) {
+        val lx = f.left + f.width() * 0.22f
+        val ly = f.top + f.height() - 32f
         if (on) {
             fill.shader = RadialGradient(
-                cx, cy, r * 1.9f,
-                intArrayOf(Palette.withAlpha(accent, 80), 0x00000000),
-                null,
+                lx, ly, r * 0.72f,
+                intArrayOf(
+                    Palette.withAlpha(0xFF23E05C.toInt(), 150),
+                    Palette.withAlpha(0xFF1FD652.toInt(), 70),
+                    0x00000000,
+                ),
+                floatArrayOf(0f, 0.45f, 1f),
                 Shader.TileMode.CLAMP,
             )
-            c.drawCircle(cx, cy, r * 1.9f, fill)
+            c.drawCircle(lx, ly, r * 0.72f, fill)
             fill.shader = null
         }
         fill.shader = RadialGradient(
-            cx - r * 0.32f, cy - r * 0.38f, r * 1.35f,
+            lx - 2.5f, ly - 2.5f, 9f,
             intArrayOf(
-                Palette.withAlpha(0xFFF4F9FD.toInt(), alpha),
-                Palette.withAlpha(0xFFB9C4CE.toInt(), alpha),
-                Palette.withAlpha(0xFF6A747D.toInt(), alpha),
-                Palette.withAlpha(0xFF2B3238.toInt(), alpha),
+                if (on) 0xFFEFFFF2.toInt() else 0xFF23303C.toInt(),
+                if (on) 0xFF2BE465.toInt() else 0xFF16202A.toInt(),
             ),
-            floatArrayOf(0f, 0.42f, 0.78f, 1f),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(lx, ly, 8f, fill)
+        fill.shader = null
+        stroke.color = if (on) Palette.withAlpha(0xFFFFFFFF.toInt(), 220) else 0xFF2C3A46.toInt()
+        stroke.strokeWidth = 1.2f
+        c.drawCircle(lx, ly, 8f, stroke)
+    }
+
+    /**
+     * The metal of one button: knurled collar, hex plate, amber ring and brushed dome.
+     * It only changes with the on/off state, so [buildSwitchArt] renders it twice per
+     * geometry and every frame after that is a bitmap blit.
+     */
+    private fun drawSwitch(c: Canvas, cx: Float, cy: Float, r: Float, on: Boolean) {
+        val rim = if (on) 255 else 105
+
+        // the switch sits proud of the block: shadow, then the knurled collar
+        fill.shader = null
+        fill.color = 0x77000000
+        c.drawCircle(cx, cy + r * 0.16f, r * 1.02f, fill)
+        fill.shader = RadialGradient(
+            cx - r * 0.30f, cy - r * 0.34f, r * 1.45f,
+            intArrayOf(
+                Palette.withAlpha(0xFFF2F6F9.toInt(), rim),
+                Palette.withAlpha(0xFFB4BEC7.toInt(), rim),
+                Palette.withAlpha(0xFF77828C.toInt(), rim),
+                Palette.withAlpha(0xFF454F58.toInt(), rim),
+            ),
+            floatArrayOf(0f, 0.45f, 0.8f, 1f),
             Shader.TileMode.CLAMP,
         )
         c.drawCircle(cx, cy, r, fill)
         fill.shader = null
-        // knurled rim: alternating light and dark spokes
-        stroke.strokeWidth = 1.3f
-        for (i in 0 until 44) {
-            val a = (i / 44f) * TWO_PI
-            val kx = cos(a)
-            val ky = sin(a)
-            stroke.color = if (i % 2 == 0) {
-                Palette.withAlpha(0xFFF8FCFF.toInt(), alpha / 2)
+        // knurling: fine teeth around the whole circumference
+        stroke.strokeWidth = 1.6f
+        for (k in 0 until 132) {
+            val ang = (k / 132f) * TWO_PI
+            val kx = cos(ang)
+            val ky = sin(ang)
+            stroke.color = if (k % 2 == 0) {
+                Palette.withAlpha(0xFFFBFDFF.toInt(), rim / 2)
             } else {
-                Palette.withAlpha(0xFF10161B.toInt(), alpha / 2)
+                Palette.withAlpha(0xFF12181D.toInt(), rim / 2)
             }
-            c.drawLine(
-                cx + kx * r * 0.80f, cy + ky * r * 0.80f,
-                cx + kx * r * 0.99f, cy + ky * r * 0.99f,
-                stroke,
-            )
+            c.drawLine(cx + kx * r * 0.90f, cy + ky * r * 0.90f, cx + kx * r * 0.995f, cy + ky * r * 0.995f, stroke)
         }
-        stroke.color = Palette.withAlpha(0xFF0B1015.toInt(), alpha)
-        stroke.strokeWidth = 1.2f
-        c.drawCircle(cx, cy, r * 0.99f, stroke)
-        fill.shader = RadialGradient(
-            cx - r * 0.24f, cy - r * 0.30f, r * 0.95f,
+        stroke.color = Palette.withAlpha(0xFF2B333B.toInt(), rim)
+        stroke.strokeWidth = 1.4f
+        c.drawCircle(cx, cy, r * 0.995f, stroke)
+        // groove between collar and plate
+        fill.color = Palette.withAlpha(0xFF14191E.toInt(), rim)
+        c.drawCircle(cx, cy, r * 0.87f, fill)
+
+        // the hex plate the lamp ring runs around
+        val plate = Path()
+        val plateR = r * 0.84f
+        for (k in 0 until 6) {
+            val ang = Math.toRadians(30.0 + k * 60.0).toFloat()
+            val px = cx + cos(ang) * plateR
+            val py = cy + sin(ang) * plateR
+            if (k == 0) plate.moveTo(px, py) else plate.lineTo(px, py)
+        }
+        plate.close()
+        fill.shader = LinearGradient(
+            cx, cy - plateR, cx, cy + plateR,
             intArrayOf(
-                Palette.withAlpha(0xFFFDFFFF.toInt(), alpha),
-                Palette.withAlpha(0xFFCFD9E1.toInt(), alpha),
-                Palette.withAlpha(0xFF8A949D.toInt(), alpha),
+                Palette.withAlpha(0xFFF7FAFC.toInt(), rim),
+                Palette.withAlpha(0xFFC3CDD6.toInt(), rim),
+                Palette.withAlpha(0xFF848F99.toInt(), rim),
             ),
-            floatArrayOf(0f, 0.55f, 1f),
+            floatArrayOf(0f, 0.5f, 1f),
             Shader.TileMode.CLAMP,
         )
-        c.drawCircle(cx, cy, r * 0.60f, fill)
+        c.drawPath(plate, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(0xFF39424B.toInt(), alpha)
-        stroke.strokeWidth = 1.1f
-        c.drawCircle(cx, cy, r * 0.60f, stroke)
+        stroke.color = Palette.withAlpha(0xFF39424B.toInt(), rim)
+        stroke.strokeWidth = 1.2f
+        c.drawPath(plate, stroke)
+
+        // the amber ring: the only light on the button, dead when the pedal is off
+        val ringR = r * 0.70f
         if (on) {
-            stroke.color = Palette.withAlpha(accent, 210)
-            stroke.strokeWidth = 2f
-            c.drawCircle(cx, cy, r + 1.5f, stroke)
+            for (pass in 3 downTo 1) {
+                stroke.color = Palette.withAlpha(0xFFFF7A18.toInt(), 40 + pass * 12)
+                stroke.strokeWidth = r * 0.13f + pass * r * 0.10f
+                c.drawCircle(cx, cy, ringR, stroke)
+            }
+        }
+        stroke.color = if (on) 0xFFFF8A1E.toInt() else Palette.withAlpha(0xFF4C3A20.toInt(), 190)
+        stroke.strokeWidth = r * 0.13f
+        c.drawCircle(cx, cy, ringR, stroke)
+        if (on) {
+            stroke.color = 0xFFFFCE86.toInt()
+            stroke.strokeWidth = r * 0.045f
+            c.drawCircle(cx, cy, ringR, stroke)
+        }
+
+        // brushed dome
+        fill.shader = RadialGradient(
+            cx - r * 0.14f, cy - r * 0.16f, r * 0.95f,
+            intArrayOf(
+                Palette.withAlpha(0xFFFFFFFF.toInt(), rim),
+                Palette.withAlpha(0xFFE3EAEF.toInt(), rim),
+                Palette.withAlpha(0xFFB0BBC4.toInt(), rim),
+                Palette.withAlpha(0xFF6E7883.toInt(), rim),
+            ),
+            floatArrayOf(0f, 0.4f, 0.78f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, r * 0.58f, fill)
+        fill.shader = null
+        // spun metal: faint concentric turns
+        stroke.strokeWidth = 0.8f
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 16)
+        for (k in 1..10) c.drawCircle(cx, cy, r * 0.58f * (k / 11f), stroke)
+        stroke.color = Palette.withAlpha(0xFF39424B.toInt(), rim)
+        stroke.strokeWidth = 1.3f
+        c.drawCircle(cx, cy, r * 0.58f, stroke)
+    }
+
+    /** Metal for both states, and the amber halo, rendered once per geometry. */
+    private fun buildSwitchArt() {
+        val first = slots.firstOrNull() ?: return
+        val r = first.bodyRect.width() / 2f
+        if (r <= 2f) return
+        artR = r
+        artPad = r * 0.20f
+        val centre = r + artPad
+        val size = (centre * 2f).toInt().coerceAtLeast(8)
+        switchOn = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+            drawSwitch(Canvas(it), centre, centre, r, true)
+        }
+        switchOff = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+            drawSwitch(Canvas(it), centre, centre, r, false)
+        }
+        glowHalf = r * 1.35f
+        val glowSize = (glowHalf * 2f).toInt().coerceAtLeast(8)
+        glowArt = Bitmap.createBitmap(glowSize, glowSize, Bitmap.Config.ARGB_8888).also { bmp ->
+            val gc = Canvas(bmp)
+            fill.shader = RadialGradient(
+                glowHalf, glowHalf, glowHalf,
+                intArrayOf(Palette.withAlpha(0xFFFF8A1E.toInt(), 70), Palette.withAlpha(0xFFFF8A1E.toInt(), 0)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            gc.drawCircle(glowHalf, glowHalf, glowHalf, fill)
+            fill.shader = null
         }
     }
+
 
     private fun drawKnobs(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
@@ -2020,18 +2003,13 @@ class PanelView @JvmOverloads constructor(
     /** Neon halo around the knob of every pedal that is on, like the reference board. */
     /** ON pedals glow: an accent halo under the switch and a lit border on the block. */
     private fun drawDeckGlow(c: Canvas) {
+        val art = glowArt ?: return
         slots.forEach { slot ->
             if (!preset.isOn(slot.module.id)) return@forEach
             val b = slot.bodyRect
-            if (b.width() <= 2f) return@forEach
-            fill.shader = RadialGradient(
-                b.centerX(), b.centerY(), b.width() * 0.95f,
-                intArrayOf(Palette.withAlpha(0xFFFF8A1E.toInt(), 62), Palette.withAlpha(0xFFFF8A1E.toInt(), 0)),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawRoundRect(RectF(b.left - 10f, b.top - 10f, b.right + 10f, b.bottom + 10f), 16f, 16f, fill)
-            fill.shader = null
+            if (b.width() <= 2f || abs(b.width() / 2f - artR) >= 0.5f) return@forEach
+            dstRect.set(b.centerX() - glowHalf, b.centerY() - glowHalf, b.centerX() + glowHalf, b.centerY() + glowHalf)
+            c.drawBitmap(art, null, dstRect, null)
         }
     }
 

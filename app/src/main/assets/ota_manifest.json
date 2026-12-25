@@ -1,27 +1,31 @@
 {
   "channel": "stable",
-  "latest": "1.5.14",
+  "latest": "1.5.15",
   "mode": "flexible",
-  "version_name": "1.5.14",
-  "version_code": 35,
+  "version_name": "1.5.15",
+  "version_code": 36,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.14 — penangkap laporan kesalahan",
-  "description": "Versi diagnostik: menampilkan stack trace kesalahan terakhir saat aplikasi dibuka kembali.",
+  "title": "ALTOMAGIC 1.5.15 — panel digambar di jalur software (anti force close GPU)",
+  "description": "Panel digambar tanpa akselerasi GPU dengan seni tombol yang di-cache, untuk menghindari crash driver grafis.",
   "notes": [
-    "Aplikasi kini mencatat sendiri kesalahan terakhir: bila aplikasi force close, saat dibuka lagi akan muncul kotak Laporan kesalahan terakhir berisi teks lengkap penyebabnya. Kirimkan teks itu agar bisa langsung diperbaiki.",
-    "Penggambaran tombol diberi pengaman: blok yang ukurannya belum siap dilewati, tidak lagi bisa memicu kesalahan saat layar digambar.",
-    "Tidak ada perubahan tampilan maupun suara pada versi ini; fokusnya menangkap penyebab force close.",
-    "Bila aplikasi tidak menampilkan kotak laporan, berarti kesalahan terjadi di luar kode aplikasi (misalnya driver audio perangkat) - tetap kirimkan logcat bila memungkinkan."
+    "Panel kini digambar di jalur software (bukan GPU). Ini menghindari kesalahan driver grafis yang bisa membuat aplikasi force close pada perangkat tertentu.",
+    "Seluruh seni tombol stompbox (collar knurled, pelat hexagon, cincin amber, dome brushed) digambar sekali ke bitmap lalu dipakai ulang, sehingga gambar panel tetap ringan walau digambar di CPU.",
+    "Halo amber di sekitar tombol yang aktif juga memakai bitmap simpanan, jadi tidak ada gradien baru yang dibuat setiap frame.",
+    "Tampilan tidak berubah: dua puluh tombol stompbox, nama besar dan tebal, LED hijau saat aktif, posisi cakram di tengah blok, tanpa potensio dan tanpa angka.",
+    "Laporan kesalahan terakhir tetap aktif: bila masih force close, saat aplikasi dibuka lagi akan muncul kotak berisi penyebabnya - kirimkan teks itu.",
+    "Seluruh fungsi audio dan preset tidak disentuh pada versi ini."
   ],
   "changelog": [
-    "Aplikasi kini mencatat sendiri kesalahan terakhir: bila aplikasi force close, saat dibuka lagi akan muncul kotak Laporan kesalahan terakhir berisi teks lengkap penyebabnya. Kirimkan teks itu agar bisa langsung diperbaiki.",
-    "Penggambaran tombol diberi pengaman: blok yang ukurannya belum siap dilewati, tidak lagi bisa memicu kesalahan saat layar digambar.",
-    "Tidak ada perubahan tampilan maupun suara pada versi ini; fokusnya menangkap penyebab force close.",
-    "Bila aplikasi tidak menampilkan kotak laporan, berarti kesalahan terjadi di luar kode aplikasi (misalnya driver audio perangkat) - tetap kirimkan logcat bila memungkinkan."
+    "Panel kini digambar di jalur software (bukan GPU). Ini menghindari kesalahan driver grafis yang bisa membuat aplikasi force close pada perangkat tertentu.",
+    "Seluruh seni tombol stompbox (collar knurled, pelat hexagon, cincin amber, dome brushed) digambar sekali ke bitmap lalu dipakai ulang, sehingga gambar panel tetap ringan walau digambar di CPU.",
+    "Halo amber di sekitar tombol yang aktif juga memakai bitmap simpanan, jadi tidak ada gradien baru yang dibuat setiap frame.",
+    "Tampilan tidak berubah: dua puluh tombol stompbox, nama besar dan tebal, LED hijau saat aktif, posisi cakram di tengah blok, tanpa potensio dan tanpa angka.",
+    "Laporan kesalahan terakhir tetap aktif: bila masih force close, saat aplikasi dibuka lagi akan muncul kotak berisi penyebabnya - kirimkan teks itu.",
+    "Seluruh fungsi audio dan preset tidak disentuh pada versi ini."
   ],
   "packs": [
     {

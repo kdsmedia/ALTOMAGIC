@@ -112,6 +112,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
         root = FrameLayout(this)
         panel = PanelView(this)
+        // The panel is drawn on the CPU: its artwork is cached bitmaps, and stepping out
+        // of the hardware canvas keeps driver-specific gradient and path faults away.
+        panel.setLayerType(View.LAYER_TYPE_SOFTWARE, null)
         splash = SplashView(this)
         panel.visibility = View.GONE
 

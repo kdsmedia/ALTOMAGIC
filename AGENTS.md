@@ -233,6 +233,17 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.15 release: the panel draws on the CPU (2026-12-25)
+
+`panel.setLayerType(LAYER_TYPE_SOFTWARE)` takes the panel off the hardware canvas, which
+is where driver-specific gradient and path faults live. To keep that cheap the switch metal
+is rendered twice per geometry (`buildSwitchArt`: `switchOn`, `switchOff`) and the amber
+halo once (`glowArt`), so a frame is twenty bitmap blits, the LED circles, and the cached
+static layer - no shader or Path allocation at all. `artR`/`artPad` guard the blits: any
+slot whose radius disagrees falls back to the live painting. The dead `drawFootswitch` is
+gone. versionCode 36, 8,201,595 bytes, sha256
+`44830acead59bfb1aba02897dd93cb122d20642f3ef52034fc9c35375266b60f`.
+
 ## 1.5.14 release: catch the crash we cannot see (2026-12-25)
 
 A device-only force close left no evidence: `CrashLog.install` writes the uncaught stack
