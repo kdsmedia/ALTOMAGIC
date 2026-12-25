@@ -1,25 +1,26 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.9",
-  "version_code": 30,
+  "version_name": "1.5.10",
+  "version_code": 31,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "9d67cc80501b849aa011f280c68612e45557928389c3c75756bd3a02a0a4e095",
-  "size_bytes": 8202047,
+  "sha256": "8c5c5bc117c74151400bfa55879a3b0569a7339d02f02ea5cd9600ac2171a8a3",
+  "size_bytes": 8202039,
   "release_date": "2026-12-25",
-  "title": "ALTOMAGIC 1.5.9 — ACTIVE PEDAL MIXER dinamis dengan gulir",
-  "description": "Panel kiri atas menjadi mixer dinamis: satu blok per pedal ON dengan potensio, label, dan nilai masing-masing, bisa digulir dengan tombol ▲▼.",
+  "title": "ALTOMAGIC 1.5.10 — pedalboard dua puluh tombol, bersih tanpa potensio",
+  "description": "Pedalboard menjadi dua puluh tombol pedal (10 + 10) dengan nama dan LED saja; potensio pindah sepenuhnya ke ACTIVE PEDAL MIXER.",
   "changelog": [
-    "Panel kiri atas sekarang ACTIVE PEDAL MIXER: satu blok mixer untuk setiap pedal yang sedang ON, jumlahnya mengikuti pedal aktif (0 = NO ACTIVE PEDAL, 27 = 27 blok), bukan lagi mixer Compressor yang tetap.",
-    "Header panel menampilkan ACTIVE: nn dan MIXERS: nn plus lampu status, dan header tetap terlihat saat daftar mixer digulir.",
-    "Setiap blok punya identitas sendiri: nama pedal, pil ON merah, dan potensio sesuai jenis pedal (COMP 5, DRIVE 3, DELAY 4, dan seterusnya) - knob chrome dengan cincin neon biru, penunjuk arah, serta chip gelap berisi nama parameter di atas nilai live.",
-    "Daftar mixer bisa digulir: tombol ▲ dan ▼ di sudut kanan bawah panel (tahan untuk berulang) atau geser langsung di area daftar. Gulir tidak pernah mengubah nilai parameter.",
-    "Pedal OFF kehilangan bloknya tetapi nilai parameter tetap tersimpan; begitu dinyalakan lagi blok muncul kembali dengan nilai yang sama, bukan kembali ke default.",
-    "Blok yang tergulir keluar panel tidak lagi mencuri sentuhan, jadi blok pedalboard di bawahnya tetap bisa ditekan.",
-    "Tata letak mengikuti desain: empat blok di baris atas (mixer, menu TUNER/MENU/EDIT/SAVE, layar dengan transport di dalamnya plus tumpukan PAGE, dan cluster brand/MASTER) berbagi satu garis atas dan satu lantai; pedalboard 20 blok dan strip status di bawah.",
-    "Semua fungsi lama tetap ada: tap ON/OFF pedal, tekan tahan mixer, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
+    "PEDALBOARD mengikuti BLOK 4: tepat dua puluh tombol pedal, sepuluh per baris, semuanya tampil sekaligus tanpa PREV/NEXT dan tanpa navigasi halaman.",
+    "Setiap blok kini hanya satu tombol pedal: badan metalik dengan nama pedal dan satu LED. Tidak ada potensio, tidak ada knob, tidak ada angka persen, tidak ada nilai parameter, dan tidak ada nomor urut di pedalboard - potensio hanya ada di ACTIVE PEDAL MIXER.",
+    "Urutan dan nama mengikuti daftar produk: baris pertama COMP WAH SHELL BORVE DRST DIST FUZZ PREAMP CAB EQ, baris kedua PITCH HARM CHORUS FLANGER PHASER ZENM TREM TAPE REV DELAY.",
+    "Pedal OFF tampil gelap dan redup dengan LED mati; saat ON hanya tombol pedal itu yang menyala - badan, rim, dan LED biru - sedangkan bingkai blok dan area pedalboard tidak ikut menyala.",
+    "Tap sekali menyalakan atau mematikan pedal sekaligus menampilkan atau menghilangkan bloknya di ACTIVE PEDAL MIXER, dan seluruh nilai parameter tetap tersimpan.",
+    "Tekan dan tahan membuka popup mixer pedal tersebut; popup tidak menggantikan panel ACTIVE PEDAL MIXER.",
+    "Header pedalboard: PEDAL di kiri, <IND - GLOBAL> di tengah, kanan kosong.",
+    "Urutan tombol disimpan sebagai data tampilan sehingga tidak menggeser index DSP: efek yang terdengar tetap sama, dan preset lama tetap berbunyi seperti sebelumnya.",
+    "Semua fungsi lama tetap ada: tap ON/OFF, tekan tahan mixer, gulir mixer, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
   ],
   "packs": [
     {
@@ -33,15 +34,18 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.9",
+  "latest": "1.5.10",
   "notes": [
-    "Panel kiri atas sekarang ACTIVE PEDAL MIXER: satu blok mixer untuk setiap pedal yang sedang ON, jumlahnya mengikuti pedal aktif (0 = NO ACTIVE PEDAL, 27 = 27 blok), bukan lagi mixer Compressor yang tetap.",
-    "Header panel menampilkan ACTIVE: nn dan MIXERS: nn plus lampu status, dan header tetap terlihat saat daftar mixer digulir.",
-    "Setiap blok punya identitas sendiri: nama pedal, pil ON merah, dan potensio sesuai jenis pedal (COMP 5, DRIVE 3, DELAY 4, dan seterusnya) - knob chrome dengan cincin neon biru, penunjuk arah, serta chip gelap berisi nama parameter di atas nilai live.",
-    "Daftar mixer bisa digulir: tombol ▲ dan ▼ di sudut kanan bawah panel (tahan untuk berulang) atau geser langsung di area daftar. Gulir tidak pernah mengubah nilai parameter.",
-    "Pedal OFF kehilangan bloknya tetapi nilai parameter tetap tersimpan; begitu dinyalakan lagi blok muncul kembali dengan nilai yang sama, bukan kembali ke default.",
-    "Blok yang tergulir keluar panel tidak lagi mencuri sentuhan, jadi blok pedalboard di bawahnya tetap bisa ditekan.",
-    "Tata letak mengikuti desain: empat blok di baris atas (mixer, menu TUNER/MENU/EDIT/SAVE, layar dengan transport di dalamnya plus tumpukan PAGE, dan cluster brand/MASTER) berbagi satu garis atas dan satu lantai; pedalboard 20 blok dan strip status di bawah.",
-    "Semua fungsi lama tetap ada: tap ON/OFF pedal, tekan tahan mixer, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
-  ]
+    "PEDALBOARD mengikuti BLOK 4: tepat dua puluh tombol pedal, sepuluh per baris, semuanya tampil sekaligus tanpa PREV/NEXT dan tanpa navigasi halaman.",
+    "Setiap blok kini hanya satu tombol pedal: badan metalik dengan nama pedal dan satu LED. Tidak ada potensio, tidak ada knob, tidak ada angka persen, tidak ada nilai parameter, dan tidak ada nomor urut di pedalboard - potensio hanya ada di ACTIVE PEDAL MIXER.",
+    "Urutan dan nama mengikuti daftar produk: baris pertama COMP WAH SHELL BORVE DRST DIST FUZZ PREAMP CAB EQ, baris kedua PITCH HARM CHORUS FLANGER PHASER ZENM TREM TAPE REV DELAY.",
+    "Pedal OFF tampil gelap dan redup dengan LED mati; saat ON hanya tombol pedal itu yang menyala - badan, rim, dan LED biru - sedangkan bingkai blok dan area pedalboard tidak ikut menyala.",
+    "Tap sekali menyalakan atau mematikan pedal sekaligus menampilkan atau menghilangkan bloknya di ACTIVE PEDAL MIXER, dan seluruh nilai parameter tetap tersimpan.",
+    "Tekan dan tahan membuka popup mixer pedal tersebut; popup tidak menggantikan panel ACTIVE PEDAL MIXER.",
+    "Header pedalboard: PEDAL di kiri, <IND - GLOBAL> di tengah, kanan kosong.",
+    "Urutan tombol disimpan sebagai data tampilan sehingga tidak menggeser index DSP: efek yang terdengar tetap sama, dan preset lama tetap berbunyi seperti sebelumnya.",
+    "Semua fungsi lama tetap ada: tap ON/OFF, tekan tahan mixer, gulir mixer, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
+  ],
+  "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
+  "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"
 }

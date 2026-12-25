@@ -233,6 +233,13 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.10 release: the BLOK 4 pedalboard ships (2026-12-25)
+
+versionCode 31, versionName 1.5.10, 8,202,039 bytes, sha256
+`8c5c5bc117c74151400bfa55879a3b0569a7339d02f02ea5cd9600ac2171a8a3`. Same routine as
+1.5.9: clear the bundled hash, build, copy the APK, stamp the hash into the two external
+manifests. 131 tests green.
+
 ## BLOK 4 PEDALBOARD: twenty buttons, no knobs, no pages (2026-12-25)
 
 - `Modules.BOARD` is the display order of the twenty pedal buttons, ten to a row, in the
