@@ -15,6 +15,7 @@ object CrashLog {
     private const val SESSION_FILE = "session.txt"
     private const val NATIVE_FILE = "native_crash.txt"
     private const val BACKGROUNDED = "backgrounded"
+    private const val BACKGROUND_NOTE = "berada di latar belakang (bukan crash)"
 
     fun install(context: Context) {
         val app = context.applicationContext
@@ -36,7 +37,7 @@ object CrashLog {
             val backgrounded = runCatching { marker.readText().contains(BACKGROUNDED) }.getOrDefault(false)
             record(
                 app,
-                "sesi sebelumnya",
+                if (backgrounded) "latar belakang" else "sesi sebelumnya",
                 IllegalStateException(
                     if (backgrounded) {
                         "aplikasi dihentikan sistem saat berada di latar belakang (bukan crash)"
@@ -110,6 +111,12 @@ object CrashLog {
         if (!file.exists()) return null
         val text = runCatching { file.readText() }.getOrNull()
         file.delete()
+        // Being stopped in the background is ordinary Android behaviour, not a fault: the
+        // trail keeps the note, the user is not asked to send a report for it.
+        if (text != null && text.contains(BACKGROUND_NOTE) && !native.exists() && !fatal.exists()) {
+            Trail.line(BACKGROUND_NOTE)
+            return null
+        }
         return text
     }
 }

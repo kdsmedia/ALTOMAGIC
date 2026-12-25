@@ -233,6 +233,21 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.19 release: the microphone was the reason the system stopped the app (2026-12-25)
+
+The 1.5.18 report settled it: "dihentikan sistem saat berada di latar belakang (bukan
+crash)", with two `memori` entries at level 20 - which is `TRIM_MEMORY_UI_HIDDEN`, not
+pressure. So the app never crashed: the process was stopped after it left the screen, with
+the input stream still open and no foreground service holding it. `onStop` now closes the
+engine (`AudioEngine.stop()`, `engineSuspended = true`) unless `backgroundAudio` is on, and
+`onStart` brings it back quietly. `Trail.start` no longer deletes the file - that wiped the
+one record of the dead session; it appends a `=== sesi baru` mark, `previous()` returns the
+part before it, and `dropPrevious()` trims after the report is dismissed. `take()` returns
+null for the background note, so no dialog is raised for ordinary Android behaviour.
+`onTrimMemory` only reports MODERATE/LOW/CRITICAL as pressure.
+versionCode 40, 8,251,116 bytes, sha256
+`496002b21f170518da67d20fd0e17ba07d333a5f667e67c50805b29e86839911`.
+
 ## 1.5.18 release: a trail that outlives the process (2026-12-25)
 
 1.5.17 came back with "berhenti tanpa stack Java saat di depan layar" and no

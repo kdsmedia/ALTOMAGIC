@@ -1,34 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.18",
+  "latest": "1.5.19",
   "mode": "flexible",
-  "version_name": "1.5.18",
-  "version_code": 39,
+  "version_name": "1.5.19",
+  "version_code": 40,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "09b0dc986e5cfbd7c12cbd1239c75d0c4f322578de48c86f069bf3ad1378699c",
-  "title": "ALTOMAGIC 1.5.18 — perekam jejak: tahu persis kenapa aplikasi berhenti",
-  "description": "Aplikasi mencatat langkah terakhir, memori, thread, status audio, dan main-thread stall; laporan menyebut versi penulis dan versi terpasang.",
+  "sha256": "496002b21f170518da67d20fd0e17ba07d333a5f667e67c50805b29e86839911",
+  "title": "ALTOMAGIC 1.5.19 — hentikan penyebabnya: mikrofon ditutup saat aplikasi ke latar belakang",
+  "description": "Aplikasi tidak crash: proses dihentikan sistem setelah masuk latar belakang. Stream audio kini ditutup saat layar pergi, laporan tidak lagi menakut-nakuti, dan jejak sesi sebelumnya tersimpan.",
   "notes": [
-    "Aplikasi kini merekam jejak kerjanya sendiri (waktu, langkah terakhir, pemakaian memori native & Java, jumlah thread, status audio, dan lama main thread tidak merespons). Jejak ini tidak hilang walau proses dibunuh sistem, dan ikut ditampilkan di kotak laporan.",
-    "Judul kotak laporan menyebutkan versi yang MENULIS laporan dan versi yang terpasang, sehingga tidak tertukar lagi antar versi.",
-    "Panel kembali digambar dengan akselerasi GPU: seluruh seni tombol sudah berupa bitmap simpanan, jadi jalur software (yang memakai memori 8 MB tambahan dan menyalin frame di main thread) tidak diperlukan lagi.",
-    "android:largeHeap diaktifkan sebagai pengaman tambahan terhadap pembunuhan proses karena tekanan memori.",
-    "Penangkap sinyal native sekarang meneruskan sinyal ke penangan sebelumnya (milik ART), sehingga tidak mengganggu penanganan NullPointerException milik Android; bila crash native terjadi, berkas backtrace tetap ditulis.",
-    "Pemasangan APK OTA dicatat di jejak sebagai 'pasang apk: aplikasi ditutup sistem untuk memasang', supaya penutupan yang normal itu tidak lagi dianggap crash.",
-    "Setiap popup dan lembar (mixer, OTA, pengaturan) dicatat di jejak sehingga laporan berikutnya menunjukkan persis langkah terakhir sebelum aplikasi berhenti."
+    "Bukti dari laporan 1.5.18: aplikasi TIDAK crash. Laporan berbunyi 'dihentikan sistem saat berada di latar belakang', dan level 20 yang tercatat adalah TRIM_MEMORY_UI_HIDDEN (UI masuk latar belakang), bukan tekanan memori.",
+    "Perbaikan utama: microphone dan stream audio sekarang DITUTUP begitu aplikasi meninggalkan layar (layar mati atau pindah aplikasi), kecuali opsi 'audio di latar belakang' dinyalakan di Pengaturan. Mikrofon terbuka tanpa layanan foreground itulah yang membuat Android menghentikan proses.",
+    "Saat kembali ke layar, mesin audio dinyalakan lagi otomatis tanpa mengganggu preset.",
+    "Kotak 'laporan' tidak lagi muncul untuk penghentian normal di latar belakang - hanya untuk crash Java atau crash native yang benar-benar terjadi.",
+    "Perekam jejak diperbaiki: jejak sesi sebelumnya TIDAK lagi terhapus saat aplikasi dibuka, dan ditampilkan di laporan; setelah laporan ditutup barulah dibersihkan.",
+    "Klasifikasi tekanan memori diperbaiki: hanya TRIM_MEMORY_RUNNING_MODERATE/LOW/CRITICAL yang dicatat sebagai tekanan memori; UI_HIDDEN dan BACKGROUND tidak lagi dilaporkan sebagai 'sistem menekan memori'."
   ],
   "changelog": [
-    "Aplikasi kini merekam jejak kerjanya sendiri (waktu, langkah terakhir, pemakaian memori native & Java, jumlah thread, status audio, dan lama main thread tidak merespons). Jejak ini tidak hilang walau proses dibunuh sistem, dan ikut ditampilkan di kotak laporan.",
-    "Judul kotak laporan menyebutkan versi yang MENULIS laporan dan versi yang terpasang, sehingga tidak tertukar lagi antar versi.",
-    "Panel kembali digambar dengan akselerasi GPU: seluruh seni tombol sudah berupa bitmap simpanan, jadi jalur software (yang memakai memori 8 MB tambahan dan menyalin frame di main thread) tidak diperlukan lagi.",
-    "android:largeHeap diaktifkan sebagai pengaman tambahan terhadap pembunuhan proses karena tekanan memori.",
-    "Penangkap sinyal native sekarang meneruskan sinyal ke penangan sebelumnya (milik ART), sehingga tidak mengganggu penanganan NullPointerException milik Android; bila crash native terjadi, berkas backtrace tetap ditulis.",
-    "Pemasangan APK OTA dicatat di jejak sebagai 'pasang apk: aplikasi ditutup sistem untuk memasang', supaya penutupan yang normal itu tidak lagi dianggap crash.",
-    "Setiap popup dan lembar (mixer, OTA, pengaturan) dicatat di jejak sehingga laporan berikutnya menunjukkan persis langkah terakhir sebelum aplikasi berhenti."
+    "Bukti dari laporan 1.5.18: aplikasi TIDAK crash. Laporan berbunyi 'dihentikan sistem saat berada di latar belakang', dan level 20 yang tercatat adalah TRIM_MEMORY_UI_HIDDEN (UI masuk latar belakang), bukan tekanan memori.",
+    "Perbaikan utama: microphone dan stream audio sekarang DITUTUP begitu aplikasi meninggalkan layar (layar mati atau pindah aplikasi), kecuali opsi 'audio di latar belakang' dinyalakan di Pengaturan. Mikrofon terbuka tanpa layanan foreground itulah yang membuat Android menghentikan proses.",
+    "Saat kembali ke layar, mesin audio dinyalakan lagi otomatis tanpa mengganggu preset.",
+    "Kotak 'laporan' tidak lagi muncul untuk penghentian normal di latar belakang - hanya untuk crash Java atau crash native yang benar-benar terjadi.",
+    "Perekam jejak diperbaiki: jejak sesi sebelumnya TIDAK lagi terhapus saat aplikasi dibuka, dan ditampilkan di laporan; setelah laporan ditutup barulah dibersihkan.",
+    "Klasifikasi tekanan memori diperbaiki: hanya TRIM_MEMORY_RUNNING_MODERATE/LOW/CRITICAL yang dicatat sebagai tekanan memori; UI_HIDDEN dan BACKGROUND tidak lagi dilaporkan sebagai 'sistem menekan memori'."
   ],
   "packs": [
     {
@@ -42,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8234699,
+  "size_bytes": 8251116,
   "release_date": "2026-12-25"
 }

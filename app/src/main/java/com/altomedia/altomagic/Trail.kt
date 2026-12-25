@@ -18,6 +18,7 @@ import java.util.Locale
 object Trail {
     private const val FILE = "trail.txt"
     private const val MAX_CHARS = 12_000
+    private const val SESSION_MARK = "=== sesi baru"
     private const val MEMORY_EVERY_MS = 15_000L
     private const val STALL_MS = 6_000L
 
@@ -30,10 +31,31 @@ object Trail {
 
     fun start(context: Context) {
         app = context.applicationContext
-        File(context.filesDir, FILE).delete()
-        line("mulai v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+        lastTick = SystemClock.uptimeMillis()
+        // The previous session stays in the file: it is the only record of what the app was
+        // doing when the system ended it, and the report prints it.
+        line("$SESSION_MARK v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
         sample()
         startWatchdog()
+    }
+
+    /** Everything the file held before this session began. */
+    fun previous(context: Context): String? {
+        val text = read(context) ?: return null
+        val cut = text.lastIndexOf(SESSION_MARK)
+        if (cut <= 0) return null
+        return text.substring(0, cut).trim().ifEmpty { null }
+    }
+
+    /** Called once the report has been shown, so the file cannot grow for ever. */
+    fun dropPrevious(context: Context) {
+        runCatching {
+            val file = File(context.filesDir, FILE)
+            if (!file.exists()) return
+            val text = file.readText()
+            val cut = text.lastIndexOf(SESSION_MARK)
+            if (cut > 0) file.writeText(text.substring(cut).takeLast(MAX_CHARS))
+        }
     }
 
     fun line(tag: String) {

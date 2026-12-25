@@ -59,6 +59,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private lateinit var prefs: SharedPreferences
 
     private var preset: Preset = Preset.blank()
+    private var engineSuspended = false
     private var bank = 1
     private var slot = 0
     private var lcdPage = 0
@@ -153,7 +154,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private fun showCrashReport(trace: String) {
         val pad = (14 * resources.displayMetrics.density).toInt()
-        val trail = Trail.read(this)?.takeLast(4000)
+        val trail = Trail.previous(this)?.takeLast(4000)
         val body = android.widget.TextView(this).apply {
             text = if (trail.isNullOrBlank()) trace else trace + "\n\n--- jejak terakhir ---\n" + trail
             setTextIsSelectable(true)
@@ -166,8 +167,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             .setTitle("Laporan · tertulis oleh ${producingVersion(trace)} · terpasang v${BuildConfig.VERSION_NAME}")
             .setMessage("Kirimkan teks ini supaya kesalahannya bisa diperbaiki.")
             .setView(scroll)
-            .setPositiveButton("TUTUP", null)
+            .setPositiveButton("TUTUP") { _, _ -> Trail.dropPrevious(this) }
             .show()
+        Trail.line("laporan ditampilkan")
     }
 
     /** The report names the build that wrote it, which is not always the installed one. */
@@ -201,16 +203,40 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         root.postDelayed({ runOtaCheck(force = false) }, 600)
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (!engineSuspended) return
+        engineSuspended = false
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        launchEngine(wantInput = granted, quiet = true)
+        Trail.line("engine dilanjutkan di depan layar")
+    }
+
     override fun onStop() {
         super.onStop()
         Trail.line("stop")
         CrashLog.sessionBackgrounded(this)
+        // Holding the microphone without a foreground service is what invites the system
+        // to end the process, so the streams are closed as soon as the screen goes away.
+        if (started && !prefs.getBoolean("backgroundAudio", false)) {
+            started = false
+            engineSuspended = true
+            AudioEngine.setTunerActive(false)
+            AudioEngine.stop()
+            Trail.line("engine dihentikan saat masuk latar belakang")
+        }
     }
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
-            CrashLog.record(this, "memori", IllegalStateException("sistem menekan memori, level $level"))
+        val callbacks = android.content.ComponentCallbacks2::class.java
+        val pressure = level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
+            level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE
+        if (pressure) {
+            Trail.line("memori ditekan sistem, level $level")
+            Trail.sample()
         }
     }
 
@@ -267,7 +293,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         if (!granted) toast("MIC DITOLAK · DEMO MODE AKTIF (TAP LCD UNTUK PLUCK)")
     }
 
-    private fun launchEngine(wantInput: Boolean) {
+    private fun launchEngine(wantInput: Boolean, quiet: Boolean = false) {
         started = true
         Trail.line("power on · input=$wantInput")
         val ok = AudioEngine.start(this, wantInput, audioSettings)
@@ -284,6 +310,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         splash.visibility = View.GONE
         AudioEngine.applyPreset(preset)
         if (prefs.getBoolean("backgroundAudio", false)) AudioService.start(this)
+        if (quiet) return
         toast(
             if (AudioEngine.hasInput) {
                 "INPUT AKTIF · %.1f kHz · %d ms".format(
