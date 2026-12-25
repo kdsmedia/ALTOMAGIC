@@ -3,6 +3,7 @@
 
 #include "Common.h"
 #include "Oversample.h"
+#include "TimeFx.h"
 
 namespace am {
 
@@ -128,57 +129,98 @@ class Fuzz {
   OnePole hp_;
 };
 
-// Speaker cabinet: low/high cut, low-mid dip, presence peak and mic position.
+// Speaker cabinet: a real speaker curve instead of one filter pair.
+//
+// A 4x12 on an SM57 is not a low-pass: the cone resonates near 95 Hz, the box adds
+// a second bump around 190 Hz, the cone breaks up near 3 kHz, and the top falls off
+// at 12 dB/octave above ~5 kHz. The old model had a 9 dB hole at 430 Hz and a
+// 1 dB/octave top, which is why every distorted patch sounded thin and fizzy.
+// The mic distance adds the direct wave plus one baffle reflection, so the cab
+// sounds like a speaker in a room rather than a filter.
 class Cab {
  public:
   enum Type { k4x12 = 0, k2x12 = 1, k1x12 = 2, kCombo = 3 };
 
   void prepare(float sr) {
     sr_ = sr;
-    hp_.setCutoff(sr, 80.0f);
+    line_.prepare(sr, 0.008f);
     reset();
     update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f);
   }
 
   void reset() {
     hp_.reset();
-    lp_.reset();
+    thump_.reset();
+    reso_.reset();
+    box_.reset();
     dip_.reset();
-    peak_.reset();
+    cone_.reset();
+    air_.reset();
+    lp_.reset();
+    line_.clear();
+    reflection_ = 0.0f;
   }
 
   void update(float lowCutHz, float highCutHz, float presenceNorm, float resoNorm, float micNorm) {
-    hp_.setCutoff(sr_, clampf(lowCutHz, 30.0f, 400.0f));
-    lp_.setCutoff(sr_, clampf(highCutHz, 1500.0f, 12000.0f));
-    dip_.setPeaking(sr_, 420.0f, 0.9f, -(6.0f + resoNorm * 0.08f));
-    const float peakHz = 1600.0f + presenceNorm * 26.0f + (micNorm - 50.0f) * 12.0f;
-    peak_.setPeaking(sr_, clampf(peakHz, 900.0f, 5200.0f), 1.1f, (presenceNorm - 45.0f) * 0.18f);
+    lowCut_ = lowCutHz;
+    highCut_ = highCutHz;
+    presenceNorm_ = presenceNorm;
+    resoNorm_ = resoNorm;
+    micNorm_ = micNorm;
   }
 
   void process(float* b, int n, int type, float levelNorm, float mixNorm) {
-    // Cabinet voicing differences: bigger boxes resonate lower and cut sooner.
-    static const float kReso[4] = {70.0f, 85.0f, 100.0f, 115.0f};
-    static const float kTop[4] = {6200.0f, 6800.0f, 7400.0f, 8200.0f};
-    const float reso = kReso[type];
-    const float top = kTop[type];
-    hp_.setCutoff(sr_, reso);
-    lp_.setCutoff(sr_, top);
-    const float level = 0.5f + levelNorm * 1.0f;
+    const int t = type < 0 ? 0 : (type > 3 ? 3 : type);
+    static const float kResoHz[4] = {95.0f, 105.0f, 115.0f, 125.0f};
+    static const float kTopHz[4] = {4800.0f, 5200.0f, 5600.0f, 6000.0f};
+    static const float kConeHz[4] = {2900.0f, 3100.0f, 3300.0f, 3500.0f};
+    static const float kDipDb[4] = {-2.6f, -2.4f, -2.2f, -2.0f};
+    static const float kProxDb[4] = {2.6f, 2.4f, 2.2f, 2.0f};
+
+    const float mic = clampf(micNorm_, 0.0f, 100.0f);
+    const float reso = clampf(resoNorm_, 0.0f, 100.0f);
+    const float presence = clampf(presenceNorm_, 0.0f, 100.0f);
+    const float micSamples = (0.35f + mic * 0.011f) * 0.001f * sr_;
+
+    hp_.setHighpass(sr_, clampf(lowCut_, 30.0f, 300.0f), 0.72f);
+    thump_.setLowShelf(sr_, 130.0f, kProxDb[t] * (0.15f + mic * 0.007f));
+    reso_.setPeaking(sr_, kResoHz[t], 1.25f, 0.6f + reso * 0.016f);
+    box_.setPeaking(sr_, 190.0f, 1.1f, 0.8f);
+    dip_.setPeaking(sr_, 430.0f, 0.85f, kDipDb[t]);
+    cone_.setPeaking(sr_, kConeHz[t], 1.05f, 1.2f + presence * 0.018f);
+    air_.setPeaking(sr_, 4200.0f, 1.2f, 0.5f + (mic - 35.0f) * 0.012f);
+    lp_.setLowpass(sr_, std::min(clampf(highCut_, 1500.0f, 12000.0f), kTopHz[t]), 0.62f);
+
+    // The speaker curve carries more low mid than the old one-pole pair, so the
+    // block is trimmed to leave the preset library where it was measured.
+    const float level = (0.5f + levelNorm * 1.0f) * kMakeup;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
-      float y = hp_.hp(dry);
+      line_.write(dry);
+      // The baffle reflection is duller than the direct wave: 2.5 kHz one-pole.
+      reflection_ = 0.985f * reflection_ + 0.015f * line_.readInterp(micSamples);
+      const float room = dry + 0.16f * reflection_;
+      float y = hp_.process(room);
+      y = thump_.process(y);
+      y = reso_.process(y);
+      y = box_.process(y);
       y = dip_.process(y);
-      y = peak_.process(y);
-      y = lp_.lp(y) * level;
+      y = cone_.process(y);
+      y = air_.process(y);
+      y = lp_.process(y) * level;
       b[i] = dry * (1.0f - mix) + y * mix;
     }
   }
 
  private:
   float sr_ = 48000.0f;
-  OnePole hp_, lp_;
-  Biquad dip_, peak_;
+  static constexpr float kMakeup = 0.599f;  // -4.45 dB, measured against 1.5.1
+  float lowCut_ = 80.0f, highCut_ = 6500.0f;
+  float presenceNorm_ = 45.0f, resoNorm_ = 40.0f, micNorm_ = 35.0f;
+  Biquad hp_, thump_, reso_, box_, dip_, cone_, air_, lp_;
+  DelayLine line_;
+  float reflection_ = 0.0f;
 };
 
 // Five-band tone stack with a sweepable parametric mid and output level.

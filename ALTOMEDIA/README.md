@@ -21,7 +21,7 @@ Everything needed to install, upload and sign ALTOMAGIC lives here.
 | --- | --- |
 | Name | ALTOMAGIC |
 | Package | `com.altomedia.altomagic` |
-| Version | 1.5.1 (versionCode 22) |
+| Version | 1.5.2 (versionCode 23) |
 | Min / target SDK | 26 / 34 |
 | Vendor | ALTOMEDIA · Developer · Karawang, Jawa Barat, ID |
 

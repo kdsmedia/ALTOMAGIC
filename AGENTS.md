@@ -122,7 +122,7 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
   `/tmp/altomagic-presets.json`), build `tools/presetcheck.cpp`
   (`g++ -O2 -std=c++17 -I app/src/main/cpp tools/presetcheck.cpp -o /tmp/presetcheck`),
   then set `trim = target - rms` per preset with `target = -13.5` and clamp to +-6.
-  The 1.5.0 library measures **-13.7 .. -12.1 dBFS RMS (1.6 dB window), peak 0.919**.
+  The 1.5.2 library measures **-14.5 .. -12.5 dBFS RMS (2.0 dB window), peak 0.919**.
 * Recipes must carry their own gain staging (boosters after a wah, cab level, drive
   volume). If a family lands more than 6 dB below the rest, fix the recipe - do not widen
   the trim clamp.
@@ -187,6 +187,35 @@ Inspect those after any layout change.
   `.gitignore` ignores `*.jks` but re-includes that exact path.
 - Module popups group pots into MIX / OUTPUT and PARAMETER; each `ModuleDef`
   declares `mixIds`, so the mix pot count follows the real pedal.
+
+## 1.5.2 the amp and the cabinet sound like an amp (2026-12-25)
+* Owner report: "buat suara ecek seperti aplikasi amplitube" - the distorted patches were
+  thin and fizzy. Two blocks were to blame. `Cab` was a one-pole high pass, a peaking dip
+  and a one-pole low pass: it lost **7 dB at 430 Hz** (measured against 1 kHz) and only
+  **2 dB by 8 kHz**, i.e. no body and no top-end rolloff. `Preamp` was one `tanh` with
+  three shelves after it, so the "amp" had no voicing, no coupling caps, no transformer
+  and no supply sag of its own.
+* `Cab` now models a speaker on a mic: 2nd-order high pass, proximity shelf, cone
+  resonance (95/105/115/125 Hz per type), box bump at 190 Hz, a -2 dB dip at 430 Hz,
+  cone breakup near 3 kHz, a 2nd-order top at 4.8-6 kHz and one low-passed baffle
+  reflection at the mic distance. Measured: low +1.5, dip -2.3, presence +1.5, top
+  -10.4 dB relative to 1 kHz on the 4x12.
+* `Preamp` is now two oversampled 12AX7 stages with the tone stack between them, an
+  interstage coupling high pass, Miller rolloff, bright cap, supply sag on the second
+  stage, an output transformer low pass and the negative-feedback resonance/presence
+  pair. Ten times the input now gives 6-12 dB of output instead of 20, so it compresses
+  like an amp.
+* Two harness checks pin the character so a later edit cannot quietly undo it:
+  `preampSagPass` (10x input must not grow the output by more than 14 dB) and
+  `cabTonePass` (low bump 0.5..3.5 dB, dip no deeper than -4 dB, presence 0.5..3.5 dB,
+  top at 8 kHz at least -6 dB, all relative to 1 kHz).
+* `Cab` carries `kMakeup = 0.599` (-4.45 dB): the new curve is fatter in the low mid, so
+  the block is trimmed to keep the library where it was. Recalibrate it by measuring the
+  presets, not by ear: the first pass at 0.653 left the LEAD/HARD ROCK family 1.7 dB over
+  the trim clamp, 0.599 balances both ends at +-1 dB.
+* The whole `PresetLevels` table was measured again: **-14.5 .. -12.5 dBFS RMS**, peak
+  0.919, `presetcheck` reports 0 silent, 0 clipping, 0 ringing, 0 runaway, 0 noisy.
+  Cost went from 4.2 % to 5.1 % of one desktop core, still far under the 15 % budget.
 
 ## 1.5.1 the app no longer dies on POWER (2026-12-25)
 * Owner report: "aplikasi forceclose/menutup saat di buka". 1.5.0 declared

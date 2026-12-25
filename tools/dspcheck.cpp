@@ -468,6 +468,88 @@ static void stabilityPass() {
   check(bad == 0, "a module ran away at extreme settings");
 }
 
+
+// Magnitude of one module at one frequency, small signal, relative to 1 kHz.
+template <typename Proc>
+static double toneDb(Proc&& run, double hz) {
+  const int n = 4096;
+  std::vector<float> b(n);
+  double acc = 0.0, ref = 0.0;
+  for (int blk = 0; blk < 8; ++blk) {
+    for (int i = 0; i < n; ++i) {
+      const double t = (blk * n + i) / 48000.0;
+      b[i] = 0.01f * static_cast<float>(std::sin(2.0 * M_PI * hz * t));
+    }
+    run(b.data(), n);
+    if (blk >= 4) {
+      for (int i = 0; i < n; ++i) {
+        const double t = (blk * n + i) / 48000.0;
+        const double x = 0.01 * std::sin(2.0 * M_PI * hz * t);
+        acc += b[i] * b[i];
+        ref += x * x;
+      }
+    }
+  }
+  return 10.0 * std::log10(acc / ref + 1e-30);
+}
+
+// RMS of a 220 Hz sine at one input level through the amp block.
+static double preampRms(int type, float gain, float amp) {
+  am::Preamp pre;
+  pre.prepare(48000.0f);
+  std::vector<float> b(4096);
+  double acc = 0.0;
+  for (int blk = 0; blk < 16; ++blk) {
+    for (int i = 0; i < 4096; ++i) {
+      const double t = (blk * 4096 + i) / 48000.0;
+      b[i] = amp * static_cast<float>(std::sin(2.0 * M_PI * 220.0 * t));
+    }
+    pre.process(b.data(), 4096, type, gain, 0.5f);
+    if (blk >= 12) for (int i = 0; i < 4096; ++i) acc += b[i] * b[i];
+  }
+  return std::sqrt(acc / (4.0 * 4096.0));
+}
+
+// An amp has to squash: ten times the input must not be ten times the output, or the
+// block is a waveshaper with a level knob rather than a gain stage with a supply.
+static void preampSagPass() {
+  std::printf("== preamp compression (10x input, full gain)\n");
+  for (int type = 0; type < 3; ++type) {
+    const double quiet = preampRms(type, 1.0f, 0.03f);
+    const double loud = preampRms(type, 1.0f, 0.30f);
+    const double growth = 20.0 * std::log10((loud + 1e-12) / (quiet + 1e-12));
+    std::printf("  type %d  %+5.1f dB of the 20 dB\n", type, growth);
+    check(growth <= 14.0, "the preamp does not compress");
+  }
+}
+
+// The speaker has to sound like a speaker: a low bump, no hole in the low mids, a
+// presence lift and a steep top. The 1.5.1 cab lost 7 dB at 430 Hz and only 2 dB by
+// 8 kHz, which is exactly the thin, fizzy "ecek" tone this check now refuses.
+static void cabTonePass() {
+  std::printf("== cabinet voicing (relative to 1 kHz)\n");
+  for (int type = 0; type < 4; ++type) {
+    am::Cab cab;
+    cab.prepare(48000.0f);
+    cab.update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f);
+    auto at = [&](double hz) {
+      cab.reset();
+      return toneDb([&](float* b, int n) { cab.process(b, n, type, 0.5f, 1.0f); }, hz);
+    };
+    const double mid = at(1000.0);
+    const double low = at(100.0) - mid;
+    const double dip = at(430.0) - mid;
+    const double pres = at(2700.0) - mid;
+    const double top = at(8000.0) - mid;
+    std::printf("  type %d  low %+5.1f  dip %+5.1f  presence %+5.1f  top %+5.1f dB\n",
+                type, low, dip, pres, top);
+    check(low >= 0.5 && low <= 3.5, "the cabinet has no low bump");
+    check(dip >= -4.0, "the cabinet has a hole in the low mids");
+    check(pres >= 0.5 && pres <= 3.5, "the cabinet has no presence lift");
+    check(top <= -6.0, "the cabinet top end is too open (fizz)");
+  }
+}
+
 int main() {
   std::printf("== level and distortion (220 Hz sine, -14 dBFS in)\n");
   {
@@ -493,6 +575,9 @@ int main() {
     std::printf("fuzz silicon  %5.1f %%\n", f);
     check(f <= 5.0, "fuzz aliasing above 5%");
   }
+
+  preampSagPass();
+  cabTonePass();
 
   std::printf("== hum, DC and self-noise\n");
   humPass();

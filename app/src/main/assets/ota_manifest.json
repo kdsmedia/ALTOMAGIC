@@ -1,25 +1,27 @@
 {
   "channel": "stable",
-  "latest": "1.5.1",
+  "latest": "1.5.2",
   "mode": "flexible",
-  "version_name": "1.5.1",
-  "version_code": 22,
+  "version_name": "1.5.2",
+  "version_code": 23,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "Perbaikan ALTOMAGIC 1.5.1",
-  "description": "Perbaikan aplikasi menutup sendiri saat dibuka, plus soft-reset anti-klik yang benar-benar aktif.",
+  "title": "ALTOMAGIC 1.5.2 — amp dan kabinet baru",
+  "description": "Amp dan kabinet dimodelkan ulang: suara padat dan tebal seperti amp simulator, bukan tipis dan mendesing.",
   "notes": [
-    "Perbaikan force close: saat POWER ditekan, mesin audio memanggil fungsi native soft-reset yang belum pernah ditulis di library, sehingga Android langsung menghentikan aplikasi (UnsatisfiedLinkError).",
-    "Soft-reset kini benar-benar jalan di audio thread: fade turun 6 ms, senyap 20 ms untuk menulis preset baru, lalu fade naik 10 ms. Tail delay/reverb lama dibersihkan di jendela senyap itu.",
-    "Uji kontrak baru: setiap external fun di NativeEngine.kt wajib punya pasangan Java_... di jni_bridge.cpp, jadi build yang lupa implementasi native akan gagal di CI, bukan di HP."
+    "Kabinet speaker dimodelkan ulang: resonansi cone 95-125 Hz, bump box 190 Hz, dip 430 Hz turun dari -9 dB ke -2 dB, breakup cone 3 kHz, dan top end jatuh 12 dB/oktaf di atas 5 kHz. Suara tidak lagi tipis dan mendesing.",
+    "Preamp kini dua tingkat 12AX7 dengan tone stack di antara keduanya, coupling cap, bright cap, sag power supply dan output transformer. Amp terasa padat dan mengompres, bukan sekadar tanh dengan tiga shelving.",
+    "Jarak mic menambah satu pantulan baffle, jadi kabinet terdengar seperti speaker di ruangan, bukan filter low-pass.",
+    "Seluruh 200 preset diukur ulang setelah perubahan ini: -14,5 sampai -12,5 dBFS RMS, tanpa clipping."
   ],
   "changelog": [
-    "Perbaikan force close: saat POWER ditekan, mesin audio memanggil fungsi native soft-reset yang belum pernah ditulis di library, sehingga Android langsung menghentikan aplikasi (UnsatisfiedLinkError).",
-    "Soft-reset kini benar-benar jalan di audio thread: fade turun 6 ms, senyap 20 ms untuk menulis preset baru, lalu fade naik 10 ms. Tail delay/reverb lama dibersihkan di jendela senyap itu.",
-    "Uji kontrak baru: setiap external fun di NativeEngine.kt wajib punya pasangan Java_... di jni_bridge.cpp, jadi build yang lupa implementasi native akan gagal di CI, bukan di HP."
+    "Kabinet speaker dimodelkan ulang: resonansi cone 95-125 Hz, bump box 190 Hz, dip 430 Hz turun dari -9 dB ke -2 dB, breakup cone 3 kHz, dan top end jatuh 12 dB/oktaf di atas 5 kHz. Suara tidak lagi tipis dan mendesing.",
+    "Preamp kini dua tingkat 12AX7 dengan tone stack di antara keduanya, coupling cap, bright cap, sag power supply dan output transformer. Amp terasa padat dan mengompres, bukan sekadar tanh dengan tiga shelving.",
+    "Jarak mic menambah satu pantulan baffle, jadi kabinet terdengar seperti speaker di ruangan, bukan filter low-pass.",
+    "Seluruh 200 preset diukur ulang setelah perubahan ini: -14,5 sampai -12,5 dBFS RMS, tanpa clipping."
   ],
   "packs": [
     {

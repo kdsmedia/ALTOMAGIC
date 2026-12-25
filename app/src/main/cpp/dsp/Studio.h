@@ -17,55 +17,115 @@
 namespace am {
 
 // ------------------------------------------------------------------ AP-5 preamp
-// Three voices around one tone stack: vintage (bias + soft clip), clean (almost
-// linear) and hot (harder saturation). Oversampled, so the harmonics do not fold
-// back as the harsh hash that made the old amp models sound broken.
+// A real amp front end: input coupling, bright cap, two 12AX7 stages with a tone
+// stack between them, supply sag on the second stage, an output transformer and
+// the negative-feedback presence/resonance pair.
+//
+// The old model was one tanh with three shelves after it, so the "amp" had no
+// voicing of its own: no coupling-cap bass tightening, no transformer rolloff and
+// no compression from the supply. That flat, buzzy character is what made the
+// distorted patches sound like a pedal instead of an amp. Every stage is 4x
+// oversampled, so the extra harmonics do not fold back as fizz.
 class Preamp {
  public:
   enum Type { kVintage = 0, kClean = 1, kHot = 2 };
 
   void prepare(float sr) {
     sr_ = sr;
-    os_.prepare(sr);
+    os1_.prepare(sr);
+    os2_.prepare(sr);
     reset();
     updateTone(50.0f, 50.0f, 50.0f);
   }
 
   void reset() {
-    os_.reset();
-    dcX_ = 0.0f;
-    dcY_ = 0.0f;
+    os1_.reset();
+    os2_.reset();
+    hpIn_.reset();
+    bright_.reset();
+    coup1_.reset();
+    miller_.reset();
+    bass_.reset();
+    mid_.reset();
+    treble_.reset();
+    coup2_.reset();
+    ot_.reset();
+    reso_.reset();
+    presence_.reset();
+    dcX_ = dcY_ = env_ = 0.0f;
   }
 
   void updateTone(float bass, float middle, float treble) {
-    bass_.setLowShelf(sr_, 110.0f, (bass - 50.0f) * 0.30f);
-    mid_.setPeaking(sr_, 800.0f, 0.9f, (middle - 50.0f) * 0.28f);
-    treble_.setHighShelf(sr_, 3000.0f, (treble - 50.0f) * 0.30f);
+    bass_.setLowShelf(sr_, 100.0f, (bass - 50.0f) * 0.30f);
+    mid_.setPeaking(sr_, 650.0f, 0.70f, (middle - 50.0f) * 0.30f);
+    treble_.setHighShelf(sr_, 2800.0f, (treble - 50.0f) * 0.30f);
   }
 
   void process(float* b, int n, int type, float gainNorm, float levelNorm) {
-    const float gainBase[3] = {2.2f, 1.4f, 7.5f};
-    const float gain = gainBase[type] * (0.45f + clampf(gainNorm, 0.0f, 1.0f) * 2.1f);
-    const float bias = type == kVintage ? 0.10f : 0.0f;
-    const float biasT = std::tanh(bias);
-    const float level = 0.45f + clampf(levelNorm, 0.0f, 1.0f) * 1.15f;
+    const int t = type < 0 ? 0 : (type > 2 ? 2 : type);
+    static const float kGain1[3] = {2.2f, 1.4f, 5.0f};
+    static const float kGain2[3] = {2.0f, 1.2f, 2.2f};
+    static const float kLevel[3] = {0.86f, 1.12f, 0.95f};
+    const float g = clampf(gainNorm, 0.0f, 1.0f);
+    const float g1 = kGain1[t] * (0.45f + g * 2.1f);
+    const float g2 = kGain2[t] * (0.40f + g * 1.9f);
+    const float level = kLevel[t] * (0.45f + clampf(levelNorm, 0.0f, 1.0f) * 1.15f);
+    const float bias = t == kVintage ? 0.10f : (t == kHot ? 0.03f : 0.0f);
+    const float biasOffset = stage1(bias);
+    const float sag = 0.20f + g * 0.45f;
+    const float envCoef = std::exp(-1.0f / (0.010f * sr_));
+
+    hpIn_.setHighpass(sr_, 45.0f, 0.70f);
+    bright_.setHighShelf(sr_, 2200.0f, 1.2f + (1.0f - g) * 1.6f);
+    coup1_.setCutoff(sr_, 120.0f);
+    miller_.setCutoff(sr_, 9000.0f);
+    coup2_.setCutoff(sr_, 90.0f);
+    ot_.setCutoff(sr_, 6000.0f);
+    reso_.setPeaking(sr_, 110.0f, 0.90f, 1.5f);
+    presence_.setPeaking(sr_, 3600.0f, 1.00f, 1.5f + g * 1.5f);
 
     for (int i = 0; i < n; ++i) {
-      const float y = os_.process(b[i] * gain, [&](float u) { return std::tanh(u + bias) - biasT; });
+      float x = hpIn_.process(b[i]);
+      x = bright_.process(x);
+
+      float y = os1_.process(x * g1, [&](float u) { return stage1(u + bias) - biasOffset; });
+      y = coup1_.hp(y);
+      y = miller_.lp(y);
+
+      y = bass_.process(y);
+      y = mid_.process(y);
+      y = treble_.process(y);
+
+      // The supply cannot follow a transient: the second stage clips against a rail
+      // that droops with the envelope, which is the amp's own compression.
+      y = os2_.process(y * g2, [&](float u) {
+        env_ = std::fabs(u) + envCoef * (env_ - std::fabs(u));
+        const float supply = 1.0f - sag * clampf(env_ * 2.2f, 0.0f, 1.0f);
+        return std::tanh(u * supply);
+      });
+      y = coup2_.hp(y);
+      y = ot_.lp(y);
+      y = reso_.process(y);
+      y = presence_.process(y);
+
       dcY_ = flushDenorm(y - dcX_ + 0.9995f * dcY_);
       dcX_ = y;
-      float out = bass_.process(dcY_);
-      out = mid_.process(out);
-      out = treble_.process(out);
-      b[i] = out * level;
+      b[i] = dcY_ * level;
     }
   }
 
  private:
+  /** 12AX7 stage: the grid conducts before the cathode saturates, so the two
+   *  halves of the waveform do not clip at the same level. */
+  static inline float stage1(float u) {
+    return u >= 0.0f ? std::tanh(u) : std::tanh(u * 1.25f) * 0.88f;
+  }
+
   float sr_ = 48000.0f;
-  float dcX_ = 0.0f, dcY_ = 0.0f;
-  Oversample4 os_;
-  Biquad bass_, mid_, treble_;
+  float dcX_ = 0.0f, dcY_ = 0.0f, env_ = 0.0f;
+  Oversample4 os1_, os2_;
+  Biquad hpIn_, bright_, bass_, mid_, treble_, reso_, presence_;
+  OnePole coup1_, miller_, coup2_, ot_;
 };
 
 // -------------------------------------------------------------- PS-2 harmonizer
