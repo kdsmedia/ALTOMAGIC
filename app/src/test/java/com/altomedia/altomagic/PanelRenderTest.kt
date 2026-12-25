@@ -164,7 +164,7 @@ class PanelRenderTest {
      * five knob centres of the COMP plate go dark while the pedal is off.
      */
     @Test
-    fun bypassedPlateLosesItsKnobs() {
+    fun bypassedPlateKeepsItsPotsDimmed() {
         val repo = PresetRepository(context)
         val view = PanelView(context)
         view.preset = repo.preset(1, 0).copy()
@@ -199,9 +199,107 @@ class PanelRenderTest {
         view.preset.setOn("comp", false)
         val off = frame(view)
 
-        assertEquals("an active pedal draws all five pots", 5, litKnobs(on))
-        assertEquals("a bypassed pedal draws none of them", 0, litKnobs(off))
+        assertEquals("an active pedal draws all five value arcs", 5, litKnobs(on))
+        assertEquals("a bypassed pedal keeps its pots but drops the arcs", 0, litKnobs(off))
+        // The pot bodies are still there in both states: only the brightness changes.
+        val platePots = listOf(168f, 472f, 777f, 168f, 472f).mapIndexed { i, x ->
+            x to if (i < 3) 453f else 515f
+        }
+        platePots.forEach { (cx, cy) ->
+            val brightOff = brightPixels(off, cx, cy)
+            val brightOn = brightPixels(on, cx, cy)
+            assertTrue("a bypassed plate still shows the pot at $cx (was $brightOff)", brightOff > 20)
+            assertTrue(
+                "an active plate burns brighter than a bypassed one at $cx ($brightOn vs $brightOff)",
+                brightOn > brightOff,
+            )
+        }
         render(view, "/tmp/panel-bypassed.png")
+    }
+
+    /**
+     * The layout spec makes the bank twenty blocks, ten per row, and forbids hiding a
+     * pot: a bypassed pedal keeps its knob, only dimmed.
+     */
+    @Test
+    fun bankShowsTwentyPedalBlocksAndNeverHidesAPot() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        val gap = 8f
+        val cellW = (1920f - 24f - gap * 9f) / 10f
+        val rowH = (1080f - 648f - 12f - gap) / 2f
+        fun knobOf(row: Int, col: Int): Pair<Float, Float> {
+            val left = 12f + col * (cellW + gap)
+            val top = 648f + row * rowH
+            return (left + cellW / 2f) to (top + 94f)
+        }
+        // Ten columns, two rows, all of them inside the chassis and clear of each other.
+        val centres = (0 until 2).flatMap { row -> (0 until 10).map { col -> knobOf(row, col) } }
+        assertEquals(20, centres.size)
+        centres.forEach { (x, y) ->
+            assertTrue("block at $x sits on the chassis", x > 0f && x < 1920f && y > 648f && y < 1068f)
+        }
+        assertEquals("ten columns", 10, centres.map { it.first }.distinct().size)
+        assertEquals("two rows", 2, centres.map { it.second }.distinct().size)
+
+        // Bright pixels inside each block, below its header: the knob and its ticks.
+        fun blockBrightness(bitmap: Bitmap): List<Int> = (0 until 2).flatMap { row ->
+            (0 until 10).map { col ->
+                val left = 12f + col * (cellW + gap)
+                val top = 648f + row * rowH
+                var n = 0
+                for (x in left.toInt() until (left + cellW).toInt()) {
+                    for (y in (top + 36f).toInt() until (top + rowH - 20f).toInt()) {
+                        val c = bitmap.getPixel(x, y)
+                        if ((((c shr 16) and 0xFF) + ((c shr 8) and 0xFF) + (c and 0xFF)) / 3 > 90) n++
+                    }
+                }
+                n
+            }
+        }
+
+        Modules.PEDALS.take(20).forEach { view.preset.setOn(it.id, false) }
+        val off = blockBrightness(frame(view))
+        assertTrue("every bypassed pedal still shows a knob, was $off", off.all { it > 100 })
+
+        Modules.PEDALS.take(20).forEach { view.preset.setOn(it.id, true) }
+        val on = blockBrightness(frame(view))
+        assertTrue("switching the pedals on must brighten every block, was $on vs $off", on.indices.all { on[it] > off[it] })
+        render(view, "/tmp/panel-bank.png")
+    }
+
+    /** Bright pixels in a 46 px box around a pot: metal that survives the dim veil. */
+    private fun brightPixels(bitmap: Bitmap, cx: Float, cy: Float): Int {
+        var n = 0
+        for (x in (cx - 23).toInt() until (cx + 23).toInt()) {
+            for (y in (cy - 23).toInt() until (cy + 23).toInt()) {
+                val c = bitmap.getPixel(x, y)
+                if ((((c shr 16) and 0xFF) + ((c shr 8) and 0xFF) + (c and 0xFF)) / 3 > 70) n++
+            }
+        }
+        return n
+    }
+
+    /** Mean brightness of a small patch that avoids the knob pointer at twelve o'clock. */
+    private fun bodyLuma(bitmap: Bitmap, cx: Float, cy: Float): Int {
+        var sum = 0
+        var n = 0
+        for (x in (cx - 9).toInt() until (cx - 1).toInt()) {
+            for (y in (cy + 3).toInt() until (cy + 11).toInt()) {
+                val c = bitmap.getPixel(x, y)
+                sum += (((c shr 16) and 0xFF) + ((c shr 8) and 0xFF) + (c and 0xFF)) / 3
+                n++
+            }
+        }
+        return sum / n
     }
 
     /** Draws the panel as it stands, cached layer included. */

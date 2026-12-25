@@ -233,6 +233,32 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.7 the layout spec wins: twenty blocks, pots never hidden (2026-12-25)
+
+`SPESIFIKASI LAYOUT DAN PENEMPATAN KONTROL` (pasted by the user, with a v1.54
+mockup) overrides two earlier decisions, so do not "fix" these back:
+
+* **The bank is twenty blocks, ten columns, two rows, each pedal in its own
+  frame** (header + model code + knob + parameter name + value + ON/OFF lamp).
+  No shared panel, no footswitch circles. With more than twenty pedals the bank
+  pages: `PanelView.deckPage = pedalIndex / 20`, page 1 is the twenty spec
+  pedals, page 2 holds the extras (RM-3, BC-4, EQ-7, LM-1, VB-1, RT-2, AS-3).
+  PREV/NEXT step the selection and the page follows it.
+* **A bypassed pedal keeps every pot on screen**, dimmed, with the value still
+  printed; the controls simply do not respond until the pedal is switched on.
+  `drawKnob(..., enabled=false)` is the dim switch. The old "BYPASS · POTENSIO
+  DISEMBUNYIKAN" text is gone on purpose - the spec forbids text where a knob
+  belongs. Supersedes the 1.5.5 rule.
+* The left plate is the Active Pedal Mixer: mini pedal glyph, ON/BYPASS pill,
+  pots with `NAME value` on one line (two rows would push values under the next
+  knob), and an "OFF · kontrol menunggu pedal dinyalakan" strip when bypassed.
+* Touching a pedal header both toggles it and selects it, so the left mixer
+  follows the block that was touched.
+* The LCD chain line lists only the pedals that are on, capped at seven, because
+  the full twenty never fits before the PAGE counter.
+* Pedal names stay COMP/WAH/SWELL/BOOST/... The spec's SHELL and ZENM are read as
+  its own typos for SWELL and SPRING; renaming needs the user's approval.
+
 ## 1.5.6 seven more pedals, the board is 27 switches (2026-12-25)
 
 The shipped requirement is `SPESIFIKASI_LENGKAP_20_PEDAL_ALTOMAGIC_DSP_GUITAR.txt`

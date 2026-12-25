@@ -134,6 +134,21 @@ class PanelView @JvmOverloads constructor(
     )
 
     private class FootHit(val foot: FootDef, val cx: Float, val cy: Float, val rect: RectF)
+
+    /**
+     * One pedal block of the bank: its own frame, header, status lamp, the knob of
+     * its primary parameter and the value printed under it.
+     */
+    private class DeckSlot(
+        val pedalIndex: Int,
+        val module: ModuleDef,
+        val frameRect: RectF = RectF(),
+        val nameRect: RectF = RectF(),
+        var knobCy: Float = 0f,
+        var primaryIndex: Int = 0,
+    )
+
+    private val slots = ArrayList<DeckSlot>()
     private class NavHit(val action: String, val rect: RectF)
     private class LegendHit(val moduleId: String, val index: Int, val rect: RectF)
 
@@ -141,6 +156,12 @@ class PanelView @JvmOverloads constructor(
 
     /** Deck index used by knobs that belong to the gate strip instead of a deck plate. */
     private val GATE_DECK = -1
+
+    /** Bank knobs get their own index range so they never clash with the two plates. */
+    private val DECK_KNOB_BASE = 1000
+    private val DECK_COLS = 10
+    private val DECK_SLOTS = DECK_COLS * 2
+    private val DECK_KNOB_RADIUS = 30f
     private val feet = ArrayList<FootHit>()
     private val navs = ArrayList<NavHit>()
     private val legends = ArrayList<LegendHit>()
@@ -382,27 +403,53 @@ class PanelView @JvmOverloads constructor(
         navs.add(NavHit("deckPrev", RectF(designW - 400f, 608f, designW - 260f, 636f)))
         navs.add(NavHit("deckNext", RectF(designW - 250f, 608f, designW - 110f, 636f)))
 
-        val deckTop = 644f
-        val rowH = (DESIGN_H - deckTop - 10f) / 2f
-        listOf(Modules.pedalFoot(0), Modules.pedalFoot(1)).forEachIndexed { row, list ->
-            val top = deckTop + 6f + row * rowH
-            val cellW = (designW - 24f) / list.size
-            val contentTop = top + (rowH - 196f) / 2f
-            list.forEachIndexed { i, foot ->
-                val left = 12f + cellW * i
-                val cx = left + cellW * 0.5f
-                val cy = contentTop + 101f
+        slots.clear()
+        val bankTop = 648f
+        val bankGap = 8f
+        val bankW = (designW - 24f - bankGap * (DECK_COLS - 1)) / DECK_COLS
+        val bankH = (DESIGN_H - bankTop - 12f - bankGap) / 2f
+        val pageStart = deckPage * DECK_SLOTS
+        for (bankRow in 0 until 2) {
+            val slotTop = bankTop + bankRow * bankH
+            for (bankCol in 0 until DECK_COLS) {
+                val index = pageStart + bankRow * DECK_COLS + bankCol
+                val module = Modules.PEDALS.getOrNull(index) ?: continue
+                val slotLeft = 12f + bankCol * (bankW + bankGap)
+                val slot = DeckSlot(index, module)
+                slot.frameRect.set(slotLeft, slotTop, slotLeft + bankW, slotTop + bankH - bankGap)
+                slot.nameRect.set(
+                    slot.frameRect.left + 5f,
+                    slot.frameRect.top + 5f,
+                    slot.frameRect.right - 5f,
+                    slot.frameRect.top + 31f,
+                )
+                slot.knobCy = slot.frameRect.top + 94f
+                slot.primaryIndex = module.params.indexOf(module.primaryParams.first())
+                slots.add(slot)
                 feet.add(
                     FootHit(
-                        foot,
-                        cx,
-                        cy,
-                        RectF(left + 3f, contentTop, left + cellW - 3f, contentTop + 196f),
+                        FootDef(module.id, FootKind.FX, module.short, moduleId = module.id, index = bankCol),
+                        slot.nameRect.centerX(),
+                        slot.nameRect.centerY(),
+                        RectF(slot.nameRect),
+                    )
+                )
+                knobs.add(
+                    KnobHit(
+                        DECK_KNOB_BASE + index,
+                        Modules.indexOf(module.id),
+                        slot.primaryIndex,
+                        slot.nameRect.centerX(),
+                        slot.knobCy,
+                        DECK_KNOB_RADIUS,
                     )
                 )
             }
         }
     }
+
+    /** Bank page that holds the selected pedal: ten columns, two rows per page. */
+    val deckPage: Int get() = pedalIndex / DECK_SLOTS
 
     /** Moves the knob deck to another pedal. Selection is visual only. */
     fun stepPedal(delta: Int) {
@@ -455,7 +502,7 @@ class PanelView @JvmOverloads constructor(
         drawVolumeStatic(c)
         drawPanelsStatic(c)
         drawDeckPager(c)
-        drawFootStatic(c)
+        drawDeckStatic(c)
         staticLayer = bitmap
     }
 
@@ -979,62 +1026,77 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
-    private fun drawFootStatic(c: Canvas) {
-        feet.forEach { foot ->
-            val r = foot.rect
-            val scribble = RectF(r.left + 6f, r.top + 2f, r.right - 6f, r.top + 46f)
-            fill.color = 0xFF1E252D.toInt()
-            c.drawRoundRect(scribble, 3f, 3f, fill)
-            stroke.color = 0xFF3F4853.toInt()
-            stroke.strokeWidth = 1f
-            c.drawRoundRect(scribble, 3f, 3f, stroke)
+    /**
+     * The pedal bank: two rows of ten, every pedal in its own beveled block with a
+     * header, a status lamp and a metal frame.
+     *
+     * A bypassed pedal keeps its pot on screen - dimmed, and disabled until it is
+     * switched on again - because the layout spec forbids hiding controls or putting
+     * text where a knob belongs.
+     */
+    private fun drawDeckStatic(c: Canvas) {
+        slots.forEach { slot ->
+            val on = preset.isOn(slot.module.id)
+            val accent = slot.module.accent
+            val f = slot.frameRect
+            val selected = slot.pedalIndex == pedalIndex
 
-            fill.color = 0x77000000
-            c.drawOval(RectF(foot.cx - 42f, foot.cy + 30f, foot.cx + 42f, foot.cy + 56f), fill)
-            fill.shader = RadialGradient(
-                foot.cx - 10f, foot.cy - 14f, 52f,
-                intArrayOf(0xFFE4E9EF.toInt(), 0xFFA8B0B8.toInt(), 0xFF4A5058.toInt(), 0xFF1B1E22.toInt()),
-                floatArrayOf(0f, 0.42f, 0.82f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(foot.cx, foot.cy, 46f, fill)
-            fill.shader = null
-            stroke.color = 0xFF0A0B0D.toInt()
-            stroke.strokeWidth = 2f
-            c.drawCircle(foot.cx, foot.cy, 46f, stroke)
-            fill.shader = RadialGradient(
-                foot.cx, foot.cy - 8f, 26f,
-                intArrayOf(0xFF3A4046.toInt(), 0xFF1A1D21.toInt()),
+            fill.shader = LinearGradient(
+                f.left, f.top, f.left, f.bottom,
+                intArrayOf(0xFF1B232B.toInt(), 0xFF0E141A.toInt()),
                 null,
                 Shader.TileMode.CLAMP,
             )
-            c.drawCircle(foot.cx, foot.cy - 1f, 29f, fill)
+            c.drawRoundRect(f, 7f, 7f, fill)
             fill.shader = null
+            stroke.color = if (on || selected) Palette.withAlpha(accent, 200) else 0xFF39424D.toInt()
+            stroke.strokeWidth = if (selected) 2f else 1.2f
+            c.drawRoundRect(f, 7f, 7f, stroke)
+            stroke.color = 0x33000000
+            stroke.strokeWidth = 1f
+            c.drawRoundRect(RectF(f.left + 2f, f.bottom - 3f, f.right - 2f, f.bottom + 1f), 6f, 6f, stroke)
 
-            if (foot.foot.kind == FootKind.FX ||
-                foot.foot.kind == FootKind.PRESET_PREV ||
-                foot.foot.kind == FootKind.PRESET_OFF ||
-                foot.foot.kind == FootKind.PRESET_NEXT
-            ) {
-                drawText(
-                    c,
-                    captionFor(foot.foot),
-                    foot.cx,
-                    foot.cy + 70f,
-                    9.5f,
-                    Palette.LABEL,
-                    Paint.Align.CENTER,
-                    spacing = 0.10f,
-                )
-            }
-        }
+            val r = slot.nameRect
+            fill.color = if (on) Palette.withAlpha(accent, 40) else 0xCC0A0F14.toInt()
+            c.drawRoundRect(r, 4f, 4f, fill)
+            stroke.color = if (on) Palette.withAlpha(accent, 170) else 0xFF2E3741.toInt()
+            stroke.strokeWidth = 1f
+            c.drawRoundRect(r, 4f, 4f, stroke)
+            drawText(
+                c,
+                slot.module.short,
+                r.left + 8f,
+                r.centerY() + 3f,
+                10f,
+                if (on) Palette.LABEL else Palette.LABEL_DIM,
+                Paint.Align.LEFT,
+                spacing = 0.10f,
+            )
+            drawText(
+                c,
+                slot.module.code,
+                r.right - 7f,
+                r.centerY() + 3f,
+                7.5f,
+                if (on) Palette.withAlpha(accent, 220) else Palette.LABEL_DIM,
+                Paint.Align.RIGHT,
+                spacing = 0.04f,
+            )
 
-        if (feet.size > 1) {
-            val a = feet[0]
-            val b = feet[1]
-            stroke.color = 0xFF3A4048.toInt()
-            stroke.strokeWidth = 1.5f
-            c.drawLine(a.cx, a.cy - 40f, b.cx, b.cy - 40f, stroke)
+            val lampX = f.left + 9f
+            val lampY = f.bottom - 11f
+            fill.color = if (on) accent else 0xFF39424D.toInt()
+            c.drawCircle(lampX, lampY, 3.4f, fill)
+            drawText(
+                c,
+                if (on) "ON" else "OFF",
+                lampX + 10f,
+                lampY + 3f,
+                7.5f,
+                if (on) Palette.withAlpha(accent, 235) else Palette.LABEL_DIM,
+                Paint.Align.LEFT,
+                spacing = 0.10f,
+            )
         }
     }
 
@@ -1063,13 +1125,14 @@ class PanelView @JvmOverloads constructor(
         if (powered) {
             drawStatusDynamic(canvas)
             drawLcdDynamic(canvas)
-            drawBypassedPlates(canvas)
+            drawPlateStates(canvas)
             drawKnobTicksAndLabels(canvas)
             drawKnobs(canvas)
+            drawDeckGlow(canvas)
+            drawDeckKnobs(canvas)
             drawGateStripDynamic(canvas)
             drawLegends(canvas)
             drawMeter(canvas)
-            drawFootDynamic(canvas)
             drawVolumeDynamic(canvas)
             drawControlKnob(canvas)
             drawBubble(canvas)
@@ -1193,13 +1256,19 @@ class PanelView @JvmOverloads constructor(
                     Paint.Align.CENTER,
                 )
             }
-            val chain = deckModules.joinToString(" › ") { m ->
-                if (preset.isOn(m.id)) m.short else m.short.lowercase()
+            // Only the pedals that are actually in the signal path right now: the bank
+            // below already names all twenty, so this line has to stay short enough to
+            // never run into the PAGE counter on the right.
+            val live = Modules.PEDALS.filter { preset.isOn(it.id) }.map { it.short }
+            val chain = when {
+                live.isEmpty() -> "SEMUA PEDAL BYPASS"
+                live.size <= 7 -> live.joinToString(" › ")
+                else -> (live.take(4) + "…" + live.takeLast(2)).joinToString(" › ")
             }
             drawText(c, chain, left, top + 172f, 10f, Palette.LCD_TEXT, Paint.Align.LEFT, mono = true)
             drawText(
                 c,
-                "${Modules.PEDALS.size} PEDALS · ${Modules.PEDALS_PER_ROW} PER ROW",
+                "${DECK_SLOTS} PEDAL PER BANK · 10 × 2 · HALAMAN ${deckPage + 1}/${(Modules.PEDALS.size + DECK_SLOTS - 1) / DECK_SLOTS}",
                 left,
                 top + 194f,
                 9.5f,
@@ -1337,12 +1406,45 @@ class PanelView @JvmOverloads constructor(
      * Deck pots. A bypassed pedal shows none of them: its controls are hidden, not just
      * dimmed, and the plate carries a note in their place.
      */
+    /** Bank pots: one knob per block, dimmed while the pedal is off, never hidden. */
+    private fun drawDeckKnobs(c: Canvas) {
+        slots.forEach { slot ->
+            val on = preset.isOn(slot.module.id)
+            val param = slot.module.params[slot.primaryIndex]
+            val value = preset.value(slot.module.id, slot.primaryIndex)
+            val knob = knobs.firstOrNull { it.deckIndex == DECK_KNOB_BASE + slot.pedalIndex }
+                ?: return@forEach
+            drawKnob(c, knob, param.toNorm(value), on, slot.module.accent)
+            drawKnobTicks(c, knob)
+            drawText(
+                c,
+                param.format(value),
+                knob.cx,
+                knob.cy + knob.r + 22f,
+                10f,
+                if (on) Palette.LABEL else Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.06f,
+            )
+            drawText(
+                c,
+                param.label,
+                knob.cx,
+                knob.cy + knob.r + 36f,
+                7.5f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.08f,
+            )
+        }
+    }
+
     private fun drawKnobs(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
-            if (!preset.isOn(module.id)) return@forEachIndexed
+            val on = preset.isOn(module.id)
             knobs.filter { it.deckIndex == di }.forEach { knob ->
                 val param = module.params[knob.paramIndex]
-                drawKnob(c, knob, param.toNorm(preset.value(module.id, knob.paramIndex)), true, module.accent)
+                drawKnob(c, knob, param.toNorm(preset.value(module.id, knob.paramIndex)), on, module.accent)
             }
         }
     }
@@ -1350,58 +1452,120 @@ class PanelView @JvmOverloads constructor(
     /** Ticks and captions are part of the pot block: a bypassed pedal shows neither. */
     private fun drawKnobTicksAndLabels(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
-            if (!preset.isOn(module.id)) return@forEachIndexed
             module.primaryParams.forEach { param ->
                 val knob = knobs.firstOrNull { it.deckIndex == di && it.paramIndex == module.params.indexOf(param) }
                     ?: return@forEach
                 drawKnobTicks(c, knob)
+                // Name on the left of the centre line, value on the right: one line per
+                // pot, so a two-row plate never pushes a value under the next knob.
                 drawText(
                     c,
                     param.label,
-                    knob.cx,
-                    knob.cy + knob.r + 18f,
-                    8.5f,
+                    knob.cx - 4f,
+                    knob.cy + knob.r + 15f,
+                    7.5f,
                     Palette.LABEL_DIM,
-                    Paint.Align.CENTER,
-                    spacing = 0.08f,
+                    Paint.Align.RIGHT,
+                    spacing = 0.06f,
+                )
+                drawText(
+                    c,
+                    param.format(preset.value(module.id, module.params.indexOf(param))),
+                    knob.cx + 4f,
+                    knob.cy + knob.r + 15f,
+                    8f,
+                    if (preset.isOn(module.id)) Palette.LABEL else Palette.LABEL_DIM,
+                    Paint.Align.LEFT,
+                    spacing = 0.04f,
                 )
             }
         }
     }
 
-    /** Placeholder on the plate of a bypassed pedal, where its pots would be. */
-    private fun drawBypassedPlates(c: Canvas) {
+    /**
+     * Per-plate state that changes at runtime: the ON/BYPASS pill in the header, the
+     * little pedal drawing beside the pots, and - for a bypassed pedal - the veil that
+     * says its controls are waiting, instead of replacing the pots with text.
+     */
+    private fun drawPlateStates(c: Canvas) {
         deckModules.forEachIndexed { di, module ->
-            if (preset.isOn(module.id) || module.alwaysOn) return@forEachIndexed
             val plate = panels.getOrNull(di) ?: return@forEachIndexed
-            val notch = RectF(plate.left + 14f, plate.top + 58f, plate.right - 14f, plate.bottom - 22f)
-            fill.shader = null
-            fill.color = 0x33000000
-            c.drawRoundRect(notch, 8f, 8f, fill)
-            stroke.color = Palette.withAlpha(module.accent, 60)
-            stroke.strokeWidth = 1.2f
-            c.drawRoundRect(notch, 8f, 8f, stroke)
+            val on = preset.isOn(module.id) || module.alwaysOn
+            val accent = module.accent
+            drawPedalGlyph(c, plate, accent, on)
+            val pill = RectF(plate.right - 108f, plate.top + 11f, plate.right - 34f, plate.top + 31f)
+            fill.color = if (on) Palette.withAlpha(accent, 210) else 0xFF242B33.toInt()
+            c.drawRoundRect(pill, 4f, 4f, fill)
+            stroke.color = if (on) Palette.withAlpha(accent, 245) else 0xFF414B56.toInt()
+            stroke.strokeWidth = 1f
+            c.drawRoundRect(pill, 4f, 4f, stroke)
             drawText(
                 c,
-                "BYPASS · POTENSIO DISEMBUNYIKAN",
-                notch.centerX(),
-                notch.centerY() - 2f,
-                12f,
-                Palette.LABEL_DIM,
-                Paint.Align.CENTER,
-                spacing = 0.14f,
-            )
-            drawText(
-                c,
-                "tekan pedal untuk menyalakan",
-                notch.centerX(),
-                notch.centerY() + 18f,
-                9.5f,
-                Palette.LABEL_DIM,
+                if (on) "ON" else "BYPASS",
+                pill.centerX(),
+                pill.centerY() + 3.5f,
+                8.5f,
+                if (on) 0xFF08121A.toInt() else Palette.LABEL_DIM,
                 Paint.Align.CENTER,
                 spacing = 0.10f,
             )
+            if (!on) {
+                fill.shader = null
+                fill.color = 0x22000000
+                c.drawRoundRect(
+                    RectF(plate.left + 12f, plate.top + 52f, plate.right - 12f, plate.bottom - 16f),
+                    8f,
+                    8f,
+                    fill,
+                )
+                drawText(
+                    c,
+                    "OFF · kontrol menunggu pedal dinyalakan",
+                    plate.left + 16f,
+                    plate.bottom - 8f,
+                    8.5f,
+                    Palette.LABEL_DIM,
+                    Paint.Align.LEFT,
+                    spacing = 0.10f,
+                )
+            }
         }
+    }
+
+    /** A miniature stompbox beside the pots, the way the reference plate shows it. */
+    private fun drawPedalGlyph(c: Canvas, plate: RectF, accent: Int, on: Boolean) {
+        val w = 62f
+        val h = 88f
+        val body = RectF(plate.left + 16f, plate.top + 56f, plate.left + 16f + w, plate.top + 56f + h)
+        if (body.right + 12f > plate.right - 12f) return
+        val alpha = if (on) 255 else 105
+        fill.shader = LinearGradient(
+            body.left, body.top, body.right, body.bottom,
+            intArrayOf(
+                Palette.withAlpha(0xFFD8E1EA.toInt(), alpha),
+                Palette.withAlpha(0xFF7C858E.toInt(), alpha),
+            ),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(body, 7f, 7f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(accent, if (on) 220 else 110)
+        stroke.strokeWidth = 1.6f
+        c.drawRoundRect(body, 7f, 7f, stroke)
+        // two knobs on top, one footswitch at the bottom: enough to read as a pedal
+        listOf(0.30f, 0.70f).forEach { k ->
+            fill.color = Palette.withAlpha(0xFF2A3138.toInt(), alpha)
+            c.drawCircle(body.left + w * k, body.top + 18f, 6f, fill)
+            stroke.color = Palette.withAlpha(accent, if (on) 230 else 120)
+            stroke.strokeWidth = 1.2f
+            c.drawCircle(body.left + w * k, body.top + 18f, 6f, stroke)
+        }
+        fill.color = Palette.withAlpha(0xFF39424C.toInt(), alpha)
+        c.drawCircle(body.centerX(), body.bottom - 20f, 11f, fill)
+        stroke.color = Palette.withAlpha(accent, if (on) 235 else 120)
+        stroke.strokeWidth = 1.4f
+        c.drawCircle(body.centerX(), body.bottom - 20f, 11f, stroke)
     }
 
     private fun drawSettingsButton(
@@ -1626,81 +1790,24 @@ class PanelView @JvmOverloads constructor(
         stroke.strokeCap = Paint.Cap.BUTT
     }
 
-    private fun drawFootDynamic(c: Canvas) {
-        feet.forEach { foot ->
-            val on = when (foot.foot.kind) {
-                FootKind.FX -> preset.isOn(foot.foot.moduleId!!)
-                FootKind.PRESET -> foot.foot.index == slot
-                FootKind.SCENE -> foot.foot.index == activeScene
-                FootKind.CTRL -> ctrlOn[foot.foot.index]
-                FootKind.PRESET_OFF -> presetActive
-                else -> false
-            }
-            val accent = when (foot.foot.kind) {
-                FootKind.FX -> Modules.byId(foot.foot.moduleId!!).accent
-                FootKind.PRESET, FootKind.PRESET_PREV, FootKind.PRESET_NEXT -> Palette.CYAN
-                FootKind.SCENE -> Palette.AMBER
-                FootKind.CTRL -> Palette.GREEN
-                FootKind.PRESET_OFF -> Palette.AMBER
-                else -> Palette.CYAN
-            }
-            if (on) {
-                fill.shader = RadialGradient(
-                    foot.cx, foot.cy, 78f,
-                    intArrayOf(Palette.withAlpha(accent, 115), Palette.withAlpha(accent, 0)),
-                    null,
-                    Shader.TileMode.CLAMP,
-                )
-                c.drawCircle(foot.cx, foot.cy, 78f, fill)
-                fill.shader = null
-                stroke.color = Palette.withAlpha(accent, 235)
-                stroke.strokeWidth = 3.4f
-                c.drawCircle(foot.cx, foot.cy, 49f, stroke)
-            } else {
-                stroke.color = 0xFF3A434E.toInt()
-                stroke.strokeWidth = 2.2f
-                c.drawCircle(foot.cx, foot.cy, 49f, stroke)
-            }
-
-            val label = when (foot.foot.kind) {
-                FootKind.FX -> Modules.byId(foot.foot.moduleId!!).short
-                FootKind.PRESET ->
-                    if (foot.foot.index == slot) preset.name else bankNames.getOrElse(foot.foot.index) { "PRESET ${Modules.SLOTS[foot.foot.index]}" }
-                FootKind.TAP -> "%.0f BPM".format(preset.tempo)
-                FootKind.TUNER -> "TUNER"
-                FootKind.SCENE -> "SCENE ${foot.foot.index + 1}"
-                FootKind.CTRL -> CTRL_LABELS[foot.foot.index] + if (ctrlOn[foot.foot.index]) " ON" else ""
-                FootKind.BANK_DOWN -> "BANK DOWN"
-                FootKind.BANK_UP -> "BANK UP"
-                FootKind.PRESET_PREV -> "◀  PREV"
-                FootKind.PRESET_OFF -> if (presetActive) "PRESET ON" else "MANUAL"
-                FootKind.PRESET_NEXT -> "NEXT  ▶"
-            }
-            drawText(
-                c,
-                label.take(15),
-                foot.cx,
-                foot.rect.top + 30f,
-                8.5f,
-                if (on) Palette.LCD_BRIGHT else Palette.LABEL,
-                Paint.Align.CENTER,
-                spacing = 0.04f,
+    /** Neon halo around the knob of every pedal that is on, like the reference board. */
+    private fun drawDeckGlow(c: Canvas) {
+        slots.forEach { slot ->
+            if (!preset.isOn(slot.module.id)) return@forEach
+            val accent = slot.module.accent
+            val cx = slot.nameRect.centerX()
+            fill.shader = RadialGradient(
+                cx, slot.knobCy, 72f,
+                intArrayOf(Palette.withAlpha(accent, 105), Palette.withAlpha(accent, 0)),
+                null,
+                Shader.TileMode.CLAMP,
             )
+            c.drawCircle(cx, slot.knobCy, 72f, fill)
+            fill.shader = null
+            stroke.color = Palette.withAlpha(accent, 235)
+            stroke.strokeWidth = 2.6f
+            c.drawCircle(cx, slot.knobCy, DECK_KNOB_RADIUS + 7f, stroke)
         }
-        drawText(
-            c,
-            if (presetActive) {
-                "BANK %02d · PRESET %s · %s".format(bank, preset.slotLabel, preset.name)
-            } else {
-                "BANK %02d · MANUAL MODE".format(bank)
-            },
-            42f,
-            DESIGN_H - 10f,
-            10f,
-            if (presetActive) Palette.AMBER else Palette.LABEL,
-            Paint.Align.LEFT,
-            spacing = 0.12f,
-        )
     }
 
     private fun drawBubble(c: Canvas) {
@@ -1823,6 +1930,7 @@ class PanelView @JvmOverloads constructor(
                         footHoldFired = false
                         return true
                     }
+                    foot.foot.moduleId?.let { if (foot.foot.kind == FootKind.FX) selectPedal(it) }
                     listener?.onFoot(foot.foot)
                     return true
                 }

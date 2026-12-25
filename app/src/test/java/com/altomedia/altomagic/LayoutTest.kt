@@ -160,13 +160,14 @@ class LayoutTest {
         assertEquals(listOf("gate"), recorder.settings)
     }
 
-    /** Switch of pedal 0 (COMP) in the top footswitch row. */
+    /** Header of pedal (row, col) on the bank: ten columns, two rows. */
     private fun pedalSwitch(row: Int = 0, i: Int = 0): Pair<Float, Float> {
-        val cellW = (1920f - 24f) / 10f
-        val rowH = (1080f - 644f - 10f) / 2f
-        val top = 644f + 6f + row * rowH
-        val contentTop = top + (rowH - 196f) / 2f
-        return (12f + cellW * (i + 0.5f)) to (contentTop + 101f)
+        val gap = 8f
+        val cellW = (1920f - 24f - gap * 9f) / 10f
+        val rowH = (1080f - 648f - 12f - gap) / 2f
+        val top = 648f + row * rowH
+        val left = 12f + i * (cellW + gap)
+        return (left + cellW / 2f) to (top + 18f)
     }
 
     private fun press(view: PanelView, x: Float, y: Float, heldMs: Long) {
@@ -198,6 +199,18 @@ class LayoutTest {
         press(view, x, y, PanelView.FOOT_HOLD_MS + 150)
         assertEquals(listOf("comp"), recorder.holds)
         assertTrue("a long press must not also toggle", recorder.feet.isEmpty())
+    }
+
+    /** The layout spec: tapping a pedal also makes it the active pedal mixer on the left. */
+    @Test
+    fun tappingAPedalLoadsItInTheActivePedalMixer() {
+        val (view, recorder) = panel()
+        view.preset.setOn("swell", true)
+        assertEquals("comp", view.deckModules[0].id)
+        val (x, y) = pedalSwitch(0, 2)
+        press(view, x, y, 80)
+        assertEquals(listOf("swell"), recorder.feet)
+        assertEquals("the left mixer follows the pedal that was touched", "swell", view.deckModules[0].id)
     }
 
     @Test

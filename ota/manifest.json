@@ -1,36 +1,34 @@
 {
   "channel": "stable",
-  "latest": "1.5.6",
+  "latest": "1.5.7",
   "mode": "flexible",
-  "version_name": "1.5.6",
-  "version_code": 27,
+  "version_name": "1.5.7",
+  "version_code": 28,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "bce445506e0d06e7c90035e76439f40106f2de067d1aef0ac212bf16ffb78223",
-  "title": "ALTOMAGIC 1.5.6 — tujuh pedal DSP baru, papan jadi 27 switch",
-  "description": "Vibrato, rotary speaker, acoustic sim, ring mod, bitcrusher, EQ-7, dan limiter maximizer kini berjalan sebagai algoritma DSP asli.",
+  "sha256": "0f57d6b27f8218ac41c794b883a4c82df69bfd333deea4dd4253646dd6f881a1",
+  "title": "ALTOMAGIC 1.5.7 — papan 20 blok pedal, potensio selalu terlihat",
+  "description": "Layout baru sesuai spesifikasi: 20 blok pedal 2x10, potensio tampil walau pedal OFF, dan panel kiri sebagai Active Pedal Mixer.",
   "notes": [
-    "Tujuh pedal baru dengan DSP sungguhan: VIBRATO (VB-1), ROTARY SPEAKER (RT-2), ACOUSTIC SIM (AS-3), RING MODULATOR (RM-3), BITCRUSHER (BC-4), 7-BAND GRAPHIC EQ (EQ-7), dan LIMITER MAXIMIZER (LM-1).",
-    "VIBRATO memodulasi pitch lewat delay pendek yang disapu LFO - tanpa jalur kering di dalam pedal, jadi bukan chorus. SHAPE memindahkan gelombang LFO dari sinus ke segitiga lalu kotak, dan STEREO menggeser fase LFO antara kanal kiri dan kanan.",
-    "ROTARY SPEAKER meniru Leslie: rotor horn dan drum berputar pada rate berbeda, masing-masing dengan Doppler dan modulasi amplitudo sendiri. Tiga mode SLOW / FAST / BRAKE, dan ACCEL menentukan berapa lama rotor berjalan menuju kecepatan baru.",
-    "ACOUSTIC SIM memberi resonansi air, body, dan top plate plus shelf brilliance, sehingga gitar elektrik mendekati karakter akustik tanpa mengubah level berlebihan.",
-    "RING MODULATOR memakai carrier yang jalan bebas, jadi tidak butuh pitch tracking. BITCRUSHER memotong bit dan menahan sampel, dengan mode RETRO / CRUSH / TELEPHONE (band-limited).",
-    "EQ-7 adalah equalizer grafis tujuh band (63 Hz, 160 Hz, 400 Hz, 1 kHz, 2.5 kHz, 6.3 kHz, 12 kHz) plus LEVEL. LM-1 adalah limiter peak linked-stereo di tahap akhir, sebelum master volume, dengan mode SOFT / TAPE / BRICKWALL.",
-    "Papan tombol kini 27 pedal, empat belas switch per baris, dan tulisan di footer mengikuti jumlah itu. Vibrato dan rotary benar-benar stereo: setiap kanal bergerak pada fase LFO sendiri.",
-    "Pedal yang OFF tetap tidak memakan CPU: pedal stereo yang di-bypass dilewati seluruhnya, dan nilai parameter tetap tersimpan seperti sebelumnya."
+    "Papan pedal sekarang dua puluh blok: 2 baris x 10 kolom, setiap pedal punya bingkai sendiri dengan header nama + kode model, satu knob, nama parameter, nilai parameter, dan lampu ON/OFF.",
+    "Potensio tidak pernah disembunyikan lagi. Pedal yang OFF tetap menampilkan knob dan nilainya, hanya tampil redup, dan kontrolnya baru aktif setelah pedal dinyalakan - sesuai spesifikasi layout bagian 10 dan 11.",
+    "Panel kiri menjadi Active Pedal Mixer: ikon pedal, pil ON/BYPASS, potensio lengkap dengan nama dan nilai (satu baris per potensio), plus keterangan saat pedal sedang bypass.",
+    "Menyentuh blok pedal sekarang sekaligus memilih pedal itu, jadi mixer di panel kiri langsung berganti ke pedal yang disentuh; tekan singkat tetap ON/OFF dan tekan tahan tetap membuka popup mixer.",
+    "Baris chain di layar LCD hanya menampilkan pedal yang sedang aktif, sehingga tidak lagi menabrak indikator PAGE di kanan.",
+    "Karena satu halaman berisi 20 pedal, halaman kedua memuat pedal tambahan (ring mod, bitcrusher, EQ-7, limiter, vibrato, rotary, acoustic). Tombol PREV/NEXT dan PAGE berpindah halaman mengikuti pedal yang dipilih.",
+    "Semua fungsi lama tetap ada: tap ON/OFF, tekan tahan mixer, popup mixer dengan slider, preset bank, tuner, tempo, gate, volume, dan OTA."
   ],
   "changelog": [
-    "Tujuh pedal baru dengan DSP sungguhan: VIBRATO (VB-1), ROTARY SPEAKER (RT-2), ACOUSTIC SIM (AS-3), RING MODULATOR (RM-3), BITCRUSHER (BC-4), 7-BAND GRAPHIC EQ (EQ-7), dan LIMITER MAXIMIZER (LM-1).",
-    "VIBRATO memodulasi pitch lewat delay pendek yang disapu LFO - tanpa jalur kering di dalam pedal, jadi bukan chorus. SHAPE memindahkan gelombang LFO dari sinus ke segitiga lalu kotak, dan STEREO menggeser fase LFO antara kanal kiri dan kanan.",
-    "ROTARY SPEAKER meniru Leslie: rotor horn dan drum berputar pada rate berbeda, masing-masing dengan Doppler dan modulasi amplitudo sendiri. Tiga mode SLOW / FAST / BRAKE, dan ACCEL menentukan berapa lama rotor berjalan menuju kecepatan baru.",
-    "ACOUSTIC SIM memberi resonansi air, body, dan top plate plus shelf brilliance, sehingga gitar elektrik mendekati karakter akustik tanpa mengubah level berlebihan.",
-    "RING MODULATOR memakai carrier yang jalan bebas, jadi tidak butuh pitch tracking. BITCRUSHER memotong bit dan menahan sampel, dengan mode RETRO / CRUSH / TELEPHONE (band-limited).",
-    "EQ-7 adalah equalizer grafis tujuh band (63 Hz, 160 Hz, 400 Hz, 1 kHz, 2.5 kHz, 6.3 kHz, 12 kHz) plus LEVEL. LM-1 adalah limiter peak linked-stereo di tahap akhir, sebelum master volume, dengan mode SOFT / TAPE / BRICKWALL.",
-    "Papan tombol kini 27 pedal, empat belas switch per baris, dan tulisan di footer mengikuti jumlah itu. Vibrato dan rotary benar-benar stereo: setiap kanal bergerak pada fase LFO sendiri.",
-    "Pedal yang OFF tetap tidak memakan CPU: pedal stereo yang di-bypass dilewati seluruhnya, dan nilai parameter tetap tersimpan seperti sebelumnya."
+    "Papan pedal sekarang dua puluh blok: 2 baris x 10 kolom, setiap pedal punya bingkai sendiri dengan header nama + kode model, satu knob, nama parameter, nilai parameter, dan lampu ON/OFF.",
+    "Potensio tidak pernah disembunyikan lagi. Pedal yang OFF tetap menampilkan knob dan nilainya, hanya tampil redup, dan kontrolnya baru aktif setelah pedal dinyalakan - sesuai spesifikasi layout bagian 10 dan 11.",
+    "Panel kiri menjadi Active Pedal Mixer: ikon pedal, pil ON/BYPASS, potensio lengkap dengan nama dan nilai (satu baris per potensio), plus keterangan saat pedal sedang bypass.",
+    "Menyentuh blok pedal sekarang sekaligus memilih pedal itu, jadi mixer di panel kiri langsung berganti ke pedal yang disentuh; tekan singkat tetap ON/OFF dan tekan tahan tetap membuka popup mixer.",
+    "Baris chain di layar LCD hanya menampilkan pedal yang sedang aktif, sehingga tidak lagi menabrak indikator PAGE di kanan.",
+    "Karena satu halaman berisi 20 pedal, halaman kedua memuat pedal tambahan (ring mod, bitcrusher, EQ-7, limiter, vibrato, rotary, acoustic). Tombol PREV/NEXT dan PAGE berpindah halaman mengikuti pedal yang dipilih.",
+    "Semua fungsi lama tetap ada: tap ON/OFF, tekan tahan mixer, popup mixer dengan slider, preset bank, tuner, tempo, gate, volume, dan OTA."
   ],
   "packs": [
     {
@@ -44,6 +42,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8202226,
+  "size_bytes": 8201917,
   "release_date": "2026-12-25"
 }
