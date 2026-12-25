@@ -2,6 +2,9 @@
 
 #include <android/log.h>
 
+#include <chrono>
+#include <thread>
+
 #define LOG_TAG "AltomagicEngine"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGW(...) __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
@@ -9,6 +12,19 @@
 namespace am {
 
 namespace {
+
+/** Marks a callback as in flight for as long as the scope lives. */
+class CallbackScope {
+ public:
+  explicit CallbackScope(std::atomic<int>& counter) : counter_(counter) {
+    counter_.fetch_add(1, std::memory_order_acquire);
+  }
+  ~CallbackScope() { counter_.fetch_sub(1, std::memory_order_release); }
+
+ private:
+  std::atomic<int>& counter_;
+};
+
 constexpr int32_t kMaxFrames = 4096;
 /** Buffers are allocated once at this size and never replaced, so the audio thread can
  *  never be handed a pointer that a restart just freed. */
@@ -109,10 +125,13 @@ bool AudioEngine::openOutput() {
   const int32_t burst = outputStream_->getFramesPerBurst();
   burst_ = std::max(1, burst);
   outputStream_->setBufferSizeInFrames(burst * 2);
-  sampleRate_.store(outputStream_->getSampleRate());
+  float rate = static_cast<float>(outputStream_->getSampleRate());
+  if (!std::isfinite(rate) || rate < 8000.0f) rate = static_cast<float>(requestedSampleRate_);
+  if (!std::isfinite(rate) || rate < 8000.0f) rate = 48000.0f;
+  sampleRate_.store(static_cast<int32_t>(rate));
   // The buffers belong to the object, not to this stream: reallocating them here would
   // pull the memory out from under a callback that is still running.
-  chain.prepare(static_cast<float>(outputStream_->getSampleRate()), capacity_);
+  chain.prepare(rate, capacity_);
 
   result = outputStream_->requestStart();
   if (result != oboe::Result::OK) {
@@ -166,6 +185,14 @@ void AudioEngine::stop() {
   closeStreams();
 }
 
+void AudioEngine::waitForCallbacks() {
+  // Closing the streams should already have stopped the callbacks, but the DSP buffers are
+  // reallocated right after this and a single straggler would read freed memory.
+  for (int i = 0; i < 200 && activeCallbacks_.load(std::memory_order_acquire) > 0; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+}
+
 void AudioEngine::closeStreams() {
   running_.store(false);
   if (inputStream_) {
@@ -178,6 +205,7 @@ void AudioEngine::closeStreams() {
     outputStream_->close();
     outputStream_.reset();
   }
+  waitForCallbacks();
   hasInput_.store(false);
 }
 
@@ -189,10 +217,13 @@ void AudioEngine::updateLatency() {
 
 void AudioEngine::onInputAudio(const float* data, int32_t numFrames) {
   if (data == nullptr || numFrames <= 0) return;
+  CallbackScope scope(activeCallbacks_);
   ring_.writeBlock(data, std::min(numFrames, kRingSize));
 }
 
 void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels) {
+  if (out == nullptr || numFrames <= 0) return;
+  CallbackScope scope(activeCallbacks_);
   if (numFrames > capacity_) numFrames = capacity_;
   float* mono = monoBuffer_.get();
 

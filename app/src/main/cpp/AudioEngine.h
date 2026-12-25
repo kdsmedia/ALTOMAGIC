@@ -117,6 +117,8 @@ class AudioEngine {
 
   void restartLoop();
   void requestRestart();
+  /** Waits until no Oboe callback is running, so prepare() cannot free a live buffer. */
+  void waitForCallbacks();
 
   bool openOutput();
   bool openInput();
@@ -154,6 +156,8 @@ class AudioEngine {
   double readRate_ = 1.0;
   int starveFade_ = 0;
 
+  /** Counts callbacks that are inside the DSP right now. */
+  std::atomic<int> activeCallbacks_{0};
   std::atomic<bool> running_{false};
   std::atomic<bool> hasInput_{false};
   std::atomic<float> latencyMs_{0.0f};

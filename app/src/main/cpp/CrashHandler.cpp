@@ -13,6 +13,8 @@
 #include <unistd.h>
 #include <unwind.h>
 
+#include <dlfcn.h>
+
 namespace {
 
 char gPath[512] = {0};
@@ -56,22 +58,26 @@ void writeLibraryMapping(int fd) {
   const int maps = open("/proc/self/maps", O_RDONLY);
   if (maps < 0) return;
   char buffer[4096];
-  const ssize_t n = read(maps, buffer, sizeof(buffer) - 1);
-  close(maps);
-  if (n <= 0) return;
-  buffer[n] = '\0';
-  const char* line = buffer;
-  while (line != nullptr && *line != '\0') {
-    const char* next = strchr(line, '\n');
-    if (strstr(line, "libaltomagic.so") != nullptr) {
-      const int len = next != nullptr ? static_cast<int>(next - line) : static_cast<int>(strlen(line));
-      writeAll(fd, "map ", 4);
-      writeAll(fd, line, len);
-      writeAll(fd, "\n", 1);
-      break;
+  while (true) {
+    const ssize_t n = read(maps, buffer, sizeof(buffer) - 1);
+    if (n <= 0) break;
+    buffer[n] = '\0';
+    const char* line = buffer;
+    while (line != nullptr && *line != '\0') {
+      const char* next = strchr(line, '\n');
+      if (strstr(line, "libaltomagic.so") != nullptr) {
+        const int len = next != nullptr ? static_cast<int>(next - line)
+                                        : static_cast<int>(strlen(line));
+        writeAll(fd, "map ", 4);
+        writeAll(fd, line, len);
+        writeAll(fd, "\n", 1);
+        close(maps);
+        return;
+      }
+      line = next != nullptr ? next + 1 : nullptr;
     }
-    line = next != nullptr ? next + 1 : nullptr;
   }
+  close(maps);
 }
 
 /** Hands the signal back to the handler that was there before us (ART installs one for
@@ -101,7 +107,20 @@ void handleSignal(int sig, siginfo_t* info, void* context) {
       Backtrace bt{};
       _Unwind_Backtrace(collect, &bt);
       for (int i = 0; i < bt.count; ++i) {
-        writeFmt(fd, "#%02d %p\n", i, reinterpret_cast<void*>(bt.frames[i]));
+        const void* pc = reinterpret_cast<void*>(bt.frames[i]);
+        Dl_info info{};
+        // dladdr turns the raw address into "library+offset symbol", so a trace can be read
+        // without the exact unstripped library at hand.
+        if (dladdr(pc, &info) != 0 && info.dli_fname != nullptr) {
+          const char* base = strrchr(info.dli_fname, '/');
+          writeFmt(fd, "#%02d %p %s+0x%lx %s\n", i, pc,
+                   base != nullptr ? base + 1 : info.dli_fname,
+                   static_cast<unsigned long>(
+                       reinterpret_cast<uintptr_t>(pc) - reinterpret_cast<uintptr_t>(info.dli_fbase)),
+                   info.dli_sname != nullptr ? info.dli_sname : "?");
+        } else {
+          writeFmt(fd, "#%02d %p ?\n", i, pc);
+        }
       }
       writeLibraryMapping(fd);
       close(fd);

@@ -233,6 +233,29 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.20 release: the tape-echo delay line crashed the audio callback (2026-12-25)
+
+The native trace from 1.5.18 was symbolised against `ALTOMEDIA/symbols` (the shipped .so is
+byte-identical to the one those symbols belong to). Load base `0x72c8880000` - the only
+candidate that produced a coherent chain - gives: `DelayLine::readInterp` (TimeFx.h:29) in
+`TapeEcho::process` (Studio.h:245) in `Chain::process` (Chain.h:583) in
+`AudioEngine::onOutputAudio` in the Oboe callback. So a delay buffer was indexed out of
+bounds. `readInterp` trusted its argument: a NaN delay skipped `clampf`, cast to an
+arbitrary int and read outside the vector; an unprepared line (`size_ == 0`) made `clampf`
+return the upper bound (-2) and read `buffer_[2]` of an empty vector; `% size_` divided by
+zero. It now returns 0 for a line shorter than 4 samples or a non-finite delay, clamps the
+index and replaces the modulo with a branch. The NaN itself came from a stream rate of
+0 Hz: `wowInc = 0.6f / sr_` is infinite, `sin(inf)` is NaN. The rate is now sanitised in
+`AudioEngine::openOutput` (falls back to the requested rate, then 48 kHz), in
+`Chain::prepare` and in `DelayLine::prepare`; `OnePole::setCutoff` and `TapeEcho` also
+refuse non-finite input. `Chain::process` clamps `n` to `maxBlock_`. `AudioEngine` counts
+callbacks in flight (`CallbackScope`) and waits for that count to reach zero before
+`prepare()` may reallocate, so a straggler cannot read freed memory. `CrashHandler` now
+prints `dladdr` names (`libaltomagic.so+0x1a58 am::DelayLine::readInterp`) and scans all of
+`/proc/self/maps` for the mapping line. Verified on the host: the old headers hang or die
+on a 0 Hz prepare with NaN delay, the new ones return silently. versionCode 41, 8,251,068
+bytes, sha256 `3b2fa389e5793e556da6c475b8e6e1d622f4a62cb7c068bc44fc728858f1b92a`.
+
 ## 1.5.19 release: the microphone was the reason the system stopped the app (2026-12-25)
 
 The 1.5.18 report settled it: "dihentikan sistem saat berada di latar belakang (bukan

@@ -129,7 +129,11 @@ class Biquad {
 
 class OnePole {
  public:
-  void setCutoff(float sr, float hz) { a_ = std::exp(-2.0f * kPi * clampf(hz, 5.0f, sr * 0.49f) / sr); }
+  void setCutoff(float sr, float hz) {
+    if (!std::isfinite(sr) || sr < 8000.0f) sr = 48000.0f;
+    if (!std::isfinite(hz)) hz = 1000.0f;
+    a_ = std::exp(-2.0f * kPi * clampf(hz, 5.0f, sr * 0.49f) / sr);
+  }
   inline float lp(float x) {
     z_ = flushDenorm(x + a_ * (z_ - x));
     return z_;

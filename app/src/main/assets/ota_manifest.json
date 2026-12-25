@@ -1,31 +1,31 @@
 {
   "channel": "stable",
-  "latest": "1.5.19",
+  "latest": "1.5.20",
   "mode": "flexible",
-  "version_name": "1.5.19",
-  "version_code": 40,
+  "version_name": "1.5.20",
+  "version_code": 41,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.19 — hentikan penyebabnya: mikrofon ditutup saat aplikasi ke latar belakang",
-  "description": "Aplikasi tidak crash: proses dihentikan sistem setelah masuk latar belakang. Stream audio kini ditutup saat layar pergi, laporan tidak lagi menakut-nakuti, dan jejak sesi sebelumnya tersimpan.",
+  "title": "ALTOMAGIC 1.5.20 — crash native tape echo diperbaiki (DelayLine)",
+  "description": "SIGSEGV di DelayLine::readInterp diperbaiki: indeks delay dijepit, NaN/0 Hz ditolak, buffer tidak lagi dialokasikan ulang saat callback berjalan.",
   "notes": [
-    "Bukti dari laporan 1.5.18: aplikasi TIDAK crash. Laporan berbunyi 'dihentikan sistem saat berada di latar belakang', dan level 20 yang tercatat adalah TRIM_MEMORY_UI_HIDDEN (UI masuk latar belakang), bukan tekanan memori.",
-    "Perbaikan utama: microphone dan stream audio sekarang DITUTUP begitu aplikasi meninggalkan layar (layar mati atau pindah aplikasi), kecuali opsi 'audio di latar belakang' dinyalakan di Pengaturan. Mikrofon terbuka tanpa layanan foreground itulah yang membuat Android menghentikan proses.",
-    "Saat kembali ke layar, mesin audio dinyalakan lagi otomatis tanpa mengganggu preset.",
-    "Kotak 'laporan' tidak lagi muncul untuk penghentian normal di latar belakang - hanya untuk crash Java atau crash native yang benar-benar terjadi.",
-    "Perekam jejak diperbaiki: jejak sesi sebelumnya TIDAK lagi terhapus saat aplikasi dibuka, dan ditampilkan di laporan; setelah laporan ditutup barulah dibersihkan.",
-    "Klasifikasi tekanan memori diperbaiki: hanya TRIM_MEMORY_RUNNING_MODERATE/LOW/CRITICAL yang dicatat sebagai tekanan memori; UI_HIDDEN dan BACKGROUND tidak lagi dilaporkan sebagai 'sistem menekan memori'."
+    "Crash native yang Anda kirim berhasil diterjemahkan dari simbol: SIGSEGV di DelayLine::readInterp (TimeFx.h:29) dipanggil TapeEcho::process (Studio.h:245) dari Chain::process (Chain.h:583) di callback Oboe. Penyebabnya indeks buffer delay yang tidak valid.",
+    "DelayLine kini menolak delay NaN/inf, menolak baris yang belum di-prepare, tidak memakai operator % (pembagi nol), dan menjepit indeks ke dalam buffer. Terbukti: skenario yang sama (sample rate 0 Hz + delay NaN + feedback tak hingga) sebelumnya macet/mati, sekarang lewat dengan selamat.",
+    "Sample rate divalidasi di tiga lapis: AudioEngine (stream yang melaporkan 0 Hz diganti 48 kHz), Chain::prepare, dan tiap DelayLine. Sample rate 0 membuat semua koefisien filter jadi NaN dan LFO tape echo menghasilkan NaN - ini jalan masuknya.",
+    "OnePole::setCutoff tidak lagi menghasilkan koefisien NaN bila rate tidak masuk akal; TapeEcho menjinakkan wow/flutter non-finite.",
+    "Buffer DSP tidak mungkin lagi dialokasikan ulang saat callback berjalan: AudioEngine menghitung callback yang sedang aktif dan menunggu sampai nol sebelum prepare() mengganti buffer.",
+    "Backtrace native sekarang menyebut nama fungsi dan library sendiri (dladdr), jadi laporan berikutnya langsung terbaca tanpa perlu simbol terpisah. Baris mapping library juga dicari sampai ketemu, bukan hanya 4 KB pertama."
   ],
   "changelog": [
-    "Bukti dari laporan 1.5.18: aplikasi TIDAK crash. Laporan berbunyi 'dihentikan sistem saat berada di latar belakang', dan level 20 yang tercatat adalah TRIM_MEMORY_UI_HIDDEN (UI masuk latar belakang), bukan tekanan memori.",
-    "Perbaikan utama: microphone dan stream audio sekarang DITUTUP begitu aplikasi meninggalkan layar (layar mati atau pindah aplikasi), kecuali opsi 'audio di latar belakang' dinyalakan di Pengaturan. Mikrofon terbuka tanpa layanan foreground itulah yang membuat Android menghentikan proses.",
-    "Saat kembali ke layar, mesin audio dinyalakan lagi otomatis tanpa mengganggu preset.",
-    "Kotak 'laporan' tidak lagi muncul untuk penghentian normal di latar belakang - hanya untuk crash Java atau crash native yang benar-benar terjadi.",
-    "Perekam jejak diperbaiki: jejak sesi sebelumnya TIDAK lagi terhapus saat aplikasi dibuka, dan ditampilkan di laporan; setelah laporan ditutup barulah dibersihkan.",
-    "Klasifikasi tekanan memori diperbaiki: hanya TRIM_MEMORY_RUNNING_MODERATE/LOW/CRITICAL yang dicatat sebagai tekanan memori; UI_HIDDEN dan BACKGROUND tidak lagi dilaporkan sebagai 'sistem menekan memori'."
+    "Crash native yang Anda kirim berhasil diterjemahkan dari simbol: SIGSEGV di DelayLine::readInterp (TimeFx.h:29) dipanggil TapeEcho::process (Studio.h:245) dari Chain::process (Chain.h:583) di callback Oboe. Penyebabnya indeks buffer delay yang tidak valid.",
+    "DelayLine kini menolak delay NaN/inf, menolak baris yang belum di-prepare, tidak memakai operator % (pembagi nol), dan menjepit indeks ke dalam buffer. Terbukti: skenario yang sama (sample rate 0 Hz + delay NaN + feedback tak hingga) sebelumnya macet/mati, sekarang lewat dengan selamat.",
+    "Sample rate divalidasi di tiga lapis: AudioEngine (stream yang melaporkan 0 Hz diganti 48 kHz), Chain::prepare, dan tiap DelayLine. Sample rate 0 membuat semua koefisien filter jadi NaN dan LFO tape echo menghasilkan NaN - ini jalan masuknya.",
+    "OnePole::setCutoff tidak lagi menghasilkan koefisien NaN bila rate tidak masuk akal; TapeEcho menjinakkan wow/flutter non-finite.",
+    "Buffer DSP tidak mungkin lagi dialokasikan ulang saat callback berjalan: AudioEngine menghitung callback yang sedang aktif dan menunggu sampai nol sebelum prepare() mengganti buffer.",
+    "Backtrace native sekarang menyebut nama fungsi dan library sendiri (dladdr), jadi laporan berikutnya langsung terbaca tanpa perlu simbol terpisah. Baris mapping library juga dicari sampai ketemu, bukan hanya 4 KB pertama."
   ],
   "packs": [
     {

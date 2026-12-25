@@ -2,6 +2,8 @@
 // delay with trails and a Freeverb-style reverb with pre-delay and tone.
 #pragma once
 
+#include <cmath>
+
 #include "Common.h"
 
 namespace am {
@@ -9,8 +11,13 @@ namespace am {
 class DelayLine {
  public:
   void prepare(float sampleRate, float maxSeconds) {
+    // A stream that reports 0 Hz would make every coefficient below NaN, so the rate is
+    // sanitised here once and never trusted again.
+    if (!std::isfinite(sampleRate) || sampleRate < 8000.0f) sampleRate = 48000.0f;
+    if (!std::isfinite(maxSeconds) || maxSeconds <= 0.0f) maxSeconds = 1.0f;
     size_ = static_cast<int>(sampleRate * maxSeconds) + 4;
-    buffer_.assign(size_, 0.0f);
+    if (size_ < 8) size_ = 8;
+    buffer_.assign(static_cast<size_t>(size_), 0.0f);
     write_ = 0;
     sr_ = sampleRate;
   }
@@ -20,12 +27,19 @@ class DelayLine {
     if (++write_ >= size_) write_ = 0;
   }
   inline float readInterp(float delaySamples) const {
-    float d = clampf(delaySamples, 1.0f, static_cast<float>(size_ - 2));
+    // A NaN delay used to cast to an arbitrary int and read outside the buffer, which is
+    // exactly the SIGSEGV seen from the Oboe callback. Every guard here is load bearing.
+    if (size_ < 4) return 0.0f;
+    if (!std::isfinite(delaySamples)) return 0.0f;
+    const float d = clampf(delaySamples, 1.0f, static_cast<float>(size_ - 2));
     float pos = static_cast<float>(write_) - d;
-    while (pos < 0.0f) pos += size_;
-    const int i0 = static_cast<int>(pos);
+    while (pos < 0.0f) pos += static_cast<float>(size_);
+    if (!(pos >= 0.0f) || pos >= static_cast<float>(size_)) pos = 0.0f;
+    int i0 = static_cast<int>(pos);
+    if (i0 < 0) i0 = 0;
+    if (i0 >= size_) i0 = size_ - 1;
     const float frac = pos - static_cast<float>(i0);
-    const int i1 = (i0 + 1) % size_;
+    const int i1 = i0 + 1 >= size_ ? 0 : i0 + 1;
     return buffer_[i0] * (1.0f - frac) + buffer_[i1] * frac;
   }
   int size() const { return size_; }

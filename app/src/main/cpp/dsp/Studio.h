@@ -230,8 +230,9 @@ class TapeEcho {
     const float toneHz = type == kSpace ? 6200.0f : (type == kRe201 ? 4200.0f : 3000.0f);
     lpL_.setCutoff(sr_, toneHz);
     lpR_.setCutoff(sr_, toneHz);
-    const float wowInc = 0.6f / sr_;
-    const float targetSamples = time * 0.001f * sr_;
+    const float sr = std::isfinite(sr_) && sr_ >= 8000.0f ? sr_ : 48000.0f;
+    const float wowInc = 0.6f / sr;
+    const float targetSamples = time * 0.001f * sr;
     if (smoothedSamples_ < 0.0f) smoothedSamples_ = targetSamples;
     const float glide = 1.0f - std::exp(-1.0f / (0.090f * sr_));
 
@@ -239,7 +240,7 @@ class TapeEcho {
       smoothedSamples_ += glide * (targetSamples - smoothedSamples_);
       wow_ += wowInc;
       if (wow_ >= 1.0f) wow_ -= 1.0f;
-      const float mod = std::sin(2.0f * kPi * wow_) * flutter;
+      const float mod = std::isfinite(wow_) ? std::sin(2.0f * kPi * wow_) * flutter : 0.0f;
 
       float wetL = lineL_.readInterp(smoothedSamples_ * (1.0f + mod));
       float wetR = lineR_.readInterp(smoothedSamples_ * (1.0f - mod * 0.7f));

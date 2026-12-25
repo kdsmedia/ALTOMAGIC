@@ -217,6 +217,9 @@ class DemoString {
 class Chain {
  public:
   void prepare(float sr, int maxBlock) {
+    // The stream can report 0 Hz before it starts; a chain built on that turns every filter
+    // coefficient into NaN and the delay reads then walk off the buffer.
+    if (!std::isfinite(sr) || sr < 8000.0f || sr > 384000.0f) sr = 48000.0f;
     sr_ = sr;
     maxBlock_ = maxBlock;
     a_.assign(maxBlock, 0.0f);
@@ -289,6 +292,8 @@ class Chain {
   }
 
   void process(const float* in, int n, float* outL, float* outR) {
+    // Anything longer than the prepared block would run past every scratch buffer.
+    if (n <= 0) return;
     if (n > maxBlock_) n = maxBlock_;
     curN_ = n;
     if (softResetPending_.exchange(false, std::memory_order_acquire) && resetState_ == kResetIdle) {
