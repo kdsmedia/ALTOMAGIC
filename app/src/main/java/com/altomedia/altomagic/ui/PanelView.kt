@@ -1002,23 +1002,25 @@ class PanelView @JvmOverloads constructor(
             c.drawRoundRect(box, 12f, 12f, stroke)
 
             // name plate: a dark bar inset at the top of the block
-            val plate = RectF(box.left + 10f, box.top + 9f, box.right - 10f, box.top + NAME_PLATE_BOTTOM - 4f)
+            val plate = RectF(box.left + 9f, box.top + 8f, box.right - 9f, box.top + NAME_PLATE_BOTTOM - 2f)
             fill.color = 0xFF0A1B2A.toInt()
             c.drawRoundRect(plate, 7f, 7f, fill)
             stroke.color = Palette.withAlpha(0xFF3E7CA8.toInt(), 170)
             stroke.strokeWidth = 1.6f
             c.drawRoundRect(plate, 7f, 7f, stroke)
 
-            drawText(
-                c,
-                slot.module.short,
-                plate.centerX(),
-                plate.centerY() + 4f,
-                12f,
-                Palette.LABEL,
-                Paint.Align.CENTER,
-                spacing = 0.10f,
-            )
+            textPaint.typeface = Palette.labelType
+            textPaint.textSize = 15f
+            textPaint.letterSpacing = 0.06f
+            // long names shrink to the plate instead of spilling over its edge
+            val room = plate.width() - 12f
+            val wide = textPaint.measureText(slot.module.short)
+            if (wide > room) textPaint.textSize = 15f * room / wide
+            textPaint.color = Palette.LABEL
+            textPaint.textAlign = Paint.Align.CENTER
+            textPaint.isFakeBoldText = true
+            c.drawText(slot.module.short, plate.centerX(), plate.centerY() + 5.5f, textPaint)
+            textPaint.isFakeBoldText = false
         }
     }
 
@@ -1400,8 +1402,8 @@ class PanelView @JvmOverloads constructor(
                 fill.shader = RadialGradient(
                     lx, ly, r * 0.72f,
                     intArrayOf(
-                        Palette.withAlpha(0xFF2FB6FF.toInt(), 120),
-                        Palette.withAlpha(0xFF2FB6FF.toInt(), 60),
+                        Palette.withAlpha(0xFF23E05C.toInt(), 150),
+                        Palette.withAlpha(0xFF1FD652.toInt(), 70),
                         0x00000000,
                     ),
                     floatArrayOf(0f, 0.45f, 1f),
@@ -1413,8 +1415,8 @@ class PanelView @JvmOverloads constructor(
             fill.shader = RadialGradient(
                 lx - 2.5f, ly - 2.5f, 9f,
                 intArrayOf(
-                    if (on) 0xFFE8F8FF.toInt() else 0xFF23303C.toInt(),
-                    if (on) 0xFF49BDF5.toInt() else 0xFF16202A.toInt(),
+                    if (on) 0xFFEFFFF2.toInt() else 0xFF23303C.toInt(),
+                    if (on) 0xFF2BE465.toInt() else 0xFF16202A.toInt(),
                 ),
                 null,
                 Shader.TileMode.CLAMP,
@@ -2022,7 +2024,7 @@ class PanelView @JvmOverloads constructor(
             val b = slot.bodyRect
             fill.shader = RadialGradient(
                 b.centerX(), b.centerY(), b.width() * 0.95f,
-                intArrayOf(Palette.withAlpha(Palette.CYAN, 70), Palette.withAlpha(Palette.CYAN, 0)),
+                intArrayOf(Palette.withAlpha(0xFFFF8A1E.toInt(), 62), Palette.withAlpha(0xFFFF8A1E.toInt(), 0)),
                 null,
                 Shader.TileMode.CLAMP,
             )

@@ -233,6 +233,15 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.13 release: readable names, green LED (2026-12-25)
+
+The pedal name is drawn at 15 px, fake bold, letter spacing 0.06, and shrinks to the plate
+width when the word is long (`textSize * room / measureText`); the plate grew to
+`top + 8 .. top + NAME_PLATE_BOTTOM - 2` to hold it. The LED is green when the pedal is on
+(0xFF2BE465 core, green halo) and the halo around the disc follows the amber ring instead
+of cyan. versionCode 34, 8,201,787 bytes, sha256
+`e556e781348326d016e11074fa2be6368e69f2f9fcb5384e4bb78015f7efcd33`.
+
 ## 1.5.12 release: the stompbox sits in the middle of its block (2026-12-25)
 
 `switchCy = slotTop + (NAME_PLATE_BOTTOM + bankH - 40) / 2`: the disc is centred in the
