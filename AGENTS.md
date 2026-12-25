@@ -233,6 +233,14 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.12 release: the stompbox sits in the middle of its block (2026-12-25)
+
+`switchCy = slotTop + (NAME_PLATE_BOTTOM + bankH - 40) / 2`: the disc is centred in the
+band between the name plate and the LED row, so it no longer rides high. The radius is
+`0.285 * min(bankW, bankH)` and the LED sits at `height - 32`, which leaves a clean gap
+above the bottom border instead of touching it. versionCode 33, 8,201,860 bytes, sha256
+`a2e62d2d47c26751e9a185ece032e936d34c48666bd608973203adff28b3bc93`.
+
 ## 1.5.11 release: the pedal button is the stompbox of the mockup (2026-12-25)
 
 The button is a disc now, not a slab: knurled collar (132 teeth), hex plate, amber ring

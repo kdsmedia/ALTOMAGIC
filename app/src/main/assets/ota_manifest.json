@@ -1,33 +1,33 @@
 {
   "channel": "stable",
-  "latest": "1.5.11",
+  "latest": "1.5.12",
   "mode": "flexible",
-  "version_name": "1.5.11",
-  "version_code": 32,
+  "version_name": "1.5.12",
+  "version_code": 33,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.11 — tombol pedal stompbox seperti gambar acuan",
-  "description": "Setiap tombol pedal kini stompbox metalik: collar knurled, pelat hexagon, cincin amber yang menyala, dome brushed, dan LED biru di kiri bawah.",
+  "title": "ALTOMAGIC 1.5.12 — tombol stompbox tepat di tengah blok",
+  "description": "Cakram stompbox dipusatkan pada bidang di bawah name plate, LED diberi jarak dari bingkai bawah blok.",
   "notes": [
-    "Tombol pedalboard sekarang persis stompbox seperti gambar acuan: collar metal knurled (gerigi rapat di seluruh keliling), pelat hexagon di dalamnya, cincin amber yang menyala, dan dome metal brushed di tengah dengan pantulan halus.",
-    "LED biru bulat berada di kiri bawah tiap tombol dengan halo biru saat pedal ON, dan mati total saat pedal OFF.",
-    "Blok pedal memakai bingkai baja biru tipis dengan name plate gelap di bagian atas berisi nama pedal - tetap tanpa potensio, tanpa knob, tanpa angka persen, tanpa nilai parameter, dan tanpa nomor urut.",
-    "Saat pedal ON hanya tombol itu yang menyala (cincin amber + dome terang + LED biru); bingkai blok dan area pedalboard tidak ikut menyala. Saat OFF seluruh tombol meredup dan cincin amber padam.",
-    "Ukuran tombol seragam, jarak antar blok konsisten, dua baris sepuluh tombol, tanpa PREV/NEXT dan tanpa navigasi halaman.",
-    "Tap sekali menyalakan atau mematikan pedal sekaligus menampilkan atau menghilangkan bloknya di ACTIVE PEDAL MIXER; tekan tahan membuka popup mixer pedal itu.",
-    "Semua fungsi lama tetap ada: mixer dengan gulir, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
+    "Posisi tombol stompbox kini tepat di tengah blok: cakram dipusatkan pada bidang antara name plate atas dan baris LED, tidak lagi menggantung terlalu tinggi.",
+    "Ukuran cakram disesuaikan sedikit (0,285 dari sisi blok) supaya ada jarak bersih antara tepi bawah cakram dan LED, tanpa memotong bingkai blok.",
+    "LED biru diletakkan 32 px di atas tepi bawah blok sehingga tidak lagi menempel pada garis bingkai.",
+    "Bentuk tombol tetap seperti gambar acuan: collar knurled, pelat hexagon, cincin amber menyala saat ON, dome brushed, dan LED biru dengan halo.",
+    "Saat OFF seluruh metal meredup, cincin amber padam, dan LED mati; bingkai blok serta area pedalboard tidak ikut menyala.",
+    "Tidak ada potensio, knob, angka persen, nilai parameter, maupun nomor urut di pedalboard; semua itu tetap di ACTIVE PEDAL MIXER.",
+    "Dua puluh tombol pedal 10 + 10 tanpa PREV/NEXT; tap menyalakan/mematikan pedal sekaligus menampilkan atau menghilangkan blok mixer, tekan tahan membuka popup mixer."
   ],
   "changelog": [
-    "Tombol pedalboard sekarang persis stompbox seperti gambar acuan: collar metal knurled (gerigi rapat di seluruh keliling), pelat hexagon di dalamnya, cincin amber yang menyala, dan dome metal brushed di tengah dengan pantulan halus.",
-    "LED biru bulat berada di kiri bawah tiap tombol dengan halo biru saat pedal ON, dan mati total saat pedal OFF.",
-    "Blok pedal memakai bingkai baja biru tipis dengan name plate gelap di bagian atas berisi nama pedal - tetap tanpa potensio, tanpa knob, tanpa angka persen, tanpa nilai parameter, dan tanpa nomor urut.",
-    "Saat pedal ON hanya tombol itu yang menyala (cincin amber + dome terang + LED biru); bingkai blok dan area pedalboard tidak ikut menyala. Saat OFF seluruh tombol meredup dan cincin amber padam.",
-    "Ukuran tombol seragam, jarak antar blok konsisten, dua baris sepuluh tombol, tanpa PREV/NEXT dan tanpa navigasi halaman.",
-    "Tap sekali menyalakan atau mematikan pedal sekaligus menampilkan atau menghilangkan bloknya di ACTIVE PEDAL MIXER; tekan tahan membuka popup mixer pedal itu.",
-    "Semua fungsi lama tetap ada: mixer dengan gulir, preset bank, tuner, tempo, gate, volume, urutan efek, dan OTA."
+    "Posisi tombol stompbox kini tepat di tengah blok: cakram dipusatkan pada bidang antara name plate atas dan baris LED, tidak lagi menggantung terlalu tinggi.",
+    "Ukuran cakram disesuaikan sedikit (0,285 dari sisi blok) supaya ada jarak bersih antara tepi bawah cakram dan LED, tanpa memotong bingkai blok.",
+    "LED biru diletakkan 32 px di atas tepi bawah blok sehingga tidak lagi menempel pada garis bingkai.",
+    "Bentuk tombol tetap seperti gambar acuan: collar knurled, pelat hexagon, cincin amber menyala saat ON, dome brushed, dan LED biru dengan halo.",
+    "Saat OFF seluruh metal meredup, cincin amber padam, dan LED mati; bingkai blok serta area pedalboard tidak ikut menyala.",
+    "Tidak ada potensio, knob, angka persen, nilai parameter, maupun nomor urut di pedalboard; semua itu tetap di ACTIVE PEDAL MIXER.",
+    "Dua puluh tombol pedal 10 + 10 tanpa PREV/NEXT; tap menyalakan/mematikan pedal sekaligus menampilkan atau menghilangkan blok mixer, tekan tahan membuka popup mixer."
   ],
   "packs": [
     {

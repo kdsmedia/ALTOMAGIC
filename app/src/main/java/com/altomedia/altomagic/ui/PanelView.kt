@@ -162,6 +162,9 @@ class PanelView @JvmOverloads constructor(
     }
 
     private val mixerBlocks = ArrayList<MixerBlock>()
+
+    /** Height of the pedal name plate, measured from the top of a block. */
+    private val NAME_PLATE_BOTTOM = 47f
     private val mixerViewport = RectF()
     private var mixerContent = 0f
     private var mixerScroll = 0f
@@ -424,8 +427,11 @@ class PanelView @JvmOverloads constructor(
                 slot.frameRect.set(slotLeft, slotTop, slotLeft + bankW, slotTop + bankH)
                 slot.nameRect.set(slot.frameRect.left + 6f, slot.frameRect.top + 6f, slot.frameRect.right - 6f, slot.frameRect.top + 30f)
                 val switchCx = slotLeft + bankW / 2f
-                val switchCy = slotTop + bankH * 0.46f
-                val switchR = minOf(bankW, bankH) * 0.30f
+                // Centre the disc in the band between the name plate and the LED row, so
+                // the switch reads as the middle of the block instead of riding high.
+                val ledBand = 40f
+                val switchCy = slotTop + (NAME_PLATE_BOTTOM + bankH - ledBand) / 2f
+                val switchR = minOf(bankW, bankH) * 0.285f
                 slot.bodyRect.set(switchCx - switchR, switchCy - switchR, switchCx + switchR, switchCy + switchR)
                 slot.knobCy = switchCy
                 slot.primaryIndex = module.params.indexOf(module.primaryParams.first())
@@ -996,7 +1002,7 @@ class PanelView @JvmOverloads constructor(
             c.drawRoundRect(box, 12f, 12f, stroke)
 
             // name plate: a dark bar inset at the top of the block
-            val plate = RectF(box.left + 10f, box.top + 9f, box.right - 10f, box.top + 43f)
+            val plate = RectF(box.left + 10f, box.top + 9f, box.right - 10f, box.top + NAME_PLATE_BOTTOM - 4f)
             fill.color = 0xFF0A1B2A.toInt()
             c.drawRoundRect(plate, 7f, 7f, fill)
             stroke.color = Palette.withAlpha(0xFF3E7CA8.toInt(), 170)
@@ -1389,7 +1395,7 @@ class PanelView @JvmOverloads constructor(
 
             // blue LED under the switch, bottom left of the block
             val lx = f.left + f.width() * 0.22f
-            val ly = f.top + f.height() * 0.86f
+            val ly = f.top + f.height() - 32f
             if (on) {
                 fill.shader = RadialGradient(
                     lx, ly, r * 0.72f,
