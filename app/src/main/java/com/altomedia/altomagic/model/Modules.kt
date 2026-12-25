@@ -157,7 +157,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "swell", title = "SLOW GEAR", short = "SWELL", code = "SG-1", accent = CYAN, cols = 3, weight = 0.96f,
+            id = "swell", title = "SLOW GEAR", short = "SHELL", code = "SG-1", accent = CYAN, cols = 3, weight = 0.96f,
             params = listOf(
                 p("sens", "SENS", 0f, 100f, 55f, "%"),
                 p("attack", "ATTACK", 5f, 500f, 120f, "ms", log = true),
@@ -168,7 +168,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "booster", title = "CLEAN BOOST", short = "BOOST", code = "CB-0", accent = YELLOW, cols = 2, weight = 0.86f,
+            id = "booster", title = "CLEAN BOOST", short = "BORVE", code = "CB-0", accent = YELLOW, cols = 2, weight = 0.86f,
             params = listOf(
                 p("gain", "GAIN", -12f, 24f, 12f, "dB", decimals = 1),
                 p("tone", "TONE", 0f, 100f, 50f, "%"),
@@ -178,7 +178,7 @@ object Modules {
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
-            id = "drive", title = "TUBE DRIVER", short = "DRIVE", code = "OD-1", accent = ORANGE, cols = 3, weight = 1.1f,
+            id = "drive", title = "TUBE DRIVER", short = "DRST", code = "OD-1", accent = ORANGE, cols = 3, weight = 1.1f,
             params = listOf(
                 p("gain", "GAIN", 0f, 100f, 45f, "%"),
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
@@ -342,7 +342,7 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "delay", title = "ANALOG DELAY", short = "DLY", code = "DL-4", accent = GREEN, cols = 3, weight = 1.04f,
+            id = "delay", title = "ANALOG DELAY", short = "DELAY", code = "DL-4", accent = GREEN, cols = 3, weight = 1.04f,
             params = listOf(
                 p("time", "TIME", 20f, 1500f, 380f, "ms", log = true),
                 p("feedback", "FEEDBACK", 0f, 95f, 38f, "%"),
@@ -396,10 +396,10 @@ object Modules {
             mixIds = listOf("mix"),
         ),
         ModuleDef(
-            id = "ringmod", title = "RING MODULATOR", short = "RING", code = "RM-3", accent = VIOLET,
+            id = "ringmod", title = "ZENM", short = "ZENM", code = "ZM-3", accent = VIOLET,
             cols = 3, weight = 0.98f,
             params = listOf(
-                p("freq", "FREQ", 20f, 4000f, 440f, "Hz", log = true),
+                p("freq", "CHARACTER", 20f, 4000f, 440f, "Hz", log = true),
                 p("mix", "MIX", 0f, 100f, 40f, "%"),
                 p("tone", "TONE", 0f, 100f, 55f, "%"),
             ),
@@ -531,6 +531,17 @@ object Modules {
      * their own DSP, not as a rename of an existing pedal.
      */
     val PEDALS: List<ModuleDef> = FX_MODULES
+
+    /**
+     * The pedalboard shows these twenty pedals, ten to a row, in this order. It is a
+     * display order only: the DSP indexes pedals by their position in [ALL], so moving an
+     * entry here never re-routes audio.
+     */
+    val BOARD: List<ModuleDef> = listOf(
+        "comp", "wah", "swell", "booster", "drive", "dist", "fuzz", "preamp", "cab", "eq",
+        "pitch", "harmonist", "chorus", "flanger", "phaser", "ringmod", "tremolo", "tapeecho",
+        "reverb", "delay",
+    ).map { id -> byId(id) }
 
     /**
      * Pedals whose DSP hands a stereo pair from stage to stage. They are pinned after

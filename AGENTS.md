@@ -233,6 +233,28 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## BLOK 4 PEDALBOARD: twenty buttons, no knobs, no pages (2026-12-25)
+
+- `Modules.BOARD` is the display order of the twenty pedal buttons, ten to a row, in the
+  order the panel prints them: COMP WAH SHELL BORVE DRST DIST FUZZ PREAMP CAB EQ /
+  PITCH HARM CHORUS FLANGER PHASER ZENM TREM TAPE REV DELAY. It is display only: the DSP
+  indexes pedals by their position in `Modules.ALL`, so reordering the board never
+  re-routes audio, and a pedal can be dropped from it without touching the chain.
+- Names follow the product: SWELL prints SHELL, BOOST prints BORVE, DRIVE prints DRST,
+  DLY prints DELAY, and the ring modulator is now ZENM (id stays `ringmod`, its
+  `typeSlot` and kernel are untouched, FREQ prints CHARACTER).
+- A button is a stompbox slab (`DeckSlot.bodyRect`) with the name above it, four screws
+  and one LED below. No pot, no percentage, no parameter value, no sequence number: the
+  knobs live in the mixer panel only.
+- OFF is dim metal with a dark LED. ON lights the slab, its rim and the LED - the block
+  frame and the board behind it do not change a pixel.
+- The board never pages: twenty buttons are always up, so there is no `deckPrev` /
+  `deckNext` nav and the header is `PEDAL` on the left and `<IND - GLOBAL>` in the
+  middle, with the right side empty.
+- Tap still toggles the pedal (its mixer block appears or leaves), hold still opens the
+  popup mixer, and the values survive both.
+- Snapshots: `/tmp/panel-bank.png` all on, `/tmp/panel-bank-off.png` all off.
+
 ## 1.5.9 release: ACTIVE PEDAL MIXER ships as an OTA (2026-12-25)
 
 - versionCode 30, versionName 1.5.9. APK in `ALTOMEDIA/altomagic.apk` and

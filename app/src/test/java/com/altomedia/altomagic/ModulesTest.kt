@@ -13,6 +13,21 @@ import org.robolectric.annotation.Config
 class ModulesTest {
 
     @Test
+    fun theBoardIsTwentyPedalsInTheSpecOrder() {
+        assertEquals(
+            listOf(
+                "COMP", "WAH", "SHELL", "BORVE", "DRST", "DIST", "FUZZ", "PREAMP", "CAB", "EQ",
+                "PITCH", "HARM", "CHORUS", "FLANGER", "PHASER", "ZENM", "TREM", "TAPE", "REV", "DELAY",
+            ),
+            Modules.BOARD.map { it.short },
+        )
+        assertEquals("ten a row, two rows", 20, Modules.BOARD.size)
+        assertEquals("no pedal twice", 20, Modules.BOARD.distinctBy { it.id }.size)
+        // The board is a display order: every pedal on it is still one the chain can route.
+        Modules.BOARD.forEach { assertTrue(it.id, Modules.PEDALS.any { p -> p.id == it.id }) }
+    }
+
+    @Test
     fun theBoardIsTwentySevenPedalsFourteenPerRow() {
         assertEquals(29, Modules.ALL.size)
         assertEquals(27, Modules.PEDALS.size)
@@ -99,7 +114,7 @@ class ModulesTest {
             "TAPE ECHO" to "TE-7",
             "HALL REVERB" to "RV-7",
             "SPRING REVERB" to "SR-5",
-            "RING MODULATOR" to "RM-3",
+            "ZENM" to "ZM-3",
             "BITCRUSHER LO-FI" to "BC-4",
             "7-BAND GRAPHIC EQ" to "EQ-7",
             "LIMITER MAXIMIZER" to "LM-1",

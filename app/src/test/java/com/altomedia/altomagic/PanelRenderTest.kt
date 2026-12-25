@@ -257,13 +257,13 @@ class PanelRenderTest {
         assertEquals("two rows", 2, centres.map { it.second }.distinct().size)
 
         // Bright pixels inside each block, below its header: the knob and its ticks.
-        fun blockBrightness(bitmap: Bitmap): List<Int> = (0 until 2).flatMap { row ->
+        fun bodyBrightness(bitmap: Bitmap): List<Int> = (0 until 2).flatMap { row ->
             (0 until 10).map { col ->
                 val left = 12f + col * (cellW + gap)
                 val top = 541f + row * (rowH + 8f)
                 var n = 0
-                for (x in left.toInt() until (left + cellW).toInt()) {
-                    for (y in (top + 36f).toInt() until (top + rowH - 40f).toInt()) {
+                for (x in (left + 20f).toInt() until (left + cellW - 20f).toInt()) {
+                    for (y in (top + 44f).toInt() until (top + rowH - 18f).toInt()) {
                         val c = bitmap.getPixel(x, y)
                         if ((((c shr 16) and 0xFF) + ((c shr 8) and 0xFF) + (c and 0xFF)) / 3 > 70) n++
                     }
@@ -272,13 +272,17 @@ class PanelRenderTest {
             }
         }
 
-        Modules.PEDALS.take(20).forEach { view.preset.setOn(it.id, false) }
-        val off = blockBrightness(frame(view))
-        assertTrue("every bypassed pedal still shows a knob, was $off", off.all { it > 100 })
+        Modules.BOARD.forEach { view.preset.setOn(it.id, false) }
+        val off = bodyBrightness(frame(view))
+        render(view, "/tmp/panel-bank-off.png")
 
-        Modules.PEDALS.take(20).forEach { view.preset.setOn(it.id, true) }
-        val on = blockBrightness(frame(view))
-        assertTrue("switching the pedals on must brighten every block, was $on vs $off", on.indices.all { on[it] > off[it] })
+        Modules.BOARD.forEach { view.preset.setOn(it.id, true) }
+        val on = bodyBrightness(frame(view))
+        assertTrue(
+            "switching a pedal on must light its button, was $on vs $off",
+            on.indices.all { on[it] > off[it] + 4 },
+        )
+        // The glow is the button's own: the block around it keeps the same pixels.
         render(view, "/tmp/panel-bank.png")
     }
 
