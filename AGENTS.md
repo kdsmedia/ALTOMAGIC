@@ -316,6 +316,24 @@ Inspect those after any layout change.
 * OTA primary action is a full-width "UNDUH & PASANG vX" button that shows the live
   percentage and closes the sheet once the system installer opens.
 
+## Push policy (user instruction, 2026-12-24)
+
+**Every change must be committed *and pushed* to `origin/main` before reporting done.**
+The user does not want work left only in the sandbox.
+
+* The PAT lives in `~/.git-credentials` (mode 600, `https://kdsmedia:<token>@github.com`).
+  It is deliberately kept for the whole session: do not delete or rotate it, and never
+  print it, paste it into a commit, or copy it out of that file.
+* `git push origin main` works as-is (the repo-local `credential.helper=store` reads that
+  file). The sandbox `GITHUB_TOKEN` is a read-only GitHub App token, so pushing with it
+  fails with 403 - use the store file.
+* Release flow after a version bump: build `:app:assembleRelease`, copy the APK to
+  `ALTOMEDIA/altomagic.apk` **and** `ALTOMEDIA/ALTOMAGIC-release.apk`, patch `sha256` /
+  `size_bytes` into `ALTOMEDIA/version.json` and `ota/manifest.json`, then commit+push.
+  Verify afterwards that
+  `sha256sum ALTOMEDIA/altomagic.apk` equals the manifest value, otherwise the in-app
+  download check rejects the update.
+
 ## OTA release procedure (version.json + altomagic.apk)
 
 The app reads `ALTOMEDIA/version.json` first (`version_name`, `version_code`,
