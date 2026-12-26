@@ -70,8 +70,8 @@ class LayoutTest {
     private val menuX = 615f
     private val pageX = 1422f
     private val rowY = listOf(77f, 177f, 277f, 377f)
-    private val gateKnobX = listOf(1589f, 1666f, 1743f)
-    private val gateKnobY = 354f
+    private val gateKnobX = listOf(1608f, 1723f, 1838f)
+    private val gateKnobY = 332f
     /** The two faders of the left block; each track runs y 93..346. */
     private val outputFaderX = 366f
     private val gainFaderX = 430f
@@ -174,9 +174,9 @@ class LayoutTest {
     @Test
     fun gateChevronOpensTheConsoleBesideItsPots() {
         val (view, recorder) = panel()
-        // The chevron sits 31 px from the last gate pot: the finger slop around a knob
-        // used to swallow this tap, so the gate console could not be opened at all.
-        tap(view, 1764f, 306f)
+        // The gear chip sits in the gate deck's header rail, on the far side of the pots:
+        // the finger slop around a knob must not swallow it.
+        tap(view, 1876f, 255f)
         assertEquals(listOf("gate"), recorder.settings)
     }
 

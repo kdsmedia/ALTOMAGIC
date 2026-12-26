@@ -238,6 +238,47 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.24 release: the right block became a master section (2026-12-25)
+
+The top-right block is one card again: a brand head, the level meters and the gate, stacked
+and separated by their own rails. `drawBrand` now paints a plate (lit top lip, dark bottom
+lip) that carries the launcher artwork, ALTOMAC, the tagline and ALTOMAGIC, plus two
+`drawChip` pills - USB OTG and the running version - so the firmware number is a part of the
+header instead of a floating line of text. `drawWell` is the shared recessed bay: dark
+gradient, black lip on top, light hairline at the bottom, which is what gives the block its
+depth without a single image.
+
+The meter left the single dark strip and became **MASTER LEVEL**: two bays, IN and OUT, each
+28 segments, drawn by `drawLadder` with a bloom under every lit die, a near-white core
+fading to the accent and dark sockets in between; a falling white peak tick rides on top.
+IN came from `AudioEngine.inLevel` and was never shown before - it is now, with a decaying
+`inPeak` that mirrors the engine's own peak release. Values sit in a right-hand gutter
+(`-24.4`), the dB scale (-60..0) under the OUT ladder and the clip-peak chip (`PEAK -6.1 dB`)
+in the section title row. `levelInk` colors both the readouts and the chip: green, amber past
+74 %, red past 92 %.
+
+The gate is a `NOISE GATE` deck: the bay rail shows the title, "ALWAYS IN THE CHAIN", an
+OPEN/CLOSED pill (green/red, with its own lit LED) and the gear that opens the console. Its
+three pots were **hit-tested but never painted** - `knobs` carried them with `GATE_DECK`,
+while every drawing pass only walked the deck plates - so the block looked empty. They are now
+34-unit chrome pots at r 30 on the live layer via `drawKnob` (knurled collar, bevelled cap,
+cyan travel arc, halo), with the parameter name and its value under each. The old ticks were
+dropped because the value arc already reads as travel. The reduction rail became an 18-segment
+ladder (the DSP ceiling is 18 dB) that runs amber and turns red over the last four.
+
+Geometry moved into a master section: the brand head ends at 112, ladders at 146/180, the gate
+bay 236..430, pots at y 332 on a 46/115/184 step. `PanelView.meterPreview` (linear IN, OUT,
+peak and reduction dB) and `gateOpenPreview` are test hooks, the same idea as
+`spectrumPreview`, because the engine meters need a running stream.
+`theMasterSectionLightsBothLaddersAndTheGateDeck` renders silence, then a level, and counts
+green pixels inside both bays - it fails if the ladders stay dark. `LayoutTest` and
+`PanelRenderTest`'s pot coordinates moved to the new step, and the gate gear tap moved to the
+header rail (1876, 255). 143 tests pass. versionCode 45, 8,267,776 bytes, sha256
+`cd4e4bbaf29c40aa439923b01da6fc5fb728ba1cdad2bb7e34edccb5f091d126`.
+The bundled `ota_manifest.json` still keeps `sha256: ""`, and its `size_bytes` can trail the
+published APK by a few bytes: the number describes the file it travels inside, so writing the
+final size back changes that size again. `UpdateManager.UpdateInfo` never reads it.
+
 ## 1.5.23 release: the left block got a live spectrum and two vertical faders (2026-12-25)
 
 The top-left block, empty since the mixer left in 1.5.21, is now the panel's instrument

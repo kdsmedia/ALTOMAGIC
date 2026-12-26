@@ -31,6 +31,7 @@ import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.ln
+import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -185,6 +186,7 @@ class PanelView @JvmOverloads constructor(
     private val navRect = RectF()
     private val pageRect = RectF()
     private val meterRect = RectF()
+    private val inMeterRect = RectF()
     private val gateRect = RectF()
     private val spectrumRect = RectF()
 
@@ -219,9 +221,16 @@ class PanelView @JvmOverloads constructor(
     private var spectrumShaderHeight = -1f
     private var spectrumLive = false
     private var livePulse = 0f
+    private var inPeak = 0f
 
     /** Preview bands for tests and for the render harness; null means the live engine. */
     internal var spectrumPreview: FloatArray? = null
+
+    /** Preview meters: linear IN, OUT, peak and the reduction in dB; null is the engine. */
+    internal var meterPreview: FloatArray? = null
+
+    /** Preview of the gate lamp, so the pill paints without a running stream. */
+    internal var gateOpenPreview: Boolean? = null
 
     private var scale = 1f
     /** Design-space width for the current screen: 1920 on 16:9, wider on tall phones. */
@@ -392,19 +401,22 @@ class PanelView @JvmOverloads constructor(
             navs.add(NavHit(action, RectF(pageLeft + 10f, top, pageRight - 10f, top + menuH)))
         }
 
-        // ---- output cluster inside the brand block
-        val meterLeft = brandRect.left + 14f
-        val meterRight = brandRect.right - 16f
-        meterRect.set(meterLeft, 186f, meterRight, 212f)
+        // ---- master section inside the brand block: the head, the two ladders and the
+        // gate deck. The gutters keep the ladders clear of their labels and values.
+        val masterLeft = brandRect.left + 14f
+        val masterRight = brandRect.right - 14f
+        inMeterRect.set(masterLeft + 28f, 146f, masterRight - 48f, 166f)
+        meterRect.set(masterLeft + 28f, 180f, masterRight - 48f, 200f)
 
-        // MOD / GATE / MIX: the three always-on controls a player reaches for mid-song.
-        gateRect.set(meterLeft, 292f, meterLeft + 232f, 404f)
+        // The gate is the one always-on pedal a player reaches for mid-song, so its three
+        // pots get the biggest targets on the panel.
+        gateRect.set(masterLeft, 236f, masterRight, 430f)
         val gate = Modules.byId(Modules.ALWAYS_ON_ID)
         val gateIndex = Modules.indexOf(gate.id)
         navs.add(
             NavHit(
                 "settings:${gate.id}",
-                RectF(gateRect.right - 28f, gateRect.top + 4f, gateRect.right - 8f, gateRect.top + 24f),
+                RectF(gateRect.right - 31f, gateRect.top + 6f, gateRect.right - 9f, gateRect.top + 32f),
             ),
         )
         val gateKnobs = gate.primaryParams
@@ -416,8 +428,8 @@ class PanelView @JvmOverloads constructor(
                     gateIndex,
                     pi,
                     gateRect.left + gateStep * (pi + 0.5f),
-                    gateRect.top + 62f,
-                    24f,
+                    gateRect.top + 96f,
+                    30f,
                 ),
             )
         }
@@ -841,40 +853,92 @@ class PanelView @JvmOverloads constructor(
         )
     }
 
+    /** The master section's head: the launcher artwork, the wordmark and the two chips. */
     private fun drawBrand(c: Canvas) {
         val b = brandRect
-        drawText(
-            c,
-            "USB OTG   ·   v${com.altomedia.altomagic.BuildConfig.VERSION_NAME}",
-            b.right - 6f,
-            b.top + 16f,
-            10f,
-            Palette.LABEL_DIM,
-            Paint.Align.RIGHT,
-            spacing = 0.08f,
+        val left = b.left + 14f
+        val right = b.right - 14f
+        rect.set(left, 10f, right, 112f)
+        fill.shader = LinearGradient(
+            left, 10f, left, 112f,
+            intArrayOf(0xFF0E2438.toInt(), 0xFF071523.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
         )
+        c.drawRoundRect(rect, 10f, 10f, fill)
+        fill.shader = null
+        // lit top lip and dark bottom lip: the plate reads as standing off the chassis
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 30)
+        stroke.strokeWidth = 1.2f
+        c.drawLine(left + 12f, 11.6f, right - 12f, 11.6f, stroke)
+        stroke.color = 0xFF02080E.toInt()
+        stroke.strokeWidth = 1.4f
+        c.drawLine(left + 12f, 110.4f, right - 12f, 110.4f, stroke)
+        stroke.color = Palette.EDGE_DIM
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(rect, 10f, 10f, stroke)
 
-        // The launcher artwork sits beside the wordmark so the panel wears the same
-        // logo as the icon on the home screen.
-        rect.set(b.left + 8f, b.top + 24f, b.left + 96f, b.top + 112f)
+        // The launcher artwork sits beside the wordmark so the panel wears the same logo
+        // as the icon on the home screen.
+        rect.set(left + 8f, 17f, left + 87f, 98f)
         if (!Logo.draw(c, context, rect)) {
             fill.color = 0xFF0E2337.toInt()
             c.drawRoundRect(rect, 12f, 12f, fill)
         }
-        drawText(c, "ALTOMAC", b.left + 106f, b.top + 66f, 30f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.06f)
+        drawText(c, "ALTOMAC", left + 96f, 61f, 25f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.06f)
         drawText(
             c,
             "MULTI - PROCESSOR - GUITAR EFFECTS",
-            b.left + 106f,
-            b.top + 86f,
-            8f,
+            left + 96f,
+            77f,
+            7.2f,
             Palette.LABEL_DIM,
             Paint.Align.LEFT,
-            spacing = 0.10f,
+            spacing = 0.08f,
         )
-        drawText(c, "ALTOMAGIC", b.left + 106f, b.top + 118f, 21f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(c, "ALTOMAGIC", left + 96f, 99f, 16f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.12f)
 
-        drawText(c, "IN / OUT LEVEL", meterRect.left, meterRect.top - 10f, 9.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.12f)
+        drawChip(
+            c,
+            RectF(right - 74f, 16f, right - 8f, 32f),
+            "v${com.altomedia.altomagic.BuildConfig.VERSION_NAME}",
+            Palette.CYAN,
+        )
+        drawChip(c, RectF(right - 142f, 16f, right - 80f, 32f), "USB OTG", Palette.LABEL_DIM)
+    }
+
+    /** A header chip: brushed plate, hairline edge and mono text. */
+    private fun drawChip(c: Canvas, r: RectF, label: String, ink: Int) {
+        fill.shader = LinearGradient(
+            0f, r.top, 0f, r.bottom,
+            intArrayOf(0xFF162C3E.toInt(), 0xFF081420.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(ink, 90)
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(r, r.height() / 2f, r.height() / 2f, stroke)
+        drawText(c, label, r.centerX(), r.centerY() + 2.6f, 7f, ink, Paint.Align.CENTER, mono = true, spacing = 0.04f)
+    }
+
+    /** A recessed bay: dark gradient, a black lip at the top and a light one at the bottom. */
+    private fun drawWell(c: Canvas, r: RectF, radius: Float) {
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(0xFF030B12.toInt(), 0xFF0B1E2D.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, radius, radius, fill)
+        fill.shader = null
+        stroke.color = 0x99000000.toInt()
+        stroke.strokeWidth = 1.4f
+        c.drawRoundRect(r, radius, radius, stroke)
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 22)
+        stroke.strokeWidth = 1f
+        c.drawLine(r.left + radius, r.bottom - 1.2f, r.right - radius, r.bottom - 1.2f, stroke)
     }
 
     /**
@@ -934,33 +998,6 @@ class PanelView @JvmOverloads constructor(
     }
 
     /** GATE OPEN and the compressor's gain reduction, under the gate pots. */
-    private fun drawGateStatus(c: Canvas) {
-        val g = gateRect
-        val y = g.bottom + 19f
-        val open = AudioEngine.gateOpen
-        fill.color = if (open) Palette.GREEN else Palette.RED
-        c.drawCircle(g.left + 5f, y - 4f, 3.4f, fill)
-        drawText(
-            c,
-            if (open) "GATE OPEN" else "GATE CLOSED",
-            g.left + 14f,
-            y,
-            7.5f,
-            if (open) Palette.GREEN else Palette.LABEL_DIM,
-            Paint.Align.LEFT,
-            spacing = 0.08f,
-        )
-        val gr = AudioEngine.gainReductionDb.coerceIn(0f, 18f)
-        val right = brandRect.right - 16f
-        for (i in 0 until 10) {
-            val lit = gr / 18f * 10 > i
-            fill.color = if (lit) Palette.AMBER else 0xFF414B56.toInt()
-            val bx = right - 55f + i * 5.5f
-            c.drawRect(bx, y - 7f, bx + 4f, y + 1f, fill)
-        }
-        drawText(c, "GR", right - 62f, y, 7.5f, Palette.LABEL_DIM, Paint.Align.RIGHT)
-    }
-
     /** A fader's groove and its scale; the cap and the fill move, so they are dynamic. */
     private fun drawFaderStatic(c: Canvas, fader: Fader) {
         val plate = plateRect
@@ -989,17 +1026,17 @@ class PanelView @JvmOverloads constructor(
         drawText(c, fader.scaleLabel(fader.min), f.left - 17f, f.bottom + 1f, 6.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, mono = true)
     }
 
+    /** MASTER LEVEL's furniture: the two bays, their gutter labels and the dB scale. */
     private fun drawMeterFrame(c: Canvas) {
-        fill.color = 0xFF07131F.toInt()
-        rect.set(meterRect)
-        c.drawRoundRect(rect, 3f, 3f, fill)
-        stroke.color = Palette.EDGE_DIM
-        stroke.strokeWidth = 1f
-        c.drawRoundRect(rect, 3f, 3f, stroke)
+        drawText(c, "MASTER LEVEL", brandRect.left + 14f, 138f, 9.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        listOf(inMeterRect to "IN", meterRect to "OUT").forEach { (bay, name) ->
+            drawWell(c, bay, 4f)
+            drawText(c, name, bay.left - 6f, bay.centerY() + 3f, 7.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, spacing = 0.08f)
+        }
         val labels = listOf("-60", "-48", "-36", "-24", "-12", "0")
         labels.forEachIndexed { i, label ->
-            val x = meterRect.left + (meterRect.width() - 10f) * (i / (labels.size - 1f))
-            drawText(c, label, x, meterRect.bottom + 14f, 8f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
+            val x = meterRect.left + (meterRect.width() - 2f) * (i / (labels.size - 1f))
+            drawText(c, label, x, meterRect.bottom + 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
         }
     }
 
@@ -1133,7 +1170,6 @@ class PanelView @JvmOverloads constructor(
                 drawGateStripDynamic(canvas)
                 drawLegends(canvas)
                 drawMeter(canvas)
-                drawGateStatus(canvas)
                 drawSpectrum(canvas)
                 faders.forEach { drawFader(canvas, it) }
                 drawBubble(canvas)
@@ -1317,50 +1353,128 @@ class PanelView @JvmOverloads constructor(
     }
 
     /** Plate, ticks and labels for the gate strip under POWER. */
+    /** The gate deck: a recessed bay with its own rail, status pill, gear and pot labels. */
     private fun drawGateStripStatic(c: Canvas) {
         val r = gateRect
+        drawWell(c, r, 12f)
         fill.shader = LinearGradient(
-            r.left, r.top - 22f, r.left, r.bottom + 8f,
-            intArrayOf(0xCC123049.toInt(), 0xCC081725.toInt()),
+            r.left, r.top, r.left, r.top + 36f,
+            intArrayOf(0xFF0F2A3E.toInt(), 0x00122E42),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(RectF(r.left - 8f, r.top - 22f, r.right + 8f, r.bottom + 8f), 9f, 9f, fill)
+        c.drawRoundRect(RectF(r.left + 1.5f, r.top + 1.5f, r.right - 1.5f, r.top + 36f), 10f, 10f, fill)
         fill.shader = null
-        stroke.color = Palette.EDGE
-        stroke.strokeWidth = 1.4f
-        c.drawRoundRect(RectF(r.left - 8f, r.top - 22f, r.right + 8f, r.bottom + 8f), 8f, 8f, stroke)
+        drawText(c, "NOISE GATE", r.left + 13f, r.top + 18f, 9.5f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(
+            c,
+            "ALWAYS IN THE CHAIN",
+            r.left + 13f,
+            r.top + 30f,
+            6.5f,
+            Palette.LABEL_DIM,
+            Paint.Align.LEFT,
+            spacing = 0.08f,
+        )
+        // the status pill's socket; the dynamic layer fills it
+        rect.set(r.right - 106f, r.top + 9f, r.right - 38f, r.top + 29f)
+        fill.color = 0xFF061019.toInt()
+        c.drawRoundRect(rect, 10f, 10f, fill)
+        stroke.color = Palette.EDGE_DIM
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(rect, 10f, 10f, stroke)
+        drawSettingsButton(c, r, Modules.byId(Modules.ALWAYS_ON_ID), r.right - 20f, r.top + 19f)
+
         val gate = Modules.byId(Modules.ALWAYS_ON_ID)
-        val step = r.width() / gate.primaryParams.size
-        gate.primaryParams.forEachIndexed { i, param ->
+        knobs.filter { it.deckIndex == GATE_DECK }.forEach { knob ->
+            val param = gate.params.getOrNull(knob.paramIndex) ?: return@forEach
             drawText(
                 c,
                 param.label,
-                r.left + step * (i + 0.5f),
-                r.top + 26f,
-                9f,
-                Palette.LABEL,
+                knob.cx,
+                knob.cy + knob.r + 19f,
+                8.5f,
+                Palette.LABEL_DIM,
                 Paint.Align.CENTER,
-                spacing = 0.10f,
+                spacing = 0.08f,
             )
         }
+
+        // gain-reduction rail along the bottom of the bay
+        rect.set(r.left + 36f, r.bottom - 24f, r.right - 13f, r.bottom - 12f)
+        fill.color = 0xFF061019.toInt()
+        c.drawRoundRect(rect, 3f, 3f, fill)
+        drawText(c, "GR", r.left + 13f, r.bottom - 14f, 7.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.08f)
     }
 
+    /** The gate's live face: knob values, the OPEN/CLOSED pill and the reduction bar. */
     private fun drawGateStripDynamic(c: Canvas) {
+        val r = gateRect
         val gate = Modules.byId(Modules.ALWAYS_ON_ID)
-        val step = gateRect.width() / gate.primaryParams.size
-        gate.primaryParams.forEachIndexed { i, param ->
-            val knob = knobs.firstOrNull { it.moduleIndex == Modules.indexOf(gate.id) && it.paramIndex == i } ?: return@forEachIndexed
+        knobs.filter { it.deckIndex == GATE_DECK }.forEach { knob ->
+            val param = gate.params.getOrNull(knob.paramIndex) ?: return@forEach
+            drawKnob(c, knob, param.toNorm(preset.value(gate.id, knob.paramIndex)), true, Palette.CYAN)
             drawText(
                 c,
-                param.format(preset.value(gate.id, i)),
-                gateRect.left + step * (i + 0.5f),
-                knob.cy + knob.r + 20f,
-                9.5f,
+                param.format(preset.value(gate.id, knob.paramIndex)),
+                knob.cx,
+                knob.cy + knob.r + 34f,
+                10f,
                 Palette.LABEL,
                 Paint.Align.CENTER,
                 mono = true,
             )
+        }
+
+        val open = gateOpenPreview ?: AudioEngine.gateOpen
+        val ink = if (open) Palette.GREEN else Palette.RED
+        val pill = RectF(r.right - 106f, r.top + 9f, r.right - 38f, r.top + 29f)
+        fill.shader = LinearGradient(
+            pill.left, pill.top, pill.left, pill.bottom,
+            intArrayOf(Palette.withAlpha(ink, 70), Palette.withAlpha(ink, 16)),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(pill, 10f, 10f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(ink, 150)
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(pill, 10f, 10f, stroke)
+        fill.shader = RadialGradient(
+            pill.left + 11f, pill.centerY(), 11f,
+            intArrayOf(Palette.withAlpha(ink, 210), 0x00000000),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(pill.left + 11f, pill.centerY(), 11f, fill)
+        fill.shader = null
+        fill.color = if (open) 0xFFC9FFDC.toInt() else 0xFFFFC4C4.toInt()
+        c.drawCircle(pill.left + 11f, pill.centerY(), 3.2f, fill)
+        drawText(
+            c,
+            if (open) "OPEN" else "CLOSED",
+            pill.left + 19f,
+            pill.centerY() + 2.8f,
+            7.5f,
+            ink,
+            Paint.Align.LEFT,
+            spacing = 0.10f,
+        )
+
+        // Gain reduction: it can never exceed 18 dB in the DSP, so the rail is 0..18.
+        val gr = (meterPreview?.getOrNull(3) ?: AudioEngine.gainReductionDb).coerceIn(0f, 18f)
+        val bay = RectF(r.left + 36f, r.bottom - 24f, r.right - 13f, r.bottom - 12f)
+        val segments = 18
+        val segW = bay.width() / segments
+        for (i in 0 until segments) {
+            val lit = gr / 18f * segments > i
+            val x = bay.left + i * segW
+            fill.color = when {
+                lit && i >= segments - 4 -> Palette.RED
+                lit -> Palette.AMBER
+                else -> 0xFF14222E.toInt()
+            }
+            c.drawRoundRect(RectF(x + 0.8f, bay.top + 1f, x + segW - 0.8f, bay.bottom - 1f), 1.6f, 1.6f, fill)
         }
     }
 
@@ -1748,38 +1862,98 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
+    /** Two live ladders with their peaks, plus the numeric readouts and the peak chip. */
     private fun drawMeter(c: Canvas) {
-        val left = meterRect.left + 4f
-        val right = meterRect.right - 4f
-        val top = meterRect.top + 4f
-        val bottom = meterRect.bottom - 4f
-        val segments = 28
-        val segW = (right - left) / segments
-        val level = AudioEngine.meterFraction(AudioEngine.outLevel)
-        for (i in 0 until segments) {
-            val x = left + i * segW
-            val lit = level * segments > i
-            val color = when {
-                i >= segments - 3 -> Palette.RED
-                i >= segments - 8 -> Palette.AMBER
-                else -> Palette.GREEN
-            }
-            fill.color = if (lit) color else 0xFF3A434E.toInt()
-            c.drawRect(x + 1f, top, x + segW - 1.5f, bottom, fill)
-        }
-        val peakX = left + (right - left) * AudioEngine.meterFraction(AudioEngine.peakLevel)
-        fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 200)
-        c.drawRect(peakX - 1f, top - 2f, peakX + 1f, bottom + 2f, fill)
+        val preview = meterPreview
+        val inLinear = preview?.getOrNull(0) ?: AudioEngine.inLevel
+        val outLinear = preview?.getOrNull(1) ?: AudioEngine.outLevel
+        val peakLinear = preview?.getOrNull(2) ?: AudioEngine.peakLevel
+        val inLevel = AudioEngine.meterFraction(inLinear)
+        val outLevel = AudioEngine.meterFraction(outLinear)
+        inPeak = max(inLevel, inPeak * 0.94f)
+        val peak = AudioEngine.meterFraction(peakLinear)
+        drawLadder(c, inMeterRect, inLevel, inPeak, 28)
+        drawLadder(c, meterRect, outLevel, peak, 28)
         drawText(
             c,
-            "%.1f dB".format(AudioEngine.linearToDb(AudioEngine.peakLevel)),
-            meterRect.right,
-            146f,
-            9f,
-            Palette.LABEL,
+            "%.1f".format(AudioEngine.linearToDb(inLinear)),
+            inMeterRect.right + 42f,
+            inMeterRect.centerY() + 3f,
+            8.5f,
+            levelInk(inLevel),
             Paint.Align.RIGHT,
             mono = true,
         )
+        drawText(
+            c,
+            "%.1f".format(AudioEngine.linearToDb(outLinear)),
+            meterRect.right + 42f,
+            meterRect.centerY() + 3f,
+            8.5f,
+            levelInk(outLevel),
+            Paint.Align.RIGHT,
+            mono = true,
+        )
+        drawText(c, "PEAK", brandRect.right - 76f, 138f, 7.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, spacing = 0.10f)
+        drawText(
+            c,
+            "%.1f dB".format(AudioEngine.linearToDb(peakLinear)),
+            brandRect.right - 14f,
+            138f,
+            9f,
+            levelInk(peak),
+            Paint.Align.RIGHT,
+            mono = true,
+        )
+    }
+
+    /** One LED ladder: dark sockets, lit segments with a hot core and a falling peak tick. */
+    private fun drawLadder(c: Canvas, r: RectF, level: Float, peak: Float, segments: Int) {
+        val segW = r.width() / segments
+        for (i in 0 until segments) {
+            val x = r.left + i * segW
+            val left = x + 0.8f
+            val right = x + segW - 0.8f
+            val lit = level * segments > i + 0.02f
+            val t = i / (segments - 1f)
+            val ink = when {
+                t > 0.92f -> Palette.RED
+                t > 0.74f -> Palette.AMBER
+                else -> Palette.GREEN
+            }
+            rect.set(left, r.top + 2.4f, right, r.bottom - 2.4f)
+            if (lit) {
+                // bloom under the die, then a glassy core so the LED reads as lit
+                fill.color = Palette.withAlpha(ink, 74)
+                c.drawRoundRect(RectF(rect.left - 1.2f, rect.top - 1.2f, rect.right + 1.2f, rect.bottom + 1.2f), 2.8f, 2.8f, fill)
+                fill.shader = LinearGradient(
+                    0f, rect.top, 0f, rect.bottom,
+                    intArrayOf(0xFFF2FFF9.toInt(), ink, Palette.withAlpha(ink, 200)),
+                    floatArrayOf(0f, 0.46f, 1f),
+                    Shader.TileMode.CLAMP,
+                )
+                c.drawRoundRect(rect, 1.8f, 1.8f, fill)
+                fill.shader = null
+            } else {
+                fill.color = 0xFF12202C.toInt()
+                c.drawRoundRect(rect, 1.8f, 1.8f, fill)
+                fill.color = 0x14FFFFFF
+                c.drawRect(rect.left, rect.top, rect.right, rect.top + 0.9f, fill)
+            }
+        }
+        if (peak > 0.001f) {
+            val px = r.left + r.width() * peak.coerceIn(0f, 1f)
+            fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 235)
+            c.drawRect(px - 1.1f, r.top + 1f, px + 1.1f, r.bottom - 1f, fill)
+        }
+    }
+
+    /** Green while it is safe, amber near the top, red at the clip point. */
+    private fun levelInk(fraction: Float): Int = when {
+        fraction > 0.92f -> Palette.RED
+        fraction > 0.74f -> Palette.AMBER
+        fraction > 0.01f -> Palette.GREEN
+        else -> Palette.LABEL_DIM
     }
 
     /** Neon halo around the knob of every pedal that is on, like the reference board. */

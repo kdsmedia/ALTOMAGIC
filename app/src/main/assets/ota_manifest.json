@@ -2,15 +2,15 @@
   "channel": "stable",
   "latest": "1.5.23",
   "mode": "flexible",
-  "version_name": "1.5.23",
-  "version_code": 44,
+  "version_name": "1.5.24",
+  "version_code": 45,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.23 — spektrum live + dua fader (output volume & input gain) di panel",
-  "description": "Blok kiri atas berisi spektrum live dan dua fader vertikal: OUTPUT (volume) dan INPUT (input gain). Kedua pengaturan itu dihapus dari halaman SETING.",
+  "title": "ALTOMAGIC 1.5.24 — blok kanan atas: master section 3D (IN/OUT ladder + noise gate)",
+  "description": "Blok kanan atas dirombak jadi master section: dua tangga LED IN/OUT dengan peak hold dan angka dB, plus deck NOISE GATE dengan tiga pot besar, status OPEN/CLOSED, dan bar GR. Semua fungsi lama tetap ada.",
   "notes": [
     "Blok kiri atas kini panel instrumen: SPECTRUM live 48 band logaritmik (40 Hz–16 kHz) dari output DSP, dihitung di thread audio (FFT 1024 titik, jendela Hann) dan dibaca panel lewat atomik, plus skala dB di gutter sendiri.",
     "Dua fader vertikal di sebelah kanan grafik: OUTPUT (volume 0–100 %) dan INPUT (input gain 0–24 dB). Geser jari naik/turun, kolom terisi menyala, kepala fader metal, nilai persen/dB besar di bawah tiap fader.",
@@ -19,11 +19,12 @@
     "Label GATE OPEN/CLOSED dan bar GR pindah ke bawah strip gate di blok kanan, jadi blok spektrum bersih."
   ],
   "changelog": [
-    "Blok kiri atas kini panel instrumen: SPECTRUM live 48 band logaritmik (40 Hz–16 kHz) dari output DSP, dihitung di thread audio (FFT 1024 titik, jendela Hann) dan dibaca panel lewat atomik, plus skala dB di gutter sendiri.",
-    "Dua fader vertikal di sebelah kanan grafik: OUTPUT (volume 0–100 %) dan INPUT (input gain 0–24 dB). Geser jari naik/turun, kolom terisi menyala, kepala fader metal, nilai persen/dB besar di bawah tiap fader.",
-    "Slider INPUT GAIN dan OUTPUT VOLUME dihapus dari halaman pengaturan (SETING). Kalau perlu mengubah level, pakai kedua fader di panel; halaman pengaturan sekarang hanya menampilkan meter level.",
-    "Meter IN/OUT di blok kanan akhirnya bergerak: panel memanggil AudioEngine.poll() setiap tick.",
-    "Label GATE OPEN/CLOSED dan bar GR pindah ke bawah strip gate di blok kanan, jadi blok spektrum bersih."
+    "Blok kanan atas kini satu panel master: kepala merek (logo, ALTOMAC, ALTOMAGIC) dengan chip USB OTG dan versi, dipisah baris judul MASTER LEVEL.",
+    "Dua tangga LED: IN dan OUT, masing-masing 28 segmen (hijau/amber/merah), peak-hold yang turun pelan, angka dB di kanan tiap tangga, dan chip PEAK di judul.",
+    "Deck NOISE GATE: bay 3D baru dengan tiga pot chrome besar (THRESHOLD/DECAY/SENS) yang kini benar-benar tergambar plus arc nilai cyan, label, dan angka besar di bawahnya.",
+    "Pil status OPEN/CLOSED (hijau/merah) dengan LED, chip gear untuk membuka konsol gate, dan bar GR 18 segmen.",
+    "Pot gate sebelumnya hanya bisa disentuh tanpa tergambar; sekarang dirender tiap frame bersama nilai dan statusnya.",
+    "Tata letak kanan atas dirapikan: gutter label/value membuat tangga tidak menabrak teks, dan skala dB -60..0 ada di bawah tangga OUT."
   ],
   "packs": [
     {
@@ -39,5 +40,5 @@
   ],
   "release_date": "2026-12-25",
   "sha256": "",
-  "size_bytes": 8250959
+  "size_bytes": 8267776
 }

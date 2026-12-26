@@ -32,8 +32,8 @@ class PanelRenderTest {
      */
 
     /** The gate cluster in the brand block: three pots on one row. */
-    private val gatePotX = listOf(1589f, 1666f, 1743f)
-    private val gatePotY = 354f
+    private val gatePotX = listOf(1608f, 1723f, 1838f)
+    private val gatePotY = 332f
 
     @Test
     fun presetBankLoadsAll200Slots() {
@@ -223,6 +223,42 @@ class PanelRenderTest {
         val out = java.io.File("/tmp/panel-spectrum.png")
         java.io.FileOutputStream(out).use { stream ->
             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+        }
+    }
+
+    /**
+     * The master section shows both ladders and the gate deck in one glance: lit
+     * segments once signal flows, the peak chip, the OPEN pill and the reduction rail.
+     */
+    @Test
+    fun theMasterSectionLightsBothLaddersAndTheGateDeck() {
+        val view = PanelView(context)
+        view.preset = PresetRepository(context).preset(4, 3).copy()
+        view.powered = true
+        view.gateOpenPreview = true
+
+        val silent = FloatArray(4)
+        view.meterPreview = silent
+        val dark = drawToBitmap(view)
+        var darkGreen = 0
+        for (y in 140 until 205) for (x in 1570 until 1850) {
+            val c = dark.getPixel(x, y)
+            if (android.graphics.Color.green(c) > 90 && android.graphics.Color.green(c) > android.graphics.Color.red(c) + 30) darkGreen++
+        }
+
+        // IN a little hotter than OUT, the peak just under the clip point.
+        view.meterPreview = floatArrayOf(0.06f, 0.03f, 0.045f, 9f)
+        val live = drawToBitmap(view)
+        var litGreen = 0
+        for (y in 140 until 205) for (x in 1570 until 1850) {
+            val c = live.getPixel(x, y)
+            if (android.graphics.Color.green(c) > 90 && android.graphics.Color.green(c) > android.graphics.Color.red(c) + 30) litGreen++
+        }
+        assertTrue("both ladders must light up, silent=$darkGreen lit=$litGreen", litGreen > darkGreen + 200)
+
+        val out = java.io.File("/tmp/master-section.png")
+        java.io.FileOutputStream(out).use { stream ->
+            live.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
         }
     }
 
