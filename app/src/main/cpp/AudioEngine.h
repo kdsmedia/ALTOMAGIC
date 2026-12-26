@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "dsp/Chain.h"
+#include "dsp/Spectrum.h"
 
 namespace am {
 
@@ -66,6 +67,8 @@ class AudioEngine {
 
   ParamStore params;
   Chain chain;
+  /** Feeds the panel's spectrum graph from the processed output. */
+  SpectrumAnalyzer spectrum;
 
   float latencyMs() const { return latencyMs_.load(); }
   int32_t sampleRate() const { return sampleRate_.load(); }

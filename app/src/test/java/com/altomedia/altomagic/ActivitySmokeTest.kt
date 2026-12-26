@@ -139,31 +139,27 @@ class ActivitySmokeTest {
         controller.pause().stop().destroy()
     }
 
+    /**
+     * The panel's vertical fader owns the app volume now: any level maps straight through,
+     * and loading another preset does not drag it back.
+     */
     @Test
-    fun volumeKeysStepTheAppVolume() {
+    fun theVolumeFaderSetsTheAppVolume() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
-        val start = activity.outputVolume()
 
-        // One press is one 5 % step, and the value is app-wide, not per preset.
-        activity.onNav("volUp")
-        assertEquals(start + 5f, activity.outputVolume(), 0.01f)
-        activity.onNav("volDown")
-        activity.onNav("volDown")
-        assertEquals(start - 5f, activity.outputVolume(), 0.01f)
-
-        repeat(40) { activity.onNav("volUp") }
+        activity.onVolume(12f)
+        assertEquals(12f, activity.outputVolume(), 0.01f)
+        activity.onVolume(100f)
         assertEquals(100f, activity.outputVolume(), 0.01f)
-        repeat(40) { activity.onNav("volDown") }
+        activity.onVolume(0f)
         assertEquals(0f, activity.outputVolume(), 0.01f)
+        activity.onVolume(63.5f)
+        assertEquals(63.5f, activity.outputVolume(), 0.01f)
 
-        // Loading another preset must not drag the level back.
-        activity.onNav("volUp")
         val level = activity.outputVolume()
         activity.onNav("presetNext")
-        assertEquals(level, activity.outputVolume(), 0.01f)
-
-        controller.pause().stop().destroy()
+        assertEquals("a new preset must not move the fader", level, activity.outputVolume(), 0.01f)
     }
 
     @Test

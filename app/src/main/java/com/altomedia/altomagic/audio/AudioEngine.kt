@@ -15,6 +15,10 @@ import kotlin.math.pow
  */
 object AudioEngine {
 
+    /** Bars in the panel spectrum; must match `SpectrumAnalyzer::kBands`. */
+    const val SPECTRUM_BANDS = 48
+    const val SPECTRUM_VALUES = SPECTRUM_BANDS * 2
+
     /** Long enough to clear the chain's fade-out, short enough to be invisible. */
     private const val PRESET_WRITE_DELAY_MS = 10L
     private val handler = Handler(Looper.getMainLooper())
@@ -138,6 +142,19 @@ object AudioEngine {
         sampleRate = meterScratch[7].toInt().takeIf { it > 0 } ?: sampleRate
         xruns = meterScratch[8].toInt()
         hasInput = meterScratch[9] > 0.5f
+    }
+
+    /**
+     * Copies the live spectrum into [out]: [SPECTRUM_BANDS] levels first, then the same
+     * number of falling peak caps. Returns how many values were written - zero when the
+     * engine is not running, which is what the panel uses to dim the graph.
+     */
+    fun readSpectrum(out: FloatArray): Int {
+        if (handle == 0L || !running || out.size < SPECTRUM_VALUES) {
+            out.fill(0f)
+            return 0
+        }
+        return NativeEngine.nativeGetSpectrum(handle, out)
     }
 
     private fun smooth(previous: Float, target: Float, decay: Float): Float =

@@ -29,6 +29,7 @@ import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -52,6 +53,12 @@ class PanelView @JvmOverloads constructor(
         fun onType(moduleId: String, typeIndex: Int)
         fun onLcdTap()
         fun onSettings(moduleId: String)
+
+        /** The vertical volume fader moved; [value] is 0..100. */
+        fun onVolume(value: Float) = Unit
+
+        /** The fader was released: persist and give the finger a tick. */
+        fun onVolumeCommit() = Unit
     }
 
     var listener: Listener? = null
@@ -171,7 +178,6 @@ class PanelView @JvmOverloads constructor(
     private val feet = ArrayList<FootHit>()
     private val navs = ArrayList<NavHit>()
     private val legends = ArrayList<LegendHit>()
-    private val panels = ArrayList<RectF>()
     private val lcdRect = RectF()
     private val plateRect = RectF()
     private val brandRect = RectF()
@@ -179,10 +185,20 @@ class PanelView @JvmOverloads constructor(
     private val pageRect = RectF()
     private val meterRect = RectF()
     private val gateRect = RectF()
-    private val volRect = RectF()
-    private val volReadRect = RectF()
-    private var ctrlCx = 0f
-    private var ctrlCy = 0f
+    private val spectrumRect = RectF()
+    private val faderRect = RectF()
+    private val faderHit = RectF()
+    private val spectrumValues = FloatArray(AudioEngine.SPECTRUM_VALUES)
+    private val spectrumPath = Path()
+    private var spectrumShader: LinearGradient? = null
+    private var spectrumShaderHeight = -1f
+    private var spectrumLive = false
+    private var faderDrag = false
+    private var faderShown = -1f
+    private var livePulse = 0f
+
+    /** Preview bands for tests and for the render harness; null means the live engine. */
+    internal var spectrumPreview: FloatArray? = null
 
     private var scale = 1f
     /** Design-space width for the current screen: 1920 on 16:9, wider on tall phones. */
@@ -245,6 +261,14 @@ class PanelView @JvmOverloads constructor(
 
     private val animator = object : Runnable {
         override fun run() {
+            // The panel is the only thing ticking while the board is on screen, so it is
+            // also what refreshes the meters and the spectrum.
+            AudioEngine.poll()
+            spectrumLive = AudioEngine.running
+            val target = preset.value("global", 1)
+            faderShown = if (faderShown < 0f) target else faderShown + (target - faderShown) * 0.35f
+            if (abs(target - faderShown) < 0.4f) faderShown = target
+            livePulse = (livePulse + 0.09f) % TWO_PI
             invalidate()
             postDelayed(this, 33)
         }
@@ -262,9 +286,7 @@ class PanelView @JvmOverloads constructor(
 
     private fun startRepeat(action: String?) {
         stopRepeat()
-        if (action != "presetPrev" && action != "presetNext" &&
-            action != "volUp" && action != "volDown"
-        ) {
+        if (action != "presetPrev" && action != "presetNext") {
             return
         }
         repeatAction = action
@@ -308,7 +330,6 @@ class PanelView @JvmOverloads constructor(
         feet.clear()
         navs.clear()
         legends.clear()
-        panels.clear()
 
         // The mockup's five columns, kept as fractions of the design width so a 20:9
         // phone widens the picture instead of stretching it: pedal plate, menu stack,
@@ -323,7 +344,6 @@ class PanelView @JvmOverloads constructor(
         navRect.set(navLeft - 6f, 5f, navRight + 6f, 446f)
         pageRect.set(lcdRect.left - 8f, 5f, pageRight + 6f, 446f)
         lcdRect.set(w * 0.387f, 5f, w * 0.679f, 446f)
-        panels.add(RectF(plateRect))
 
         // Preset transport: two arrows and OFF, inside the display block, under the screen.
         val transportTop = 382f
@@ -349,10 +369,8 @@ class PanelView @JvmOverloads constructor(
 
         // ---- output cluster inside the brand block
         val meterLeft = brandRect.left + 14f
-        val meterRight = brandRect.right - 96f
+        val meterRight = brandRect.right - 16f
         meterRect.set(meterLeft, 186f, meterRight, 212f)
-        ctrlCx = brandRect.right - 54f
-        ctrlCy = 200f
 
         // MOD / GATE / MIX: the three always-on controls a player reaches for mid-song.
         gateRect.set(meterLeft, 292f, meterLeft + 232f, 404f)
@@ -379,14 +397,13 @@ class PanelView @JvmOverloads constructor(
             )
         }
 
-        // TUNING: the app volume, up key, readout, down key.
-        volRect.set(gateRect.right + 14f, 306f, brandRect.right - 8f, 396f)
-        val volCell = volRect.width() / 3f
-        volReadRect.set(volRect.left + volCell + 2f, volRect.top + 6f, volRect.right - volCell - 2f, volRect.bottom - 6f)
-        navs.add(NavHit("volUp", RectF(volRect.left + 2f, volRect.top + 4f, volRect.left + volCell - 2f, volRect.bottom - 4f)))
-        navs.add(NavHit("volDown", RectF(volRect.right - volCell + 2f, volRect.top + 4f, volRect.right - 2f, volRect.bottom - 4f)))
-
-        // The left block stays empty: the pedal mixer lives in its popup.
+        // The left block carries the live spectrum and the volume fader; the pedal
+        // mixer lives in its own popup.
+        val plate = plateRect
+        spectrumRect.set(plate.left + 16f, plate.top + 70f, plate.right - 106f, plate.bottom - 46f)
+        val trackX = plate.right - 60f
+        faderRect.set(trackX - 8f, plate.top + 88f, trackX + 8f, plate.bottom - 100f)
+        faderHit.set(trackX - 32f, faderRect.top - 16f, trackX + 32f, faderRect.bottom + 16f)
 
         // ---- the pedalboard header: PEDAL on the left, the deck tag in the middle and
         // nothing on the right. The board never pages: all twenty pedals are always up.
@@ -482,8 +499,9 @@ class PanelView @JvmOverloads constructor(
         drawBrand(c)
         drawMeterFrame(c)
         drawGateStripStatic(c)
-        drawVolumeStatic(c)
         drawPanelsStatic(c)
+        drawSpectrumStatic(c)
+        drawFaderStatic(c)
         drawDeckPager(c)
         drawDeckStatic(c)
         staticLayer = bitmap
@@ -660,64 +678,10 @@ class PanelView @JvmOverloads constructor(
                 )
                 "presetNext" -> drawTransport(c, nav.rect, "▶")
                 "tuner" -> drawButton(c, nav.rect, "TUNER", accent = Palette.CYAN)
-                "volUp" -> drawVolumeKey(c, nav.rect, up = true)
-                "volDown" -> drawVolumeKey(c, nav.rect, up = false)
                 "tap" -> drawButton(c, nav.rect, "TEMPO", accent = Palette.AMBER)
                 else -> drawButton(c, nav.rect, navLabel(nav.action))
             }
         }
-    }
-
-    /**
-     * The app volume sits beside the gate as one row: a key up, a readout, a key down.
-     * It replaces the old ENCODER dial, which did the same job with a drag.
-     */
-    private fun drawVolumeStatic(c: Canvas) {
-        val up = navs.first { it.action == "volUp" }.rect
-        val down = navs.first { it.action == "volDown" }.rect
-        fill.color = 0xFF0A2337.toInt()
-        c.drawRoundRect(volReadRect, 4f, 4f, fill)
-        stroke.color = Palette.withAlpha(Palette.CYAN, 80)
-        stroke.strokeWidth = 1f
-        c.drawRoundRect(volReadRect, 4f, 4f, stroke)
-        drawVolumeKey(c, up, up = true)
-        drawVolumeKey(c, down, up = false)
-    }
-
-    /** The percentage between the two volume keys. */
-    private fun drawVolumeDynamic(c: Canvas) {
-        drawText(
-            c,
-            "%.0f%%".format(preset.value("global", 1)),
-            volReadRect.centerX(),
-            volReadRect.centerY() + 5f,
-            12f,
-            Palette.CYAN,
-            Paint.Align.CENTER,
-            mono = true,
-        )
-    }
-
-    /** A raised key carrying one volume triangle. */
-    private fun drawVolumeKey(c: Canvas, r: RectF, up: Boolean) {
-        drawButton(c, r, "")
-        val cx = r.centerX()
-        val cy = r.centerY()
-        val s = 8f
-        path.reset()
-        if (up) {
-            path.moveTo(cx, cy - s)
-            path.lineTo(cx + s, cy + s)
-            path.lineTo(cx - s, cy + s)
-        } else {
-            path.moveTo(cx, cy + s)
-            path.lineTo(cx + s, cy - s)
-            path.lineTo(cx - s, cy - s)
-        }
-        path.close()
-        fill.shader = null
-        fill.color = Palette.CYAN
-        c.drawPath(path, fill)
     }
 
     /**
@@ -884,8 +848,116 @@ class PanelView @JvmOverloads constructor(
         drawText(c, "ALTOMAGIC", b.left + 106f, b.top + 118f, 21f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
 
         drawText(c, "IN / OUT LEVEL", meterRect.left, meterRect.top - 10f, 9.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.12f)
-        drawText(c, "CHECK", ctrlCx, ctrlCy + 46f, 9f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.04f)
-        drawText(c, "TUNING", volRect.centerX(), volRect.top - 12f, 9.5f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.14f)
+    }
+
+    /**
+     * The left block's furniture: title, live lamp, the recessed glass of the graph, its
+     * dB grid and the frequency ticks. Painted once into the static layer, so the moving
+     * bars are all that repaint on a tick.
+     */
+    private fun drawSpectrumStatic(c: Canvas) {
+        val plate = plateRect
+        val r = spectrumRect
+        drawText(c, "SPECTRUM", plate.left + 16f, plate.top + 30f, 15f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
+        drawText(
+            c,
+            "LIVE ANALYSER  ·  40 Hz – 16 kHz",
+            plate.left + 16f,
+            plate.top + 50f,
+            8.5f,
+            Palette.LABEL_DIM,
+            Paint.Align.LEFT,
+            mono = true,
+        )
+        stroke.color = Palette.withAlpha(Palette.CYAN, 45)
+        stroke.strokeWidth = 1f
+        c.drawLine(plate.left + 14f, plate.top + 60f, plate.right - 14f, plate.top + 60f, stroke)
+        drawText(c, "LIVE", plate.right - 40f, plate.top + 30f, 8.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, spacing = 0.14f)
+
+        fill.shader = LinearGradient(
+            r.left, r.top, r.left, r.bottom,
+            intArrayOf(0xFF04121B.toInt(), 0xFF061A26.toInt(), 0xFF020B12.toInt()),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, 6f, 6f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(Palette.CYAN, 60)
+        stroke.strokeWidth = 1.2f
+        c.drawRoundRect(r, 6f, 6f, stroke)
+
+        // dB grid, with the scale tucked into the corner of each line
+        val dbLabels = listOf("-12", "-24", "-36", "-48")
+        dbLabels.forEachIndexed { i, label ->
+            val y = r.top + r.height() * (i + 1) / (dbLabels.size + 1f)
+            fill.color = 0x12FFFFFF
+            c.drawRect(r.left + 4f, y, r.right - 4f, y + 1f, fill)
+            drawText(c, label, r.right - 7f, y - 3f, 7f, 0x59FFFFFF, Paint.Align.RIGHT, mono = true)
+        }
+
+        // frequency marks under the graph, spaced the way the bands are
+        val top = 16000f
+        listOf("60" to 60f, "250" to 250f, "1k" to 1000f, "4k" to 4000f, "10k" to 10000f).forEach { (label, hz) ->
+            val t = ln(hz / 40f) / ln(top / 40f)
+            val x = r.left + 6f + (r.width() - 12f) * t
+            fill.color = Palette.withAlpha(Palette.CYAN, 70)
+            c.drawRect(x, r.bottom - 7f, x + 1f, r.bottom - 2f, fill)
+            drawText(c, label, x, r.bottom + 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
+        }
+    }
+
+    /** GATE OPEN and the compressor's gain reduction, under the gate pots. */
+    private fun drawGateStatus(c: Canvas) {
+        val g = gateRect
+        val y = g.bottom + 19f
+        val open = AudioEngine.gateOpen
+        fill.color = if (open) Palette.GREEN else Palette.RED
+        c.drawCircle(g.left + 5f, y - 4f, 3.4f, fill)
+        drawText(
+            c,
+            if (open) "GATE OPEN" else "GATE CLOSED",
+            g.left + 14f,
+            y,
+            7.5f,
+            if (open) Palette.GREEN else Palette.LABEL_DIM,
+            Paint.Align.LEFT,
+            spacing = 0.08f,
+        )
+        val gr = AudioEngine.gainReductionDb.coerceIn(0f, 18f)
+        val right = brandRect.right - 16f
+        for (i in 0 until 10) {
+            val lit = gr / 18f * 10 > i
+            fill.color = if (lit) Palette.AMBER else 0xFF414B56.toInt()
+            val bx = right - 55f + i * 5.5f
+            c.drawRect(bx, y - 7f, bx + 4f, y + 1f, fill)
+        }
+        drawText(c, "GR", right - 62f, y, 7.5f, Palette.LABEL_DIM, Paint.Align.RIGHT)
+    }
+
+    /** The fader's groove and its scale; the cap and the fill move, so they are dynamic. */
+    private fun drawFaderStatic(c: Canvas) {
+        val plate = plateRect
+        val f = faderRect
+        val cx = f.centerX()
+        drawText(c, "VOLUME", cx, plate.top + 74f, 8.5f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.12f)
+        fill.shader = LinearGradient(
+            f.left, 0f, f.right, 0f,
+            intArrayOf(0xFF02090E.toInt(), 0xFF0A2231.toInt(), 0xFF02090E.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(f, 8f, 8f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(Palette.CYAN, 40)
+        stroke.strokeWidth = 1f
+        c.drawRoundRect(f, 8f, 8f, stroke)
+        for (i in 0..10) {
+            val y = f.bottom - f.height() * i / 10f
+            val long = i % 5 == 0
+            stroke.color = if (long) Palette.withAlpha(Palette.CYAN, 130) else 0xFF2A3A46.toInt()
+            stroke.strokeWidth = if (long) 1.4f else 1f
+            c.drawLine(f.left - if (long) 13f else 8f, y, f.left - 4f, y, stroke)
+        }
     }
 
     private fun drawMeterFrame(c: Canvas) {
@@ -900,12 +972,6 @@ class PanelView @JvmOverloads constructor(
             val x = meterRect.left + (meterRect.width() - 10f) * (i / (labels.size - 1f))
             drawText(c, label, x, meterRect.bottom + 14f, 8f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
         }
-        // CHECK knob housing
-        fill.color = 0xFF07131F.toInt()
-        c.drawCircle(ctrlCx, ctrlCy, 34f, fill)
-        stroke.color = Palette.EDGE_DIM
-        stroke.strokeWidth = 1.2f
-        c.drawCircle(ctrlCx, ctrlCy, 34f, stroke)
     }
 
     private fun drawDeckPager(c: Canvas) {
@@ -1038,8 +1104,9 @@ class PanelView @JvmOverloads constructor(
                 drawGateStripDynamic(canvas)
                 drawLegends(canvas)
                 drawMeter(canvas)
-                drawVolumeDynamic(canvas)
-                drawControlKnob(canvas)
+                drawGateStatus(canvas)
+                drawSpectrum(canvas)
+                drawFader(canvas)
                 drawBubble(canvas)
             } else {
                 drawStandby(canvas)
@@ -1649,61 +1716,6 @@ class PanelView @JvmOverloads constructor(
                     )
                 }
             }
-
-            val panel = panels.getOrNull(mi) ?: return@forEachIndexed
-            when (module.id) {
-                "gate" -> {
-                    val open = AudioEngine.gateOpen
-                    fill.color = if (open) Palette.GREEN else Palette.RED
-                    c.drawCircle(panel.left + 18f, panel.bottom - 16f, 3.4f, fill)
-                    drawText(
-                        c,
-                        "GATE OPEN · ALWAYS ON",
-                        panel.left + 27f,
-                        panel.bottom - 13f,
-                        7.5f,
-                        if (open) Palette.GREEN else Palette.LABEL_DIM,
-                        Paint.Align.LEFT,
-                        spacing = 0.08f,
-                    )
-                }
-                "comp" -> {
-                    drawText(c, "GR", panel.left + 14f, panel.bottom - 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.LEFT)
-                    val gr = AudioEngine.gainReductionDb.coerceIn(0f, 18f)
-                    for (i in 0 until 10) {
-                        val lit = gr / 18f * 10 > i
-                        fill.color = if (lit) Palette.AMBER else 0xFF414B56.toInt()
-                        val bx = panel.left + 30f + i * 5.5f
-                        c.drawRect(bx, panel.bottom - 20f, bx + 4f, panel.bottom - 12f, fill)
-                    }
-                }
-                "wah" -> {
-                    val x0 = panel.left + 14f
-                    val x1 = panel.right - 14f
-                    val y = panel.bottom - 16f
-                    stroke.color = 0xFF414B56.toInt()
-                    stroke.strokeWidth = 2f
-                    c.drawLine(x0, y, x1, y, stroke)
-                    val norm = Modules.byId("wah").params[3].toNorm(preset.value("wah", 3))
-                    fill.color = Palette.AMBER
-                    c.drawCircle(x0 + (x1 - x0) * norm, y, 3.5f, fill)
-                    drawText(c, "SWEEP", x0, y - 6f, 7f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.10f)
-                }
-                "global" -> {
-                    fill.color = if (AudioEngine.hasInput) Palette.GREEN else Palette.LABEL_DIM
-                    c.drawCircle(panel.left + 18f, panel.bottom - 16f, 3.4f, fill)
-                    drawText(
-                        c,
-                        "PHONES",
-                        panel.left + 27f,
-                        panel.bottom - 13f,
-                        7.5f,
-                        Palette.LABEL_DIM,
-                        Paint.Align.LEFT,
-                        spacing = 0.08f,
-                    )
-                }
-            }
         }
     }
 
@@ -1741,37 +1753,160 @@ class PanelView @JvmOverloads constructor(
         )
     }
 
-    private fun drawControlKnob(c: Canvas) {
-        val cx = ctrlCx
-        val cy = ctrlCy
-        val volume = preset.value("global", 1) / 100f
-        fill.shader = RadialGradient(
-            cx - 10f, cy - 12f, 40f,
-            intArrayOf(0xFFC7CED6.toInt(), 0xFF848C95.toInt(), 0xFF2B2F34.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawCircle(cx, cy, 28f, fill)
-        fill.shader = null
-        stroke.color = 0xFF0A0B0D.toInt()
-        stroke.strokeWidth = 1.6f
-        c.drawCircle(cx, cy, 28f, stroke)
-        val angle = Math.toRadians((135f + 270f * volume).toDouble())
-        stroke.color = 0xFFFFFFFF.toInt()
-        stroke.strokeWidth = 2.6f
-        stroke.strokeCap = Paint.Cap.ROUND
-        c.drawLine(
-            cx + (cos(angle) * 8).toFloat(),
-            cy + (sin(angle) * 8).toFloat(),
-            cx + (cos(angle) * 22).toFloat(),
-            cy + (sin(angle) * 22).toFloat(),
-            stroke,
-        )
-        stroke.strokeCap = Paint.Cap.BUTT
-    }
-
     /** Neon halo around the knob of every pedal that is on, like the reference board. */
     /** ON pedals glow: an accent halo under the switch and a lit border on the block. */
+    /**
+     * The live graph: a glass bar per band, a smooth curve over their tops and a cap that
+     * falls behind each peak. The bars are tinted by their own level so a quiet band still
+     * reads as a bar instead of vanishing into the floor.
+     */
+    private fun drawSpectrum(c: Canvas) {
+        val plate = plateRect
+        val r = spectrumRect
+        val pulse = 0.55f + 0.45f * sin(livePulse)
+        if (spectrumLive && AudioEngine.running) {
+            fill.color = Palette.withAlpha(Palette.CYAN, (70 + 110 * pulse).toInt().coerceIn(0, 255))
+            c.drawCircle(plate.right - 26f, plate.top + 26f, 9f, fill)
+            fill.color = Palette.CYAN
+            c.drawCircle(plate.right - 26f, plate.top + 26f, 3.4f, fill)
+        } else {
+            fill.color = 0xFF2A3A46.toInt()
+            c.drawCircle(plate.right - 26f, plate.top + 26f, 3.4f, fill)
+        }
+        if (r.width() <= 8f || r.height() <= 8f) return
+
+        val bands = AudioEngine.SPECTRUM_BANDS
+        val preview = spectrumPreview
+        val got = if (preview != null) {
+            preview.copyInto(spectrumValues, 0, 0, min(preview.size, AudioEngine.SPECTRUM_VALUES))
+            AudioEngine.SPECTRUM_VALUES
+        } else {
+            AudioEngine.readSpectrum(spectrumValues)
+        }
+        if (got < AudioEngine.SPECTRUM_VALUES) {
+            // Nothing is running: let the last frame fall away instead of snapping to zero.
+            for (i in 0 until AudioEngine.SPECTRUM_VALUES) spectrumValues[i] *= 0.92f
+        }
+
+        val slot = r.width() / bands
+        val barW = (slot - 2.6f).coerceAtLeast(1.6f)
+        val saved = c.save()
+        c.clipRect(r.left + 2f, r.top + 2f, r.right - 2f, r.bottom - 2f)
+
+        for (i in 0 until bands) {
+            val v = spectrumValues[i].coerceIn(0f, 1f)
+            if (v <= 0.004f) continue
+            val h = r.height() * v
+            val left = r.left + i * slot + (slot - barW) / 2f
+            fill.color = levelColor(v)
+            c.drawRoundRect(left, r.bottom - h, left + barW, r.bottom, 1.6f, 1.6f, fill)
+            // a lit tip, the detail that makes the bar read as lit glass
+            fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), (90 + 140 * v).toInt().coerceIn(0, 255))
+            c.drawRect(left, r.bottom - h, left + barW, r.bottom - h + 2.2f, fill)
+        }
+
+        // the curve: cubic segments through the band tops keep it soft, never spiky
+        spectrumPath.reset()
+        var prevX = r.left + slot / 2f
+        var prevY = r.bottom - r.height() * spectrumValues[0].coerceIn(0f, 1f)
+        spectrumPath.moveTo(r.left, prevY)
+        spectrumPath.lineTo(prevX, prevY)
+        for (i in 1 until bands) {
+            val x = r.left + (i + 0.5f) * slot
+            val y = r.bottom - r.height() * spectrumValues[i].coerceIn(0f, 1f)
+            val mid = (prevX + x) / 2f
+            spectrumPath.cubicTo(mid, prevY, mid, y, x, y)
+            prevX = x
+            prevY = y
+        }
+        spectrumPath.lineTo(r.right, prevY)
+        stroke.strokeCap = Paint.Cap.ROUND
+        stroke.color = Palette.withAlpha(Palette.CYAN, 48)
+        stroke.strokeWidth = 7f
+        c.drawPath(spectrumPath, stroke)
+        stroke.color = Palette.withAlpha(0xFFCFF8FF.toInt(), 225)
+        stroke.strokeWidth = 2.2f
+        c.drawPath(spectrumPath, stroke)
+        stroke.strokeCap = Paint.Cap.BUTT
+
+        // peak caps
+        for (i in 0 until bands) {
+            val p = spectrumValues[bands + i].coerceIn(0f, 1f)
+            if (p <= 0.01f) continue
+            val y = r.bottom - r.height() * p
+            val left = r.left + i * slot + (slot - barW) / 2f
+            fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 210)
+            c.drawRect(left, y - 1.6f, left + barW, y, fill)
+        }
+        c.restoreToCount(saved)
+    }
+
+    /** Deep teal through cyan to a white-hot tip, so level reads as temperature. */
+    private fun levelColor(v: Float): Int {
+        val t = v.coerceIn(0f, 1f)
+        return if (t > 0.82f) {
+            mixColor(Palette.CYAN, 0xFFD9FEFF.toInt(), (t - 0.82f) / 0.18f)
+        } else {
+            mixColor(0xFF0B3D52.toInt(), Palette.CYAN, t / 0.82f)
+        }
+    }
+
+    private fun mixColor(a: Int, b: Int, t: Float): Int {
+        val f = t.coerceIn(0f, 1f)
+        return Color.argb(
+            (Color.alpha(a) + (Color.alpha(b) - Color.alpha(a)) * f).toInt(),
+            (Color.red(a) + (Color.red(b) - Color.red(a)) * f).toInt(),
+            (Color.green(a) + (Color.green(b) - Color.green(a)) * f).toInt(),
+            (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f).toInt(),
+        )
+    }
+
+    /** The volume fader: a lit column, a brushed cap and the number under it. */
+    private fun drawFader(c: Canvas) {
+        val f = faderRect
+        if (f.height() <= 8f) return
+        val cx = f.centerX()
+        if (faderShown < 0f) faderShown = preset.value("global", 1)
+        val value = faderShown.coerceIn(0f, 100f)
+        val capY = f.bottom - f.height() * (value / 100f)
+
+        if (capY < f.bottom - 1f) {
+            rect.set(f.left + 3f, capY, f.right - 3f, f.bottom - 1f)
+            fill.shader = LinearGradient(
+                0f, capY, 0f, f.bottom,
+                intArrayOf(Palette.withAlpha(Palette.CYAN, 200), Palette.withAlpha(Palette.CYAN, 26)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRoundRect(rect, 5f, 5f, fill)
+            fill.shader = null
+        }
+
+        if (faderDrag) {
+            stroke.color = Palette.withAlpha(Palette.CYAN, 90)
+            stroke.strokeWidth = 7f
+            rect.set(cx - 23f, capY - 13f, cx + 23f, capY + 13f)
+            c.drawRoundRect(rect, 8f, 8f, stroke)
+        }
+        rect.set(cx - 21f, capY - 11f, cx + 21f, capY + 11f)
+        fill.shader = LinearGradient(
+            rect.left, rect.top, rect.left, rect.bottom,
+            intArrayOf(0xFFF0F5FA.toInt(), 0xFFA8B4C0.toInt(), 0xFF4C5762.toInt()),
+            floatArrayOf(0f, 0.55f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(rect, 6f, 6f, fill)
+        fill.shader = null
+        stroke.color = 0xFF0A0B0D.toInt()
+        stroke.strokeWidth = 1.4f
+        c.drawRoundRect(rect, 6f, 6f, stroke)
+        stroke.color = 0xFF39424B.toInt()
+        stroke.strokeWidth = 1.2f
+        c.drawLine(rect.left + 6f, capY, rect.right - 6f, capY, stroke)
+
+        drawText(c, "%.0f%%".format(value), cx, f.bottom + 46f, 15f, Palette.CYAN, Paint.Align.CENTER, mono = true)
+    }
+
     private fun drawDeckGlow(c: Canvas) {
         val art = glowArt ?: return
         slots.forEach { slot ->
@@ -1815,6 +1950,11 @@ class PanelView @JvmOverloads constructor(
         val y = (event.y - offY) / scale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
+                if (faderHit.contains(x, y)) {
+                    faderDrag = true
+                    setVolumeAt(y)
+                    return true
+                }
                 // Inside an explicit key only the knob's own radius counts: the gate
                 // chevron sits 31 px from its last pot, and the 24 px finger slop used
                 // to swallow it.
@@ -1869,6 +2009,10 @@ class PanelView @JvmOverloads constructor(
                 if (held != null && !held.rect.contains(x, y)) {
                     holdHandler.removeCallbacks(footHoldTick)
                 }
+                if (faderDrag) {
+                    setVolumeAt(y)
+                    return true
+                }
                 dragKnob?.let { knob ->
                     val module = Modules.ALL[knob.moduleIndex]
                     val param = module.params[knob.paramIndex]
@@ -1884,6 +2028,12 @@ class PanelView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                if (faderDrag) {
+                    faderDrag = false
+                    setVolumeAt(y)
+                    listener?.onVolumeCommit()
+                    return true
+                }
                 dragKnob?.let { knob ->
                     if (dragMoved) listener?.onParamCommit(knob.moduleIndex, knob.paramIndex)
                     dragKnob = null
@@ -1942,6 +2092,7 @@ class PanelView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
+                faderDrag = false
                 dragKnob = null
                 pressedFoot = null
                 holdHandler.removeCallbacks(footHoldTick)
@@ -1957,6 +2108,17 @@ class PanelView @JvmOverloads constructor(
     override fun performClick(): Boolean {
         super.performClick()
         return true
+    }
+
+    /** Maps a finger inside the fader's column to a level and reports it upwards. */
+    private fun setVolumeAt(y: Float) {
+        val f = faderRect
+        if (f.height() <= 1f) return
+        val fraction = ((f.bottom - y) / f.height()).coerceIn(0f, 1f)
+        val value = fraction * 100f
+        faderShown = value
+        if (abs(value - preset.value("global", 1)) >= 0.4f) listener?.onVolume(value)
+        invalidate()
     }
 
     private fun showBubble(knob: KnobHit, text: String) {
@@ -2009,7 +2171,7 @@ class PanelView @JvmOverloads constructor(
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
             "menu", "edit", "exit", "tuner", "tap", "pageDown", "pageUp", "save",
-            "presetPrev", "presetOff", "presetNext", "pedals", "volUp", "volDown",
+            "presetPrev", "presetOff", "presetNext", "pedals",
         )
     }
 }

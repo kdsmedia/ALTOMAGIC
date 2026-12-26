@@ -132,6 +132,7 @@ bool AudioEngine::openOutput() {
   // The buffers belong to the object, not to this stream: reallocating them here would
   // pull the memory out from under a callback that is still running.
   chain.prepare(rate, capacity_);
+  spectrum.prepare(static_cast<float>(rate));
 
   result = outputStream_->requestStart();
   if (result != oboe::Result::OK) {
@@ -206,6 +207,7 @@ void AudioEngine::closeStreams() {
     outputStream_.reset();
   }
   waitForCallbacks();
+  spectrum.clear();
   hasInput_.store(false);
 }
 
@@ -272,6 +274,7 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
 
   chain.resetMeters();
   chain.process(mono, numFrames, outL_.get(), outR_.get());
+  spectrum.push(outL_.get(), outR_.get(), numFrames);
 
   if (channels >= 2) {
     for (int32_t i = 0; i < numFrames; ++i) {

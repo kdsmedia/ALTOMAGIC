@@ -15,15 +15,20 @@ export ANDROID_HOME=$HOME/android-sdk
 $HOME/gradle-8.9/bin/gradle :app:assembleDebug     # or ./gradlew
 $HOME/gradle-8.9/bin/gradle :app:testDebugUnitTest
 ```
-Toolchain: JDK 21, SDK platform 34 + build-tools 34.0.0, NDK 26.1.10909125, CMake 3.22.1,
+Toolchain: JDK 21, SDK platform 34 + build-tools 34.0.0, NDK 27.0.12077973 (AGP 8.7.3 default), CMake 3.22.1,
 Gradle 8.9. Oboe comes from Maven (prefab), Play Core `app-update:2.1.0`.
 
 The sandbox is rebuilt from scratch sometimes and `$HOME/android-sdk` comes back empty. To
 restore it: `apt-get install -y openjdk-21-jdk-headless unzip`, unpack
 `commandlinetools-linux-*_latest.zip` into `$HOME/android-sdk/cmdline-tools/latest`, then
 `sdkmanager --licenses` and `sdkmanager --install "platform-tools" "platforms;android-34"
-"build-tools;34.0.0" "ndk;26.1.10909125" "cmake;3.22.1"`. `./gradlew` downloads Gradle 8.9
-and the dependencies itself, so no pre-seeded `$HOME/gradle-8.9` is required.
+"build-tools;34.0.0" "ndk;27.0.12077973" "cmake;3.22.1"`. `./gradlew` downloads Gradle 8.9
+and the dependencies itself, so no pre-seeded `$HOME/gradle-8.9` is required. A reset also
+wipes `$HOME/.openhands/git-credentials` and leaves `.git/config` pointing at the old
+`store --file=$HOME/.git-credentials` helper, so `git push` starts asking for a password:
+restore `credential.helper` to the `git-credential-helper github-2` script and
+`credential.username` to `x-access-token`. Note the minted token is read-only for contents
+unless the GitHub App installation has write access - check before promising a release.
 
 Gradle builds take ~2-3 min on a cold native build; run long commands in the background and
 poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
@@ -232,6 +237,36 @@ Inspect those after any layout change.
   panel does not have yet (VIBRATO, ACOUSTIC SIM, ROTARY), a per-pedal preset bank, and a
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
+
+## 1.5.23 release: the left block got a live spectrum and the volume fader (2026-12-25)
+
+The top-left block, empty since the mixer left in 1.5.21, is now the panel's instrument
+display. `dsp/Spectrum.h` adds `SpectrumAnalyzer`: a 1024-point Hann window with a radix-2
+FFT, run on the audio thread once per 1024 samples, folded into 48 logarithmically spaced
+bands (40 Hz-16 kHz) and published through `std::atomic<float>` (`kValues = 96`: bands then
+peak caps). Band magnitudes are read by interpolating the fractional bin for each band
+centre - reading bin ranges directly left the lowest dozen bands sharing one bin and turned
+the bass end into a plateau. Rising bands climb at 0.55 and fall at 0.18 for a natural
+"playing" motion, peaks decay 0.012 per analysis, and a 3 dB/octave tilt keeps the top of a
+guitar rig visible. `AudioEngine` owns one analyser (`spectrum`), prepares it with the real
+stream rate, feeds it `outL/outR` after `chain.process` and clears it on stop;
+`NativeEngine.nativeGetSpectrum` copies the atomics out, `AudioEngine.readSpectrum` returns 0
+when the engine is not running (which is what dims the graph). Host harness on a 48 kHz sine
+locks the band: 82/440/1200/3000 Hz peak at bands 6/19/27/34, silence reads 0.000.
+`PanelView` draws the block as recessed glass plus dB grid and frequency marks in the static
+layer, then bars (level-tinted, lit tip), a cubic curve over their tops with a glow and
+falling peak caps, plus a pulsing LIVE lamp. The volume keys (`volUp`/`volDown`, `volRect`,
+`volReadRect`, the CHECK knob and its `ctrlCx/ctrlCy` housing, `drawVolumeStatic/Dynamic/Key`,
+`drawControlKnob`) are gone; a vertical fader in the same block reports `onVolume` while
+dragged and `onVolumeCommit` on release, and `MainActivity.onVolume` writes settings, preset
+and DSP in one place (`stepVolume` and `VOLUME_STEP` deleted). The `panels` list and the dead
+per-module status switch went with it; the gate's OPEN/CLOSED line and GR bar moved under the
+gate strip. The panel tick now calls `AudioEngine.poll()`, so the IN/OUT meter moves for the
+first time. Tests: `PanelRenderTest` gains a pixel-count check that the graph lights up and
+that the fader cap is painted, and a drag test; `LayoutTest`/`ActivitySmokeTest` volume-key
+tests were replaced by fader drags and `onVolume` mapping. 140 tests pass. versionCode 44,
+8,251,025 bytes, sha256
+`f5f8e3fd68d4b946e8fb7719b6fba812e588f4de6ac020002ad5d3a8bfc49ab5`.
 
 ## 1.5.22 release: the popup's type chips recursed into themselves (2026-12-25)
 

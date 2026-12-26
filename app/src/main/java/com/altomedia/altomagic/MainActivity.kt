@@ -485,8 +485,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             "presetPrev" -> stepPreset(-1)
             "presetNext" -> stepPreset(1)
             "presetOff" -> presetOff()
-            "volUp" -> stepVolume(VOLUME_STEP)
-            "volDown" -> stepVolume(-VOLUME_STEP)
             "pedals" -> showPedalPicker()
             "tuner" -> toggleTuner()
             "tap" -> tapTempo()
@@ -498,13 +496,16 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
      * settings, not in the preset, so the level survives a preset change and a restart;
      * `applyGainStaging` pushes it back into the chain on every load.
      */
-    private fun stepVolume(delta: Float) {
-        val index = Modules.indexOf("global")
-        val value = (audioSettings.outputVolume + delta).coerceIn(0f, 100f)
-        audioSettings.outputVolume = value
-        preset.setValue("global", 1, value)
+    /** The panel's volume fader: 0..100, written to the preset, the settings and the DSP. */
+    override fun onVolume(value: Float) {
+        val level = value.coerceIn(0f, 100f)
+        audioSettings.outputVolume = level
+        preset.setValue("global", 1, level)
         panel.preset = preset
-        AudioEngine.setParam(index, 1, value)
+        AudioEngine.setParam(Modules.indexOf("global"), 1, level)
+    }
+
+    override fun onVolumeCommit() {
         haptic(3)
     }
 
@@ -981,7 +982,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         private const val REQ_MIC = 101
 
         /** One press of a volume key: 5 % is fine enough and five presses cross the range. */
-        private const val VOLUME_STEP = 5f
 
         /** Test seam: lets a Robolectric launch simulate an older installed build. */
         @Volatile

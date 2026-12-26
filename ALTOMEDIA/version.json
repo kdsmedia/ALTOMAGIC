@@ -1,20 +1,22 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.22",
-  "version_code": 43,
+  "version_name": "1.5.23",
+  "version_code": 44,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "7389ca90b80ad5cd3615255373911926427c467f60da06c5b54dd90dd1152982",
-  "size_bytes": 8234302,
+  "sha256": "f5f8e3fd68d4b946e8fb7719b6fba812e588f4de6ac020002ad5d3a8bfc49ab5",
+  "size_bytes": 8251025,
   "release_date": "2026-12-25",
-  "title": "ALTOMAGIC 1.5.22 — perbaikan StackOverflowError saat ganti tipe pedal di popup",
-  "description": "Callback onType di popup memanggil dirinya sendiri; kini memanggil Activity, dengan tes regresi yang terbukti menangkap bug.",
+  "title": "ALTOMAGIC 1.5.23 — spektrum live di blok kiri dan fader volume vertikal",
+  "description": "Blok kiri atas kini berisi spektrum live 48 band dari output DSP, dan volume pindah ke fader vertikal di blok yang sama.",
   "changelog": [
-    "Perbaikan crash StackOverflowError saat mengubah TIPE pedal (mis. TUBE OD/CLASSIC/FUZZ/HIGH-GAIN) dari dalam popup mixer: pemanggilan di dalam callback memanggil dirinya sendiri sehingga rekursi tanpa henti. Sekarang memanggil method Activity-nya.",
-    "Tes regresi baru: membuka popup pedal, mengklik chip tipe lain, memastikan popup tetap terbuka dan aplikasi tidak berhenti. Tes ini terbukti GAGAL (StackOverflowError) bila perbaikan dicabut.",
-    "Seluruh sumber dipindai untuk pola pemanggilan-diri sejenis pada callback; tidak ada yang lain."
+    "Blok kiri atas tidak lagi kosong: kini berisi SPECTRUM, analis live 48 band logaritmik dari 40 Hz sampai 16 kHz yang dihitung dari output DSP. FFT 1024 titik berjendela Hann dijalankan di thread audio sekali per 1024 sample, hasilnya dibaca panel lewat atomik sehingga tidak ada alokasi atau kunci di callback.",
+    "Tampilannya dibuat mewah: kaca cekung dengan grid dB, bar bergradasi yang memutih di puncak, kurva mulus di atas bar, cap puncak yang turun perlahan, lampu LIVE berdenyut, dan penanda frekuensi 60 Hz–10 kHz.",
+    "Volume pindah dari dua tombol di blok kanan ke fader vertikal di dalam blok kiri: geser jari naik/turun, kolom terisi menyala, kepala fader metal, dan angka persen besar. Nilainya tetap tersimpan sebagai GLOBAL 1 dan langsung masuk ke DSP.",
+    "Meter IN/OUT di blok kanan kini benar-benar bergerak: panel memanggil AudioEngine.poll() setiap tick (sebelumnya tidak ada yang memanggilnya sehingga angkanya beku).",
+    "Label GATE OPEN/CLOSED dan bar GR pindah ke bawah strip gate di blok kanan, jadi blok spektrum bersih."
   ],
   "packs": [
     {
@@ -28,11 +30,13 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.22",
+  "latest": "1.5.23",
   "notes": [
-    "Perbaikan crash StackOverflowError saat mengubah TIPE pedal (mis. TUBE OD/CLASSIC/FUZZ/HIGH-GAIN) dari dalam popup mixer: pemanggilan di dalam callback memanggil dirinya sendiri sehingga rekursi tanpa henti. Sekarang memanggil method Activity-nya.",
-    "Tes regresi baru: membuka popup pedal, mengklik chip tipe lain, memastikan popup tetap terbuka dan aplikasi tidak berhenti. Tes ini terbukti GAGAL (StackOverflowError) bila perbaikan dicabut.",
-    "Seluruh sumber dipindai untuk pola pemanggilan-diri sejenis pada callback; tidak ada yang lain."
+    "Blok kiri atas tidak lagi kosong: kini berisi SPECTRUM, analis live 48 band logaritmik dari 40 Hz sampai 16 kHz yang dihitung dari output DSP. FFT 1024 titik berjendela Hann dijalankan di thread audio sekali per 1024 sample, hasilnya dibaca panel lewat atomik sehingga tidak ada alokasi atau kunci di callback.",
+    "Tampilannya dibuat mewah: kaca cekung dengan grid dB, bar bergradasi yang memutih di puncak, kurva mulus di atas bar, cap puncak yang turun perlahan, lampu LIVE berdenyut, dan penanda frekuensi 60 Hz–10 kHz.",
+    "Volume pindah dari dua tombol di blok kanan ke fader vertikal di dalam blok kiri: geser jari naik/turun, kolom terisi menyala, kepala fader metal, dan angka persen besar. Nilainya tetap tersimpan sebagai GLOBAL 1 dan langsung masuk ke DSP.",
+    "Meter IN/OUT di blok kanan kini benar-benar bergerak: panel memanggil AudioEngine.poll() setiap tick (sebelumnya tidak ada yang memanggilnya sehingga angkanya beku).",
+    "Label GATE OPEN/CLOSED dan bar GR pindah ke bawah strip gate di blok kanan, jadi blok spektrum bersih."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

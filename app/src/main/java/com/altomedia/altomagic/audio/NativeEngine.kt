@@ -24,6 +24,7 @@ internal object NativeEngine {
     external fun nativeSetTuner(handle: Long, active: Boolean)
     external fun nativePluck(handle: Long, freq: Float)
     external fun nativeGetMeters(handle: Long, out: FloatArray)
+    external fun nativeGetSpectrum(handle: Long, out: FloatArray): Int
 
     /** Points the fatal-signal handler at the file the next launch reads. */
     fun installCrashHandler(path: String) {

@@ -1,6 +1,8 @@
 // JNI surface for the Kotlin layer. Param ids follow dsp/Params.h ordering.
 #include <jni.h>
 
+#include <algorithm>
+
 #include "AudioEngine.h"
 #include "dsp/Params.h"
 
@@ -178,6 +180,19 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGet
       e->hasInput() ? 1.0f : 0.0f,
   };
   env->SetFloatArrayRegion(out, 0, 10, values);
+}
+
+JNIEXPORT jint JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetSpectrum(
+    JNIEnv* env, jobject, jlong handle, jfloatArray out) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr || out == nullptr) return 0;
+  const jsize room = env->GetArrayLength(out);
+  const int want = static_cast<int>(std::min<jsize>(room, am::SpectrumAnalyzer::kValues));
+  if (want <= 0) return 0;
+  float values[am::SpectrumAnalyzer::kValues] = {0.0f};
+  const int got = e->spectrum.read(values, want);
+  env->SetFloatArrayRegion(out, 0, got, values);
+  return got;
 }
 
 }  // extern "C"

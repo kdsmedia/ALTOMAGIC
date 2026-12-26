@@ -50,6 +50,14 @@ class LayoutTest {
         override fun onSettings(moduleId: String) {
             settings += moduleId
         }
+        val volumes = ArrayList<Float>()
+        var volumeCommits = 0
+        override fun onVolume(value: Float) {
+            volumes += value
+        }
+        override fun onVolumeCommit() {
+            volumeCommits++
+        }
     }
 
     /**
@@ -63,8 +71,8 @@ class LayoutTest {
     private val rowY = listOf(77f, 177f, 277f, 377f)
     private val gateKnobX = listOf(1589f, 1666f, 1743f)
     private val gateKnobY = 354f
-    private val volumeX = listOf(1813f, 1848f, 1884f)
-    private val volumeY = 351f
+    /** The volume fader's column inside the left block; the track runs y 93..346. */
+    private val faderX = 420f
 
     private fun panel(): Pair<PanelView, Recorder> {
         val view = PanelView(org.robolectric.RuntimeEnvironment.getApplication())
@@ -156,13 +164,9 @@ class LayoutTest {
         tap(view, 130f, 340f)
         assertEquals(emptyList<String>(), recorder.navs)
 
-        // Volume keys beside the gate block: up, readout, down.
-        tap(view, volumeX[0], volumeY)
-        assertEquals(listOf("volUp"), recorder.navs)
-        tap(view, volumeX[1], volumeY)
-        assertEquals("the readout is not a key", listOf("volUp"), recorder.navs)
-        tap(view, volumeX[2], volumeY)
-        assertEquals(listOf("volUp", "volDown"), recorder.navs)
+        // The volume keys are gone: the right cluster is gate pots and the meter only.
+        listOf(1813f, 1848f, 1884f).forEach { x -> tap(view, x, 351f) }
+        assertEquals("no key may reach the volume from the right cluster", emptyList<String>(), recorder.navs)
     }
 
     @Test
@@ -238,18 +242,28 @@ class LayoutTest {
     }
 
     @Test
-    fun holdingAVolumeKeyRampsIt() {
+    fun draggingTheFaderRampsTheVolume() {
         val (view, recorder) = panel()
         val now = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, volumeX[0], volumeY, 0)
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, faderX, 340f, 0)
         view.dispatchTouchEvent(down)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(900))
-        val up = MotionEvent.obtain(now, now + 900, MotionEvent.ACTION_UP, volumeX[0], volumeY, 0)
-        view.dispatchTouchEvent(up)
         down.recycle()
+        var y = 340f
+        repeat(10) { step ->
+            y -= 24f
+            val move = MotionEvent.obtain(now, now + step * 16L, MotionEvent.ACTION_MOVE, faderX, y, 0)
+            view.dispatchTouchEvent(move)
+            move.recycle()
+        }
+        val up = MotionEvent.obtain(now, now + 200, MotionEvent.ACTION_UP, faderX, y, 0)
+        view.dispatchTouchEvent(up)
         up.recycle()
-        val steps = recorder.navs.count { it == "volUp" }
-        assertTrue("holding ▲ should ramp the volume, was $steps", steps > 3)
+        assertTrue("the drag should report a ramp, was ${recorder.volumes.size} steps", recorder.volumes.size > 3)
+        assertTrue(
+            "the level should rise, ${recorder.volumes.first()} .. ${recorder.volumes.last()}",
+            recorder.volumes.last() > recorder.volumes.first(),
+        )
+        assertEquals("release commits once", 1, recorder.volumeCommits)
     }
 
     @Test

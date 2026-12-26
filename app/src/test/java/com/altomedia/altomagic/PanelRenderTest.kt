@@ -157,6 +157,126 @@ class PanelRenderTest {
         render(view, "/tmp/panel-left-block-empty.png")
     }
 
+    private fun drawToBitmap(view: PanelView, w: Int = 1920, h: Int = 1080): android.graphics.Bitmap {
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, w, h)
+        val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+        view.draw(android.graphics.Canvas(bitmap))
+        return bitmap
+    }
+
+    /** Counts the lit graph pixels, so a drawing change cannot silently go blank. */
+    private fun litGraphPixels(bitmap: android.graphics.Bitmap): Int {
+        var lit = 0
+        for (y in 80 until 396) {
+            for (x in 30 until 370) {
+                val c = bitmap.getPixel(x, y)
+                val r = android.graphics.Color.red(c)
+                val g = android.graphics.Color.green(c)
+                val b = android.graphics.Color.blue(c)
+                if (g > 120 && b > 150) lit++
+            }
+        }
+        return lit
+    }
+
+    /**
+     * The left block now carries the spectrum: the graph must paint real bars for a live
+     * reading, and fall back to the empty glass when there is nothing to show.
+     */
+    @Test
+    fun theSpectrumGraphDrawsTheBandsAndTheFaderNextToIt() {
+        val view = PanelView(context)
+        view.preset = PresetRepository(context).preset(4, 3).copy()
+        view.powered = true
+
+        val bands = com.altomedia.altomagic.audio.AudioEngine.SPECTRUM_BANDS
+        val quiet = FloatArray(com.altomedia.altomagic.audio.AudioEngine.SPECTRUM_VALUES)
+        view.spectrumPreview = quiet
+        val blank = litGraphPixels(drawToBitmap(view))
+
+        // A guitar-shaped envelope: strong fundamentals, rolling off through the mids.
+        val live = FloatArray(com.altomedia.altomagic.audio.AudioEngine.SPECTRUM_VALUES)
+        for (i in 0 until bands) {
+            val v = (0.32f + 0.62f * kotlin.math.exp(-((i - 8) / 11f) * ((i - 8) / 11f))).coerceIn(0f, 1f)
+            live[i] = v
+            live[bands + i] = (v + 0.08f).coerceAtMost(1f)
+        }
+        view.spectrumPreview = live
+        val bitmap = drawToBitmap(view)
+        val painted = litGraphPixels(bitmap)
+        assertTrue("the graph must light up with a spectrum, blank=$blank lit=$painted", painted > blank + 20_000)
+
+        // The fader's cap and its number live to the right of the graph.
+        var capPixels = 0
+        for (y in 90 until 380) {
+            for (x in 390 until 470) {
+                val c = bitmap.getPixel(x, y)
+                if (android.graphics.Color.red(c) > 170 && android.graphics.Color.green(c) > 170) capPixels++
+            }
+        }
+        assertTrue("the fader cap must be drawn, found $capPixels bright pixels", capPixels > 120)
+
+        val out = java.io.File("/tmp/panel-spectrum.png")
+        java.io.FileOutputStream(out).use { stream ->
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+        }
+    }
+
+    /** Dragging the fader reports a level and commits on release; no key does it any more. */
+    @Test
+    fun theVolumeFaderReportsItsLevelAndTheOldKeysAreGone() {
+        val view = PanelView(context)
+        view.preset = PresetRepository(context).preset(1, 0).copy()
+        view.preset.setValue("global", 1, 40f)
+        view.powered = true
+        val volumes = mutableListOf<Float>()
+        var commits = 0
+        val navs = mutableListOf<String>()
+        view.listener = object : PanelView.Listener {
+            override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) = Unit
+            override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
+            override fun onFoot(foot: com.altomedia.altomagic.model.FootDef) = Unit
+            override fun onFootHold(foot: com.altomedia.altomagic.model.FootDef) = Unit
+            override fun onNav(action: String) {
+                navs += action
+            }
+            override fun onType(moduleId: String, typeIndex: Int) = Unit
+            override fun onLcdTap() = Unit
+            override fun onSettings(moduleId: String) = Unit
+            override fun onVolume(value: Float) {
+                volumes += value
+            }
+            override fun onVolumeCommit() {
+                commits++
+            }
+        }
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        // The fader sits at the right edge of the left block: x 420, track 93..346.
+        val x = 420f
+        val now = android.os.SystemClock.uptimeMillis()
+        val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, 340f, 0)
+        val move = android.view.MotionEvent.obtain(now, now + 20, android.view.MotionEvent.ACTION_MOVE, x, 150f, 0)
+        val up = android.view.MotionEvent.obtain(now, now + 40, android.view.MotionEvent.ACTION_UP, x, 150f, 0)
+        assertTrue(view.onTouchEvent(down))
+        assertTrue(view.onTouchEvent(move))
+        assertTrue(view.onTouchEvent(up))
+        down.recycle(); move.recycle(); up.recycle()
+
+        assertTrue("the fader must report levels, got $volumes", volumes.size >= 2)
+        assertTrue("dragging up must raise the level, got ${volumes.first()} .. ${volumes.last()}", volumes.last() > volumes.first())
+        assertEquals("release must commit once", 1, commits)
+        assertTrue("no key may do the volume any more, saw $navs", navs.none { it == "volUp" || it == "volDown" })
+    }
+
     /**
      * The layout spec makes the bank twenty blocks, ten per row, and forbids hiding a
      * pot: a bypassed pedal keeps its knob, only dimmed.
