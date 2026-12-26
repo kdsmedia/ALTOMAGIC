@@ -20,6 +20,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.altomedia.altomagic.CrashLog
 import com.altomedia.altomagic.audio.AudioEngine
+import com.altomedia.altomagic.audio.AudioSettings
 import com.altomedia.altomagic.model.FootDef
 import com.altomedia.altomagic.model.FootKind
 import com.altomedia.altomagic.model.ModuleDef
@@ -54,11 +55,11 @@ class PanelView @JvmOverloads constructor(
         fun onLcdTap()
         fun onSettings(moduleId: String)
 
-        /** The vertical volume fader moved; [value] is 0..100. */
-        fun onVolume(value: Float) = Unit
+        /** A vertical fader moved: [param] 0 is the input gain in dB, 1 the output volume in %. */
+        fun onFader(param: Int, value: Float) = Unit
 
-        /** The fader was released: persist and give the finger a tick. */
-        fun onVolumeCommit() = Unit
+        /** A fader was released: give the finger a tick. */
+        fun onFaderCommit() = Unit
     }
 
     var listener: Listener? = null
@@ -186,15 +187,37 @@ class PanelView @JvmOverloads constructor(
     private val meterRect = RectF()
     private val gateRect = RectF()
     private val spectrumRect = RectF()
-    private val faderRect = RectF()
-    private val faderHit = RectF()
+
+    /** Width of the dB scale gutter on the left of the graph; no bar enters it. */
+    private val SCALE_GUTTER = 20f
+
+    /**
+     * One fader of the block: the groove, the column a finger owns and the value it eases
+     * towards the preset's. [param] is the global block's param index.
+     */
+    private class Fader(val label: String, val param: Int, val min: Float, val max: Float, val unit: String) {
+        val rect = RectF()
+        val hit = RectF()
+        var drag = false
+        var shown = -1f
+
+        fun text(value: Float): String =
+            if (unit == "%") "%.0f%%".format(value) else "%.0f dB".format(value)
+
+        /** The bare number beside the groove; dB gets an explicit plus on the way up. */
+        fun scaleLabel(value: Float): String =
+            if (unit == "%") "%.0f".format(value) else if (value <= 0f) "0" else "+%.0f".format(value)
+    }
+
+    private val outputFader = Fader("OUTPUT", 1, 0f, 100f, "%")
+    private val gainFader = Fader("INPUT", 0, AudioSettings.MIN_GAIN, AudioSettings.MAX_GAIN, "dB")
+    private val faders = listOf(outputFader, gainFader)
+
     private val spectrumValues = FloatArray(AudioEngine.SPECTRUM_VALUES)
     private val spectrumPath = Path()
     private var spectrumShader: LinearGradient? = null
     private var spectrumShaderHeight = -1f
     private var spectrumLive = false
-    private var faderDrag = false
-    private var faderShown = -1f
     private var livePulse = 0f
 
     /** Preview bands for tests and for the render harness; null means the live engine. */
@@ -265,9 +288,11 @@ class PanelView @JvmOverloads constructor(
             // also what refreshes the meters and the spectrum.
             AudioEngine.poll()
             spectrumLive = AudioEngine.running
-            val target = preset.value("global", 1)
-            faderShown = if (faderShown < 0f) target else faderShown + (target - faderShown) * 0.35f
-            if (abs(target - faderShown) < 0.4f) faderShown = target
+            faders.forEach { fader ->
+                val target = preset.value("global", fader.param).coerceIn(fader.min, fader.max)
+                fader.shown = if (fader.shown < 0f) target else fader.shown + (target - fader.shown) * 0.35f
+                if (abs(target - fader.shown) < 0.4f) fader.shown = target
+            }
             livePulse = (livePulse + 0.09f) % TWO_PI
             invalidate()
             postDelayed(this, 33)
@@ -400,10 +425,12 @@ class PanelView @JvmOverloads constructor(
         // The left block carries the live spectrum and the volume fader; the pedal
         // mixer lives in its own popup.
         val plate = plateRect
-        spectrumRect.set(plate.left + 16f, plate.top + 70f, plate.right - 106f, plate.bottom - 46f)
-        val trackX = plate.right - 60f
-        faderRect.set(trackX - 8f, plate.top + 88f, trackX + 8f, plate.bottom - 100f)
-        faderHit.set(trackX - 32f, faderRect.top - 16f, trackX + 32f, faderRect.bottom + 16f)
+        spectrumRect.set(plate.left + 16f, plate.top + 70f, plate.right - 156f, plate.bottom - 46f)
+        faders.forEachIndexed { i, fader ->
+            val cx = plate.right - 114f + i * 64f
+            fader.rect.set(cx - 8f, plate.top + 88f, cx + 8f, plate.bottom - 100f)
+            fader.hit.set(cx - 27f, fader.rect.top - 16f, cx + 27f, fader.rect.bottom + 16f)
+        }
 
         // ---- the pedalboard header: PEDAL on the left, the deck tag in the middle and
         // nothing on the right. The board never pages: all twenty pedals are always up.
@@ -501,7 +528,7 @@ class PanelView @JvmOverloads constructor(
         drawGateStripStatic(c)
         drawPanelsStatic(c)
         drawSpectrumStatic(c)
-        drawFaderStatic(c)
+        faders.forEach { drawFaderStatic(c, it) }
         drawDeckPager(c)
         drawDeckStatic(c)
         staticLayer = bitmap
@@ -872,7 +899,7 @@ class PanelView @JvmOverloads constructor(
         stroke.color = Palette.withAlpha(Palette.CYAN, 45)
         stroke.strokeWidth = 1f
         c.drawLine(plate.left + 14f, plate.top + 60f, plate.right - 14f, plate.top + 60f, stroke)
-        drawText(c, "LIVE", plate.right - 40f, plate.top + 30f, 8.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, spacing = 0.14f)
+        drawText(c, "LIVE", plate.left + 124f, plate.top + 30f, 8.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
 
         fill.shader = LinearGradient(
             r.left, r.top, r.left, r.bottom,
@@ -886,20 +913,20 @@ class PanelView @JvmOverloads constructor(
         stroke.strokeWidth = 1.2f
         c.drawRoundRect(r, 6f, 6f, stroke)
 
-        // dB grid, with the scale tucked into the corner of each line
+        // dB grid across the plot, the numbers in a gutter the bars never reach
         val dbLabels = listOf("-12", "-24", "-36", "-48")
         dbLabels.forEachIndexed { i, label ->
             val y = r.top + r.height() * (i + 1) / (dbLabels.size + 1f)
             fill.color = 0x12FFFFFF
-            c.drawRect(r.left + 4f, y, r.right - 4f, y + 1f, fill)
-            drawText(c, label, r.right - 7f, y - 3f, 7f, 0x59FFFFFF, Paint.Align.RIGHT, mono = true)
+            c.drawRect(r.left + SCALE_GUTTER, y, r.right - 4f, y + 1f, fill)
+            drawText(c, label, r.left + SCALE_GUTTER - 4f, y + 2.5f, 7f, 0x6EFFFFFF, Paint.Align.RIGHT, mono = true)
         }
 
         // frequency marks under the graph, spaced the way the bands are
         val top = 16000f
         listOf("60" to 60f, "250" to 250f, "1k" to 1000f, "4k" to 4000f, "10k" to 10000f).forEach { (label, hz) ->
             val t = ln(hz / 40f) / ln(top / 40f)
-            val x = r.left + 6f + (r.width() - 12f) * t
+            val x = r.left + SCALE_GUTTER + (r.right - 2f - r.left - SCALE_GUTTER) * t
             fill.color = Palette.withAlpha(Palette.CYAN, 70)
             c.drawRect(x, r.bottom - 7f, x + 1f, r.bottom - 2f, fill)
             drawText(c, label, x, r.bottom + 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
@@ -934,12 +961,12 @@ class PanelView @JvmOverloads constructor(
         drawText(c, "GR", right - 62f, y, 7.5f, Palette.LABEL_DIM, Paint.Align.RIGHT)
     }
 
-    /** The fader's groove and its scale; the cap and the fill move, so they are dynamic. */
-    private fun drawFaderStatic(c: Canvas) {
+    /** A fader's groove and its scale; the cap and the fill move, so they are dynamic. */
+    private fun drawFaderStatic(c: Canvas, fader: Fader) {
         val plate = plateRect
-        val f = faderRect
+        val f = fader.rect
         val cx = f.centerX()
-        drawText(c, "VOLUME", cx, plate.top + 74f, 8.5f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.12f)
+        drawText(c, fader.label, cx, plate.top + 74f, 8.5f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.10f)
         fill.shader = LinearGradient(
             f.left, 0f, f.right, 0f,
             intArrayOf(0xFF02090E.toInt(), 0xFF0A2231.toInt(), 0xFF02090E.toInt()),
@@ -958,6 +985,8 @@ class PanelView @JvmOverloads constructor(
             stroke.strokeWidth = if (long) 1.4f else 1f
             c.drawLine(f.left - if (long) 13f else 8f, y, f.left - 4f, y, stroke)
         }
+        drawText(c, fader.scaleLabel(fader.max), f.left - 17f, f.top + 4f, 6.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, mono = true)
+        drawText(c, fader.scaleLabel(fader.min), f.left - 17f, f.bottom + 1f, 6.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, mono = true)
     }
 
     private fun drawMeterFrame(c: Canvas) {
@@ -1106,7 +1135,7 @@ class PanelView @JvmOverloads constructor(
                 drawMeter(canvas)
                 drawGateStatus(canvas)
                 drawSpectrum(canvas)
-                drawFader(canvas)
+                faders.forEach { drawFader(canvas, it) }
                 drawBubble(canvas)
             } else {
                 drawStandby(canvas)
@@ -1764,14 +1793,16 @@ class PanelView @JvmOverloads constructor(
         val plate = plateRect
         val r = spectrumRect
         val pulse = 0.55f + 0.45f * sin(livePulse)
+        val lampX = plate.left + 114f
+        val lampY = plate.top + 22f
         if (spectrumLive && AudioEngine.running) {
             fill.color = Palette.withAlpha(Palette.CYAN, (70 + 110 * pulse).toInt().coerceIn(0, 255))
-            c.drawCircle(plate.right - 26f, plate.top + 26f, 9f, fill)
+            c.drawCircle(lampX, lampY, 8f, fill)
             fill.color = Palette.CYAN
-            c.drawCircle(plate.right - 26f, plate.top + 26f, 3.4f, fill)
+            c.drawCircle(lampX, lampY, 3.2f, fill)
         } else {
             fill.color = 0xFF2A3A46.toInt()
-            c.drawCircle(plate.right - 26f, plate.top + 26f, 3.4f, fill)
+            c.drawCircle(lampX, lampY, 3.2f, fill)
         }
         if (r.width() <= 8f || r.height() <= 8f) return
 
@@ -1788,16 +1819,18 @@ class PanelView @JvmOverloads constructor(
             for (i in 0 until AudioEngine.SPECTRUM_VALUES) spectrumValues[i] *= 0.92f
         }
 
-        val slot = r.width() / bands
+        val left0 = r.left + SCALE_GUTTER
+        val plotW = (r.right - 2f - left0).coerceAtLeast(8f)
+        val slot = plotW / bands
         val barW = (slot - 2.6f).coerceAtLeast(1.6f)
         val saved = c.save()
-        c.clipRect(r.left + 2f, r.top + 2f, r.right - 2f, r.bottom - 2f)
+        c.clipRect(left0, r.top + 2f, r.right - 2f, r.bottom - 2f)
 
         for (i in 0 until bands) {
             val v = spectrumValues[i].coerceIn(0f, 1f)
             if (v <= 0.004f) continue
             val h = r.height() * v
-            val left = r.left + i * slot + (slot - barW) / 2f
+            val left = left0 + i * slot + (slot - barW) / 2f
             fill.color = levelColor(v)
             c.drawRoundRect(left, r.bottom - h, left + barW, r.bottom, 1.6f, 1.6f, fill)
             // a lit tip, the detail that makes the bar read as lit glass
@@ -1807,19 +1840,19 @@ class PanelView @JvmOverloads constructor(
 
         // the curve: cubic segments through the band tops keep it soft, never spiky
         spectrumPath.reset()
-        var prevX = r.left + slot / 2f
+        var prevX = left0 + slot / 2f
         var prevY = r.bottom - r.height() * spectrumValues[0].coerceIn(0f, 1f)
-        spectrumPath.moveTo(r.left, prevY)
+        spectrumPath.moveTo(left0, prevY)
         spectrumPath.lineTo(prevX, prevY)
         for (i in 1 until bands) {
-            val x = r.left + (i + 0.5f) * slot
+            val x = left0 + (i + 0.5f) * slot
             val y = r.bottom - r.height() * spectrumValues[i].coerceIn(0f, 1f)
             val mid = (prevX + x) / 2f
             spectrumPath.cubicTo(mid, prevY, mid, y, x, y)
             prevX = x
             prevY = y
         }
-        spectrumPath.lineTo(r.right, prevY)
+        spectrumPath.lineTo(r.right - 2f, prevY)
         stroke.strokeCap = Paint.Cap.ROUND
         stroke.color = Palette.withAlpha(Palette.CYAN, 48)
         stroke.strokeWidth = 7f
@@ -1834,7 +1867,7 @@ class PanelView @JvmOverloads constructor(
             val p = spectrumValues[bands + i].coerceIn(0f, 1f)
             if (p <= 0.01f) continue
             val y = r.bottom - r.height() * p
-            val left = r.left + i * slot + (slot - barW) / 2f
+            val left = left0 + i * slot + (slot - barW) / 2f
             fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 210)
             c.drawRect(left, y - 1.6f, left + barW, y, fill)
         }
@@ -1861,14 +1894,15 @@ class PanelView @JvmOverloads constructor(
         )
     }
 
-    /** The volume fader: a lit column, a brushed cap and the number under it. */
-    private fun drawFader(c: Canvas) {
-        val f = faderRect
+    /** A fader: a lit column, a brushed cap and the number under it. */
+    private fun drawFader(c: Canvas, fader: Fader) {
+        val f = fader.rect
         if (f.height() <= 8f) return
         val cx = f.centerX()
-        if (faderShown < 0f) faderShown = preset.value("global", 1)
-        val value = faderShown.coerceIn(0f, 100f)
-        val capY = f.bottom - f.height() * (value / 100f)
+        if (fader.shown < 0f) fader.shown = preset.value("global", fader.param)
+        val value = fader.shown.coerceIn(fader.min, fader.max)
+        val span = (fader.max - fader.min).coerceAtLeast(0.001f)
+        val capY = f.bottom - f.height() * ((value - fader.min) / span)
 
         if (capY < f.bottom - 1f) {
             rect.set(f.left + 3f, capY, f.right - 3f, f.bottom - 1f)
@@ -1882,7 +1916,7 @@ class PanelView @JvmOverloads constructor(
             fill.shader = null
         }
 
-        if (faderDrag) {
+        if (fader.drag) {
             stroke.color = Palette.withAlpha(Palette.CYAN, 90)
             stroke.strokeWidth = 7f
             rect.set(cx - 23f, capY - 13f, cx + 23f, capY + 13f)
@@ -1904,7 +1938,7 @@ class PanelView @JvmOverloads constructor(
         stroke.strokeWidth = 1.2f
         c.drawLine(rect.left + 6f, capY, rect.right - 6f, capY, stroke)
 
-        drawText(c, "%.0f%%".format(value), cx, f.bottom + 46f, 15f, Palette.CYAN, Paint.Align.CENTER, mono = true)
+        drawText(c, fader.text(value), cx, f.bottom + 40f, 12f, Palette.CYAN, Paint.Align.CENTER, mono = true)
     }
 
     private fun drawDeckGlow(c: Canvas) {
@@ -1950,9 +1984,10 @@ class PanelView @JvmOverloads constructor(
         val y = (event.y - offY) / scale
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                if (faderHit.contains(x, y)) {
-                    faderDrag = true
-                    setVolumeAt(y)
+                val fader = faders.firstOrNull { it.hit.contains(x, y) }
+                if (fader != null) {
+                    fader.drag = true
+                    setFaderAt(fader, y)
                     return true
                 }
                 // Inside an explicit key only the knob's own radius counts: the gate
@@ -2009,8 +2044,8 @@ class PanelView @JvmOverloads constructor(
                 if (held != null && !held.rect.contains(x, y)) {
                     holdHandler.removeCallbacks(footHoldTick)
                 }
-                if (faderDrag) {
-                    setVolumeAt(y)
+                faders.firstOrNull { it.drag }?.let { fader ->
+                    setFaderAt(fader, y)
                     return true
                 }
                 dragKnob?.let { knob ->
@@ -2028,10 +2063,10 @@ class PanelView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_UP -> {
-                if (faderDrag) {
-                    faderDrag = false
-                    setVolumeAt(y)
-                    listener?.onVolumeCommit()
+                faders.firstOrNull { it.drag }?.let { fader ->
+                    fader.drag = false
+                    setFaderAt(fader, y)
+                    listener?.onFaderCommit()
                     return true
                 }
                 dragKnob?.let { knob ->
@@ -2092,7 +2127,7 @@ class PanelView @JvmOverloads constructor(
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
-                faderDrag = false
+                faders.forEach { it.drag = false }
                 dragKnob = null
                 pressedFoot = null
                 holdHandler.removeCallbacks(footHoldTick)
@@ -2110,14 +2145,15 @@ class PanelView @JvmOverloads constructor(
         return true
     }
 
-    /** Maps a finger inside the fader's column to a level and reports it upwards. */
-    private fun setVolumeAt(y: Float) {
-        val f = faderRect
+    /** Maps a finger inside a fader's column to a value and reports it upwards. */
+    private fun setFaderAt(fader: Fader, y: Float) {
+        val f = fader.rect
         if (f.height() <= 1f) return
         val fraction = ((f.bottom - y) / f.height()).coerceIn(0f, 1f)
-        val value = fraction * 100f
-        faderShown = value
-        if (abs(value - preset.value("global", 1)) >= 0.4f) listener?.onVolume(value)
+        val value = fader.min + (fader.max - fader.min) * fraction
+        fader.shown = value
+        val step = if (fader.max > 50f) 0.4f else 0.08f
+        if (abs(value - preset.value("global", fader.param)) >= step) listener?.onFader(fader.param, value)
         invalidate()
     }
 

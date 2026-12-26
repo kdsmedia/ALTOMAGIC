@@ -27,8 +27,6 @@ class SettingsSheetLayoutTest {
     private fun stub() = object : SettingsSheet.Callback {
         override fun onConnect() = Unit
         override fun onRescanDevices() = Unit
-        override fun onInputGain(db: Float) = Unit
-        override fun onOutputVolume(percent: Float) = Unit
         override fun onHum(mode: AudioSettings.HumMode, depth: Float) = Unit
         override fun onRumble(enabled: Boolean) = Unit
         override fun onLimiter(enabled: Boolean) = Unit

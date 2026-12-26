@@ -238,7 +238,7 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
-## 1.5.23 release: the left block got a live spectrum and the volume fader (2026-12-25)
+## 1.5.23 release: the left block got a live spectrum and two vertical faders (2026-12-25)
 
 The top-left block, empty since the mixer left in 1.5.21, is now the panel's instrument
 display. `dsp/Spectrum.h` adds `SpectrumAnalyzer`: a 1024-point Hann window with a radix-2
@@ -257,16 +257,26 @@ locks the band: 82/440/1200/3000 Hz peak at bands 6/19/27/34, silence reads 0.00
 layer, then bars (level-tinted, lit tip), a cubic curve over their tops with a glow and
 falling peak caps, plus a pulsing LIVE lamp. The volume keys (`volUp`/`volDown`, `volRect`,
 `volReadRect`, the CHECK knob and its `ctrlCx/ctrlCy` housing, `drawVolumeStatic/Dynamic/Key`,
-`drawControlKnob`) are gone; a vertical fader in the same block reports `onVolume` while
-dragged and `onVolumeCommit` on release, and `MainActivity.onVolume` writes settings, preset
-and DSP in one place (`stepVolume` and `VOLUME_STEP` deleted). The `panels` list and the dead
+`drawControlKnob`) are gone. Two vertical faders now share that block, both driven by a
+`Fader` holder (`label`, `param`, `min`, `max`, `unit`, `rect`, `hit`, `drag`, `shown`):
+OUTPUT (global param 1, 0-100 %) and INPUT (global param 0, 0-24 dB, the range from
+`AudioSettings.MIN_GAIN/MAX_GAIN`). Each reports `onFader(param, value)` while dragged and
+`onFaderCommit()` on release; `MainActivity.onFader` writes settings, preset and DSP in one
+place (`stepVolume` and `VOLUME_STEP` deleted). Because the faders own the gain staging, the
+INPUT GAIN and OUTPUT VOLUME sliders are gone from `SettingsSheet`: its `gainCard` became a
+`meterCard` that keeps `LevelMeters` and says the levels live on the panel, and the
+`onInputGain`/`onOutputVolume` callbacks were dropped from the sheet's interface. The dB
+scale of the graph moved into a 20 px left gutter (`SCALE_GUTTER`) so the bars never paint
+over it, and the LIVE lamp sits next to the SPECTRUM title, leaving the top right to the two
+fader labels. The bundled `ota_manifest.json` keeps `sha256: ""` - it travels inside the APK
+it would have to hash, and `theBundledManifestMatchesThePublishedRelease` pins that. The `panels` list and the dead
 per-module status switch went with it; the gate's OPEN/CLOSED line and GR bar moved under the
 gate strip. The panel tick now calls `AudioEngine.poll()`, so the IN/OUT meter moves for the
 first time. Tests: `PanelRenderTest` gains a pixel-count check that the graph lights up and
 that the fader cap is painted, and a drag test; `LayoutTest`/`ActivitySmokeTest` volume-key
-tests were replaced by fader drags and `onVolume` mapping. 140 tests pass. versionCode 44,
-8,251,025 bytes, sha256
-`f5f8e3fd68d4b946e8fb7719b6fba812e588f4de6ac020002ad5d3a8bfc49ab5`.
+tests were replaced by fader drags and `onFader` mapping, plus a second drag test on the
+INPUT fader. 142 tests pass. versionCode 44, 8,250,959 bytes, sha256
+`de05ef347bf732de743e8af8f86e733e3d56bef5c25964d6e16061dd4edfd215`.
 
 ## 1.5.22 release: the popup's type chips recursed into themselves (2026-12-25)
 

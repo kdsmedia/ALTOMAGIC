@@ -27,8 +27,6 @@ class SettingsSheet(
     interface Callback {
         fun onConnect()
         fun onRescanDevices()
-        fun onInputGain(db: Float)
-        fun onOutputVolume(percent: Float)
         fun onHum(mode: AudioSettings.HumMode, depth: Float)
         fun onRumble(enabled: Boolean)
         fun onLimiter(enabled: Boolean)
@@ -114,7 +112,7 @@ class SettingsSheet(
 
             block("Koneksi audio", connectionCard(ctx, settings, callback))
             block("Routing & latency", routingCard(ctx, settings, callback))
-            block("Gain & level", gainCard(ctx, settings, callback))
+            block("Level meter", meterCard(ctx))
             block("Noise & hum control", noiseCard(ctx, prefs, settings, callback))
             block("Panduan koneksi", guideCard(ctx))
             block("Tentang aplikasi", aboutAppCard(ctx, callback))
@@ -288,30 +286,14 @@ class SettingsSheet(
             return card
         }
 
-        private fun gainCard(ctx: Context, settings: AudioSettings, callback: Callback): View {
+        private fun meterCard(ctx: Context): View {
             val card = UiKit.card(ctx)
             card.addView(
-                UiKit.slider(
+                UiKit.text(
                     ctx,
-                    "Input gain",
-                    "${settings.inputGainDb.roundToInt()} dB",
-                    AudioSettings.MIN_GAIN,
-                    AudioSettings.MAX_GAIN,
-                    settings.inputGainDb,
-                    steps = 24,
-                    hint = "Target meter INPUT: -18…-6 dB saat gitar dipetik keras.",
-                ) { callback.onInputGain(it) },
-            )
-            card.addView(spacer(ctx))
-            card.addView(
-                UiKit.slider(
-                    ctx,
-                    "Output volume",
-                    "${settings.outputVolume.roundToInt()} %",
-                    0f,
-                    100f,
-                    settings.outputVolume,
-                ) { callback.onOutputVolume(it) },
+                    "Input gain dan output volume diatur dari panel: dua fader vertikal di blok SPECTRUM.",
+                    12f,
+                ),
             )
             card.addView(
                 LevelMeters(ctx).apply {

@@ -9,20 +9,20 @@
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.23 — spektrum live di blok kiri dan fader volume vertikal",
-  "description": "Blok kiri atas kini berisi spektrum live 48 band dari output DSP, dan volume pindah ke fader vertikal di blok yang sama.",
+  "title": "ALTOMAGIC 1.5.23 — spektrum live + dua fader (output volume & input gain) di panel",
+  "description": "Blok kiri atas berisi spektrum live dan dua fader vertikal: OUTPUT (volume) dan INPUT (input gain). Kedua pengaturan itu dihapus dari halaman SETING.",
   "notes": [
-    "Blok kiri atas tidak lagi kosong: kini berisi SPECTRUM, analis live 48 band logaritmik dari 40 Hz sampai 16 kHz yang dihitung dari output DSP. FFT 1024 titik berjendela Hann dijalankan di thread audio sekali per 1024 sample, hasilnya dibaca panel lewat atomik sehingga tidak ada alokasi atau kunci di callback.",
-    "Tampilannya dibuat mewah: kaca cekung dengan grid dB, bar bergradasi yang memutih di puncak, kurva mulus di atas bar, cap puncak yang turun perlahan, lampu LIVE berdenyut, dan penanda frekuensi 60 Hz–10 kHz.",
-    "Volume pindah dari dua tombol di blok kanan ke fader vertikal di dalam blok kiri: geser jari naik/turun, kolom terisi menyala, kepala fader metal, dan angka persen besar. Nilainya tetap tersimpan sebagai GLOBAL 1 dan langsung masuk ke DSP.",
-    "Meter IN/OUT di blok kanan kini benar-benar bergerak: panel memanggil AudioEngine.poll() setiap tick (sebelumnya tidak ada yang memanggilnya sehingga angkanya beku).",
+    "Blok kiri atas kini panel instrumen: SPECTRUM live 48 band logaritmik (40 Hz–16 kHz) dari output DSP, dihitung di thread audio (FFT 1024 titik, jendela Hann) dan dibaca panel lewat atomik, plus skala dB di gutter sendiri.",
+    "Dua fader vertikal di sebelah kanan grafik: OUTPUT (volume 0–100 %) dan INPUT (input gain 0–24 dB). Geser jari naik/turun, kolom terisi menyala, kepala fader metal, nilai persen/dB besar di bawah tiap fader.",
+    "Slider INPUT GAIN dan OUTPUT VOLUME dihapus dari halaman pengaturan (SETING). Kalau perlu mengubah level, pakai kedua fader di panel; halaman pengaturan sekarang hanya menampilkan meter level.",
+    "Meter IN/OUT di blok kanan akhirnya bergerak: panel memanggil AudioEngine.poll() setiap tick.",
     "Label GATE OPEN/CLOSED dan bar GR pindah ke bawah strip gate di blok kanan, jadi blok spektrum bersih."
   ],
   "changelog": [
-    "Blok kiri atas tidak lagi kosong: kini berisi SPECTRUM, analis live 48 band logaritmik dari 40 Hz sampai 16 kHz yang dihitung dari output DSP. FFT 1024 titik berjendela Hann dijalankan di thread audio sekali per 1024 sample, hasilnya dibaca panel lewat atomik sehingga tidak ada alokasi atau kunci di callback.",
-    "Tampilannya dibuat mewah: kaca cekung dengan grid dB, bar bergradasi yang memutih di puncak, kurva mulus di atas bar, cap puncak yang turun perlahan, lampu LIVE berdenyut, dan penanda frekuensi 60 Hz–10 kHz.",
-    "Volume pindah dari dua tombol di blok kanan ke fader vertikal di dalam blok kiri: geser jari naik/turun, kolom terisi menyala, kepala fader metal, dan angka persen besar. Nilainya tetap tersimpan sebagai GLOBAL 1 dan langsung masuk ke DSP.",
-    "Meter IN/OUT di blok kanan kini benar-benar bergerak: panel memanggil AudioEngine.poll() setiap tick (sebelumnya tidak ada yang memanggilnya sehingga angkanya beku).",
+    "Blok kiri atas kini panel instrumen: SPECTRUM live 48 band logaritmik (40 Hz–16 kHz) dari output DSP, dihitung di thread audio (FFT 1024 titik, jendela Hann) dan dibaca panel lewat atomik, plus skala dB di gutter sendiri.",
+    "Dua fader vertikal di sebelah kanan grafik: OUTPUT (volume 0–100 %) dan INPUT (input gain 0–24 dB). Geser jari naik/turun, kolom terisi menyala, kepala fader metal, nilai persen/dB besar di bawah tiap fader.",
+    "Slider INPUT GAIN dan OUTPUT VOLUME dihapus dari halaman pengaturan (SETING). Kalau perlu mengubah level, pakai kedua fader di panel; halaman pengaturan sekarang hanya menampilkan meter level.",
+    "Meter IN/OUT di blok kanan akhirnya bergerak: panel memanggil AudioEngine.poll() setiap tick.",
     "Label GATE OPEN/CLOSED dan bar GR pindah ke bawah strip gate di blok kanan, jadi blok spektrum bersih."
   ],
   "packs": [
@@ -38,5 +38,6 @@
     }
   ],
   "release_date": "2026-12-25",
-  "sha256": "f5f8e3fd68d4b946e8fb7719b6fba812e588f4de6ac020002ad5d3a8bfc49ab5"
+  "sha256": "",
+  "size_bytes": 8250959
 }

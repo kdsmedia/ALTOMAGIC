@@ -391,6 +391,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     @VisibleForTesting
     internal fun outputVolume(): Float = audioSettings.outputVolume
 
+    internal fun inputGainDb(): Float = audioSettings.inputGainDb
+
     @VisibleForTesting
     internal fun isPresetActive(): Boolean = presetActive
 
@@ -492,20 +494,32 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     /**
-     * The volume keys on the panel step the app output volume. It is stored in the audio
-     * settings, not in the preset, so the level survives a preset change and a restart;
-     * `applyGainStaging` pushes it back into the chain on every load.
+     * The two faders of the left block own the global block's gain staging: param 0 is the
+     * input gain in dB, param 1 the output volume in percent. They are written to the
+     * settings, the preset and the DSP in one place, so a preset change and a restart both
+     * keep them; `applyGainStaging` is what pushes them back into the chain on every load.
      */
-    /** The panel's volume fader: 0..100, written to the preset, the settings and the DSP. */
-    override fun onVolume(value: Float) {
-        val level = value.coerceIn(0f, 100f)
-        audioSettings.outputVolume = level
-        preset.setValue("global", 1, level)
+    override fun onFader(param: Int, value: Float) {
+        val globalIndex = Modules.indexOf("global")
+        when (param) {
+            0 -> {
+                val db = value.coerceIn(AudioSettings.MIN_GAIN, AudioSettings.MAX_GAIN)
+                audioSettings.inputGainDb = db
+                preset.setValue("global", 0, db)
+                AudioEngine.setParam(globalIndex, 0, db)
+            }
+            1 -> {
+                val percent = value.coerceIn(0f, 100f)
+                audioSettings.outputVolume = percent
+                preset.setValue("global", 1, percent)
+                AudioEngine.setParam(globalIndex, 1, percent)
+            }
+            else -> return
+        }
         panel.preset = preset
-        AudioEngine.setParam(Modules.indexOf("global"), 1, level)
     }
 
-    override fun onVolumeCommit() {
+    override fun onFaderCommit() {
         haptic(3)
     }
 
@@ -746,16 +760,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             override fun onRescanDevices() {
                 AudioEngine.refreshDevices(this@MainActivity)
                 toast("PERANGKAT DIPERIKSA · ${AudioEngine.outputName}")
-            }
-
-            override fun onInputGain(db: Float) {
-                audioSettings.inputGainDb = db
-                applyGainStaging()
-            }
-
-            override fun onOutputVolume(percent: Float) {
-                audioSettings.outputVolume = percent
-                applyGainStaging()
             }
 
             override fun onHum(mode: AudioSettings.HumMode, depth: Float) {

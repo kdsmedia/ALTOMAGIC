@@ -210,10 +210,10 @@ class PanelRenderTest {
         val painted = litGraphPixels(bitmap)
         assertTrue("the graph must light up with a spectrum, blank=$blank lit=$painted", painted > blank + 20_000)
 
-        // The fader's cap and its number live to the right of the graph.
+        // Both fader caps and their numbers live to the right of the graph.
         var capPixels = 0
         for (y in 90 until 380) {
-            for (x in 390 until 470) {
+            for (x in 336 until 470) {
                 val c = bitmap.getPixel(x, y)
                 if (android.graphics.Color.red(c) > 170 && android.graphics.Color.green(c) > 170) capPixels++
             }
@@ -226,14 +226,14 @@ class PanelRenderTest {
         }
     }
 
-    /** Dragging the fader reports a level and commits on release; no key does it any more. */
+    /** Dragging either fader reports its own global param and commits on release. */
     @Test
     fun theVolumeFaderReportsItsLevelAndTheOldKeysAreGone() {
         val view = PanelView(context)
         view.preset = PresetRepository(context).preset(1, 0).copy()
         view.preset.setValue("global", 1, 40f)
         view.powered = true
-        val volumes = mutableListOf<Float>()
+        val reported = HashMap<Int, MutableList<Float>>()
         var commits = 0
         val navs = mutableListOf<String>()
         view.listener = object : PanelView.Listener {
@@ -247,10 +247,10 @@ class PanelRenderTest {
             override fun onType(moduleId: String, typeIndex: Int) = Unit
             override fun onLcdTap() = Unit
             override fun onSettings(moduleId: String) = Unit
-            override fun onVolume(value: Float) {
-                volumes += value
+            override fun onFader(param: Int, value: Float) {
+                reported.getOrPut(param) { mutableListOf() } += value
             }
-            override fun onVolumeCommit() {
+            override fun onFaderCommit() {
                 commits++
             }
         }
@@ -260,20 +260,22 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
 
-        // The fader sits at the right edge of the left block: x 420, track 93..346.
-        val x = 420f
+        // Two faders at the right edge of the left block: OUTPUT x 366, INPUT x 430.
         val now = android.os.SystemClock.uptimeMillis()
-        val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, 340f, 0)
-        val move = android.view.MotionEvent.obtain(now, now + 20, android.view.MotionEvent.ACTION_MOVE, x, 150f, 0)
-        val up = android.view.MotionEvent.obtain(now, now + 40, android.view.MotionEvent.ACTION_UP, x, 150f, 0)
-        assertTrue(view.onTouchEvent(down))
-        assertTrue(view.onTouchEvent(move))
-        assertTrue(view.onTouchEvent(up))
-        down.recycle(); move.recycle(); up.recycle()
+        listOf(366f to 1, 430f to 0).forEach { (x, param) ->
+            val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, 340f, 0)
+            val move = android.view.MotionEvent.obtain(now, now + 20, android.view.MotionEvent.ACTION_MOVE, x, 150f, 0)
+            val up = android.view.MotionEvent.obtain(now, now + 40, android.view.MotionEvent.ACTION_UP, x, 150f, 0)
+            assertTrue("a finger on the fader at $x must be taken", view.onTouchEvent(down))
+            assertTrue(view.onTouchEvent(move))
+            assertTrue(view.onTouchEvent(up))
+            down.recycle(); move.recycle(); up.recycle()
 
-        assertTrue("the fader must report levels, got $volumes", volumes.size >= 2)
-        assertTrue("dragging up must raise the level, got ${volumes.first()} .. ${volumes.last()}", volumes.last() > volumes.first())
-        assertEquals("release must commit once", 1, commits)
+            val values = reported[param] ?: emptyList()
+            assertTrue("the fader at $x must report param $param, saw $reported", values.size >= 2)
+            assertTrue("dragging up must raise it, got $values", values.last() > values.first())
+        }
+        assertEquals("each release must commit once", 2, commits)
         assertTrue("no key may do the volume any more, saw $navs", navs.none { it == "volUp" || it == "volDown" })
     }
 

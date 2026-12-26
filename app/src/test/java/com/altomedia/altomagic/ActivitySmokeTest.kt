@@ -140,26 +140,46 @@ class ActivitySmokeTest {
     }
 
     /**
-     * The panel's vertical fader owns the app volume now: any level maps straight through,
-     * and loading another preset does not drag it back.
+     * The panel's two vertical faders own the gain staging now: any level maps straight
+     * through, and loading another preset does not drag it back.
      */
     @Test
     fun theVolumeFaderSetsTheAppVolume() {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val activity = controller.get()
 
-        activity.onVolume(12f)
+        activity.onFader(1, 12f)
         assertEquals(12f, activity.outputVolume(), 0.01f)
-        activity.onVolume(100f)
+        activity.onFader(1, 100f)
         assertEquals(100f, activity.outputVolume(), 0.01f)
-        activity.onVolume(0f)
+        activity.onFader(1, 0f)
         assertEquals(0f, activity.outputVolume(), 0.01f)
-        activity.onVolume(63.5f)
+        activity.onFader(1, 63.5f)
         assertEquals(63.5f, activity.outputVolume(), 0.01f)
 
         val level = activity.outputVolume()
         activity.onNav("presetNext")
         assertEquals("a new preset must not move the fader", level, activity.outputVolume(), 0.01f)
+    }
+
+    /** The INPUT fader is the same global block, param 0, and it is clamped to 0..24 dB. */
+    @Test
+    fun theGainFaderSetsTheInputGain() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+
+        activity.onFader(0, 6f)
+        assertEquals(6f, activity.inputGainDb(), 0.01f)
+        activity.onFader(0, 24f)
+        assertEquals(24f, activity.inputGainDb(), 0.01f)
+        activity.onFader(0, 40f)
+        assertEquals("the gain tops out at the settings' ceiling", 24f, activity.inputGainDb(), 0.01f)
+        activity.onFader(0, -5f)
+        assertEquals("and never goes below it", 0f, activity.inputGainDb(), 0.01f)
+
+        val gain = activity.inputGainDb()
+        activity.onNav("presetNext")
+        assertEquals("a new preset must not move the fader", gain, activity.inputGainDb(), 0.01f)
     }
 
     @Test

@@ -79,8 +79,6 @@ class SheetsSmokeTest {
     private fun settingsCallback() = object : SettingsSheet.Callback {
         override fun onConnect() = Unit
         override fun onRescanDevices() = Unit
-        override fun onInputGain(db: Float) = Unit
-        override fun onOutputVolume(percent: Float) = Unit
         override fun onHum(mode: AudioSettings.HumMode, depth: Float) = Unit
         override fun onRumble(enabled: Boolean) = Unit
         override fun onLimiter(enabled: Boolean) = Unit
@@ -135,7 +133,7 @@ class SheetsSmokeTest {
         val required = listOf(
             "KONEKSI AUDIO", "HUBUNGKAN", "INPUT", "OUTPUT", "CEK ULANG PERANGKAT",
             "ROUTING & LATENCY", "SUMBER INPUT", "SAMPLE RATE", "BUFFER",
-            "GAIN & LEVEL", "INPUT GAIN", "OUTPUT VOLUME",
+            "LEVEL METER",
             "NOISE & HUM CONTROL", "NOISE GATE MASTER", "FILTER DENGUNG (GROUND LOOP)",
             "KEDALAMAN NOTCH", "RUMBLE FILTER 70 HZ", "OUTPUT LIMITER",
             "PANDUAN KONEKSI", "TENTANG APLIKASI", "HAPUS SEMUA PRESET SIMPANAN",

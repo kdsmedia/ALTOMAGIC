@@ -50,13 +50,14 @@ class LayoutTest {
         override fun onSettings(moduleId: String) {
             settings += moduleId
         }
-        val volumes = ArrayList<Float>()
-        var volumeCommits = 0
-        override fun onVolume(value: Float) {
-            volumes += value
+        /** Global param index to every value the panel reported for it. */
+        val faderValues = HashMap<Int, ArrayList<Float>>()
+        var faderCommits = 0
+        override fun onFader(param: Int, value: Float) {
+            faderValues.getOrPut(param) { ArrayList() } += value
         }
-        override fun onVolumeCommit() {
-            volumeCommits++
+        override fun onFaderCommit() {
+            faderCommits++
         }
     }
 
@@ -71,8 +72,9 @@ class LayoutTest {
     private val rowY = listOf(77f, 177f, 277f, 377f)
     private val gateKnobX = listOf(1589f, 1666f, 1743f)
     private val gateKnobY = 354f
-    /** The volume fader's column inside the left block; the track runs y 93..346. */
-    private val faderX = 420f
+    /** The two faders of the left block; each track runs y 93..346. */
+    private val outputFaderX = 366f
+    private val gainFaderX = 430f
 
     private fun panel(): Pair<PanelView, Recorder> {
         val view = PanelView(org.robolectric.RuntimeEnvironment.getApplication())
@@ -244,26 +246,41 @@ class LayoutTest {
     @Test
     fun draggingTheFaderRampsTheVolume() {
         val (view, recorder) = panel()
+        dragFader(view, outputFaderX)
+        val steps = recorder.faderValues[1] ?: emptyList<Float>()
+        assertTrue("the drag should report a ramp, was ${steps.size} steps", steps.size > 3)
+        assertTrue("the level should rise, ${steps.first()} .. ${steps.last()}", steps.last() > steps.first())
+        assertEquals("release commits once", 1, recorder.faderCommits)
+    }
+
+    /** The INPUT fader writes the same global block, param 0, in dB. */
+    @Test
+    fun draggingTheGainFaderRampsTheInputGain() {
+        val (view, recorder) = panel()
+        dragFader(view, gainFaderX)
+        val steps = recorder.faderValues[0] ?: emptyList<Float>()
+        assertTrue("the gain fader must report a ramp, was ${steps.size} steps", steps.size > 3)
+        assertTrue("gain rises, ${steps.first()} .. ${steps.last()}", steps.last() > steps.first())
+        assertTrue("gain stays inside 0..24 dB, saw ${steps.maxOrNull()}", (steps.maxOrNull() ?: 0f) <= 24f)
+        assertTrue("the output fader must stay untouched", recorder.faderValues[1].isNullOrEmpty())
+    }
+
+    /** Drags one fader from its middle towards the top. */
+    private fun dragFader(view: PanelView, x: Float) {
         val now = SystemClock.uptimeMillis()
-        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, faderX, 340f, 0)
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, 300f, 0)
         view.dispatchTouchEvent(down)
         down.recycle()
-        var y = 340f
+        var y = 300f
         repeat(10) { step ->
-            y -= 24f
-            val move = MotionEvent.obtain(now, now + step * 16L, MotionEvent.ACTION_MOVE, faderX, y, 0)
+            y -= 20f
+            val move = MotionEvent.obtain(now, now + step * 16L, MotionEvent.ACTION_MOVE, x, y, 0)
             view.dispatchTouchEvent(move)
             move.recycle()
         }
-        val up = MotionEvent.obtain(now, now + 200, MotionEvent.ACTION_UP, faderX, y, 0)
+        val up = MotionEvent.obtain(now, now + 200, MotionEvent.ACTION_UP, x, y, 0)
         view.dispatchTouchEvent(up)
         up.recycle()
-        assertTrue("the drag should report a ramp, was ${recorder.volumes.size} steps", recorder.volumes.size > 3)
-        assertTrue(
-            "the level should rise, ${recorder.volumes.first()} .. ${recorder.volumes.last()}",
-            recorder.volumes.last() > recorder.volumes.first(),
-        )
-        assertEquals("release commits once", 1, recorder.volumeCommits)
     }
 
     @Test
