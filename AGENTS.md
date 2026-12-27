@@ -238,6 +238,29 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.35 release: every key wears the display's frame (2026-12-26)
+
+Owner request: "Setiap tombol harus memiliki freme yang sama seperti LCD, kecuali tombol
+power."
+
+* `drawKeycap` now opens with the same three-part stack as `drawLcdFrame`, scaled down:
+  a chamfered plate (`KEY_CHAMFER = 10f`), the **neon light pipe** in three passes
+  (8 px @ 40, 4 px @ 110, 1.8 px @ 255) with the identical blue -> cyan -> indigo ->
+  violet -> magenta gradient, then a gunmetal collar (`inset(r, 4f)`) with a lit top lip.
+  The gradient runs across each key, so every key is blue on its left and magenta on its
+  right, exactly like the display.
+* The machined cap moved inside the frame: `inset(r, 8f)`, chamfer `cut - 3f`, silver
+  gradient, grain, dome highlight and seat shade clipped to that path. The bevel lines sit
+  at `top + 9.6f` / `bottom - 9.6f` because the cap no longer reaches the rect edge.
+* The old per-key accent *ring* is gone - the neon rail is the frame now - but the accent
+  LED dot stays, so TUNER, TEMPO and the transport OFF still report state.
+* POWER is untouched: it stays the round switch with the RGB ring, as the owner asked.
+* `PanelRenderTest.theDisplayBezelAndTheKeysStandOffTheBlock` gained the key-frame guard:
+  it samples each rail of the MENU key and demands blue on the left, magenta on the right,
+  then reads the lip/seat at 9.8 units in. A key that loses its frame fails the build.
+* 153 tests pass. versionCode 56, 8,267,226 bytes, sha256
+  `f3a5a098d89881b805e0b5108a4ff058ba797694b36ce07633b2b8d691fe9b34`.
+
 ## 1.5.34 release: the POWER switch is a real switch now (2026-12-26)
 
 Owner report: "Tombol power kurang besar".

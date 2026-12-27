@@ -632,12 +632,21 @@ class PanelRenderTest {
         val pane = lum(glass.centerX(), glass.bottom - 100f)
         assertTrue("bezel must be brighter than the glass (band=$band, glass=$pane)", band > pane + 8f)
 
-        // Keys are machined aluminium caps: neutral silver, a lit top lip, a shaded seat
-        // and a cast shadow under them.
+        // Keys wear the display's frame: the same light pipe, blue at the left of every
+        // key and magenta at the right.
         val key = requireNotNull(view.keyRect("menu"))
-        val lip = lum(key.centerX(), key.top + 1.5f)
+        val keyLeftRail = rgb(key.left + 1.2f, key.centerY())
+        val keyRightRail = rgb(key.right - 1.2f, key.centerY())
+        assertTrue("the key's left rail must be blue (${keyLeftRail.toList()})",
+            keyLeftRail[2] > 130 && keyLeftRail[2] - keyLeftRail[0] > 30)
+        assertTrue("the key's right rail must be magenta (${keyRightRail.toList()})",
+            keyRightRail[0] > 130 && keyRightRail[0] - keyRightRail[1] > 40)
+
+        // Inside the frame the cap is machined aluminium: neutral silver, a lit top lip, a
+        // shaded seat and a cast shadow under it.
+        val lip = lum(key.centerX(), key.top + 9.8f)
         val face = lum(key.centerX(), key.centerY())
-        val seat = lum(key.centerX(), key.bottom - 2f)
+        val seat = lum(key.centerX(), key.bottom - 9.8f)
         val shadow = lum(key.centerX(), key.bottom + 7f)
         val faceRgb = rgb(key.left + 30f, key.centerY())
         assertTrue("the cap must be silver (${faceRgb.toList()})", face > 150f &&

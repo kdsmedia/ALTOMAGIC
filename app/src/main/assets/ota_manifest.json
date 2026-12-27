@@ -1,31 +1,29 @@
 {
   "channel": "stable",
-  "latest": "1.5.34",
+  "latest": "1.5.35",
   "mode": "flexible",
-  "version_name": "1.5.34",
-  "version_code": 55,
+  "version_name": "1.5.35",
+  "version_code": 56,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.34 — tombol POWER dibesarkan",
-  "description": "Tombol POWER bulat kini jauh lebih besar (diameter 106 di ruang desain, sebelumnya 70), menonjol melewati barisnya sendiri, dengan glyph terukir yang ikut diperbesar.",
+  "title": "ALTOMAGIC 1.5.35 — semua tombol berbingkai neon seperti display",
+  "description": "Setiap tombol panel kini memakai bingkai yang sama dengan display: pelat bersudut potong dengan garis neon biru ke magenta, kerah gunmetal, dan muka silver metal timbul di dalamnya. Tombol POWER tetap bulat tanpa bingkai.",
   "notes": [
-    "Diameter tombol POWER naik dari 70 menjadi 106 unit desain, jadi terlihat dan terasa seperti saklar utama unit, bukan tombol kecil.",
-    "Tombol kini berdiri melewati barisnya sendiri 18 unit ke atas dan ke bawah, sehingga tidak lagi terkurung dalam kotak baris tombol biasa.",
-    "Area sentuh ikut membesar mengikuti tombol, jadi lebih mudah ditekan, termasuk saat alat mati.",
-    "Glyph power diukir ulang mengikuti ukuran kubah supaya tetap proporsional dan tajam.",
-    "Cincin LED RGB dan halonya disesuaikan dengan ukuran baru; tetap berputar warna dan berdenyut, serta merah redup saat alat mati.",
-    "Jarak ke tombol TEMPO di bawahnya tetap ada, jadi tidak ada area sentuh yang bertumpuk."
+    "Semua tombol (TUNER, MENU, SAVE, TEMPO, PEDAL, dan tiga tombol transport) kini berbingkai sama seperti display: pelat bersudut potong 45 derajat dengan garis neon yang berjalan biru di kiri ke magenta di kanan.",
+    "Di dalam bingkai ada kerah gunmetal dan muka silver metal timbul dengan huruf terukir, jadi satu keluarga dengan display dan tetap terasa tombol fisik.",
+    "Tombol POWER tetap bulat tanpa bingkai, sesuai permintaan, dengan cincin LED RGB di tepinya.",
+    "Garis neon tiap tombol memakai resep yang sama dengan display (tiga lapis: halo lebar, garis, dan filamen terang), jadi ketebalan dan warnanya konsisten.",
+    "LED kecil pada TUNER, TEMPO, dan tombol OFF tetap ada sebagai penanda status."
   ],
   "changelog": [
-    "Diameter tombol POWER naik dari 70 menjadi 106 unit desain, jadi terlihat dan terasa seperti saklar utama unit, bukan tombol kecil.",
-    "Tombol kini berdiri melewati barisnya sendiri 18 unit ke atas dan ke bawah, sehingga tidak lagi terkurung dalam kotak baris tombol biasa.",
-    "Area sentuh ikut membesar mengikuti tombol, jadi lebih mudah ditekan, termasuk saat alat mati.",
-    "Glyph power diukir ulang mengikuti ukuran kubah supaya tetap proporsional dan tajam.",
-    "Cincin LED RGB dan halonya disesuaikan dengan ukuran baru; tetap berputar warna dan berdenyut, serta merah redup saat alat mati.",
-    "Jarak ke tombol TEMPO di bawahnya tetap ada, jadi tidak ada area sentuh yang bertumpuk."
+    "Semua tombol (TUNER, MENU, SAVE, TEMPO, PEDAL, dan tiga tombol transport) kini berbingkai sama seperti display: pelat bersudut potong 45 derajat dengan garis neon yang berjalan biru di kiri ke magenta di kanan.",
+    "Di dalam bingkai ada kerah gunmetal dan muka silver metal timbul dengan huruf terukir, jadi satu keluarga dengan display dan tetap terasa tombol fisik.",
+    "Tombol POWER tetap bulat tanpa bingkai, sesuai permintaan, dengan cincin LED RGB di tepinya.",
+    "Garis neon tiap tombol memakai resep yang sama dengan display (tiga lapis: halo lebar, garis, dan filamen terang), jadi ketebalan dan warnanya konsisten.",
+    "LED kecil pada TUNER, TEMPO, dan tombol OFF tetap ada sebagai penanda status."
   ],
   "packs": [
     {

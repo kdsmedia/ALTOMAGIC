@@ -1021,11 +1021,16 @@ class PanelView @JvmOverloads constructor(
         c.drawCircle(cx, cy, ring, stroke)
     }
 
+    /** A copy of [r], pulled in by [d] on every side. */
+    private fun inset(r: RectF, d: Float): RectF =
+        RectF(r.left + d, r.top + d, r.right - d, r.bottom - d)
+
     /**
-     * A panel key: a raised machined-aluminium cap - cast shadow, a graphite side, a
-     * brushed face lit along the top lip and shaded into the seat, and dark engraved
-     * lettering. Every key on the panel is this one part, so [buildGeometry] alone decides
-     * the size; [textSize] is the only per-key difference besides the accent LED.
+     * A panel key: the display's frame in miniature - the same chamfered plate, the same
+     * neon light pipe running blue to magenta, the same gunmetal collar - wrapped around a
+     * raised machined-aluminium cap with dark engraved lettering. Every key on the panel is
+     * this one part, so [buildGeometry] alone decides the size; [textSize] is the only
+     * per-key difference besides the accent LED.
      */
     private fun drawKeycap(
         c: Canvas,
@@ -1034,67 +1039,90 @@ class PanelView @JvmOverloads constructor(
         accent: Int? = null,
         textSize: Float = 14f,
     ) {
-        val radius = 9f
-        val lift = 6f
-        fill.color = 0x88000000.toInt()
-        rect.set(r.left + 1.5f, r.top + lift, r.right + 2.5f, r.bottom + lift + 2f)
-        c.drawRoundRect(rect, radius, radius, fill)
+        val cut = KEY_CHAMFER
+        val plate = chamfer(r, cut)
 
-        // The side of the cap: the key stands off the block, so it has a visible wall.
-        rect.set(r.left, r.top + lift, r.right, r.bottom + lift)
+        fill.color = 0x8C000000.toInt()
+        rect.set(r.left + 1.5f, r.top + 5f, r.right + 2.5f, r.bottom + 7f)
+        c.drawPath(chamfer(rect, cut), fill)
+
+        // The dark body the light pipe sits on, then the rail itself: three passes, exactly
+        // like the display's, so the family reads as one product.
         fill.alpha = 255
+        fill.color = 0xFF070C12.toInt()
+        c.drawPath(plate, fill)
         fill.shader = LinearGradient(
-            0f, r.top + lift, 0f, r.bottom + lift,
-            intArrayOf(Palette.SILVER_SIDE, 0xFF2B323A.toInt()),
-            null,
+            r.left, 0f, r.right, 0f,
+            intArrayOf(
+                Palette.NEON_BLUE, Palette.NEON_CYAN, Palette.NEON_INDIGO,
+                Palette.NEON_VIOLET, Palette.NEON_MAGENTA,
+            ),
+            floatArrayOf(0f, 0.26f, 0.52f, 0.78f, 1f),
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(rect, radius, radius, fill)
-        fill.shader = null
+        stroke.shader = fill.shader
+        stroke.strokeWidth = 8f
+        stroke.alpha = 40
+        c.drawPath(plate, stroke)
+        stroke.alpha = 110
+        stroke.strokeWidth = 4f
+        c.drawPath(plate, stroke)
+        stroke.alpha = 255
+        stroke.strokeWidth = 1.8f
+        c.drawPath(plate, stroke)
+        stroke.shader = null
+        stroke.alpha = 255
 
-        // The brushed face: bright at the top, cooling into the seat.
+        // Gunmetal collar: the bezel, one step in from the rail.
+        val collar = chamfer(inset(r, 4f), cut - 1.5f)
         fill.shader = LinearGradient(
-            0f, r.top, 0f, r.bottom,
+            0f, r.top + 4f, 0f, r.bottom - 4f,
+            intArrayOf(Palette.GUNMETAL_HI, Palette.GUNMETAL, Palette.GUNMETAL_LO),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawPath(collar, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 46)
+        stroke.strokeWidth = 1f
+        c.drawPath(collar, stroke)
+
+        // The cap: machined aluminium, raised out of the collar.
+        val cap = chamfer(inset(r, 8f), cut - 3f)
+        fill.shader = LinearGradient(
+            0f, r.top + 8f, 0f, r.bottom - 8f,
             intArrayOf(Palette.SILVER_HI, Palette.SILVER, Palette.SILVER_LO, Palette.SILVER_SEAT),
             floatArrayOf(0f, 0.28f, 0.70f, 1f),
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(r, radius, radius, fill)
+        c.drawPath(cap, fill)
         fill.shader = null
 
-        // Brushed grain: a few faint horizontal passes, clipped to the cap.
         c.save()
-        c.clipRect(r)
-        var grain = r.top + 4f
+        c.clipPath(cap)
+        // Brushed grain, a few faint horizontal passes.
+        var grain = r.top + 10f
         var light = true
-        while (grain < r.bottom - 2f) {
+        while (grain < r.bottom - 8f) {
             fill.color = if (light) 0x0EFFFFFF else 0x0C1A2028
             c.drawRect(r.left, grain, r.right, grain + 1f, fill)
             grain += 3f
             light = !light
         }
-        c.restore()
-
         // A soft highlight across the upper third, the way a domed cap catches the light.
-        c.save()
-        c.clipRect(r)
         fill.alpha = 255
         fill.shader = RadialGradient(
-            r.left + r.width() * 0.35f, r.top + 2f, r.width() * 0.75f,
+            r.left + r.width() * 0.35f, r.top + 9f, r.width() * 0.75f,
             intArrayOf(0x4DFFFFFF, 0x00FFFFFF),
             null,
             Shader.TileMode.CLAMP,
         )
         c.drawRect(r, fill)
         fill.shader = null
-        c.restore()
-
-        c.save()
-        c.clipRect(r)
-        fill.alpha = 255
+        // Inner shade at the seat, so the cap reads as pressed metal.
         fill.shader = LinearGradient(
-            0f, r.bottom - r.height() * 0.38f, 0f, r.bottom,
-            intArrayOf(0x00101820, 0x40101820),
+            0f, r.bottom - r.height() * 0.40f, 0f, r.bottom - 8f,
+            intArrayOf(0x00101820, 0x3D101820),
             null,
             Shader.TileMode.CLAMP,
         )
@@ -1105,34 +1133,28 @@ class PanelView @JvmOverloads constructor(
         if (accent != null) {
             fill.alpha = 255
             fill.shader = RadialGradient(
-                r.left + 16f, r.centerY(), 26f,
+                r.left + 22f, r.centerY(), 28f,
                 intArrayOf(Palette.withAlpha(accent, 70), Palette.withAlpha(accent, 0)),
                 null,
                 Shader.TileMode.CLAMP,
             )
-            c.drawRoundRect(r, radius, radius, fill)
+            c.drawPath(cap, fill)
             fill.shader = null
         }
 
-        // Lit top lip, dark seat, then the machined outline that separates it from the block.
-        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 235)
+        // Bevel: light along the top and left of the cap, shadow along the bottom.
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 220)
+        stroke.strokeWidth = 1.5f
+        c.drawLine(r.left + 14f, r.top + 9.6f, r.right - 14f, r.top + 9.6f, stroke)
+        stroke.color = 0xC03A424B.toInt()
         stroke.strokeWidth = 1.6f
-        c.drawLine(r.left + radius, r.top + 1.4f, r.right - radius, r.top + 1.4f, stroke)
-        stroke.color = 0xCC3A424B.toInt()
-        stroke.strokeWidth = 2f
-        c.drawLine(r.left + radius, r.bottom - 1.4f, r.right - radius, r.bottom - 1.4f, stroke)
+        c.drawLine(r.left + 14f, r.bottom - 9.6f, r.right - 14f, r.bottom - 9.6f, stroke)
         stroke.color = Palette.SILVER_EDGE
-        stroke.strokeWidth = 1.4f
-        c.drawRoundRect(r, radius, radius, stroke)
-        stroke.color = accent?.let { Palette.withAlpha(it, 150) } ?: 0x00000000
-        if (accent != null) {
-            stroke.strokeWidth = 1.2f
-            rect.set(r.left + 2.6f, r.top + 2.6f, r.right - 2.6f, r.bottom - 2.6f)
-            c.drawRoundRect(rect, radius - 1.5f, radius - 1.5f, stroke)
-        }
+        stroke.strokeWidth = 1.2f
+        c.drawPath(cap, stroke)
 
         if (accent != null) {
-            val lx = r.left + 16f
+            val lx = r.left + 22f
             fill.alpha = 255
             fill.shader = RadialGradient(
                 lx, r.centerY(), 13f,
@@ -1149,7 +1171,7 @@ class PanelView @JvmOverloads constructor(
         }
 
         // Engraved lettering: dark ink with a light lip under it, as on machined metal.
-        val cx = if (accent != null) r.centerX() + 8f else r.centerX()
+        val cx = if (accent != null) r.centerX() + 10f else r.centerX()
         val baseline = r.centerY() + textSize * 0.36f
         drawText(c, label, cx, baseline + 1.2f, textSize, 0x66FFFFFF, Paint.Align.CENTER, spacing = 0.14f)
         drawText(c, label, cx, baseline, textSize, Palette.ENGRAVE, Paint.Align.CENTER, spacing = 0.14f)
@@ -2828,6 +2850,8 @@ class PanelView @JvmOverloads constructor(
         internal const val LED_CYCLE_MS = 2400L
         /** How far the round POWER switch stands past its row, top and bottom. */
         internal const val POWER_OVERHANG = 18f
+        /** Corner cut of a key's plate: the display's chamfer, scaled down to a key. */
+        internal const val KEY_CHAMFER = 10f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         /** Press length that turns a footswitch tap into "open the pedal mixer". */
         const val FOOT_HOLD_MS = 500L
