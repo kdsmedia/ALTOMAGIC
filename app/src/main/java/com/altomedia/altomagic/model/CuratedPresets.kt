@@ -270,7 +270,7 @@ object CuratedPresets {
         )
         type("harmonist", slot % 3)
         set(
-            "preamp", "gain" to 0.24f + slot * 0.02f, "bass" to 0.52f,
+            "preamp", "gain" to 0.16f + slot * 0.015f, "bass" to 0.52f,
             "middle" to 0.48f, "treble" to 0.55f, "level" to 0.56f, "mix" to 1f,
         )
         type("preamp", slot % 3)
@@ -285,7 +285,10 @@ object CuratedPresets {
                 "modulation" to 0.45f, "mix" to 0.34f,
             )
         }
-        set("booster", "gain" to 0.58f, "tone" to 0.55f, "level" to 0.75f, "mix" to 1f)
+        // The preamp already carries this family; a 9 dB boost on top drove the
+        // 12AX7 stages into their tanh, which is distortion an ambient patch must not
+        // have. 2 dB of lift is all the recipe needs.
+        set("booster", "gain" to 0.34f, "tone" to 0.55f, "level" to 0.75f, "mix" to 1f)
         set("reverb", "decay" to 0.55f, "tone" to 0.45f, "mix" to 0.34f)
     }
 }

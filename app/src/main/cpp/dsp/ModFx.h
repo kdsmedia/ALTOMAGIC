@@ -25,7 +25,11 @@ class Chorus {
     tone_.reset();
   }
 
-  void updateTone(float toneNorm) { tone_.setLowpass(sr_, 1200.0f + toneNorm * 130.0f, 0.7f); }
+  // TONE 0..100 % spans 1.5 kHz .. 12.5 kHz. The old mapping added 130 Hz over the
+  // whole travel, so every chorus was dark and read as "quiet".
+  void updateTone(float toneNorm) {
+    tone_.setLowpass(sr_, 1500.0f + clampf(toneNorm, 0.0f, 1.0f) * 11000.0f, 0.7f);
+  }
 
   void process(float* b, int n, float rateHz, float depthNorm, float widthNorm, float mixNorm) {
     lfoA_.setRate(rateHz, sr_);
@@ -43,7 +47,9 @@ class Chorus {
       const float wetA = lineL_.readInterp(modA * sr_);
       const float wetB = lineR_.readInterp(modB * sr_);
       const float wet = tone_.process((wetA + wetB) * 0.5f);
-      b[i] = dry * (1.0f - mix) + wet * mix * 1.1f;
+      // A delayed copy summed with the dry signal loses ~2 dB to comb filtering, so
+      // the wet tap carries the make-up that keeps the pedal at unity.
+      b[i] = dry * (1.0f - mix) + wet * mix * 1.6f;
     }
   }
 
@@ -84,7 +90,7 @@ class Flanger {
       const float wet = line_.readInterp(delay);
       line_.write(dry + wet * fb);
       feedback_ = wet;
-      b[i] = dry * (1.0f - mix * 0.5f) + wet * mix;
+      b[i] = dry * (1.0f - mix * 0.5f) + wet * mix * 1.42f;
     }
   }
 
@@ -170,7 +176,10 @@ class Tremolo {
       }
       const float gain = 1.0f - depth * (0.5f - 0.5f * wave);
       const float dry = b[i];
-      b[i] = dry * (1.0f - mix) + dry * gain * mix;
+      // The average of the swing is 1 - depth / 2, so a tremolo without this make-up
+      // always arrived quieter than the pedal it replaced.
+      const float level = 1.0f / (1.0f - 0.5f * depth);
+      b[i] = dry * (1.0f - mix) + dry * gain * mix * level;
     }
   }
 
@@ -179,54 +188,76 @@ class Tremolo {
   Lfo lfo_;
 };
 
-// Octaver: flip-flop sub octave plus a rectified "up" octave, with dry blend.
+/**
+ * Octaver: a band-limited divider for the sub, a rectified octave for the "up".
+ *
+ * The first version fed the divider the raw signal and low-passed everything at 900 Hz,
+ * which is why the pitch pedal was both dull and buzzy. Now the divider sees a copy low
+ * passed at 1.2 kHz (so harmonics cannot chatter it) and its square is rounded by a
+ * 1.8 kHz pole, which is the warm cello-ish sub an analog octave is known for. The
+ * octave up is rectified, referenced to its own envelope so it carries no DC, and its
+ * tone control spans 2 kHz to 12 kHz instead of 900..960 Hz.
+ */
 class Octaver {
  public:
   enum Type { kSub = 0, kUp = 1, kBoth = 2 };
 
   void prepare(float sr) {
     sr_ = sr;
+    feed_.setCutoff(sr, 1200.0f);
+    smooth_.setCutoff(sr, 1800.0f);
     reset();
-    tone_.setLowpass(sr, 2200.0f, 0.7f);
+    updateTone(0.5f);
   }
 
   void reset() {
     toggled_ = false;
     z_ = 0.0f;
     env_ = 0.0f;
+    sub_ = 0.0f;
+    up_ = 0.0f;
+    feed_.reset();
+    smooth_.reset();
     tone_.reset();
+  }
+
+  void updateTone(float toneNorm) {
+    tone_.setLowpass(sr_, 2000.0f + clampf(toneNorm, 0.0f, 1.0f) * 10000.0f, 0.7f);
   }
 
   void process(float* b, int n, int type, float oct1Norm, float oct2Norm, float dryNorm,
                float toneNorm, float mixNorm) {
-    tone_.setLowpass(sr_, 900.0f + toneNorm * 60.0f, 0.7f);
-    const float sub = clampf(oct1Norm, 0.0f, 1.0f);
+    updateTone(toneNorm);
+    const float down = clampf(oct1Norm, 0.0f, 1.0f);
     const float up = clampf(oct2Norm, 0.0f, 1.0f);
     const float dryLevel = clampf(dryNorm, 0.0f, 1.0f);
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
-    // 4 ms attack, 90 ms release: fast enough to follow a pick, slow enough that
-    // the flip-flop does not chatter between cycles of a low note.
+    // 4 ms attack, 90 ms release: fast enough to follow a pick, slow enough that the
+    // divider does not chatter between cycles of a low note.
     const float atk = std::exp(-1.0f / (0.004f * sr_));
     const float rel = std::exp(-1.0f / (0.090f * sr_));
+    const bool wantDown = type == kSub || type == kBoth;
+    const bool wantUp = type == kUp || type == kBoth;
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
+      const float band = feed_.lp(x);
       const float rect = std::fabs(x);
       env_ = rect + (rect > env_ ? atk : rel) * (env_ - rect);
-      // The sub follows the string's envelope. A flip-flop that only switches on
-      // zero crossings has no idea the note stopped: it used to hold a +-0.55
-      // square for ever (a constant DC after the last crossing), which is the
-      // drone that rang on after every bass and octave preset.
+      // The sub follows the string's envelope; a divider that only counts zero
+      // crossings has no idea the note stopped and drones on for ever.
       const float amp = clampf(env_ * 5.0f, 0.0f, 1.0f);
       if (amp <= 0.0f) toggled_ = false;
-      if (x > 0.0f && z_ <= 0.0f) toggled_ = !toggled_;
-      z_ = x;
-      const float subWave = (toggled_ ? 0.45f : -0.45f) * amp;
-      // Rectified octave-up, referenced to the envelope so it carries no DC.
-      const float upWave = (rect - env_) * 2.0f * amp;
+      if (band > 0.0f && z_ <= 0.0f) toggled_ = !toggled_;
+      z_ = band;
+      const float square = toggled_ ? 1.0f : -1.0f;
+      sub_ = smooth_.lp(square) * amp * 0.42f;
+      // Rectified octave, referenced to the envelope so it carries no DC.
+      up_ = tone_.process((rect - env_) * 4.0f * amp);
+
       float wet = dryLevel * x;
-      if (type == kSub || type == kBoth) wet += subWave * sub;
-      if (type == kUp || type == kBoth) wet += tone_.process(upWave) * up;
+      if (wantDown) wet += sub_ * down;
+      if (wantUp) wet += up_ * up;
       b[i] = x * (1.0f - mix) + wet * mix;
     }
   }
@@ -235,7 +266,9 @@ class Octaver {
   float sr_ = 48000.0f;
   float z_ = 0.0f;
   float env_ = 0.0f;
+  float sub_ = 0.0f, up_ = 0.0f;
   bool toggled_ = false;
+  OnePole feed_, smooth_;
   Biquad tone_;
 };
 

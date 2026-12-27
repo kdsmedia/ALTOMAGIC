@@ -52,7 +52,9 @@ class RingMod {
           break;
       }
       const float dry = b[i];
-      const float wet = tone_.process(dry * carrier);
+      // Multiplying by a carrier halves the energy of a two-tone product; without the
+      // make-up the ring mod always sounded like a volume drop.
+      const float wet = tone_.process(dry * carrier) * 1.7f;
       b[i] = dry * (1.0f - mix) + wet * mix;
     }
   }
@@ -113,7 +115,8 @@ class Bitcrush {
       --counter_;
       float wet = hp_.process(held_);
       wet = lp_.process(wet);
-      b[i] = dry * (1.0f - mix) + wet * mix;
+      // Quantising to a few bits throws away level as well as detail.
+      b[i] = dry * (1.0f - mix) + wet * mix * 1.35f;
     }
   }
 

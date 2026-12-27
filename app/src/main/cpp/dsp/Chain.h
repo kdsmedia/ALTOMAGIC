@@ -324,6 +324,10 @@ class Chain {
       if (params_->demoSource.load(std::memory_order_relaxed)) x += demo_.next();
       // A bad frame from the driver must never poison the chain with NaN/inf.
       if (!std::isfinite(x)) x = 0.0f;
+      // A phone's microphone hands a hot pickup more than full scale. Clipping that in
+      // the first biquad is what the player hears as crackle, so the input is rounded
+      // off before any filter sees it.
+      x = inputGuard(x);
       x = dc_.process(x);
       x = humHp_.process(x);
       if (hum) {
@@ -609,12 +613,11 @@ class Chain {
     // saturation and made every patch sound crushed.
     const float master = clampf(params_->get(MasterVol) / 100.0f, 0.0f, 1.0f);
     const float phones = 0.5f + params_->get(PhoneVol) / 100.0f * 0.7f;
-    // Preset trim: measured per patch so ROCK and CLEAN arrive at the same level.
-    // +18 dB of "trim" pushed every clean patch into the limiter, which is what
-    // made them crackle. Six dB either way still matches the quietest and loudest
-    // patch without asking the output stage for headroom it does not have.
+    // Preset trim: measured per patch against an RMS target *and* a peak ceiling, so
+    // no patch asks the limiter for headroom. The window is wide because one family
+    // can sit 10 dB off the rest; the measurement, not the recipe, sets the level.
     const float presetTrim = dbToLin(
-        clampf(params_->presetTrimDb.load(std::memory_order_relaxed), -9.0f, 6.0f));
+        clampf(params_->presetTrimDb.load(std::memory_order_relaxed), -24.0f, 12.0f));
     masterGain_.setTarget(master * phones * presetTrim, 0.05f, sr_);
     const bool limiter = params_->limiter.load(std::memory_order_relaxed);
     const bool muted = params_->muted.load(std::memory_order_relaxed);
@@ -656,6 +659,14 @@ class Chain {
       const float abs = std::max(std::fabs(outL[i]), std::fabs(outR[i]));
       if (abs > outputPeak_) outputPeak_ = abs;
     }
+  }
+
+  /** Input guard: unity below 0.90, then a tanh shoulder that tops out at 0.995. */
+  static inline float inputGuard(float x) {
+    const float a = std::fabs(x);
+    if (a <= 0.90f) return x;
+    const float shaped = 0.90f + 0.095f * std::tanh((a - 0.90f) / 0.10f);
+    return x < 0.0f ? -shaped : shaped;
   }
 
   /** Unity up to the knee, then a tanh shoulder that tops out at -0.7 dBFS. */

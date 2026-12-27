@@ -1,6 +1,6 @@
 {
   "channel": "stable",
-  "latest": "1.5.40",
+  "latest": "1.5.41",
   "mode": "flexible",
   "version_name": "1.5.40",
   "version_code": 61,
@@ -12,12 +12,13 @@
   "title": "ALTOMAGIC 1.5.40 — tiga blok di atas, LCD tanpa blok di dalamnya",
   "description": "Baris atas kini hanya tiga blok: kiri, tengah (LCD + tombol kanan-kirinya), kanan. Tampilan dalam LCD dirombak tanpa kotak, memakai lampu, ikon, garis rambut, dan meter level tipis.",
   "notes": [
-    "Baris atas sekarang tiga blok: blok kiri (SPECTRUM), blok tengah yang memuat LCD beserta tombol di kiri dan kanannya, dan blok kanan (brand + master).",
-    "Tidak ada lagi blok/kotak di dalam LCD. Blok COMP dan GLOBAL yang dulu kotak berwarna diganti lampu kecil, teks, dan pembatas garis tipis.",
-    "LCD baru: nama preset besar, BPM dengan ikon metronom yang bergerak mengikuti tempo, baris status dengan lampu hijau untuk ON, baris routing, chain dengan ikon rantai, ikon halaman, dan meter OUTPUT berupa garis tipis dengan angka dB.",
-    "Warna huruf LCD: kuning amber untuk label, putih hangat untuk judul/nilai, mint untuk status ON, merah untuk peringatan.",
-    "Kode fitur yang tidak ada dibersihkan: 41 fungsi/properti mati dan 4 teks yang tidak terpakai dihapus, jadi tidak ada kode yang menyesatkan.",
-    "165 tes lolos, 0 gagal. Tes baru memastikan tidak ada blok berwarna besar di dalam LCD dan meter level benar-benar menyala saat ada sinyal."
+    "Level tiap pedal disetel ulang di mesin DSP: WAH, SHELL, CAB, CHORUS, FLANGER, TREM, ZENM, SPRING, ROTARY, VIB, HARM, DELAY, TAPE, REV dan PITCH sekarang keluar minimal sebesar sinyal masuk, tidak lagi lebih kecil dari pedal lain.",
+    "TONE pada CHORUS dan PITCH dulu hanya menggeser filter 1000-1300 Hz, jadi keduanya selalu terdengar gelap dan pelan. Sekarang CHORUS 1,5-12,5 kHz dan PITCH 2-12 kHz.",
+    "PITCH (octaver) dirombak: pembagi frekuensi diberi sinyal yang sudah dibatasi 1,2 kHz dan output kotaknya dihaluskan 1,8 kHz, jadi sub-oktaf tetap tepat satu oktaf, tidak lagi berdengung tajam, dan tidak lagi tertinggal sebagai drone.",
+    "Krek-krek saat gitar dimainkan diperbaiki di tiga tempat: level preset diturunkan ke -16 dBFS RMS dengan batas puncak -3 dBFS (sebelumnya semua preset memuncak 0,919 sehingga limiter bekerja terus), input diberi pengaman sebelum filter pertama supaya mikrofon HP yang panas tidak memotong sinyal, dan penyejajaran ulang buffer audio memakai ramp cosinus 256 sample.",
+    "Keluarga preset EXPERIMENTAL/SPECIAL FX dikecilkan gain-nya (booster 9 dB menjadi 2 dB) karena preamp 12AX7-nya jenuh, dan itu yang terdengar kasar.",
+    "Puncak tertinggi seluruh 200 preset sekarang 0,78 dan tidak ada satu pun yang menyentuh limiter.",
+    "dspcheck: THD, aliasing di bawah 1%, hum -75 dBFS, DC nol, 29/29 modul aman, CPU 5,9%."
   ],
   "changelog": [
     "Baris atas sekarang tiga blok: blok kiri (SPECTRUM), blok tengah yang memuat LCD beserta tombol di kiri dan kanannya, dan blok kanan (brand + master).",
@@ -41,5 +42,5 @@
   ],
   "release_date": "2026-12-27",
   "sha256": "",
-  "size_bytes": 8265693
+  "size_bytes": 8266411
 }

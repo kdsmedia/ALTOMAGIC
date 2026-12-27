@@ -30,7 +30,7 @@ constexpr int32_t kMaxFrames = 4096;
  *  never be handed a pointer that a restart just freed. */
 constexpr int32_t kBufferFrames = 8192;
 constexpr int kRingSize = 16384;  // power of two, hard ceiling only
-constexpr int kStarveFade = 96;   // ramp after the ring ran dry or was re-aligned
+constexpr int kStarveFade = 256;  // cosine ramp after the ring ran dry or re-aligned
 /** Largest read-rate correction: 0.3 % is ~5 cents, below what a guitar shows. */
 constexpr double kMaxDrift = 0.003;
 constexpr double kDriftGain = 0.05;
@@ -268,7 +268,12 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   // A dry block and a re-alignment both leave a step in the waveform; ramp it out.
   if (starveFade_ > 0) {
     const int fade = std::min(starveFade_, numFrames);
-    for (int i = 0; i < fade; ++i) mono[i] *= static_cast<float>(i) / fade;
+    const int done = kStarveFade - starveFade_;
+    for (int i = 0; i < fade; ++i) {
+      // A raised cosine: the linear ramp still left an audible edge on every resync.
+      const float t = static_cast<float>(done + i) / kStarveFade;
+      mono[i] *= 0.5f - 0.5f * std::cos(3.14159265f * t);
+    }
     starveFade_ -= fade;
   }
 

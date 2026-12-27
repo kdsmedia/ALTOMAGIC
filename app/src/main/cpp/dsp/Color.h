@@ -27,7 +27,9 @@ class Swell {
     const float envA = 1.0f - std::exp(-1.0f / (0.004f * sr_));
     const float envR = 1.0f - std::exp(-1.0f / (0.16f * sr_));
     const float shape = 0.3f + clampf(curve, 0.0f, 1.0f) * 1.9f;
-    const float lvl = clampf(level, 0.0f, 1.5f);
+    // LEVEL 0..100 % spans 0.45 .. 1.20, so the factory 60 % sits just under unity
+    // and a patch that opens the pot cannot slam the next pedal's input.
+    const float lvl = 0.45f + clampf(level, 0.0f, 1.0f) * 0.75f;
     const float m = clampf(mix, 0.0f, 1.0f);
     for (int i = 0; i < n; ++i) {
       const float x = b[i];

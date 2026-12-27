@@ -188,7 +188,7 @@ class Harmonist {
 
       const float x = b[i];
       line_.write(x + dcY_ * fb);
-      b[i] = x * (1.0f - mix) + dcY_ * mix;
+      b[i] = x * (1.0f - mix) + dcY_ * mix * 1.5f;
     }
   }
 
@@ -328,7 +328,7 @@ class SpringReverb {
         wet = d - v * 0.5f;
       }
       wet = std::tanh(tone_.lp(wet));
-      b[i] = x * (1.0f - mix) + wet * mix * 0.9f;
+      b[i] = x * (1.0f - mix) + wet * mix * 1.25f;
     }
   }
 

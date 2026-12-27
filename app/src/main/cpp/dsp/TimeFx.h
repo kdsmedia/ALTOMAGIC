@@ -113,8 +113,10 @@ class Delay {
       lineR_.write(inR[i] + wetL * feedback);
 
       const float mix = mixRamp.next();
-      outL[i] = inL[i] + wetL * mix;
-      outR[i] = inR[i] + wetR * mix;
+      // 1.22 on the tap: the old level put every repeat 4 dB under the dry note, which
+      // read as a delay that "did nothing" unless the MIX was past half.
+      outL[i] = inL[i] + wetL * mix * 1.22f;
+      outR[i] = inR[i] + wetR * mix * 1.22f;
     }
   }
 
@@ -198,8 +200,8 @@ class Reverb {
         accR += preDelay_.readInterp(preSamples - mod * sr_ + 46.0f) * shimmer;
       }
 
-      const float wetL = toneL_.lp(accL) * 0.28f;
-      const float wetR = toneR_.lp(accR) * 0.28f;
+      const float wetL = toneL_.lp(accL) * 0.33f;
+      const float wetR = toneR_.lp(accR) * 0.33f;
 
       const float mix = mixRamp.next();
       outL[i] = inL[i] + wetL * mix;

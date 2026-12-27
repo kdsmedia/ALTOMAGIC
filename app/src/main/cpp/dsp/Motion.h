@@ -57,8 +57,8 @@ class Vibrato {
       const float dR = clampf((base + swing * (0.5f + 0.5f * waveR)) * sr_, 1.0f, lineR_.size() - 3);
       const float wetL = lineL_.readInterp(dL);
       const float wetR = lineR_.readInterp(dR);
-      l[i] = l[i] * (1.0f - mix) + wetL * mix;
-      r[i] = r[i] * (1.0f - mix) + wetR * mix;
+      l[i] = l[i] * (1.0f - mix) + wetL * mix * 1.12f;
+      r[i] = r[i] * (1.0f - mix) + wetR * mix * 1.12f;
     }
   }
 
@@ -163,8 +163,10 @@ class Rotary {
       const float side = 0.5f * (wetL - wetR) * (0.4f + width * 1.6f);
       wetL = mid + side;
       wetR = mid - side;
-      l[i] = l[i] * (1.0f - mix) + wetL * mix * 0.8f;
-      r[i] = r[i] * (1.0f - mix) + wetR * mix * 0.8f;
+      // The horn/drum split loses ~2.5 dB of the broadband signal; 1.3 puts a Leslie
+      // on top of the dry level instead of under it.
+      l[i] = l[i] * (1.0f - mix) + wetL * mix * 1.3f;
+      r[i] = r[i] * (1.0f - mix) + wetR * mix * 1.3f;
     }
   }
 

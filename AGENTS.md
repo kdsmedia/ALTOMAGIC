@@ -239,6 +239,53 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.41 release: every pedal leaves at unity, and the library stops riding the limiter (2026-12-27)
+
+Owner report: fifteen pedals came out quieter than the rest (wah, shell, cab, eq, delay, rev,
+tape, trem, zenm, phaser, flanger, chorus, harm, borve, pitch), pitch was dirty on top of
+quiet, and playing produced "kretek-kretek".
+
+* **Measured, not guessed.** `tools/modulelevel.cpp` (new) runs one module at a time at the
+  factory defaults over a plucked low E and prints its level against the bypassed chain,
+  plus a wet-only run with every MIX pot open. That table is what the make-ups below come
+  from; nothing was set by ear.
+* Two real mapping bugs: `Chorus.updateTone` was called with a 0..1 value but added only
+  130 Hz over the whole travel (1.2 kHz .. 1.33 kHz), and the octaver did the same at
+  900 .. 960 Hz. Both pedals were therefore dark **and** quiet. Chorus is now 1.5 .. 12.5 kHz,
+  the octaver 2 .. 12 kHz.
+* Make-ups (wet tap, so a pedal switched on is never quieter than the pedal it replaced):
+  wah 1.7 + 0.5 Q, swell `0.45 + level * 0.75`, cab `kMakeup` 0.599 -> 0.90, chorus 1.6,
+  flanger 1.42, tremolo `1 / (1 - depth/2)` (the mean of the swing), ring mod 1.7, spring 1.25,
+  rotary 1.3, vibrato 1.12, harmonist 1.5, bitcrush 1.35, delay tap 1.22, reverb wet 0.33.
+  `modulelevel` now shows every pedal inside +-2.5 dB of unity at its defaults.
+* Octaver rewrite: the divider is fed a 1.2 kHz band-limited copy (harmonics used to chatter
+  it) and its square is rounded by a 1.8 kHz pole, so the sub is exactly one octave, warm
+  instead of buzzy, and its level follows the envelope. A four-tap granular shifter was tried
+  first and rejected: every multi-tap variant pulled the pitch (110 Hz came out as 120), which
+  is worse than the buzz.
+* **The crackle was the limiter.** `presetcheck` showed every one of the 200 presets peaking
+  at 0.919, i.e. sitting on the 0.92 ceiling: the soft limiter was compressing every note.
+  `PresetLevels` is now measured against two rules, RMS -16 dBFS **and** peak under -3 dBFS,
+  so the median patch peaks around 0.5 and the highest is 0.78. The engine trim window is
+  -24 .. +12 dB (it was -9 .. +6) because a family can sit 10 dB off the rest and the
+  measurement, not the recipe, has to set the level.
+* The EXPERIMENTAL/SPECIAL FX recipes were driving the 12AX7 preamp into its tanh (9 dB
+  booster on top): booster gain 0.58 -> 0.34 norm and preamp gain 0.24 -> 0.16. That family
+  was the only one still clamping at the ceiling, and saturated 12AX7 is exactly the coarse
+  edge the owner heard on ambient patches.
+* Two more anti-noise guards: `Chain::inputGuard` (unity below 0.90, tanh shoulder to 0.995)
+  before the first filter, so a hot phone microphone cannot hard-clip the biquads, and the
+  ring re-alignment ramp is a 256-sample raised cosine instead of a 96-sample linear fade.
+* `tools/presetcheck.cpp` had stale module/type tables (22 ids against 29 modules); the
+  missing entries were nullptr and comparing an id against one segfaulted. Both tables now
+  name every module and type slot.
+* dspcheck: aliasing < 1 %, hum -75 dBFS under the note, DC zero, 29/29 modules bounded,
+  5.9 % of a desktop core. Library: 0 silent, 0 clipping, 0 ringing, 0 runaway, 0 noisy,
+  rms median -16 dBFS. 165 unit tests, the two live-mirror tests still fail on this sandbox's
+  TLS handshake, as they always have.
+* versionCode 62, 8,266,411 bytes, sha256
+  `cca219263c79ba8c2ea0a6636bc74e42c605de322b66b1b3a6150d7c72bdae0c`.
+
 ## 1.5.40 release: three blocks on top, and a glass with no blocks in it (2026-12-27)
 
 Two owner requests, one build: "mengapa di atas ada 4 freme blok? Seharusnya 3 dong, blok

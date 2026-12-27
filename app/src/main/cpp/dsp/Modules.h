@@ -192,7 +192,7 @@ class Wah {
     const float rel = std::exp(-1.0f / (std::max(5.0f, decayMs) * 0.001f * sr_));
     const float base = clampf(freqHz, 150.0f, 2400.0f);
     const float qClamped = clampf(q, 0.5f, 12.0f);
-    const float makeup = 1.4f + qClamped * 0.45f;
+    const float makeup = 1.7f + qClamped * 0.5f;
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];

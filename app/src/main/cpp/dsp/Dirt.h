@@ -215,7 +215,9 @@ class Cab {
 
  private:
   float sr_ = 48000.0f;
-  static constexpr float kMakeup = 0.599f;  // -4.45 dB, measured against 1.5.1
+  // Speaker roll-off costs ~4.5 dB of broadband level; 0.9 keeps the cab at unity so
+  // a cab pedal is not a volume drop. Anything past this needs a new level balance.
+  static constexpr float kMakeup = 0.90f;
   float lowCut_ = 80.0f, highCut_ = 6500.0f;
   float presenceNorm_ = 45.0f, resoNorm_ = 40.0f, micNorm_ = 35.0f;
   Biquad hp_, thump_, reso_, box_, dip_, cone_, air_, lp_;

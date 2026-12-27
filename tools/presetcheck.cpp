@@ -178,12 +178,15 @@ std::vector<Preset> load(const char* path) {
 const char* kIds[am::kModuleCount] = {
     "gate", "comp", "wah", "swell", "booster", "drive", "dist", "fuzz", "preamp",
     "cab", "eq", "pitch", "harmonist", "chorus", "flanger", "phaser", "tremolo",
-    "delay", "tapeecho", "reverb", "spring", "global"};
+    "delay", "tapeecho", "reverb", "spring", "ringmod", "bitcrush", "eq7", "maximizer",
+    "vibrato", "rotary", "acoustic", "global"};
 
-// Type slots in the order Modules.kt assigns them.
+// Type slots in the order Params.h declares them (Modules.kt `typeSlot`). Both tables
+// must name every entry: a short list leaves nullptrs and comparing an id against one
+// walks into the zero page.
 const char* kTypeIds[am::kTypeCount] = {
     "drive", "preamp", "dist", "fuzz", "cab", "pitch", "delay", "reverb",
-    "harmonist", "tapeecho", "spring"};
+    "harmonist", "tapeecho", "spring", "ringmod", "bitcrush", "maximizer", "rotary"};
 
 int moduleIndex(const std::string& id) {
   for (int i = 0; i < am::kModuleCount; ++i)
