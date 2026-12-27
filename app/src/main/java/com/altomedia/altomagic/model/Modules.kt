@@ -141,6 +141,7 @@ object Modules {
                 p("release", "RELEASE", 10f, 1000f, 180f, "ms", log = true),
                 p("level", "LEVEL", 0f, 100f, 50f, "%"),
                 p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+                p("knee", "KNEE", 0f, 24f, 0f, "dB", primary = false),
             ),
             mixIds = listOf("level", "mix"),
         ),

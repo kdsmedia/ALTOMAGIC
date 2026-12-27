@@ -131,9 +131,15 @@ class Compressor {
     grDb_ = 0.0f;
   }
 
+  /**
+   * [kneeDb] is the width of the soft knee: 0 dB is the original hard knee, wider values
+   * ease the ratio in over that many dB so the compression starts inaudibly.
+   */
   void process(float* b, int n, float thresholdDb, float ratio, float attackMs, float releaseMs,
-               float levelNorm) {
+               float levelNorm, float kneeDb) {
     const float thr = dbToLin(thresholdDb);
+    const float knee = clampf(kneeDb, 0.0f, 36.0f);
+    const float halfKnee = knee * 0.5f;
     const float atk = std::exp(-1.0f / (std::max(0.05f, attackMs) * 0.001f * sr_));
     const float rel = std::exp(-1.0f / (std::max(1.0f, releaseMs) * 0.001f * sr_));
     const float slope = 1.0f - 1.0f / std::max(1.0f, ratio);
@@ -145,7 +151,19 @@ class Compressor {
       const float rect = std::fabs(x);
       env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
       float reductionDb = 0.0f;
-      if (env_ > thr) reductionDb = linToDb(env_ / thr) * slope;
+      if (env_ > 1e-9f) {
+        const float overDb = linToDb(env_ / thr);
+        if (knee <= 0.0f) {
+          if (overDb > 0.0f) reductionDb = overDb * slope;
+        } else if (overDb >= halfKnee) {
+          reductionDb = overDb * slope;
+        } else if (overDb > -halfKnee) {
+          // inside the knee the ratio fades in quadratically and the curve meets the
+          // hard-knee line at overDb == halfKnee
+          const float t = overDb + halfKnee;
+          reductionDb = slope * t * t / (2.0f * knee);
+        }
+      }
       grDb_ = reductionDb + grCoef * (grDb_ - reductionDb);
       b[i] = x * dbToLin(-reductionDb) * makeup;
     }

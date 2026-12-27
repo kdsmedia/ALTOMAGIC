@@ -1,23 +1,22 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.37",
-  "version_code": 58,
+  "version_name": "1.5.38",
+  "version_code": 59,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "97239798edb0a23a9d106219c263cce5235f63c38ac6d7fbaf69da3b8112eaad",
-  "size_bytes": 8267327,
+  "sha256": "34e046184dc37d6fb5fb41b3d619de605f84b34d60afe440df70e42708019743",
+  "size_bytes": 8267199,
   "release_date": "2026-12-27",
-  "title": "ALTOMAGIC 1.5.37 — preset per pedal dan konsol yang muat di ponsel",
-  "description": "Setiap pedal kini punya bank preset sendiri (slot A-D): tekan lama untuk menyimpan konsol pedal itu, ketuk untuk memuatnya kembali tanpa mengubah pedal lain. Konsol pedal juga kini muat di layar ponsel landscape.",
+  "title": "ALTOMAGIC 1.5.38 — KNEE pada kompresor",
+  "description": "Kompresor kini punya kontrol KNEE 0-24 dB: 0 dB tetap kompresor lama, nilai lebih besar membuat rasio masuk secara halus di sekitar threshold.",
   "changelog": [
-    "Bank preset per pedal: setiap pedal menyimpan empat konsol (slot A-D). Tekan lama tombol slot untuk menyimpan nilai potensio dan tipe pedal, ketuk untuk memuatnya kembali. Pedal lain tidak ikut berubah.",
-    "Slot yang sudah terisi ditandai titik dan warna aksen pedal; slot kosong tetap abu-abu dan tidak mengubah apa pun saat diketuk.",
-    "Tap slot memuat nilai ke potensio, slider, layar panel, dan mesin DSP sekaligus, termasuk tipe pedal (misalnya DIGITAL/ANALOG/TAPE pada delay).",
-    "Konsol pedal kini muat di layar ponsel landscape: isi konsol bisa digulir dan tombol RESET/DONE selalu terlihat. Sebelumnya tombol itu tertutup di layar 360 dp.",
-    "Jumlah potensio per baris mengikuti lebar layar, dan chip tipe pedal bisa digeser mendatar, jadi tidak ada kontrol yang terpotong di layar sempit.",
-    "HAPUS SEMUA PRESET SIMPANAN di SETING juga membersihkan slot preset pedal."
+    "KNEE pada kompresor (CP-2): 0 sampai 24 dB, ada di konsol pedal. 0 dB berarti kompresor hard-knee yang lama, jadi semua preset terdengar sama.",
+    "KNEE tidak ditambahkan ke pelat papan (hanya di konsol), supaya tata letak potensio papan tidak berubah.",
+    "Bank preset per pedal dari 1.5.37 tetap ada: ketuk slot A-D untuk memuat, tahan untuk menyimpan konsol pedal itu.",
+    "Konsol pedal tetap muat di layar ponsel landscape: isi bisa digulir, RESET/DONE selalu terlihat.",
+    "Total knob papan sekarang 155, dan mesin DSP tetap lolos semua pemeriksaan anti-noise (hum -75 dBFS, DC 0, sisa 0 setelah tail)."
   ],
   "packs": [
     {
@@ -31,14 +30,13 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.37",
+  "latest": "1.5.38",
   "notes": [
-    "Bank preset per pedal: setiap pedal menyimpan empat konsol (slot A-D). Tekan lama tombol slot untuk menyimpan nilai potensio dan tipe pedal, ketuk untuk memuatnya kembali. Pedal lain tidak ikut berubah.",
-    "Slot yang sudah terisi ditandai titik dan warna aksen pedal; slot kosong tetap abu-abu dan tidak mengubah apa pun saat diketuk.",
-    "Tap slot memuat nilai ke potensio, slider, layar panel, dan mesin DSP sekaligus, termasuk tipe pedal (misalnya DIGITAL/ANALOG/TAPE pada delay).",
-    "Konsol pedal kini muat di layar ponsel landscape: isi konsol bisa digulir dan tombol RESET/DONE selalu terlihat. Sebelumnya tombol itu tertutup di layar 360 dp.",
-    "Jumlah potensio per baris mengikuti lebar layar, dan chip tipe pedal bisa digeser mendatar, jadi tidak ada kontrol yang terpotong di layar sempit.",
-    "HAPUS SEMUA PRESET SIMPANAN di SETING juga membersihkan slot preset pedal."
+    "KNEE pada kompresor (CP-2): 0 sampai 24 dB, ada di konsol pedal. 0 dB berarti kompresor hard-knee yang lama, jadi semua preset terdengar sama.",
+    "KNEE tidak ditambahkan ke pelat papan (hanya di konsol), supaya tata letak potensio papan tidak berubah.",
+    "Bank preset per pedal dari 1.5.37 tetap ada: ketuk slot A-D untuk memuat, tahan untuk menyimpan konsol pedal itu.",
+    "Konsol pedal tetap muat di layar ponsel landscape: isi bisa digulir, RESET/DONE selalu terlihat.",
+    "Total knob papan sekarang 155, dan mesin DSP tetap lolos semua pemeriksaan anti-noise (hum -75 dBFS, DC 0, sisa 0 setelah tail)."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

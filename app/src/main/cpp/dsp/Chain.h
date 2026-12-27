@@ -371,7 +371,7 @@ class Chain {
           runMono(kComp, [&](float* buf) {
       comp_.process(buf, n, params_->get(CompThreshold), params_->get(CompRatio),
                     params_->get(CompAttack), params_->get(CompRelease),
-                    params_->get(CompLevel) / 100.0f);
+                    params_->get(CompLevel) / 100.0f, params_->get(CompKnee));
       blendWet(buf, n, params_->get(CompMix) / 100.0f);
           });
           break;

@@ -82,7 +82,7 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
   (`kBase` / `kParamCount` in Params.h) so JNI maps `(module, param)` without a table.
 * `ParamDef` carries unit, range, default, log scaling and `primary`. Plates show only
   primary knobs (max 8 cells); the console popup shows every knob.
-* 154 knobs, 15 mode slots. The board is **27 pedals, fourteen to a row**
+* 155 knobs, 15 mode slots. The board is **27 pedals, fourteen to a row**
   (`Modules.PEDALS`, `Modules.PEDALS_PER_ROW`);
   `Modules.deck(index)` returns the selected pedal's plate plus `Modules.GLOBAL`, and
   `PanelView.pedalIndex` + `stepPedal(delta)` (wrap-around over `Modules.PEDALS.size`)
@@ -239,6 +239,37 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.38 release: the compressor gets its KNEE (2026-12-27)
+
+The 20-pedal spec lists KNEE as a missing compressor control (see 1.5.6). It is the
+first of the parameter gaps to close, and it is closed without moving a single preset.
+
+* `Params.h` grows `CompKnee` at the **end** of the comp block (`7` in `kParamCount`,
+  `0.0f` in `kDefaults`). Appending rather than inserting keeps every later param id, so
+  stored console arrays and the curated library keep their indices; a preset saved before
+  this build simply grows one default.
+* `Compressor::process` takes `kneeDb` and runs the Giannoulis soft knee: 0 dB is exactly
+  the 1.5.36 hard-knee loop (`compRms(0)` matches the old maths sample for sample), and a
+  wider knee eases the ratio in quadratically between `thr - W/2` and `thr + W/2`, meeting
+  the hard-knee line at the top of the knee. So a knee can only add reduction around the
+  threshold and never changes the ratio far above it.
+* `Modules.kt` declares `knee` (`KNEE`, 0..24 dB, default 0) with `primary = false`: the
+  deck plate must not grow a pot (the plate would re-lay out and the render tests sample
+  pot centres), so KNEE lives in the pedal console next to MIX. The board total is now
+  **155 knobs**, and `ModulesTest.knobCountMatchesDspParamCount` says so.
+* `tools/dspcheck.cpp` gained `compKneePass`: at a 0.06 peak (on the -24 dBFS threshold) a
+  12 dB knee pulls the output 8 % under the hard knee, while at a 8.0 peak both curves
+  measure the same (0.2149). A knee that stops working, or one that squashes everything,
+  fails the build. Full report stays green: hum -75.4 dBFS, DC 0.000000, residual 0.00e+00,
+  29/29 modules bounded, 5.9 % of one desktop core.
+* Guards: `ModulesTest.theCompressorCarriesASoftKneeOnTheConsoleOnly` (default 0 dB, max
+  24, unit dB, not primary, last pot of the block) and `dspcheck`'s `compKneePass`.
+  163 tests pass.
+* versionCode 59, 8,267,199 bytes, sha256
+  `34e046184dc37d6fb5fb41b3d619de605f84b34d60afe440df70e42708019743`. The preset library
+  needs no re-measure: with KNEE at 0 dB the DSP is the engine 1.5.36 shipped, so every
+  `PresetLevels` trim still holds.
+
 ## 1.5.37 release: a preset bank per pedal, and a console that fits a phone (2026-12-27)
 
 The 20-pedal spec (section H) asks for individual presets next to the combined ones, and
@@ -277,8 +308,8 @@ four consoles per pedal; the combined preset (200 slots) is untouched.
   `/tmp/console-delay.png`, `/tmp/console-global.png`.
 * Still open against the spec: the user-reorderable chain UI (the EDIT key that used to
   hold it was removed by the owner in 1.5.30; presets still carry `"chain"`), and the
-  parameter gaps listed under 1.5.6 (comp KNEE, wah POSITION, delay PING-PONG/SYNC,
-  octaver CENTS/TRACKING, cab IR loading).
+  parameter gaps listed under 1.5.6 (comp KNEE closed in 1.5.38; wah POSITION, delay
+  PING-PONG/SYNC, octaver CENTS/TRACKING and cab IR loading still open).
 
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 

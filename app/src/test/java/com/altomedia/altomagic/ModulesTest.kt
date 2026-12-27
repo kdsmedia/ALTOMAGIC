@@ -2,6 +2,8 @@ package com.altomedia.altomagic
 
 import com.altomedia.altomagic.model.Modules
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -53,7 +55,23 @@ class ModulesTest {
 
     @Test
     fun knobCountMatchesDspParamCount() {
-        assertEquals(154, Modules.ALL.sumOf { it.params.size })
+        assertEquals(155, Modules.ALL.sumOf { it.params.size })
+    }
+
+    /**
+     * The compressor's KNEE is a console control, not a plate pot: a factory value of 0 dB
+     * is the hard knee the 1.5.36 library was measured with, so no shipped preset moves.
+     */
+    @Test
+    fun theCompressorCarriesASoftKneeOnTheConsoleOnly() {
+        val comp = Modules.byId("comp")
+        val knee = comp.params.firstOrNull { it.id == "knee" }
+        assertNotNull("the compressor must expose KNEE", knee)
+        assertEquals(0f, knee!!.default, 0f)
+        assertEquals(24f, knee.max, 0f)
+        assertEquals("dB", knee.unit)
+        assertFalse("KNEE belongs to the console, not the plate", knee.primary)
+        assertEquals("the knee is the last comp pot", comp.params.last().id, "knee")
     }
 
     @Test

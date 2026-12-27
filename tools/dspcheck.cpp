@@ -550,6 +550,42 @@ static void cabTonePass() {
   }
 }
 
+// RMS of a 220 Hz sine after the compressor, for one knee width.
+static double compRms(float kneeDb, float amp) {
+  am::Compressor comp;
+  comp.prepare(48000.0f);
+  std::vector<float> b(4800);
+  double acc = 0.0;
+  for (int blk = 0; blk < 4; ++blk) {
+    for (int i = 0; i < 4800; ++i) {
+      const double t = (blk * 4800 + i) / 48000.0;
+      b[i] = amp * static_cast<float>(std::sin(2.0 * M_PI * 220.0 * t));
+    }
+    comp.process(b.data(), 4800, -24.0f, 4.0f, 8.0f, 180.0f, 0.5f, kneeDb);
+    if (blk >= 2) for (int i = 0; i < 4800; ++i) acc += b[i] * b[i];
+  }
+  return std::sqrt(acc / (2.0 * 4800.0));
+}
+
+// The knee is a new knob, so it must not move the shipped sound: 0 dB is the original
+// hard knee, a wide knee only eases the ratio in around the threshold, and far above
+// the threshold both curves are the same line.
+static void compKneePass() {
+  std::printf("== compressor knee\n");
+  // a 0.06 peak sits on the -24 dBFS threshold, where a hard knee is idle and a wide
+  // knee has already eased the ratio in
+  const double hard = compRms(0.0f, 0.06f);
+  const double soft = compRms(12.0f, 0.06f);
+  const double hardLoud = compRms(0.0f, 8.0f);
+  const double softLoud = compRms(12.0f, 8.0f);
+  std::printf("  near threshold %.4f vs %.4f, far above %.4f vs %.4f\n",
+              hard, soft, hardLoud, softLoud);
+  check(soft < hard * 0.99, "the soft knee does not ease the ratio in");
+  check(soft >= hard * 0.8, "the soft knee is squashing everything");
+  check(std::fabs(softLoud - hardLoud) <= 0.01 * hardLoud, "the knee still acts far above threshold");
+  check(std::isfinite(compRms(36.0f, 0.0f)), "the knee broke silence");
+}
+
 int main() {
   std::printf("== level and distortion (220 Hz sine, -14 dBFS in)\n");
   {
@@ -578,6 +614,7 @@ int main() {
 
   preampSagPass();
   cabTonePass();
+  compKneePass();
 
   std::printf("== hum, DC and self-noise\n");
   humPass();
