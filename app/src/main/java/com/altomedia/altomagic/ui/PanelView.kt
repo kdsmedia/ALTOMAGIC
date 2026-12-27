@@ -411,16 +411,16 @@ class PanelView @JvmOverloads constructor(
             navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + keyH)))
         }
 
-        // TUNER, MENU, SAVE on the left of the screen; TEMPO, POWER and PEDAL on the
-        // right. Both stacks sit on the same four rows and both keep row 2 empty: the
-        // two freed slots are held for the next keys.
+        // TUNER, MENU, SAVE on the left of the screen; POWER, TEMPO and PEDAL on the
+        // right - the switch sits at the top of the column, where a hardware unit puts it.
+        // Both stacks sit on the same four rows and both keep row 2 empty.
         val menuCx = (navLeft + navRight) / 2f
         val pageEdge = pageRight - 10f
         listOf(0 to "tuner", 1 to "menu", 3 to "save").forEach { (row, action) ->
             val top = 40f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
-        listOf(0 to "tap", 1 to "power", 3 to "pedals").forEach { (row, action) ->
+        listOf(0 to "power", 1 to "tap", 3 to "pedals").forEach { (row, action) ->
             val top = 40f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(pageEdge - keyW, top, pageEdge, top + keyH)))
         }
@@ -891,24 +891,76 @@ class PanelView @JvmOverloads constructor(
     }
 
     /**
-     * POWER: the unit's own switch, the same keycap as every other key with an engraved
-     * label. The lens and its glyph live on the live layer ([drawPowerLed]) because the
-     * LED cycles colour while the unit runs.
+     * POWER: a round push button, the way a real unit mounts its mains switch - a turned
+     * aluminium dome with the glyph engraved into it and a channel around the rim that
+     * carries the RGB LED. The dome is static; the LED ring is drawn live in
+     * [drawPowerLed] because it cycles.
      */
     private fun drawPowerKey(c: Canvas, r: RectF) {
-        drawKeycap(c, r, "", accent = null)
-        val cx = r.left + 40f
+        val cx = r.centerX()
         val cy = r.centerY()
-        val labelCx = (cx + LED_RADIUS + 8f + r.right - 12f) / 2f
-        textPaint.typeface = Palette.labelType
-        textPaint.textSize = 15f
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.letterSpacing = 0.10f
-        textPaint.color = 0x66FFFFFF
-        c.drawText("POWER", labelCx, cy + 7.2f, textPaint)
-        textPaint.color = Palette.ENGRAVE
-        c.drawText("POWER", labelCx, cy + 6f, textPaint)
+        val radius = powerRadius(r)
+        fill.color = 0x8C000000.toInt()
+        c.drawCircle(cx + 1.5f, cy + 7f, radius, fill)
+
+        // The wall the button stands on: it is a push button, so it sits proud of the panel.
+        fill.alpha = 255
+        fill.shader = LinearGradient(
+            0f, cy - radius, 0f, cy + radius + 6f,
+            intArrayOf(Palette.SILVER_SIDE, 0xFF2B323A.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy + 5f, radius, fill)
+        fill.shader = null
+
+        // The dome: turned aluminium, lit from the top left.
+        fill.shader = RadialGradient(
+            cx - radius * 0.38f, cy - radius * 0.42f, radius * 1.55f,
+            intArrayOf(Palette.SILVER_HI, Palette.SILVER, Palette.SILVER_LO, Palette.SILVER_SEAT),
+            floatArrayOf(0f, 0.34f, 0.74f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, radius, fill)
+        fill.shader = null
+
+        // Spun-metal turns: concentric passes, which is what makes it read as turned metal.
+        var turn = radius - 2f
+        var light = true
+        while (turn > 6f) {
+            stroke.color = if (light) 0x14FFFFFF else 0x14101620
+            stroke.strokeWidth = 1f
+            c.drawCircle(cx, cy, turn, stroke)
+            turn -= 2.4f
+            light = !light
+        }
+        stroke.color = Palette.SILVER_EDGE
+        stroke.strokeWidth = 1.4f
+        c.drawCircle(cx, cy, radius, stroke)
+
+        // The LED channel around the rim, sunk so the light sits inside the metal.
+        stroke.color = 0xFF1A2128.toInt()
+        stroke.strokeWidth = 6f
+        c.drawCircle(cx, cy, radius - 4.5f, stroke)
+        stroke.color = 0x66000000.toInt()
+        stroke.strokeWidth = 1.2f
+        c.drawCircle(cx, cy, radius - 1.6f, stroke)
+
+        // Engraved glyph, centred in the dome: dark ink with a light lip under it. No
+        // caption - the switch is the symbol, the way a hardware power button is.
+        stroke.color = 0x66FFFFFF
+        stroke.strokeWidth = 3.2f
+        rect.set(cx - 13f, cy - 12f, cx + 13f, cy + 14f)
+        c.drawArc(rect, -62f, 304f, false, stroke)
+        c.drawLine(cx, cy - 17f, cx, cy - 2f, stroke)
+        stroke.color = Palette.ENGRAVE
+        rect.set(cx - 13f, cy - 13f, cx + 13f, cy + 13f)
+        c.drawArc(rect, -62f, 304f, false, stroke)
+        c.drawLine(cx, cy - 18f, cx, cy - 3f, stroke)
     }
+
+    /** Radius of the round POWER button, inscribed in its hit rect. */
+    private fun powerRadius(r: RectF): Float = min(r.width(), r.height()) / 2f - 2f
 
     /** The clock the power lens animates against; tests pin it to sample the wheel. */
     internal var powerLedClock: Long? = null
@@ -930,52 +982,39 @@ class PanelView @JvmOverloads constructor(
         return 0.62f + 0.38f * (0.5f + 0.5f * sin(phase))
     }
 
-    /** POWER lens: halo, recessed well and glyph, lit by the cycling hue. */
+    /** POWER LED: the channel around the dome, lit by the cycling hue and breathing. */
     private fun drawPowerLed(c: Canvas) {
         val key = navs.firstOrNull { it.action == "power" } ?: return
         val at = powerLedClock ?: SystemClock.uptimeMillis()
         val tint = powerLedColor(at)
         val pulse = powerLedPulse(at)
-        val cx = key.rect.left + 40f
+        val cx = key.rect.centerX()
         val cy = key.rect.centerY()
-        val radius = LED_RADIUS
+        val radius = powerRadius(key.rect)
+        val ring = radius - 4.5f
 
+        // The halo spills onto the panel *around* the button, never across the dome: an
+        // even-odd annulus keeps the machined face clean while the light still reads.
         fill.alpha = 255
         fill.shader = RadialGradient(
-            cx, cy, radius * 2.8f,
-            intArrayOf(Palette.withAlpha(tint, (170 * pulse).toInt()), Palette.withAlpha(tint, 0)),
+            cx, cy, radius * 1.55f,
+            intArrayOf(Palette.withAlpha(tint, (150 * pulse).toInt()), Palette.withAlpha(tint, 0)),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawCircle(cx, cy, radius * 2.8f, fill)
-        // The lens is a dark well sunk into the cap, so the glyph looks backlit.
-        fill.shader = RadialGradient(
-            cx, cy - radius * 0.4f, radius * 1.9f,
-            intArrayOf(0xFF08141E.toInt(), 0xFF050D14.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawCircle(cx, cy, radius + 5f, fill)
+        val halo = Path()
+        halo.addCircle(cx, cy, radius * 1.55f, Path.Direction.CW)
+        halo.addCircle(cx, cy, radius + 0.5f, Path.Direction.CW)
+        halo.fillType = Path.FillType.EVEN_ODD
+        c.drawPath(halo, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 48)
-        stroke.strokeWidth = 1.2f
-        c.drawCircle(cx, cy, radius + 5f, stroke)
-        stroke.color = Palette.withAlpha(0xFF000000.toInt(), 140)
-        stroke.strokeWidth = 1.4f
-        c.drawCircle(cx, cy, radius + 6.4f, stroke)
 
-        // power glyph: a ring broken at the top with a stem through the gap
         stroke.color = Palette.withAlpha(tint, (255 * pulse).toInt().coerceIn(0, 255))
-        stroke.strokeWidth = 3f
-        rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
-        c.drawArc(rect, -62f, 304f, false, stroke)
-        c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
-        // A white core keeps the glyph legible at the dark end of the wheel.
+        stroke.strokeWidth = 3.4f
+        c.drawCircle(cx, cy, ring, stroke)
         stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), (120 * pulse).toInt())
-        stroke.strokeWidth = 1.2f
-        rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
-        c.drawArc(rect, -62f, 304f, false, stroke)
-        c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
+        stroke.strokeWidth = 1.1f
+        c.drawCircle(cx, cy, ring, stroke)
     }
 
     /**
@@ -2781,8 +2820,7 @@ class PanelView @JvmOverloads constructor(
         private const val MENU_GAP = 12f
         /** Corner cut of the display plate, its bezel and its glass. */
         internal const val LCD_CHAMFER = 26f
-        /** The POWER lens: its radius and the time one sweep of the colour wheel takes. */
-        internal const val LED_RADIUS = 15f
+        /** Time one sweep of the POWER LED's colour wheel takes. */
         internal const val LED_CYCLE_MS = 2400L
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         /** Press length that turns a footswitch tap into "open the pedal mixer". */

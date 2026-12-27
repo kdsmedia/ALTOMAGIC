@@ -238,6 +238,36 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.33 release: a round POWER switch at the top of the right column (2026-12-26)
+
+Owner request: "Posisi tombol power pindahkan ke atas, dan buat menjadi tombol power yang
+bulat (push)", then "Tombol power tidak perlu ada teks, cukup tombol saja".
+
+* Geometry: the right column is now POWER (row 0), TEMPO (row 1), free (row 2), PEDAL
+  (row 3). The switch shares the top row with TUNER, which is where a hardware unit puts
+  its mains switch. `LayoutTest.thePowerSwitchSitsAboveTempo` pins it; the two tests that
+  tapped `rowY[1]` for POWER now tap `rowY[0]`, and `menuKeysFlankTheLcdOnBothSides`
+  expects `power` before `tap`.
+* The hit rect stays 200 x 74 - the same key part as the rest of the column, so
+  `everyPanelKeyIsTheSameSize` still holds - but the *drawing* is a circle inscribed in it:
+  `powerRadius(r) = min(w, h) / 2 - 2`.
+* `drawPowerKey` is a turned-aluminium dome: cast shadow, a graphite side wall at `+5f`
+  (the button stands proud), a radial `SILVER_HI -> SILVER_SEAT` face, concentric spun-metal
+  turns every 2.4 px, then a **sunk LED channel** at `radius - 4.5f` (6 px wide). The glyph
+  is engraved into the dome (`ENGRAVE` over a `0x66FFFFFF` lip) and centred - there is no
+  `POWER` caption, because the symbol is the label.
+* The LED moved from the glyph to that channel: `drawPowerLed` paints a 3.4 px ring plus a
+  1.1 px white core at `radius - 4.5f`, so the button reads as an illuminated push switch.
+  The halo is an **even-odd annulus** (`Path` with two circles, `FillType.EVEN_ODD`): a
+  plain radial gradient over the button tinted the whole dome, which hid the machined face.
+* Standby keeps the ring red and dim; the dome goes dark under the wash, so the switch is
+  still findable without looking lit.
+* Tests: the LED checks now sample the whole hit rect instead of the old lens box, because
+  the ring hugs the rim; the dome is neutral silver and cannot pass either colour test.
+  153 tests pass. versionCode 54, 8,267,308 bytes, sha256
+  `41f9cd56e94d367026c17f55c30cbe4ec97a9deb6b694a1115055e14a584ac07`.
+  Snapshots: `/tmp/power-round.png`, `/tmp/power-round-off.png`.
+
 ## 1.5.32 release: the reference bezel and silver keys (2026-12-26)
 
 Owner request, with the reference artwork attached: "Saya ingin LCD/DISPLAY nya seperti ini!

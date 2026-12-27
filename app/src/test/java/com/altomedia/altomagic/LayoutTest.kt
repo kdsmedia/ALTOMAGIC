@@ -152,15 +152,15 @@ class LayoutTest {
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left: TUNER / MENU / SAVE with the third row free. Right: TEMPO / POWER with
-        // the third row free / PEDAL. Both freed rows stay reserved.
+        // Left: TUNER / MENU / SAVE with the third row free. Right: POWER on top, TEMPO
+        // under it, the third row free, PEDAL last. Both freed rows stay reserved.
         tap(view, menuX, rowY[0])
         tap(view, menuX, rowY[1])
         tap(view, menuX, rowY[3])
         tap(view, pageX, rowY[0])
         tap(view, pageX, rowY[1])
         tap(view, pageX, rowY[3])
-        assertEquals(listOf("tuner", "menu", "save", "tap", "power", "pedals"), recorder.navs)
+        assertEquals(listOf("tuner", "menu", "save", "power", "tap", "pedals"), recorder.navs)
     }
 
     @Test
@@ -175,9 +175,9 @@ class LayoutTest {
         tap(view, menuX, rowY[2])
         assertEquals("the free rows must send nothing", 0, recorder.navs.size)
         assertEquals("the free rows must not step the deck", before, view.pedalIndex)
-        // TEMPO, POWER and PEDAL are the three keys of that column now.
-        assertNotNull(view.keyRect("tap"))
+        // POWER, TEMPO and PEDAL are the three keys of that column now.
         assertNotNull(view.keyRect("power"))
+        assertNotNull(view.keyRect("tap"))
         assertNotNull(view.keyRect("pedals"))
     }
 
@@ -205,13 +205,13 @@ class LayoutTest {
     @Test
     fun thePowerKeyIsLiveWhileTheUnitIsOff() {
         val (view, recorder) = panel()
-        tap(view, pageX, rowY[1])
+        tap(view, pageX, rowY[0])
         assertEquals(listOf("power"), recorder.navs)
 
         // Powered down, the switch must still answer - and nothing else may.
         view.powered = false
         recorder.navs.clear()
-        tap(view, pageX, rowY[1])
+        tap(view, pageX, rowY[0])
         assertEquals("the switch must work while off", listOf("power"), recorder.navs)
         recorder.navs.clear()
         tap(view, menuX, rowY[1])
@@ -390,5 +390,17 @@ class LayoutTest {
 
         val loaded = Preset.blank().apply { on["gate"] = false }
         assertTrue(loaded.isOn("gate"))
+    }
+
+    /** Owner request: the POWER switch sits at the top of the right column. */
+    @Test
+    fun thePowerSwitchSitsAboveTempo() {
+        val (view, _) = panel()
+        val power = requireNotNull(view.keyRect("power"))
+        val tempo = requireNotNull(view.keyRect("tap"))
+        assertTrue("the switch must be above TEMPO", power.bottom <= tempo.top)
+        // Top row of the panel, level with TUNER on the other side.
+        val tuner = requireNotNull(view.keyRect("tuner"))
+        assertEquals("the switch must share the top row", tuner.top, power.top, 0.01f)
     }
 }

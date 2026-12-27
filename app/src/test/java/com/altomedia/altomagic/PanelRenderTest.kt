@@ -730,8 +730,11 @@ class PanelRenderTest {
             return n
         }
 
+        // The switch is a round push button and its LED is the ring around the dome, so
+        // the whole hit rect is sampled: the dome itself is neutral silver and cannot
+        // pass either colour test.
         val key = requireNotNull(view.keyRect("power"))
-        val lens = android.graphics.RectF(key.left + 24f, key.top + 8f, key.left + 56f, key.bottom - 8f)
+        val lens = android.graphics.RectF(key.left, key.top, key.right, key.bottom)
         val lcd = view.screenFrames()[1]
 
         // The lens cycles, so the clock is pinned to a known hue for the check.
@@ -771,7 +774,7 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
         val key = requireNotNull(view.keyRect("power"))
-        val lens = android.graphics.RectF(key.left + 24f, key.top + 8f, key.left + 56f, key.bottom - 8f)
+        val lens = android.graphics.RectF(key.left, key.top, key.right, key.bottom)
 
         fun countAt(at: Long, test: (Int, Int, Int) -> Boolean): Int {
             view.powerLedClock = at

@@ -1,23 +1,23 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.32",
-  "version_code": 53,
+  "version_name": "1.5.33",
+  "version_code": 54,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "4711e26384f952d77fd4cd3d7c0077c2d4def90c1a3fe5861bccccbbdfe6eba4",
-  "size_bytes": 8267388,
+  "sha256": "41f9cd56e94d367026c17f55c30cbe4ec97a9deb6b694a1115055e14a584ac07",
+  "size_bytes": 8267308,
   "release_date": "2026-12-26",
-  "title": "ALTOMAGIC 1.5.32 — display neon chamfer + tombol silver metal",
-  "description": "Tampilan display mengikuti referensi: bezel gunmetal bersudut potong dengan garis neon biru di kiri dan magenta di kanan, kaca gelap kebiruan. Semua tombol panel kini silver metal timbul dengan huruf terukir.",
+  "title": "ALTOMAGIC 1.5.33 — tombol POWER bulat di baris atas",
+  "description": "Tombol POWER pindah ke baris paling atas kolom kanan dan kini berupa tombol bulat push: kubah aluminium dengan glyph terukir, tanpa teks, dan cincin LED RGB di sekeliling rimnya.",
   "changelog": [
-    "Display baru: bezel gunmetal dengan sudut potong 45 derajat, garis panel (seam) di keempat sudut dan titik tengah tepi, serta kaca gelap kebiruan yang tenggelam di dalamnya.",
-    "Garis neon di tepi bezel menyala bergradasi: biru dan cyan di kiri, ungu lalu magenta di kanan, dengan halo lembut di luar bezel seperti artwork referensi.",
-    "Semua tombol panel (TUNER, MENU, SAVE, TEMPO, POWER, PEDAL, dan tiga tombol transport) kini silver metal timbul: dinding samping, muka brushed, bibir atas menangkap cahaya, dan bayangan di bawahnya.",
-    "Huruf tombol diukir gelap dengan garis terang tipis di bawahnya, seperti tulisan pada aluminium machining; LED kecil pada TUNER, TEMPO, dan OFF tetap menyala berwarna.",
-    "Isi display digeser sedikit ke dalam supaya tidak menyentuh bezel yang lebih tebal; teks amber phosphor tetap sama.",
-    "Tulisan STANDBY saat alat mati kini memakai tinta amber LCD, bukan putih, supaya konsisten dengan bahasa display."
+    "Tombol POWER naik ke baris paling atas kolom kanan, sejajar TUNER di sisi kiri; TEMPO turun satu baris ke posisi lamanya POWER.",
+    "Bentuknya kini tombol bulat push seperti saklar unit hardware: kubah aluminium berputar (spun metal), dinding samping yang menonjol, dan bayangan di bawahnya.",
+    "Glyph power diukir langsung di kubah (tinta gelap dengan garis terang tipis), tanpa tulisan POWER - simbolnya sendiri sudah cukup.",
+    "LED RGB pindah menjadi cincin di alur tepi kubah: warnanya tetap berputar penuh dan berdenyut, dengan halo yang hanya menyinari panel di luar tombol sehingga muka logam tetap bersih.",
+    "Saat alat dimatikan, cincin LED menjadi merah redup sehingga saklar tetap mudah ditemukan di layar STANDBY.",
+    "Tombol tetap bisa ditekan saat alat mati; area sentuhnya sama besar dengan tombol lain di kolom itu."
   ],
   "packs": [
     {
@@ -31,14 +31,14 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.32",
+  "latest": "1.5.33",
   "notes": [
-    "Display baru: bezel gunmetal dengan sudut potong 45 derajat, garis panel (seam) di keempat sudut dan titik tengah tepi, serta kaca gelap kebiruan yang tenggelam di dalamnya.",
-    "Garis neon di tepi bezel menyala bergradasi: biru dan cyan di kiri, ungu lalu magenta di kanan, dengan halo lembut di luar bezel seperti artwork referensi.",
-    "Semua tombol panel (TUNER, MENU, SAVE, TEMPO, POWER, PEDAL, dan tiga tombol transport) kini silver metal timbul: dinding samping, muka brushed, bibir atas menangkap cahaya, dan bayangan di bawahnya.",
-    "Huruf tombol diukir gelap dengan garis terang tipis di bawahnya, seperti tulisan pada aluminium machining; LED kecil pada TUNER, TEMPO, dan OFF tetap menyala berwarna.",
-    "Isi display digeser sedikit ke dalam supaya tidak menyentuh bezel yang lebih tebal; teks amber phosphor tetap sama.",
-    "Tulisan STANDBY saat alat mati kini memakai tinta amber LCD, bukan putih, supaya konsisten dengan bahasa display."
+    "Tombol POWER naik ke baris paling atas kolom kanan, sejajar TUNER di sisi kiri; TEMPO turun satu baris ke posisi lamanya POWER.",
+    "Bentuknya kini tombol bulat push seperti saklar unit hardware: kubah aluminium berputar (spun metal), dinding samping yang menonjol, dan bayangan di bawahnya.",
+    "Glyph power diukir langsung di kubah (tinta gelap dengan garis terang tipis), tanpa tulisan POWER - simbolnya sendiri sudah cukup.",
+    "LED RGB pindah menjadi cincin di alur tepi kubah: warnanya tetap berputar penuh dan berdenyut, dengan halo yang hanya menyinari panel di luar tombol sehingga muka logam tetap bersih.",
+    "Saat alat dimatikan, cincin LED menjadi merah redup sehingga saklar tetap mudah ditemukan di layar STANDBY.",
+    "Tombol tetap bisa ditekan saat alat mati; area sentuhnya sama besar dengan tombol lain di kolom itu."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"
