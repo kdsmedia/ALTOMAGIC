@@ -10,6 +10,8 @@ import com.altomedia.altomagic.model.Preset
 import com.altomedia.altomagic.ui.PanelView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -113,9 +115,9 @@ class LayoutTest {
     @Test
     fun everyPanelKeyIsTheSameSize() {
         val (view, _) = panel()
-        // Owner report: the keys did not match. TUNER/MENU/EDIT/SAVE and TEMPO/PAGE/PAGE/
-        // PEDAL are one part now, and the transport row shares their height.
-        val sideKeys = listOf("tuner", "menu", "edit", "save", "tap", "pageDown", "pageUp", "pedals")
+        // Owner report: the keys did not match. TUNER/MENU/EDIT/SAVE and TEMPO/PEDAL are
+        // one part now, and the transport row shares their height.
+        val sideKeys = listOf("tuner", "menu", "edit", "save", "tap", "pedals")
         val rects = sideKeys.map { action ->
             requireNotNull(view.keyRect(action)) { "$action has no hit rect" }
         }
@@ -150,24 +152,29 @@ class LayoutTest {
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO / PREV / NEXT / PEDAL. The two
-        // PAGE keys step the knob deck instead of sending a nav event, so they are
-        // checked separately below.
+        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO on the first row and PEDAL on the
+        // last one. The two rows between them hold no key at all - they are reserved.
         rowY.forEach { tap(view, menuX, it) }
         tap(view, pageX, rowY[0])
         tap(view, pageX, rowY[3])
         assertEquals(listOf("tuner", "menu", "edit", "save", "tap", "pedals"), recorder.navs)
-        // The upper key steps back (wrapping to the last pedal), the lower one steps
-        // forward again, so the deck is always reachable with one hand.
+    }
+
+    @Test
+    fun thePageKeysAreGoneAndTheirSlotsAreEmpty() {
+        val (view, recorder) = panel()
+        // Owner request: "saya tidak ingin ada tombol Page, hapus saja". The two middle
+        // rows of the page column must be dead, and no key may report a page action.
+        assertNull(view.keyRect("pageDown"))
+        assertNull(view.keyRect("pageUp"))
         val before = view.pedalIndex
         tap(view, pageX, rowY[1])
-        assertEquals(
-            "the upper PAGE key must step back",
-            (before + Modules.PEDALS.size - 1) % Modules.PEDALS.size,
-            view.pedalIndex,
-        )
         tap(view, pageX, rowY[2])
-        assertEquals("the lower PAGE key must step forward", before, view.pedalIndex)
+        assertEquals("the empty rows must send nothing", 0, recorder.navs.size)
+        assertEquals("the empty rows must not step the deck", before, view.pedalIndex)
+        // TEMPO stays on the first row, PEDAL on the last: the freed rows are in between.
+        assertNotNull(view.keyRect("tap"))
+        assertNotNull(view.keyRect("pedals"))
     }
 
     @Test

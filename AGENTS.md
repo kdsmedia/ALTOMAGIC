@@ -238,6 +238,27 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.28 release: the PAGE keys are gone, their rows are held (2026-12-26)
+
+Owner request: "saya tidak ingin ada tombol Page, hapus saja, disitu akan ditempatkan
+tombol lain saja nanti". The right column had four keys - TEMPO, ◀ PAGE, PAGE ▶, PEDAL -
+and the two PAGE keys stepped the pedal deck (`stepPedal`).
+
+* `buildGeometry` now adds only `tap` on row 0 and `pedals` on row 3 of the page column;
+  rows 1 and 2 are empty on purpose, at the same 200 x 74 size and 26 gap, so the next
+  keys drop straight in. TEMPO and PEDAL keep their positions.
+* `pageDown` / `pageUp` left `navLabel`, `NAV_ACTIONS`, the touch `when` and
+  `MainActivity.onNav`. The `deckPrev` / `deckNext` branches stay (no UI emits them, but
+  `stepPedal` is public and the picker path may use it again).
+* No feature is lost: tapping the glass still cycles the LCD page, so `PAGE n/4` in the
+  read-out keeps moving (`MainActivity.onLcdTap`).
+* Guards: `LayoutTest.thePageKeysAreGoneAndTheirSlotsAreEmpty` asserts `keyRect` returns
+  null for both actions, that a tap on the two freed rows sends no nav event and does not
+  move `pedalIndex`, and that TEMPO/PEDAL are still present. `everyPanelKeyIsTheSameSize`
+  and `menuKeysFlankTheLcdOnBothSides` were updated to the six-key layout.
+* 149 tests pass. versionCode 49, 8,267,148 bytes, sha256
+  `0152282a842f79d6ce9ed21b111bee03f411f92b37d84cbc764f2dfc157a1615`.
+
 ## 1.5.27 release: the glass has its own amber palette and larger type (2026-12-26)
 
 Owner report: "warna teks di dalam display harus berbeda dengan warna teks di luar display"

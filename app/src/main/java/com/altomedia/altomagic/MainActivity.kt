@@ -475,14 +475,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             "menu" -> showSettings()
             "edit" -> showChainOrder()
             "exit" -> standby()
-            "pageDown" -> {
-                lcdPage = (lcdPage + 3) % 4
-                panel.lcdPage = lcdPage
-            }
-            "pageUp" -> {
-                lcdPage = (lcdPage + 1) % 4
-                panel.lcdPage = lcdPage
-            }
             "save" -> savePreset()
             "presetPrev" -> stepPreset(-1)
             "presetNext" -> stepPreset(1)

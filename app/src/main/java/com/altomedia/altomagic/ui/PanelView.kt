@@ -410,16 +410,17 @@ class PanelView @JvmOverloads constructor(
             navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + keyH)))
         }
 
-        // TUNER, MENU, EDIT, SAVE on the left of the screen; TEMPO and the page keys on
-        // the right. Both stacks centre their keys on the same four rows.
+        // TUNER, MENU, EDIT, SAVE on the left of the screen; TEMPO and PEDAL on the right.
+        // Both stacks centre their keys on the same four rows, and the two rows between
+        // TEMPO and PEDAL are deliberately empty: they are held for the next keys.
         val menuCx = (navLeft + navRight) / 2f
         val pageEdge = pageRight - 10f
         listOf("tuner", "menu", "edit", "save").forEachIndexed { i, action ->
             val top = 40f + i * (keyH + keyGap)
             navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
-        listOf("tap", "pageDown", "pageUp", "pedals").forEachIndexed { i, action ->
-            val top = 40f + i * (keyH + keyGap)
+        listOf(0 to "tap", 3 to "pedals").forEach { (row, action) ->
+            val top = 40f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(pageEdge - keyW, top, pageEdge, top + keyH)))
         }
 
@@ -970,8 +971,6 @@ class PanelView @JvmOverloads constructor(
         "tuner" -> "TUNER"
         "tap" -> "TEMPO"
         "pedals" -> "PEDAL"
-        "pageDown" -> "◀  PAGE"
-        "pageUp" -> "PAGE  ▶"
         "save" -> "SAVE"
         else -> action.uppercase()
     }
@@ -2490,8 +2489,8 @@ class PanelView @JvmOverloads constructor(
                     when {
                         nav.action.startsWith("settings:") ->
                             listener?.onSettings(nav.action.removePrefix("settings:"))
-                        nav.action == "deckPrev" || nav.action == "pageDown" -> stepPedal(-1)
-                        nav.action == "deckNext" || nav.action == "pageUp" -> stepPedal(1)
+                        nav.action == "deckPrev" -> stepPedal(-1)
+                        nav.action == "deckNext" -> stepPedal(1)
                         // A held arrow already stepped on its own.
                         repeated && nav.action == heldAction -> Unit
                         else -> listener?.onNav(nav.action)
@@ -2595,7 +2594,7 @@ class PanelView @JvmOverloads constructor(
         private const val REPEAT_DELAY_MS = 420L
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
-            "menu", "edit", "exit", "tuner", "tap", "pageDown", "pageUp", "save",
+            "menu", "edit", "exit", "tuner", "tap", "save",
             "presetPrev", "presetOff", "presetNext", "pedals",
         )
     }

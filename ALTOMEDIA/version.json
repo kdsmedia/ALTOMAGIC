@@ -1,23 +1,21 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.27",
-  "version_code": 48,
+  "version_name": "1.5.28",
+  "version_code": 49,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "8934b5be14d847cc47fbfcc9a91e5bf307192c90d07b67bff4050f2611440de6",
-  "size_bytes": 8267383,
+  "sha256": "0152282a842f79d6ce9ed21b111bee03f411f92b37d84cbc764f2dfc157a1615",
+  "size_bytes": 8267148,
   "release_date": "2026-12-26",
-  "title": "ALTOMAGIC 1.5.27 — layar berpalet amber, teks lebih besar",
-  "description": "Isi display kini punya palet sendiri: fosfor amber hangat, sehingga tulisan di dalam kaca tidak lagi menyamai tulisan putih-baja di panel. Ukuran teks dibesarkan dan diberi glow halus.",
+  "title": "ALTOMAGIC 1.5.28 — tombol PAGE dihapus, slot-nya disiapkan",
+  "description": "Dua tombol PAGE di kolom kanan layar dihapus atas permintaan pemilik. Baris yang dibebaskan kini kosong dan disiapkan untuk tombol berikutnya; TEMPO dan PEDAL tetap.",
   "changelog": [
-    "Palet display baru: label amber (FFC46B), judul dan angka warm white (FFF3D6), status redup amber (B4863F), dan status aktif mint (7CFFC4) — semuanya hanya dipakai di dalam kaca.",
-    "Di luar bezel tetap dingin: label putih F2F8FF, aksen cyan, dan blok kaca biru baja, jadi sekali lihat sudah jelas mana tulisan panel dan mana bacaan layar.",
-    "Ukuran teks display naik: BANK/PRESET 17, judul 34, BPM 19, nama pedal 17, ON/OFF 14, baris comp 15, baris bank 15, CHAIN dan PAGE 15 (sebelumnya 9.5-13).",
-    "Teks display diberi glow phosphor tipis (shadow layer radius 0.30x ukuran huruf) supaya terbaca sebagai layar yang menyala, bukan cetakan.",
-    "Blok GLOBAL yang menyala kini gradasi amber terang dengan tinta gelap (seperti legend backlit), bukan teks putih di atas amber.",
-    "Fungsi tidak berubah: hanya warna, ukuran, dan tata letak teks di dalam kaca."
+    "Tombol ◀ PAGE dan PAGE ▶ dihapus dari panel; tidak ada lagi aksi pageDown/pageUp yang bisa dipicu dari layar.",
+    "Dua baris di antara TEMPO (atas) dan PEDAL (bawah) kini kosong dan sengaja disiapkan untuk tombol berikutnya, dengan ukuran dan posisi yang sama seperti tombol lain.",
+    "Pindah halaman LCD tetap bisa lewat ketuk layar (tap pada kaca menaikkan PAGE 1/4), jadi tidak ada fitur yang hilang.",
+    "Fungsi lain tidak berubah: TEMPO, PEDAL, transport preset, dan seluruh tombol kiri tetap sama."
   ],
   "packs": [
     {
@@ -31,14 +29,12 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.27",
+  "latest": "1.5.28",
   "notes": [
-    "Palet display baru: label amber (FFC46B), judul dan angka warm white (FFF3D6), status redup amber (B4863F), dan status aktif mint (7CFFC4) — semuanya hanya dipakai di dalam kaca.",
-    "Di luar bezel tetap dingin: label putih F2F8FF, aksen cyan, dan blok kaca biru baja, jadi sekali lihat sudah jelas mana tulisan panel dan mana bacaan layar.",
-    "Ukuran teks display naik: BANK/PRESET 17, judul 34, BPM 19, nama pedal 17, ON/OFF 14, baris comp 15, baris bank 15, CHAIN dan PAGE 15 (sebelumnya 9.5-13).",
-    "Teks display diberi glow phosphor tipis (shadow layer radius 0.30x ukuran huruf) supaya terbaca sebagai layar yang menyala, bukan cetakan.",
-    "Blok GLOBAL yang menyala kini gradasi amber terang dengan tinta gelap (seperti legend backlit), bukan teks putih di atas amber.",
-    "Fungsi tidak berubah: hanya warna, ukuran, dan tata letak teks di dalam kaca."
+    "Tombol ◀ PAGE dan PAGE ▶ dihapus dari panel; tidak ada lagi aksi pageDown/pageUp yang bisa dipicu dari layar.",
+    "Dua baris di antara TEMPO (atas) dan PEDAL (bawah) kini kosong dan sengaja disiapkan untuk tombol berikutnya, dengan ukuran dan posisi yang sama seperti tombol lain.",
+    "Pindah halaman LCD tetap bisa lewat ketuk layar (tap pada kaca menaikkan PAGE 1/4), jadi tidak ada fitur yang hilang.",
+    "Fungsi lain tidak berubah: TEMPO, PEDAL, transport preset, dan seluruh tombol kiri tetap sama."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"
