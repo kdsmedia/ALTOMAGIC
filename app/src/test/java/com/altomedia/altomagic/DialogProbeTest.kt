@@ -1,5 +1,9 @@
 package com.altomedia.altomagic
 
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import com.altomedia.altomagic.model.ModulePresetStore
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import com.altomedia.altomagic.ota.UpdateManager
@@ -59,6 +63,73 @@ class DialogProbeTest {
         target.performClick()
         assertTrue("the popup stays open after a type change", sheet.isShowing)
         assertFalse("the activity must survive the click", activity.isFinishing)
+    }
+
+    /** Holding a preset slot stores this pedal's console; tapping it brings the values back. */
+    @Test
+    fun theConsoleSavesAndLoadsItsOwnPreset() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val module = Modules.byId("delay")
+        val preset = Preset.blank()
+        preset.setOn(module.id, true)
+        preset.setValue(module.id, 0, 640f)
+        val applied = HashMap<Int, Float>()
+        val view = ModuleSheet.create(activity, module, preset, object : ModuleSheet.Callback {
+            override fun onParam(moduleId: String, paramIndex: Int, value: Float) {
+                applied[paramIndex] = value
+            }
+
+            override fun onParamCommit(moduleId: String, paramIndex: Int) = Unit
+            override fun onType(moduleId: String, typeIndex: Int) = Unit
+            override fun onToggle(moduleId: String, enabled: Boolean) = Unit
+        }) {}
+
+        val slotA = findButton(view, "A")
+        requireNotNull(slotA) { "slot A is missing from the console" }
+        assertTrue("holding a slot must save it", slotA.performLongClick())
+        assertEquals(
+            640f,
+            ModulePresetStore(activity).slot(module.id, 0)!!.values[0],
+            0.001f,
+        )
+
+        preset.setValue(module.id, 0, 120f)
+        applied.clear()
+        slotA.performClick()
+        assertEquals("the tap restores the stored time", 640f, preset.value(module.id, 0), 0.001f)
+        assertEquals("and pushes it to the engine", 640f, applied[0]!!, 0.001f)
+        assertFalse("the console stays open", activity.isFinishing)
+    }
+
+    @Test
+    fun anEmptySlotTapLeavesTheConsoleAlone() {
+        val activity = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        val module = Modules.byId("flanger")
+        val preset = Preset.blank()
+        preset.setOn(module.id, true)
+        preset.setValue(module.id, 0, 0.42f)
+        var writes = 0
+        val view = ModuleSheet.create(activity, module, preset, object : ModuleSheet.Callback {
+            override fun onParam(moduleId: String, paramIndex: Int, value: Float) {
+                writes++
+            }
+
+            override fun onParamCommit(moduleId: String, paramIndex: Int) = Unit
+            override fun onType(moduleId: String, typeIndex: Int) = Unit
+            override fun onToggle(moduleId: String, enabled: Boolean) = Unit
+        }) {}
+
+        findButton(view, "C")!!.performClick()
+        assertEquals(0, writes)
+        assertEquals(0.42f, preset.value(module.id, 0), 0.001f)
+    }
+
+    private fun findButton(root: View, label: String): Button? {
+        if (root is Button && root.text.toString() == label) return root
+        if (root is ViewGroup) {
+            for (i in 0 until root.childCount) findButton(root.getChildAt(i), label)?.let { return it }
+        }
+        return null
     }
 
     @Test

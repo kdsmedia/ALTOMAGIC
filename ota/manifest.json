@@ -1,28 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.36",
+  "latest": "1.5.37",
   "mode": "flexible",
-  "version_name": "1.5.36",
-  "version_code": 57,
+  "version_name": "1.5.37",
+  "version_code": 58,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "960064da75fb591b368858bfca8e1dec8e724a89b6c6173d3fa56883198080d0",
-  "title": "ALTOMAGIC 1.5.36 — teks tombol dan nama pedal diperbesar",
-  "description": "Label di dalam tombol dan nama pedal di papan diperbesar supaya terbaca jelas: label tombol 15 -> 20 (transport 26 -> 32), nama pedal 15 -> 23.",
+  "sha256": "97239798edb0a23a9d106219c263cce5235f63c38ac6d7fbaf69da3b8112eaad",
+  "title": "ALTOMAGIC 1.5.37 — preset per pedal dan konsol yang muat di ponsel",
+  "description": "Setiap pedal kini punya bank preset sendiri (slot A-D): tekan lama untuk menyimpan konsol pedal itu, ketuk untuk memuatnya kembali tanpa mengubah pedal lain. Konsol pedal juga kini muat di layar ponsel landscape.",
   "notes": [
-    "Label di dalam semua tombol diperbesar: TUNER, MENU, SAVE, TEMPO, dan PEDAL dari 15 menjadi 20, tombol transport (◀ OFF ▶) dari 26 menjadi 32.",
-    "Nama pedal di papan (COMP, WAH, DIST, PREAMP, CHORUS, FLANGER, dan seterusnya) diperbesar dari 15 menjadi 23, dengan posisi vertikal dihitung dari tinggi teks supaya tetap di tengah pelat nama.",
-    "Nama panjang tetap mengecil otomatis hanya bila melebihi lebar pelat, jadi tidak ada tulisan yang keluar dari bingkai.",
-    "Ukuran baru diukur terhadap pelat nama dan muka tombol yang ada, jadi tidak ada teks yang menabrak bingkai atau potensiometer."
+    "Bank preset per pedal: setiap pedal menyimpan empat konsol (slot A-D). Tekan lama tombol slot untuk menyimpan nilai potensio dan tipe pedal, ketuk untuk memuatnya kembali. Pedal lain tidak ikut berubah.",
+    "Slot yang sudah terisi ditandai titik dan warna aksen pedal; slot kosong tetap abu-abu dan tidak mengubah apa pun saat diketuk.",
+    "Tap slot memuat nilai ke potensio, slider, layar panel, dan mesin DSP sekaligus, termasuk tipe pedal (misalnya DIGITAL/ANALOG/TAPE pada delay).",
+    "Konsol pedal kini muat di layar ponsel landscape: isi konsol bisa digulir dan tombol RESET/DONE selalu terlihat. Sebelumnya tombol itu tertutup di layar 360 dp.",
+    "Jumlah potensio per baris mengikuti lebar layar, dan chip tipe pedal bisa digeser mendatar, jadi tidak ada kontrol yang terpotong di layar sempit.",
+    "HAPUS SEMUA PRESET SIMPANAN di SETING juga membersihkan slot preset pedal."
   ],
   "changelog": [
-    "Label di dalam semua tombol diperbesar: TUNER, MENU, SAVE, TEMPO, dan PEDAL dari 15 menjadi 20, tombol transport (◀ OFF ▶) dari 26 menjadi 32.",
-    "Nama pedal di papan (COMP, WAH, DIST, PREAMP, CHORUS, FLANGER, dan seterusnya) diperbesar dari 15 menjadi 23, dengan posisi vertikal dihitung dari tinggi teks supaya tetap di tengah pelat nama.",
-    "Nama panjang tetap mengecil otomatis hanya bila melebihi lebar pelat, jadi tidak ada tulisan yang keluar dari bingkai.",
-    "Ukuran baru diukur terhadap pelat nama dan muka tombol yang ada, jadi tidak ada teks yang menabrak bingkai atau potensiometer."
+    "Bank preset per pedal: setiap pedal menyimpan empat konsol (slot A-D). Tekan lama tombol slot untuk menyimpan nilai potensio dan tipe pedal, ketuk untuk memuatnya kembali. Pedal lain tidak ikut berubah.",
+    "Slot yang sudah terisi ditandai titik dan warna aksen pedal; slot kosong tetap abu-abu dan tidak mengubah apa pun saat diketuk.",
+    "Tap slot memuat nilai ke potensio, slider, layar panel, dan mesin DSP sekaligus, termasuk tipe pedal (misalnya DIGITAL/ANALOG/TAPE pada delay).",
+    "Konsol pedal kini muat di layar ponsel landscape: isi konsol bisa digulir dan tombol RESET/DONE selalu terlihat. Sebelumnya tombol itu tertutup di layar 360 dp.",
+    "Jumlah potensio per baris mengikuti lebar layar, dan chip tipe pedal bisa digeser mendatar, jadi tidak ada kontrol yang terpotong di layar sempit.",
+    "HAPUS SEMUA PRESET SIMPANAN di SETING juga membersihkan slot preset pedal."
   ],
   "packs": [
     {
@@ -36,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8267178,
+  "size_bytes": 8267327,
   "release_date": "2026-12-26"
 }

@@ -27,6 +27,7 @@ import com.altomedia.altomagic.audio.AudioSettings
 import com.altomedia.altomagic.audio.AudioService
 import com.altomedia.altomagic.model.FootDef
 import com.altomedia.altomagic.model.FootKind
+import com.altomedia.altomagic.model.ModulePresetStore
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import com.altomedia.altomagic.model.PresetRepository
@@ -806,7 +807,8 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
             override fun onClearPresets() {
                 val removed = repo.clearUserPresets()
-                toast("$removed PRESET SIMPANAN DIHAPUS · PRESET PABRIK UTUH")
+                val pedals = ModulePresetStore(this@MainActivity).clearAll()
+                toast("$removed PRESET & $pedals SLOT PEDAL DIHAPUS · PRESET PABRIK UTUH")
             }
 
             override fun onCalibration() {

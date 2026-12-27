@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
@@ -15,12 +16,14 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import com.altomedia.altomagic.model.ModuleDef
-import com.altomedia.altomagic.model.ParamDef
+import com.altomedia.altomagic.model.ModulePresetStore
 import com.altomedia.altomagic.model.Modules
+import com.altomedia.altomagic.model.ParamDef
 import com.altomedia.altomagic.model.Preset
 import kotlin.math.abs
 import kotlin.math.cos
@@ -222,6 +225,18 @@ class ModuleSheet(
     }
 
     companion object {
+        /** Kept in step with the widthFraction handed to UiKit.sheet. */
+        private const val SHEET_WIDTH_SHARE = 0.62f
+
+        /** A console wants this much height; on a short screen it takes what there is. */
+        private const val CONSOLE_MAX_DP = 720f
+
+        private fun sheetHeightFraction(context: Context): Float {
+            val metrics = context.resources.displayMetrics
+            val screenDp = metrics.heightPixels / metrics.density
+            return minOf(0.96f, CONSOLE_MAX_DP / screenDp)
+        }
+
         fun create(
             context: Context,
             module: ModuleDef,
@@ -230,6 +245,11 @@ class ModuleSheet(
             onClose: () -> Unit,
         ): View {
             val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+
+            // Everything but the footer lives in this body. The console is laid out in dp,
+            // so a landscape phone is shorter than a console with the preset bank: the
+            // body scrolls and RESET/DONE stay pinned.
+            val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
             // ---- hero header
             val hero = LinearLayout(context).apply {
@@ -306,7 +326,7 @@ class ModuleSheet(
                 }
                 hero.addView(state)
             }
-            column.addView(hero)
+            body.addView(hero)
 
             // ---- type selector
             module.types?.let { types ->
@@ -353,13 +373,22 @@ class ModuleSheet(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     ).apply { marginEnd = UiKit.dp(context, 8f) })
                 }
-                column.addView(chips)
+                // A narrow sheet cannot hold four mode chips side by side.
+                body.addView(
+                    android.widget.HorizontalScrollView(context).apply {
+                        isHorizontalScrollBarEnabled = false
+                        addView(chips)
+                    },
+                )
             }
 
             // ---- knob sections: the MIX group first, then the rest
             class Cell(val index: Int, val knob: KnobView, val slider: android.widget.SeekBar)
             val cells = ArrayList<Cell>()
             val cellWidth = UiKit.dp(context, 126f)
+            fun availableWidth(): Int =
+                (context.resources.displayMetrics.widthPixels * SHEET_WIDTH_SHARE).toInt() -
+                    UiKit.dp(context, 60f)
 
             fun sectionHeader(title: String, count: Int, accent: Boolean): View =
                 LinearLayout(context).apply {
@@ -437,7 +466,7 @@ class ModuleSheet(
 
             fun addGroup(params: List<ParamDef>, mixGroup: Boolean) {
                 if (params.isEmpty()) return
-                column.addView(
+                body.addView(
                     sectionHeader(
                         if (mixGroup) "MIX / OUTPUT" else "PARAMETER",
                         params.size,
@@ -456,7 +485,9 @@ class ModuleSheet(
                         UiKit.dp(context, 8f), UiKit.dp(context, 6f),
                     )
                 }
-                val perRow = params.size.coerceAtMost(8)
+                // The console is dp sized: a phone sheet holds fewer pots per row than a
+                // tablet one, and a row wider than the sheet would be clipped.
+                val perRow = (availableWidth() / cellWidth).coerceIn(1, params.size.coerceAtMost(8))
                 params.chunked(perRow).forEach { rowParams ->
                     val row = LinearLayout(context).apply {
                         orientation = LinearLayout.HORIZONTAL
@@ -470,7 +501,7 @@ class ModuleSheet(
                     }
                     card.addView(row)
                 }
-                column.addView(
+                body.addView(
                     card,
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -482,6 +513,96 @@ class ModuleSheet(
             addGroup(module.mixParams, mixGroup = true)
             addGroup(module.otherParams, mixGroup = false)
 
+            // ---- per-pedal preset bank: the console of this pedal alone
+            val store = ModulePresetStore(context)
+
+            fun applyStoredConsole(index: Int) {
+                val saved = store.slot(module.id, index) ?: return
+                cells.forEach { cell ->
+                    val param = module.params[cell.index]
+                    val value = preset.value(module.id, cell.index)
+                    cell.knob.value = value
+                    cell.slider.progress =
+                        Math.round(param.toNorm(value) * KnobView.SLIDER_STEPS).toInt()
+                    callback.onParam(module.id, cell.index, value)
+                    callback.onParamCommit(module.id, cell.index)
+                }
+                if (module.types != null) callback.onType(module.id, saved.type)
+            }
+
+            val presetHeader = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, UiKit.dp(context, 16f), 0, UiKit.dp(context, 6f))
+            }
+            presetHeader.addView(
+                UiKit.text(context, "PEDAL PRESET", 11f, module.accent, bold = true)
+                    .apply { letterSpacing = 0.16f },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            presetHeader.addView(
+                UiKit.text(context, "KETUK MUAT · TAHAN SIMPAN", 10f, UiKit.MUTED, bold = true),
+            )
+            body.addView(presetHeader)
+
+            val slotRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setPadding(0, 0, 0, UiKit.dp(context, 4f))
+            }
+            val slotButtons = ArrayList<Button>()
+            fun paintSlot(index: Int) {
+                val button = slotButtons[index]
+                val used = store.slot(module.id, index) != null
+                button.text = if (used) "${ModulePresetStore.SLOT_LABELS[index]} ●" else ModulePresetStore.SLOT_LABELS[index]
+                button.setTextColor(if (used) Color.BLACK else UiKit.TEXT)
+                button.background = if (used) {
+                    UiKit.rounded(module.accent, UiKit.dp(context, 8f).toFloat())
+                } else {
+                    UiKit.rounded(0xFF2C343D.toInt(), UiKit.dp(context, 8f).toFloat(), UiKit.STROKE)
+                }
+            }
+            for (index in 0 until ModulePresetStore.SLOTS) {
+                val label = ModulePresetStore.SLOT_LABELS[index]
+                val button = UiKit.button(context, label).apply {
+                    setOnClickListener {
+                        if (!store.load(module.id, index, preset)) {
+                            Toast.makeText(context, "SLOT $label KOSONG", Toast.LENGTH_SHORT).show()
+                            return@setOnClickListener
+                        }
+                        applyStoredConsole(index)
+                        Toast.makeText(context, "SLOT $label DIMUAT", Toast.LENGTH_SHORT).show()
+                    }
+                    setOnLongClickListener {
+                        if (store.save(module.id, index, preset) != null) paintSlot(index)
+                        Toast.makeText(context, "SLOT $label TERSIMPAN", Toast.LENGTH_SHORT).show()
+                        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                        true
+                    }
+                }
+                slotButtons.add(button)
+                paintSlot(index)
+                slotRow.addView(
+                    button,
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = UiKit.dp(context, 8f)
+                    },
+                )
+            }
+            body.addView(
+                slotRow,
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                ),
+            )
+
+            // The body takes whatever height the header and footer leave.
+            column.addView(
+                UiKit.scroll(context, body),
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
+            )
+
             // ---- footer
             val footer = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -489,7 +610,7 @@ class ModuleSheet(
                 setPadding(0, UiKit.dp(context, 8f), 0, 0)
             }
             footer.addView(
-                UiKit.text(context, "Drag untuk atur · ketuk dua kali untuk reset", 10f, UiKit.MUTED),
+                UiKit.text(context, "Drag · ketuk 2x = reset", 10f, UiKit.MUTED),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
             )
             footer.addView(UiKit.button(context, "RESET").apply {
@@ -514,10 +635,10 @@ class ModuleSheet(
 
             return UiKit.sheet(
                 context,
-                "MODULE CONSOLE · ${module.short}",
+                "CONSOLE · ${module.short}",
                 column,
-                widthFraction = 0.62f,
-                wrapHeight = true,
+                widthFraction = SHEET_WIDTH_SHARE,
+                heightFraction = sheetHeightFraction(context),
             ) { onClose() }
         }
     }

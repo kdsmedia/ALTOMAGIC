@@ -234,9 +234,51 @@ Inspect those after any layout change.
   bypassedPlateLosesItsKnobs` (counts amber arcs at the five pot centres: 5 on, 0 off).
   All five fail when their guard is removed.
 * Spec items still open, in the order they were scoped: three pedals the list names but the
-  panel does not have yet (VIBRATO, ACOUSTIC SIM, ROTARY), a per-pedal preset bank, and a
+  panel does not have yet (VIBRATO, ACOUSTIC SIM, ROTARY - added in 1.5.6), a per-pedal
+  preset bank (added in 1.5.37), and a
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
+
+## 1.5.37 release: a preset bank per pedal, and a console that fits a phone (2026-12-27)
+
+The 20-pedal spec (section H) asks for individual presets next to the combined ones, and
+it was the next open item after the three missing pedals. It is implemented as a bank of
+four consoles per pedal; the combined preset (200 slots) is untouched.
+
+* `model/ModulePresets.kt` holds `ModulePreset` (name, type, `FloatArray` of knobs) and
+  `ModulePresetStore`, which keeps `SLOTS = 4` consoles per pedal in
+  `SharedPreferences("altomagic")` under `modulePreset:<id>`: a JSON array with one entry
+  (or `null`) per slot. `save` reads the live values through `Preset.value`, `load` writes
+  them back with `Preset.setValue` plus `Preset.setType`, so loading touches that pedal and
+  nothing else. `clearAll` drops every key with the prefix and returns how many slots held
+  something - it runs from SETING > HAPUS SEMUA PRESET SIMPANAN.
+* The console (`ui/ModuleSheet.kt`) gained a `PEDAL PRESET` row with the four slots:
+  **tap loads, long press saves**. A filled slot prints `A` plus a dot with the pedal's accent behind
+  black ink, an empty one stays graphite. Loading pushes every value to the knob, its
+  precision slider, the panel and the engine in one pass (`onParam` + `onParamCommit`), and
+  replays the stored mode through `onType` so a delay comes back DIGITAL/ANALOG/TAPE.
+* The same sheet was rebuilt to fit a landscape phone. It used to be `wrapHeight = true`
+  in dp, so on a 360 dp screen the footer sat below the panel and RESET/DONE were
+  unreachable. The hero, the mode chips and the pots now live in a weight-1 `UiKit.scroll`
+  body while the footer is pinned, and the sheet asks for `min(0.96, 720 dp / screen dp)`.
+  The number of pots per row follows `widthPixels * 0.62 / cellWidth` instead of a fixed 8,
+  and mode chips ride in a `HorizontalScrollView`, so nothing is clipped sideways either.
+  The header reads `CONSOLE · <CODE>` so it stays on one line at 640 dp.
+* Guards: `ModulePresetTest` (store round trip, isolation from another pedal, survival of
+  a fresh store instance, empty slot is inert, `clearAll` counts) and `DialogProbeTest.
+  theConsoleSavesAndLoadsItsOwnPreset` / `anEmptySlotTapLeavesTheConsoleAlone` (real
+  `performLongClick` / `performClick` on the slot buttons). `ModuleSheetFitTest` renders six
+  consoles at `w640dp-h360dp-land` and asserts the DONE key and the sheet stay inside the
+  screen, that nothing outside a scroller overflows the panel, and that a scroll view
+  exists. 162 tests pass.
+* versionCode 58, 8,267,327 bytes, sha256
+  `97239798edb0a23a9d106219c263cce5235f63c38ac6d7fbaf69da3b8112eaad`.
+  Snapshots: `/tmp/console-phone-eq7.png`, `/tmp/console-phone-drive.png`,
+  `/tmp/console-delay.png`, `/tmp/console-global.png`.
+* Still open against the spec: the user-reorderable chain UI (the EDIT key that used to
+  hold it was removed by the owner in 1.5.30; presets still carry `"chain"`), and the
+  parameter gaps listed under 1.5.6 (comp KNEE, wah POSITION, delay PING-PONG/SYNC,
+  octaver CENTS/TRACKING, cab IR loading).
 
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 
