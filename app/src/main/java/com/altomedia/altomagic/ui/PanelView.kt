@@ -718,111 +718,157 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
+    /** An octagonal plate: the reference hardware cuts its corners at 45 degrees. */
+    private fun chamfer(r: RectF, cut: Float): Path {
+        val p = Path()
+        p.moveTo(r.left + cut, r.top)
+        p.lineTo(r.right - cut, r.top)
+        p.lineTo(r.right, r.top + cut)
+        p.lineTo(r.right, r.bottom - cut)
+        p.lineTo(r.right - cut, r.bottom)
+        p.lineTo(r.left + cut, r.bottom)
+        p.lineTo(r.left, r.bottom - cut)
+        p.lineTo(r.left, r.top + cut)
+        p.close()
+        return p
+    }
+
     /**
-     * The display: a moulded bezel plate with four screws, the glass sunk into it and a
-     * reflection sweep across the top. The glass rect is [lcdRect], the plate [screenRect].
+     * The display, built like the reference artwork: a chamfered gunmetal bezel with panel
+     * seams, a neon light pipe that runs blue on the left and magenta on the right, and a
+     * deep blue-black glass sunk inside it. The glass rect is [lcdRect], the plate
+     * [screenRect].
      */
     private fun drawLcdFrame(c: Canvas) {
         val s = screenRect
         val g = lcdRect
+        val plate = chamfer(s, LCD_CHAMFER)
+        val rail = chamfer(RectF(s.left + 3f, s.top + 3f, s.right - 3f, s.bottom - 3f), LCD_CHAMFER - 1f)
 
-        // The plate stands off the block: cast shadow first, then the moulding.
-        fill.color = 0x66000000
-        rect.set(s.left + 2f, s.top + 5f, s.right + 2f, s.bottom + 6f)
-        c.drawRoundRect(rect, 13f, 13f, fill)
-        // A colour with alpha also dims the next shader, so restore full opacity first.
-        fill.alpha = 255
+        // Cast shadow, then the dark body the light pipe sits on.
+        fill.color = 0x77000000
+        rect.set(s.left + 3f, s.top + 7f, s.right + 3f, s.bottom + 9f)
+        c.drawPath(chamfer(rect, LCD_CHAMFER), fill)
+        fill.color = 0xFF070C12.toInt()
+        c.drawPath(plate, fill)
+
+        // The light pipe: a wide halo under a bright filament, so the rail glows instead
+        // of looking like a printed stripe. Blue at the left, magenta at the right.
         fill.shader = LinearGradient(
-            s.left, s.top, s.left, s.bottom,
-            intArrayOf(0xFF22455F.toInt(), 0xFF16324A.toInt(), 0xFF0A1C2B.toInt()),
+            s.left, 0f, s.right, 0f,
+            intArrayOf(
+                Palette.NEON_BLUE, Palette.NEON_CYAN, Palette.NEON_INDIGO,
+                Palette.NEON_VIOLET, Palette.NEON_MAGENTA,
+            ),
+            floatArrayOf(0f, 0.26f, 0.52f, 0.78f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        stroke.shader = fill.shader
+        stroke.strokeWidth = 11f
+        stroke.alpha = 44
+        c.drawPath(plate, stroke)
+        stroke.alpha = 110
+        stroke.strokeWidth = 5.5f
+        c.drawPath(plate, stroke)
+        stroke.alpha = 255
+        stroke.strokeWidth = 2.2f
+        c.drawPath(plate, stroke)
+        stroke.strokeWidth = 1f
+        stroke.color = 0xCCFFFFFF.toInt()
+        stroke.shader = null
+        stroke.alpha = 120
+        c.drawPath(plate, stroke)
+        stroke.alpha = 255
+
+        // Bezel plate: gunmetal, lit along the top lip and dark at the seat.
+        val bezel = chamfer(RectF(s.left + 9f, s.top + 9f, s.right - 9f, s.bottom - 9f), LCD_CHAMFER - 3f)
+        fill.shader = LinearGradient(
+            0f, s.top + 9f, 0f, s.bottom - 9f,
+            intArrayOf(Palette.GUNMETAL_HI, Palette.GUNMETAL, Palette.GUNMETAL_LO),
+            floatArrayOf(0f, 0.42f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawPath(bezel, fill)
+        fill.shader = null
+        stroke.shader = null
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 60)
+        stroke.strokeWidth = 1.3f
+        c.drawPath(bezel, stroke)
+        stroke.color = 0xCC000000.toInt()
+        stroke.strokeWidth = 1.4f
+        rect.set(s.left + 9f, s.top + 9f, s.right - 9f, s.bottom - 9f)
+        c.drawPath(chamfer(RectF(rect.left + 1.2f, rect.top + 1.2f, rect.right + 1.2f, rect.bottom + 1.2f), LCD_CHAMFER - 3f), stroke)
+
+        // Panel seams: the moulding is split at the four corners and the two mid points,
+        // which is what makes the plate read as machined rather than drawn.
+        stroke.color = 0x99000000.toInt()
+        stroke.strokeWidth = 1.2f
+        val inset = 9f
+        listOf(
+            s.left + inset to s.top + inset,
+            s.right - inset to s.top + inset,
+            s.left + inset to s.bottom - inset,
+            s.right - inset to s.bottom - inset,
+        ).forEach { (cx, cy) ->
+            val dx = if (cx < s.centerX()) 1f else -1f
+            val dy = if (cy < s.centerY()) 1f else -1f
+            c.drawLine(cx + dx * 3f, cy + dy * 3f, cx + dx * (LCD_CHAMFER - 2f), cy + dy * (LCD_CHAMFER - 2f), stroke)
+        }
+        c.drawLine(s.centerX(), s.top + inset, s.centerX(), s.top + inset + 5f, stroke)
+        c.drawLine(s.centerX(), s.bottom - inset, s.centerX(), s.bottom - inset - 5f, stroke)
+        c.drawLine(s.left + inset, s.centerY(), s.left + inset + 5f, s.centerY(), stroke)
+        c.drawLine(s.right - inset, s.centerY(), s.right - inset - 5f, s.centerY(), stroke)
+
+        // The well, one step down, with a dark lip on top and a lit one at the bottom.
+        val well = chamfer(RectF(s.left + 15f, s.top + 15f, s.right - 15f, s.bottom - 15f), LCD_CHAMFER - 5f)
+        fill.color = 0xFF04080D.toInt()
+        c.drawPath(well, fill)
+        stroke.color = 0xFF000000.toInt()
+        stroke.strokeWidth = 2.4f
+        c.drawPath(well, stroke)
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 26)
+        stroke.strokeWidth = 1f
+        c.drawPath(chamfer(RectF(s.left + 15f, s.top + 15f, s.right - 15f, s.bottom - 16.5f), LCD_CHAMFER - 5f), stroke)
+
+        // Glass: deep blue-black, a soft sheen at the top, a vignette at the corners.
+        val pane = chamfer(g, LCD_CHAMFER - 6f)
+        fill.shader = LinearGradient(
+            0f, g.top, 0f, g.bottom,
+            intArrayOf(0xFF1A2A38.toInt(), 0xFF0C141D.toInt(), 0xFF05090E.toInt()),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(s, 13f, 13f, fill)
-        fill.shader = null
-        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 46)
-        stroke.strokeWidth = 1.4f
-        c.drawRoundRect(s, 13f, 13f, stroke)
-        stroke.color = 0xFF02080E.toInt()
-        stroke.strokeWidth = 1.6f
-        c.drawRoundRect(RectF(s.left, s.top + 1.6f, s.right, s.bottom + 1.6f), 13f, 13f, stroke)
-
-        // The well the glass sits in: one step down, lit on the far edge.
-        rect.set(s.left + 7f, s.top + 7f, s.right - 7f, s.bottom - 7f)
-        fill.shader = LinearGradient(
-            rect.left, rect.top, rect.left, rect.bottom,
-            intArrayOf(0xFF04101A.toInt(), 0xFF0B2131.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRoundRect(rect, 9f, 9f, fill)
-        fill.shader = null
-        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 20)
-        stroke.strokeWidth = 1.2f
-        c.drawRoundRect(rect, 9f, 9f, stroke)
-
-        // Glass: near-black with the faintest cyan breath, so the LCD text carries.
+        c.drawPath(pane, fill)
         fill.shader = RadialGradient(
-            g.centerX(), g.centerY(), g.width() * 0.72f,
-            intArrayOf(0xFF071C26.toInt(), 0xFF01070C.toInt()),
+            g.centerX(), g.top + g.height() * 0.30f, g.width() * 0.72f,
+            intArrayOf(0x332C4A63, 0x00000000),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(g, 6f, 6f, fill)
+        c.drawPath(pane, fill)
         fill.shader = null
-        // Inner shadow along the top and left edges: the glass is below the bezel lip.
-        stroke.color = 0xAA000000.toInt()
-        stroke.strokeWidth = 3f
-        c.drawRoundRect(g, 6f, 6f, stroke)
-        stroke.color = 0xFF0E5A72.toInt()
-        stroke.strokeWidth = 1.2f
-        c.drawRoundRect(RectF(g.left + 1f, g.top + 1f, g.right - 1f, g.bottom - 1f), 6f, 6f, stroke)
+        stroke.color = 0xE6000000.toInt()
+        stroke.strokeWidth = 2.6f
+        c.drawPath(pane, stroke)
+        stroke.color = Palette.withAlpha(Palette.CYAN, 40)
+        stroke.strokeWidth = 1f
+        c.drawPath(chamfer(RectF(g.left + 1.5f, g.top + 1.5f, g.right - 1.5f, g.bottom - 1.5f), LCD_CHAMFER - 7f), stroke)
 
-        // Scanlines, then one diagonal reflection so the pane reads as glass.
-        fill.color = Palette.withAlpha(Palette.CYAN, 8)
-        var y = g.top + 6f
-        while (y < g.bottom - 4f) {
-            c.drawRect(g.left + 4f, y, g.right - 4f, y + 1f, fill)
-            y += 4f
-        }
+        // One diagonal reflection across the top left, clipped to the pane.
         c.save()
-        c.clipRect(g)
+        c.clipPath(pane)
         fill.alpha = 255
         fill.shader = LinearGradient(
-            g.left, g.top, g.left + g.width() * 0.75f, g.bottom,
-            intArrayOf(0x14FFFFFF, 0x00FFFFFF),
+            g.left, g.top, g.left + g.width() * 0.62f, g.bottom,
+            intArrayOf(0x1AFFFFFF, 0x00FFFFFF),
             null,
             Shader.TileMode.CLAMP,
         )
         c.drawRect(g.left, g.top, g.right, g.bottom, fill)
         fill.shader = null
-        fill.color = 0x0EFFFFFF
-        c.drawRect(g.left, g.top, g.right, g.top + 16f, fill)
+        fill.color = 0x0AFFFFFF
+        c.drawRect(g.left, g.top, g.right, g.top + 20f, fill)
         c.restore()
-
-        // Four screws: the detail that makes the plate read as a bolted module.
-        listOf(
-            s.left + 11f to s.top + 11f,
-            s.right - 11f to s.top + 11f,
-            s.left + 11f to s.bottom - 11f,
-            s.right - 11f to s.bottom - 11f,
-        ).forEach { (cx, cy) ->
-            fill.alpha = 255
-            fill.shader = RadialGradient(
-                cx - 1.2f, cy - 1.2f, 5.2f,
-                intArrayOf(0xFFC2D3E0.toInt(), 0xFF6D8397.toInt(), 0xFF1D2B36.toInt()),
-                floatArrayOf(0f, 0.55f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(cx, cy, 4.6f, fill)
-            fill.shader = null
-            stroke.color = 0x9902080E.toInt()
-            stroke.strokeWidth = 1f
-            c.drawCircle(cx, cy, 4.6f, stroke)
-            stroke.color = 0xCC050D14.toInt()
-            stroke.strokeWidth = 1.4f
-            c.drawLine(cx - 3f, cy + 1.2f, cx + 3f, cy - 1.2f, stroke)
-        }
     }
 
     private fun drawNavStatic(c: Canvas) {
@@ -858,9 +904,9 @@ class PanelView @JvmOverloads constructor(
         textPaint.textSize = 15f
         textPaint.textAlign = Paint.Align.CENTER
         textPaint.letterSpacing = 0.10f
-        textPaint.color = 0xCC02070C.toInt()
-        c.drawText("POWER", labelCx + 1f, cy + 7f, textPaint)
-        textPaint.color = Palette.LABEL
+        textPaint.color = 0x66FFFFFF
+        c.drawText("POWER", labelCx, cy + 7.2f, textPaint)
+        textPaint.color = Palette.ENGRAVE
         c.drawText("POWER", labelCx, cy + 6f, textPaint)
     }
 
@@ -933,9 +979,10 @@ class PanelView @JvmOverloads constructor(
     }
 
     /**
-     * A panel key: cast shadow, extruded side, a domed cap with a lit top lip and a dark
-     * seat. Every key on the panel is this one part, so [buildGeometry] alone decides the
-     * size; [textSize] is the only per-key difference besides the accent ring and LED.
+     * A panel key: a raised machined-aluminium cap - cast shadow, a graphite side, a
+     * brushed face lit along the top lip and shaded into the seat, and dark engraved
+     * lettering. Every key on the panel is this one part, so [buildGeometry] alone decides
+     * the size; [textSize] is the only per-key difference besides the accent LED.
      */
     private fun drawKeycap(
         c: Canvas,
@@ -944,79 +991,125 @@ class PanelView @JvmOverloads constructor(
         accent: Int? = null,
         textSize: Float = 14f,
     ) {
-        val radius = 10f
-        fill.color = 0x77000000
-        rect.set(r.left + 2f, r.top + 5f, r.right + 3f, r.bottom + 7f)
+        val radius = 9f
+        val lift = 6f
+        fill.color = 0x88000000.toInt()
+        rect.set(r.left + 1.5f, r.top + lift, r.right + 2.5f, r.bottom + lift + 2f)
         c.drawRoundRect(rect, radius, radius, fill)
+
+        // The side of the cap: the key stands off the block, so it has a visible wall.
+        rect.set(r.left, r.top + lift, r.right, r.bottom + lift)
         fill.alpha = 255
-        // the side of the cap: the key stands 5 units off the block
-        rect.set(r.left, r.top + 5f, r.right, r.bottom + 5f)
         fill.shader = LinearGradient(
-            0f, r.top + 5f, 0f, r.bottom + 5f,
-            intArrayOf(0xFF123049.toInt(), 0xFF03090F.toInt()),
+            0f, r.top + lift, 0f, r.bottom + lift,
+            intArrayOf(Palette.SILVER_SIDE, 0xFF2B323A.toInt()),
             null,
             Shader.TileMode.CLAMP,
         )
         c.drawRoundRect(rect, radius, radius, fill)
         fill.shader = null
-        // the cap itself, lit from the top
+
+        // The brushed face: bright at the top, cooling into the seat.
         fill.shader = LinearGradient(
             0f, r.top, 0f, r.bottom,
-            intArrayOf(0xFF33607F.toInt(), 0xFF17374F.toInt(), 0xFF0A1D2C.toInt()),
-            floatArrayOf(0f, 0.48f, 1f),
+            intArrayOf(Palette.SILVER_HI, Palette.SILVER, Palette.SILVER_LO, Palette.SILVER_SEAT),
+            floatArrayOf(0f, 0.28f, 0.70f, 1f),
             Shader.TileMode.CLAMP,
         )
         c.drawRoundRect(r, radius, radius, fill)
         fill.shader = null
+
+        // Brushed grain: a few faint horizontal passes, clipped to the cap.
+        c.save()
+        c.clipRect(r)
+        var grain = r.top + 4f
+        var light = true
+        while (grain < r.bottom - 2f) {
+            fill.color = if (light) 0x0EFFFFFF else 0x0C1A2028
+            c.drawRect(r.left, grain, r.right, grain + 1f, fill)
+            grain += 3f
+            light = !light
+        }
+        c.restore()
+
+        // A soft highlight across the upper third, the way a domed cap catches the light.
+        c.save()
+        c.clipRect(r)
+        fill.alpha = 255
+        fill.shader = RadialGradient(
+            r.left + r.width() * 0.35f, r.top + 2f, r.width() * 0.75f,
+            intArrayOf(0x4DFFFFFF, 0x00FFFFFF),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(r, fill)
+        fill.shader = null
+        c.restore()
+
+        c.save()
+        c.clipRect(r)
+        fill.alpha = 255
+        fill.shader = LinearGradient(
+            0f, r.bottom - r.height() * 0.38f, 0f, r.bottom,
+            intArrayOf(0x00101820, 0x40101820),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(r, fill)
+        fill.shader = null
+        c.restore()
+
         if (accent != null) {
+            fill.alpha = 255
             fill.shader = RadialGradient(
-                r.centerX(), r.centerY(), r.width() * 0.85f,
-                intArrayOf(Palette.withAlpha(accent, 34), Palette.withAlpha(accent, 0)),
+                r.left + 16f, r.centerY(), 26f,
+                intArrayOf(Palette.withAlpha(accent, 70), Palette.withAlpha(accent, 0)),
                 null,
                 Shader.TileMode.CLAMP,
             )
             c.drawRoundRect(r, radius, radius, fill)
             fill.shader = null
         }
-        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 120)
-        stroke.strokeWidth = 1.4f
-        c.drawLine(r.left + radius, r.top + 1.5f, r.right - radius, r.top + 1.5f, stroke)
-        stroke.color = 0xB3000000.toInt()
+
+        // Lit top lip, dark seat, then the machined outline that separates it from the block.
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 235)
+        stroke.strokeWidth = 1.6f
+        c.drawLine(r.left + radius, r.top + 1.4f, r.right - radius, r.top + 1.4f, stroke)
+        stroke.color = 0xCC3A424B.toInt()
         stroke.strokeWidth = 2f
-        c.drawLine(r.left + radius, r.bottom - 1.3f, r.right - radius, r.bottom - 1.3f, stroke)
-        stroke.color = accent?.let { Palette.withAlpha(it, 235) } ?: Palette.EDGE
-        stroke.strokeWidth = if (accent != null) 2f else 1.3f
+        c.drawLine(r.left + radius, r.bottom - 1.4f, r.right - radius, r.bottom - 1.4f, stroke)
+        stroke.color = Palette.SILVER_EDGE
+        stroke.strokeWidth = 1.4f
         c.drawRoundRect(r, radius, radius, stroke)
+        stroke.color = accent?.let { Palette.withAlpha(it, 150) } ?: 0x00000000
         if (accent != null) {
-            val lx = r.left + 15f
+            stroke.strokeWidth = 1.2f
+            rect.set(r.left + 2.6f, r.top + 2.6f, r.right - 2.6f, r.bottom - 2.6f)
+            c.drawRoundRect(rect, radius - 1.5f, radius - 1.5f, stroke)
+        }
+
+        if (accent != null) {
+            val lx = r.left + 16f
             fill.alpha = 255
             fill.shader = RadialGradient(
-                lx, r.centerY(), 11f,
-                intArrayOf(Palette.withAlpha(accent, 150), Palette.withAlpha(accent, 0)),
+                lx, r.centerY(), 13f,
+                intArrayOf(Palette.withAlpha(accent, 190), Palette.withAlpha(accent, 0)),
                 null,
                 Shader.TileMode.CLAMP,
             )
-            c.drawCircle(lx, r.centerY(), 11f, fill)
+            c.drawCircle(lx, r.centerY(), 13f, fill)
             fill.shader = null
             fill.color = accent
-            c.drawCircle(lx, r.centerY(), 4f, fill)
-            fill.color = 0x66FFFFFF
-            c.drawCircle(lx - 1.2f, r.centerY() - 1.2f, 1.4f, fill)
+            c.drawCircle(lx, r.centerY(), 4.2f, fill)
+            fill.color = 0xB3FFFFFF.toInt()
+            c.drawCircle(lx - 1.3f, r.centerY() - 1.3f, 1.5f, fill)
         }
-        // engraved label: a dark copy one unit down, the bright one on the cap
+
+        // Engraved lettering: dark ink with a light lip under it, as on machined metal.
         val cx = if (accent != null) r.centerX() + 8f else r.centerX()
         val baseline = r.centerY() + textSize * 0.36f
-        drawText(c, label, cx, baseline + 1.2f, textSize, 0xB3000000.toInt(), Paint.Align.CENTER, spacing = 0.14f)
-        drawText(
-            c,
-            label,
-            cx,
-            baseline,
-            textSize,
-            accent?.let { Palette.mix(it, 0xFFFFFFFF.toInt(), 0.35f) } ?: Palette.LABEL,
-            Paint.Align.CENTER,
-            spacing = 0.14f,
-        )
+        drawText(c, label, cx, baseline + 1.2f, textSize, 0x66FFFFFF, Paint.Align.CENTER, spacing = 0.14f)
+        drawText(c, label, cx, baseline, textSize, Palette.ENGRAVE, Paint.Align.CENTER, spacing = 0.14f)
     }
 
     /** Big preset transport key: the three buttons under the display. */
@@ -1465,7 +1558,7 @@ class PanelView @JvmOverloads constructor(
             lcdRect.centerX(),
             lcdRect.centerY() - 4f,
             30f,
-            Palette.LABEL_DIM,
+            Palette.LCD_TEXT,
             Paint.Align.CENTER,
             spacing = 0.34f,
         )
@@ -1475,7 +1568,7 @@ class PanelView @JvmOverloads constructor(
             lcdRect.centerX(),
             lcdRect.centerY() + 34f,
             15f,
-            Palette.withAlpha(Palette.LABEL_DIM, 200),
+            Palette.LCD_DIM,
             Paint.Align.CENTER,
             spacing = 0.16f,
         )
@@ -1530,8 +1623,8 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawLcdDynamic(c: Canvas) {
-        val left = lcdRect.left + 18f
-        val right = lcdRect.right - 18f
+        val left = lcdRect.left + 26f
+        val right = lcdRect.right - 26f
         val top = lcdRect.top
         val module = deckModules.first()
         val on = preset.isOn(module.id)
@@ -2686,6 +2779,8 @@ class PanelView @JvmOverloads constructor(
         private const val MENU_W = 156f
         private const val MENU_H = 56f
         private const val MENU_GAP = 12f
+        /** Corner cut of the display plate, its bezel and its glass. */
+        internal const val LCD_CHAMFER = 26f
         /** The POWER lens: its radius and the time one sweep of the colour wheel takes. */
         internal const val LED_RADIUS = 15f
         internal const val LED_CYCLE_MS = 2400L

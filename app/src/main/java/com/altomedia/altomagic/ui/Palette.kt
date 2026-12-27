@@ -32,6 +32,31 @@ object Palette {
     const val LCD_DIM = 0xFFB4863F.toInt()
     const val LCD_ON = 0xFF7CFFC4.toInt()
 
+    /**
+     * Brushed silver for the panel keys: a bright top face, a shaded seat and a graphite
+     * side, with dark engraved lettering. The keys read as machined aluminium.
+     */
+    const val SILVER_HI = 0xFFFBFDFF.toInt()
+    const val SILVER = 0xFFD9DFE6.toInt()
+    const val SILVER_LO = 0xFF9BA5B1.toInt()
+    const val SILVER_SEAT = 0xFF78828E.toInt()
+    const val SILVER_EDGE = 0xFF39424C.toInt()
+    const val SILVER_SIDE = 0xFF5E6873.toInt()
+    const val ENGRAVE = 0xFF242A31.toInt()
+
+    /**
+     * The display's light pipe: the neon rail that hugs the bezel, blue at the left and
+     * magenta at the right, exactly like the reference artwork.
+     */
+    const val NEON_BLUE = 0xFF2E9BFF.toInt()
+    const val NEON_CYAN = 0xFF35D6FF.toInt()
+    const val NEON_INDIGO = 0xFF6A6BFF.toInt()
+    const val NEON_VIOLET = 0xFFB84BFF.toInt()
+    const val NEON_MAGENTA = 0xFFF03BFF.toInt()
+    const val GUNMETAL_HI = 0xFF39434F.toInt()
+    const val GUNMETAL = 0xFF232C36.toInt()
+    const val GUNMETAL_LO = 0xFF11171E.toInt()
+
     /** Glass pane of a pedal block and plate, straight from the layout mockup. */
     const val GLASS_TOP = 0xFF14314A.toInt()
     const val GLASS_BOT = 0xFF07131F.toInt()

@@ -610,23 +610,38 @@ class PanelRenderTest {
                 0.114f * android.graphics.Color.blue(c)
         }
 
+        fun rgb(x: Float, y: Float): IntArray {
+            val c = bitmap.getPixel(x.toInt(), y.toInt())
+            return intArrayOf(
+                android.graphics.Color.red(c),
+                android.graphics.Color.green(c),
+                android.graphics.Color.blue(c),
+            )
+        }
+
         val (bezel, glass) = view.screenFrames()
-        // A screw head sits in the bezel corner: metal, far brighter than the moulding.
-        val screw = lum(bezel.left + 11f, bezel.top + 11f)
-        val moulding = lum(bezel.left + 11f, bezel.centerY())
-        assertTrue("screw head must be metal (screw=$screw, moulding=$moulding)", screw > moulding + 25f)
-        // The bezel band is lit, the glass is dark: the screen is sunk, not painted on.
-        val band = lum(bezel.centerX(), bezel.top + 4f)
+        // The reference artwork's light pipe: a neon rail that is blue on the left and
+        // magenta on the right, so the frame reads as a lit edge and not a painted border.
+        val leftRail = rgb(bezel.left + 1.5f, bezel.centerY())
+        val rightRail = rgb(bezel.right - 1.5f, bezel.centerY())
+        assertTrue("the left rail must be blue (${leftRail.toList()})", leftRail[2] > 150 && leftRail[2] - leftRail[0] > 40)
+        assertTrue("the right rail must be magenta (${rightRail.toList()})", rightRail[0] > 150 && rightRail[0] - rightRail[1] > 60)
+        // The bezel face is lit, the glass is dark: the screen is sunk, not painted on.
+        val band = lum(bezel.left + 20f, bezel.centerY())
         // A quiet row of the glass, clear of the title, the state blocks and the chain line.
         val pane = lum(glass.centerX(), glass.bottom - 100f)
-        assertTrue("bezel must be brighter than the glass (band=$band, glass=$pane)", band > pane + 18f)
+        assertTrue("bezel must be brighter than the glass (band=$band, glass=$pane)", band > pane + 8f)
 
-        // Keys are caps: a lit top lip, a shaded bottom and a cast shadow under them.
+        // Keys are machined aluminium caps: neutral silver, a lit top lip, a shaded seat
+        // and a cast shadow under them.
         val key = requireNotNull(view.keyRect("menu"))
         val lip = lum(key.centerX(), key.top + 1.5f)
         val face = lum(key.centerX(), key.centerY())
         val seat = lum(key.centerX(), key.bottom - 2f)
-        val shadow = lum(key.centerX(), key.bottom + 6f)
+        val shadow = lum(key.centerX(), key.bottom + 7f)
+        val faceRgb = rgb(key.left + 30f, key.centerY())
+        assertTrue("the cap must be silver (${faceRgb.toList()})", face > 150f &&
+            kotlin.math.abs(faceRgb[0] - faceRgb[1]) < 14 && kotlin.math.abs(faceRgb[1] - faceRgb[2]) < 16)
         assertTrue("top lip must catch the light (lip=$lip, face=$face)", lip > face + 10f)
         assertTrue("the cap must shade towards the seat (face=$face, seat=$seat)", face > seat + 6f)
         assertTrue("the key must cast a shadow (shadow=$shadow, face=$face)", shadow < face - 20f)

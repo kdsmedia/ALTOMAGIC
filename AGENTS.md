@@ -238,6 +238,41 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.32 release: the reference bezel and silver keys (2026-12-26)
+
+Owner request, with the reference artwork attached: "Saya ingin LCD/DISPLAY nya seperti ini!
+Dan semua tombolnya menggunakan Silver metal yang timbul seperti tombol fisik."
+
+* `drawLcdFrame` is a rebuild, not a recolour. `chamfer(rect, cut)` returns the octagonal
+  path the reference uses (45 degree corners, `LCD_CHAMFER = 26f`). The plate is drawn four
+  times: dark body, then the **light pipe** - the same path stroked at 11 / 5.5 / 2.2 / 1 px
+  with a horizontal `NEON_BLUE -> NEON_CYAN -> NEON_INDIGO -> NEON_VIOLET -> NEON_MAGENTA`
+  gradient and falling alpha, which is what makes it glow instead of looking printed.
+* Inside it: a gunmetal bezel (`GUNMETAL_HI/GUNMETAL/GUNMETAL_LO`) with a lit top lip, a
+  dark seat, corner seams along the chamfers and 5 px ticks at the four mid points - the
+  detail that reads as machined. Then the well, then the glass: a vertical
+  `#1A2A38 -> #0C141D -> #05090E` gradient, a radial sheen at 30 % height, a black inner
+  shadow and one diagonal reflection clipped to the pane. The four screws and the scanlines
+  are gone; the reference has neither.
+* `drawKeycap` is now machined aluminium: cast shadow, a graphite side wall (`lift = 6f`),
+  a brushed face (`SILVER_HI -> SILVER -> SILVER_LO -> SILVER_SEAT`), horizontal grain lines
+  every 3 px, a dome highlight, an inner shade over the lower 38 %, a 1.6 px white top lip
+  and a 2 px dark seat. Lettering is **engraved**: `Palette.ENGRAVE` over a light lip
+  (`0x66FFFFFF` one unit lower), the inverse of the old white-on-navy pass. The accent LED
+  and its ring stay, so TUNER (cyan), TEMPO (amber) and the transport OFF (red/green) still
+  report state.
+* The POWER label follows the same engraving; its lens is unchanged (RGB wheel on the live
+  layer). The standby caption moved to the display's own amber (`LCD_TEXT` / `LCD_DIM`).
+* Glass content inset grew from 18 to 26 units: the new bezel is thicker and the readout
+  used to touch it.
+* Tests: `theDisplayBezelAndTheKeysStandOffTheBlock` was rewritten around the new hardware -
+  the screw check is gone, and it now asserts the left rail is blue, the right rail is
+  magenta, the bezel face is brighter than the glass, and the cap face is *neutral* silver
+  (r/g/b within 14/16) above 150 luminance, so the keys cannot silently turn navy again.
+* 152 tests pass. versionCode 53, 8,267,388 bytes, sha256
+  `4711e26384f952d77fd4cd3d7c0077c2d4def90c1a3fe5861bccccbbdfe6eba4`.
+  Snapshot: `/tmp/panel-display.png`.
+
 ## 1.5.31 release: the POWER lens is an RGB LED (2026-12-26)
 
 Owner request: "bisakan led pada tombol power menyala kelap-kelip RGB?"
