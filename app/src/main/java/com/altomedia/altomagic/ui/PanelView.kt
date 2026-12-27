@@ -419,7 +419,7 @@ class PanelView @JvmOverloads constructor(
             val top = 40f + i * (keyH + keyGap)
             navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
-        listOf(0 to "tap", 3 to "pedals").forEach { (row, action) ->
+        listOf(0 to "tap", 1 to "power", 3 to "pedals").forEach { (row, action) ->
             val top = 40f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(pageEdge - keyW, top, pageEdge, top + keyH)))
         }
@@ -508,8 +508,6 @@ class PanelView @JvmOverloads constructor(
             }
         }
 
-        // POWER closes the bottom strip.
-        navs.add(NavHit("exit", RectF(designW - 74f, 1036f, designW - 14f, 1076f)))
     }
 
     private val deckPage: Int get() = pedalIndex / DECK_SLOTS
@@ -676,6 +674,23 @@ class PanelView @JvmOverloads constructor(
             c.drawCircle(cx, 1056f, 5.5f, stroke)
             drawText(c, label, cx + 10f, 1059f, 8f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.10f)
         }
+        // The strip ends with the unit's power lamp: green while the chain runs.
+        val powerCx = designW - 470f + 4 * 92f
+        val powerTint = if (powered) Palette.GREEN else Palette.RED
+        if (powered) {
+            fill.alpha = 255
+            fill.shader = RadialGradient(
+                powerCx, 1056f, 14f,
+                intArrayOf(Palette.withAlpha(powerTint, 120), Palette.withAlpha(powerTint, 0)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(powerCx, 1056f, 14f, fill)
+            fill.shader = null
+        }
+        fill.color = powerTint
+        c.drawCircle(powerCx, 1056f, 5.5f, fill)
+        drawText(c, "POWER", powerCx + 10f, 1059f, 8f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
     }
 
     private fun drawStatusStatic(c: Canvas) {
@@ -812,7 +827,7 @@ class PanelView @JvmOverloads constructor(
     private fun drawNavStatic(c: Canvas) {
         navs.filter { it.action in NAV_ACTIONS }.forEach { nav ->
             when (nav.action) {
-                "exit" -> drawPower(c, nav.rect)
+                "power" -> drawPowerKey(c, nav.rect)
                 "presetPrev" -> drawTransport(c, nav.rect, "◀")
                 "presetOff" -> drawTransport(
                     c,
@@ -829,47 +844,71 @@ class PanelView @JvmOverloads constructor(
     }
 
     /**
-     * POWER: a raised, domed key. Green with a soft halo when the chain is running,
-     * red when it is not, so the state reads from across a stage.
+     * POWER: the unit's own switch, the same keycap as every other key with a recessed
+     * lens on the left. The glyph carries the state - green with a halo while the chain
+     * runs, red while the unit is off - so the panel reads from across a stage.
      */
-    private fun drawPower(c: Canvas, r: RectF) {
+    private fun drawPowerKey(c: Canvas, r: RectF) {
         val on = powered
         val tint = if (on) Palette.GREEN else Palette.RED
-        val cx = r.centerX()
+        drawKeycap(c, r, "", accent = null)
+
+        val cx = r.left + 40f
         val cy = r.centerY()
         val radius = 15f
         if (on) {
+            fill.alpha = 255
             fill.shader = RadialGradient(
-                cx, cy, radius * 2f,
-                intArrayOf(Palette.withAlpha(tint, 110), Palette.withAlpha(tint, 0)),
+                cx, cy, radius * 2.6f,
+                intArrayOf(Palette.withAlpha(tint, 150), Palette.withAlpha(tint, 0)),
                 null,
                 Shader.TileMode.CLAMP,
             )
-            c.drawCircle(cx, cy, radius * 2f, fill)
+            c.drawCircle(cx, cy, radius * 2.6f, fill)
             fill.shader = null
         }
+        // The lens is a dark well sunk into the cap, so the glyph looks backlit.
+        fill.alpha = 255
         fill.shader = RadialGradient(
-            cx - radius * 0.35f, cy - radius * 0.4f, radius * 1.7f,
-            intArrayOf(
-                Palette.withAlpha(tint, if (on) 255 else 200),
-                Palette.withAlpha(tint, if (on) 190 else 120),
-                0xFF101A24.toInt(),
-            ),
-            floatArrayOf(0f, 0.55f, 1f),
+            cx, cy - radius * 0.4f, radius * 1.9f,
+            intArrayOf(0xFF08141E.toInt(), 0xFF050D14.toInt()),
+            null,
             Shader.TileMode.CLAMP,
         )
-        c.drawCircle(cx, cy, radius, fill)
+        c.drawCircle(cx, cy, radius + 5f, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 70)
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 48)
         stroke.strokeWidth = 1.2f
-        c.drawCircle(cx, cy, radius - 1f, stroke)
+        c.drawCircle(cx, cy, radius + 5f, stroke)
+        stroke.color = Palette.withAlpha(0xFF000000.toInt(), 140)
+        stroke.strokeWidth = 1.4f
+        c.drawCircle(cx, cy, radius + 6.4f, stroke)
+
         // power glyph: a ring broken at the top with a stem through the gap
-        stroke.color = 0xFF07131F.toInt()
-        stroke.strokeWidth = 2f
-        rect.set(cx - 6f, cy - 6f, cx + 6f, cy + 6f)
-        c.drawArc(rect, -70f, 320f, false, stroke)
-        stroke.strokeWidth = 2f
-        c.drawLine(cx, cy - 8f, cx, cy - 1f, stroke)
+        stroke.color = Palette.withAlpha(tint, if (on) 255 else 210)
+        stroke.strokeWidth = 3f
+        rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
+        c.drawArc(rect, -62f, 304f, false, stroke)
+        c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
+        if (on) {
+            stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 130)
+            stroke.strokeWidth = 1.2f
+            rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
+            c.drawArc(rect, -62f, 304f, false, stroke)
+            c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
+        }
+
+        // Engraved label, on the same two-pass trick as the keycaps: a dark seat under a
+        // bright face, so the word sits in the metal.
+        val labelCx = (cx + radius + 8f + r.right - 12f) / 2f
+        textPaint.typeface = Palette.labelType
+        textPaint.textSize = 15f
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.letterSpacing = 0.10f
+        textPaint.color = 0xCC02070C.toInt()
+        c.drawText("POWER", labelCx + 1f, cy + 7f, textPaint)
+        textPaint.color = Palette.LABEL
+        c.drawText("POWER", labelCx, cy + 6f, textPaint)
     }
 
     /**
@@ -967,7 +1006,6 @@ class PanelView @JvmOverloads constructor(
     private fun navLabel(action: String): String = when (action) {
         "menu" -> "MENU"
         "edit" -> "EDIT"
-        "exit" -> "POWER"
         "tuner" -> "TUNER"
         "tap" -> "TEMPO"
         "pedals" -> "PEDAL"
@@ -1391,10 +1429,35 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * The unit powered down: the panel goes dark like real hardware, and only the switch
+     * stays lit so it can be found and pressed again. Nothing here leaves the app.
+     */
     private fun drawStandby(c: Canvas) {
-        fill.color = 0xC0080A0C.toInt()
+        fill.color = 0xE604070C.toInt()
         c.drawRect(0f, 0f, designW, DESIGN_H, fill)
-        drawText(c, "STANDBY", DESIGN_W / 2f, DESIGN_H / 2f, 46f, Palette.LABEL_DIM, Paint.Align.CENTER, spacing = 0.40f)
+        navs.firstOrNull { it.action == "power" }?.let { drawPowerKey(c, it.rect) }
+        // The unit's own screen says what to do next, the way a dark rig does.
+        drawText(
+            c,
+            "STANDBY",
+            lcdRect.centerX(),
+            lcdRect.centerY() - 4f,
+            30f,
+            Palette.LABEL_DIM,
+            Paint.Align.CENTER,
+            spacing = 0.34f,
+        )
+        drawText(
+            c,
+            "TEKAN POWER UNTUK MENYALAKAN",
+            lcdRect.centerX(),
+            lcdRect.centerY() + 34f,
+            15f,
+            Palette.withAlpha(Palette.LABEL_DIM, 200),
+            Paint.Align.CENTER,
+            spacing = 0.16f,
+        )
     }
 
     private fun drawStatusDynamic(c: Canvas) {
@@ -2367,9 +2430,23 @@ class PanelView @JvmOverloads constructor(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
-        if (!powered) return false
         val x = (event.x - offX) / scale
         val y = (event.y - offY) / scale
+        if (!powered) {
+            // Powered down, the switch is the only live control - exactly like the unit.
+            val power = navs.firstOrNull { it.action == "power" } ?: return false
+            if (!power.rect.contains(x, y)) return false
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                pressedNav = power
+                return true
+            }
+            if (event.actionMasked == MotionEvent.ACTION_UP) {
+                val armed = pressedNav === power
+                pressedNav = null
+                if (armed) listener?.onNav("power")
+            }
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val fader = faders.firstOrNull { it.hit.contains(x, y) }
@@ -2594,7 +2671,7 @@ class PanelView @JvmOverloads constructor(
         private const val REPEAT_DELAY_MS = 420L
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
-            "menu", "edit", "exit", "tuner", "tap", "save",
+            "menu", "edit", "power", "tuner", "tap", "save",
             "presetPrev", "presetOff", "presetNext", "pedals",
         )
     }

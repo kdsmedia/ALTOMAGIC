@@ -296,7 +296,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private fun launchEngine(wantInput: Boolean, quiet: Boolean = false) {
         started = true
         Trail.line("power on · input=$wantInput")
-        val ok = AudioEngine.start(this, wantInput, audioSettings)
+        // A native library that will not load must read as "engine failed", not as a
+        // crash: the panel still has to answer the POWER key.
+        val ok = runCatching { AudioEngine.start(this, wantInput, audioSettings) }
+            .onFailure { CrashLog.record(this, "engine start", it) }
+            .getOrDefault(false)
         Trail.line("engine ok=$ok sr=${AudioEngine.sampleRate} in=${AudioEngine.hasInput} xruns=${AudioEngine.xruns}")
         applyGainStaging()
         if (!ok) {
@@ -474,7 +478,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         when (action) {
             "menu" -> showSettings()
             "edit" -> showChainOrder()
-            "exit" -> standby()
+            "power" -> togglePower()
             "save" -> savePreset()
             "presetPrev" -> stepPreset(-1)
             "presetNext" -> stepPreset(1)
@@ -679,14 +683,26 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         toast("TAP TEMPO · %.0f BPM".format(preset.tempo))
     }
 
-    private fun standby() {
-        closeTuner()
-        AudioEngine.stop()
-        started = false
-        panel.powered = false
-        panel.visibility = View.GONE
-        splash.visibility = View.VISIBLE
-        toast("STANDBY · ENGINE DIMATIKAN")
+    /**
+     * The POWER key on the panel: the unit switches off in place - the panel stays on
+     * screen and goes dark, the engine closes - and the same key switches it back on.
+     * Nothing here drops the player back to the splash screen.
+     */
+    private fun togglePower() {
+        if (panel.powered) {
+            closeTuner()
+            AudioEngine.setTunerActive(false)
+            AudioEngine.stop()
+            started = false
+            panel.powered = false
+            Trail.line("power off dari panel")
+            toast("POWER OFF · TEKAN POWER UNTUK MENYALAKAN")
+            return
+        }
+        val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        Trail.line("power on dari panel")
+        launchEngine(wantInput = granted)
     }
 
     private fun savePreset() {

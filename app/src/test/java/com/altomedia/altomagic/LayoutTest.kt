@@ -117,7 +117,7 @@ class LayoutTest {
         val (view, _) = panel()
         // Owner report: the keys did not match. TUNER/MENU/EDIT/SAVE and TEMPO/PEDAL are
         // one part now, and the transport row shares their height.
-        val sideKeys = listOf("tuner", "menu", "edit", "save", "tap", "pedals")
+        val sideKeys = listOf("tuner", "menu", "edit", "save", "tap", "power", "pedals")
         val rects = sideKeys.map { action ->
             requireNotNull(view.keyRect(action)) { "$action has no hit rect" }
         }
@@ -152,29 +152,51 @@ class LayoutTest {
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO on the first row and PEDAL on the
-        // last one. The two rows between them hold no key at all - they are reserved.
+        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO, POWER, then a free row, then
+        // PEDAL. The third row holds no key at all - it stays reserved.
         rowY.forEach { tap(view, menuX, it) }
         tap(view, pageX, rowY[0])
+        tap(view, pageX, rowY[1])
         tap(view, pageX, rowY[3])
-        assertEquals(listOf("tuner", "menu", "edit", "save", "tap", "pedals"), recorder.navs)
+        assertEquals(listOf("tuner", "menu", "edit", "save", "tap", "power", "pedals"), recorder.navs)
     }
 
     @Test
     fun thePageKeysAreGoneAndTheirSlotsAreEmpty() {
         val (view, recorder) = panel()
-        // Owner request: "saya tidak ingin ada tombol Page, hapus saja". The two middle
-        // rows of the page column must be dead, and no key may report a page action.
+        // Owner request: "saya tidak ingin ada tombol Page, hapus saja". No key may report
+        // a page action, and the row still free must be dead.
         assertNull(view.keyRect("pageDown"))
         assertNull(view.keyRect("pageUp"))
         val before = view.pedalIndex
-        tap(view, pageX, rowY[1])
         tap(view, pageX, rowY[2])
-        assertEquals("the empty rows must send nothing", 0, recorder.navs.size)
-        assertEquals("the empty rows must not step the deck", before, view.pedalIndex)
-        // TEMPO stays on the first row, PEDAL on the last: the freed rows are in between.
+        assertEquals("the free row must send nothing", 0, recorder.navs.size)
+        assertEquals("the free row must not step the deck", before, view.pedalIndex)
+        // TEMPO, POWER and PEDAL are the three keys of that column now.
         assertNotNull(view.keyRect("tap"))
+        assertNotNull(view.keyRect("power"))
         assertNotNull(view.keyRect("pedals"))
+    }
+
+    /**
+     * Owner request: one POWER key that switches the unit on and off in place, so the
+     * panel behaves like the hardware instead of dropping back to the splash screen.
+     */
+    @Test
+    fun thePowerKeyIsLiveWhileTheUnitIsOff() {
+        val (view, recorder) = panel()
+        tap(view, pageX, rowY[1])
+        assertEquals(listOf("power"), recorder.navs)
+
+        // Powered down, the switch must still answer - and nothing else may.
+        view.powered = false
+        recorder.navs.clear()
+        tap(view, pageX, rowY[1])
+        assertEquals("the switch must work while off", listOf("power"), recorder.navs)
+        recorder.navs.clear()
+        tap(view, menuX, rowY[1])
+        tap(view, transportX[1], transportY)
+        assertEquals("every other control must be dead while off", 0, recorder.navs.size)
     }
 
     @Test

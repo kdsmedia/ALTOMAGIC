@@ -214,4 +214,37 @@ class ActivitySmokeTest {
         activity.onNav("tap")
         controller.pause().stop().destroy()
     }
+
+    /**
+     * Owner request: the POWER key switches the unit off without leaving the app. The
+     * panel must stay on screen (dark) instead of dropping back to the splash view.
+     */
+    @Test
+    fun thePowerKeyTurnsTheUnitOffInPlace() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        val panel = findPanel(activity.window.decorView) ?: error("no panel")
+        panel.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        panel.layout(0, 0, 1920, 1080)
+        // The state a running unit is in: panel up, chain live.
+        panel.visibility = View.VISIBLE
+        panel.powered = true
+        activity.onNav("power")
+        assertFalse("the unit must switch off", panel.powered)
+        assertEquals("the panel must stay on screen", View.VISIBLE, panel.visibility)
+        // And the same key brings it back through the normal engine path. The engine
+        // cannot open in a JVM test, so only the panel side is asserted here.
+        activity.onNav("power")
+        assertEquals("the panel must stay on screen", View.VISIBLE, panel.visibility)
+        controller.pause().stop().destroy()
+    }
+
+    private fun findPanel(v: View): com.altomedia.altomagic.ui.PanelView? {
+        if (v is com.altomedia.altomagic.ui.PanelView) return v
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) findPanel(v.getChildAt(i))?.let { return it }
+        return null
+    }
 }

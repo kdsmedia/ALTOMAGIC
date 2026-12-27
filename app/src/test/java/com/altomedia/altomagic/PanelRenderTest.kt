@@ -676,4 +676,65 @@ class PanelRenderTest {
         }
         assertEquals("a panel key must stay cool (warm=$keyWarm)", 0, keyWarm)
     }
+
+    /**
+     * Owner request: one POWER key that switches the unit on and off in place, so the
+     * panel reads like real hardware. Green glyph while the chain runs, red while it is
+     * off, and the switch itself stays lit over the dark panel so it can be pressed again.
+     */
+    @Test
+    fun thePowerKeySwitchesThePanelAndStaysLitInStandby() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+
+        // Geometry is built in onSizeChanged, so the view has to be laid out before its
+        // hit rects can be read.
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+
+        fun shot(name: String): Bitmap {
+            val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            FileOutputStream(File(name)).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            return bitmap
+        }
+
+        fun count(b: Bitmap, r: android.graphics.RectF, test: (Int, Int, Int) -> Boolean): Int {
+            var n = 0
+            for (y in r.top.toInt() until r.bottom.toInt()) {
+                for (x in r.left.toInt() until r.right.toInt()) {
+                    val c = b.getPixel(x, y)
+                    if (test(android.graphics.Color.red(c), android.graphics.Color.green(c), android.graphics.Color.blue(c))) n++
+                }
+            }
+            return n
+        }
+
+        val key = requireNotNull(view.keyRect("power"))
+        val lens = android.graphics.RectF(key.left + 24f, key.top + 8f, key.left + 56f, key.bottom - 8f)
+        val lcd = view.screenFrames()[1]
+
+        val on = shot("/tmp/panel-power-on.png")
+        val greenOn = count(on, lens) { r, g, _ -> g > 110 && g - r > 40 }
+        assertTrue("the switch must be lit green while running (green=$greenOn)", greenOn > 60)
+
+        view.powered = false
+        val off = shot("/tmp/panel-power-off.png")
+        val greenOff = count(off, lens) { r, g, _ -> g > 110 && g - r > 40 }
+        val redOff = count(off, lens) { r, g, _ -> r > 110 && r - g > 50 }
+        assertEquals("the green must go out with the unit (green=$greenOff)", 0, greenOff)
+        assertTrue("the switch must stay visible while off (red=$redOff)", redOff > 60)
+
+        // Everything else goes dark: the glass that was lit is now near black. The left
+        // band of the glass is sampled because the standby caption sits in the middle.
+        val band = android.graphics.RectF(lcd.left + 8f, lcd.top + 8f, lcd.left + 150f, lcd.bottom - 8f)
+        val litGlass = count(on, band) { r, g, b -> r + g + b > 210 }
+        val darkGlass = count(off, band) { r, g, b -> r + g + b > 210 }
+        assertTrue("the panel must go dark in standby (lit=$litGlass, off=$darkGlass)", darkGlass < litGlass / 20)
+    }
 }

@@ -1,28 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.28",
+  "latest": "1.5.29",
   "mode": "flexible",
-  "version_name": "1.5.28",
-  "version_code": 49,
+  "version_name": "1.5.29",
+  "version_code": 50,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "0152282a842f79d6ce9ed21b111bee03f411f92b37d84cbc764f2dfc157a1615",
-  "title": "ALTOMAGIC 1.5.28 — tombol PAGE dihapus, slot-nya disiapkan",
-  "description": "Dua tombol PAGE di kolom kanan layar dihapus atas permintaan pemilik. Baris yang dibebaskan kini kosong dan disiapkan untuk tombol berikutnya; TEMPO dan PEDAL tetap.",
+  "sha256": "16109ec318ab2e5983f0e3e88ff082de9b3a09b075e14b672568857501915da1",
+  "title": "ALTOMAGIC 1.5.29 — tombol POWER di panel, alat bisa dimatikan di tempat",
+  "description": "Tombol POWER baru di kolom kanan layar menghidupkan dan mematikan unit tanpa keluar aplikasi: panel meredup seperti alat mati, layar menampilkan STANDBY, dan tombol POWER tetap menyala supaya mudah ditekan lagi.",
   "notes": [
-    "Tombol ◀ PAGE dan PAGE ▶ dihapus dari panel; tidak ada lagi aksi pageDown/pageUp yang bisa dipicu dari layar.",
-    "Dua baris di antara TEMPO (atas) dan PEDAL (bawah) kini kosong dan sengaja disiapkan untuk tombol berikutnya, dengan ukuran dan posisi yang sama seperti tombol lain.",
-    "Pindah halaman LCD tetap bisa lewat ketuk layar (tap pada kaca menaikkan PAGE 1/4), jadi tidak ada fitur yang hilang.",
-    "Fungsi lain tidak berubah: TEMPO, PEDAL, transport preset, dan seluruh tombol kiri tetap sama."
+    "Tombol POWER baru (200x74, sama seperti tombol lain) di kolom kanan layar, tepat di bawah TEMPO. Glyph power menyala hijau saat unit hidup dan merah saat mati, dengan halo dan lensa tenggelam seperti saklar asli.",
+    "Tekan POWER saat hidup: engine ditutup, seluruh panel meredup, layar menampilkan STANDBY dan 'TEKAN POWER UNTUK MENYALAKAN'. Tidak kembali ke splash, tidak keluar aplikasi.",
+    "Saat unit mati hanya tombol POWER yang hidup; semua kontrol lain mati total seperti perangkat fisik.",
+    "Tekan POWER lagi: engine dibuka kembali lewat jalur normal (izin mikrofon tetap dipakai) dan panel menyala seperti semula.",
+    "Strip bawah kini berakhir dengan lampu POWER (hijau saat hidup, merah saat mati) menggantikan tombol kecil yang lama.",
+    "Pembukaan engine dibungkus runCatching: bila library native gagal dimuat, aplikasi melaporkan ENGINE GAGAL, bukan force close."
   ],
   "changelog": [
-    "Tombol ◀ PAGE dan PAGE ▶ dihapus dari panel; tidak ada lagi aksi pageDown/pageUp yang bisa dipicu dari layar.",
-    "Dua baris di antara TEMPO (atas) dan PEDAL (bawah) kini kosong dan sengaja disiapkan untuk tombol berikutnya, dengan ukuran dan posisi yang sama seperti tombol lain.",
-    "Pindah halaman LCD tetap bisa lewat ketuk layar (tap pada kaca menaikkan PAGE 1/4), jadi tidak ada fitur yang hilang.",
-    "Fungsi lain tidak berubah: TEMPO, PEDAL, transport preset, dan seluruh tombol kiri tetap sama."
+    "Tombol POWER baru (200x74, sama seperti tombol lain) di kolom kanan layar, tepat di bawah TEMPO. Glyph power menyala hijau saat unit hidup dan merah saat mati, dengan halo dan lensa tenggelam seperti saklar asli.",
+    "Tekan POWER saat hidup: engine ditutup, seluruh panel meredup, layar menampilkan STANDBY dan 'TEKAN POWER UNTUK MENYALAKAN'. Tidak kembali ke splash, tidak keluar aplikasi.",
+    "Saat unit mati hanya tombol POWER yang hidup; semua kontrol lain mati total seperti perangkat fisik.",
+    "Tekan POWER lagi: engine dibuka kembali lewat jalur normal (izin mikrofon tetap dipakai) dan panel menyala seperti semula.",
+    "Strip bawah kini berakhir dengan lampu POWER (hijau saat hidup, merah saat mati) menggantikan tombol kecil yang lama.",
+    "Pembukaan engine dibungkus runCatching: bila library native gagal dimuat, aplikasi melaporkan ENGINE GAGAL, bukan force close."
   ],
   "packs": [
     {
@@ -36,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8267148,
+  "size_bytes": 8267338,
   "release_date": "2026-12-26"
 }

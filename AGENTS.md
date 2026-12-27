@@ -238,6 +238,39 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.29 release: one POWER key switches the unit in place (2026-12-26)
+
+Owner request: "tambah 1 tombol POWER untuk fungsi (on/off) alat ini tanpa harus keluar
+aplikasi agar terkesan seperti alat fisik yang nyata dan profesional". The old power was a
+30 px circle at the end of the status strip, and pressing it ran `standby()`, which hid the
+panel, showed the splash again and stopped the engine - i.e. it left the "device".
+
+* `PanelView` gains a full keycap POWER key in the right column, row 1 (under TEMPO, the
+  only row left free after 1.5.28). `drawPowerKey` paints the same shell as every other key
+  plus a recessed lens: a green glyph with a halo while the chain runs, a red glyph while
+  the unit is off, and an engraved two-pass `POWER` label.
+* The action is `power` now (was `exit`), so `MainActivity.togglePower()` owns both
+  directions: off closes the engine and sets `panel.powered = false` **without touching
+  `panel.visibility`**; on runs the normal `launchEngine(wantInput = granted)` path, so the
+  microphone permission flow is unchanged. `standby()` is gone.
+* `drawStandby` is the unit powered down: a near-black wash over the whole panel, the POWER
+  key drawn again on top (so it stays lit and findable), and `STANDBY` /
+  `TEKAN POWER UNTUK MENYALAKAN` on the glass. `onTouchEvent` short-circuits when
+  `!powered`: the switch answers, every other control is dead.
+* The status strip ends with a POWER lamp now (green/red, glow when on) instead of the old
+  round key, because the key moved to the panel column.
+* `launchEngine` wraps `AudioEngine.start` in `runCatching` and records the failure: a
+  native library that will not load must read as ENGINE GAGAL, not as a force close. The
+  Robolectric fuzz test (`CrashProbeTest`) found this the moment POWER could start the
+  engine from the panel.
+* Guards: `LayoutTest.thePowerKeyIsLiveWhileTheUnitIsOff` (the switch answers while off,
+  nothing else does), `PanelRenderTest.thePowerKeySwitchesThePanelAndStaysLitInStandby`
+  (green ink in the lens while on, zero green and >60 red while off, glass near black in
+  standby), `ActivitySmokeTest.thePowerKeyTurnsTheUnitOffInPlace` (panel stays VISIBLE).
+* 152 tests pass. versionCode 50, 8,267,338 bytes, sha256
+  `16109ec318ab2e5983f0e3e88ff082de9b3a09b075e14b672568857501915da1`.
+  Snapshots: `/tmp/panel-power-on.png`, `/tmp/panel-power-off.png`.
+
 ## 1.5.28 release: the PAGE keys are gone, their rows are held (2026-12-26)
 
 Owner request: "saya tidak ingin ada tombol Page, hapus saja, disitu akan ditempatkan
