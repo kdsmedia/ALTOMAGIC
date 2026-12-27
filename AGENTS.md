@@ -238,6 +238,29 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.25 release: the brand head prints ALTOMAGIC once, as a 3D badge (2026-12-26)
+
+Owner report: "di blok atas kanan mengapa ada teks ALTOMAC? seharusnya ALTOMAGIC, jangan
+dobel". The head stacked three lines - `ALTOMAC` at 25 px, the tagline, then `ALTOMAGIC`
+again at 16 px - so the brand read as two names. Now there is one wordmark.
+
+* `PanelView.drawWordmark(c, "ALTOMAGIC", box)` paints it as a badge: `Palette.brandType`
+  (`sans-serif-black`, tracking 0.06) is extruded through eight progressively darker
+  copies, lit by a cyan `setShadowLayer` underglow, faced with a white-to-steel-to-cyan
+  `LinearGradient` and closed by a dark seat plus a white specular stroke. The size starts
+  at 92 % of the box height and shrinks to the box width, so the mark never runs into the
+  USB OTG / version chips.
+* `drawBrand` hands it `(left+96, 32) - (right-6, 82)`, a cyan gradient rule at y 88..90
+  and the tagline at baseline 103. The second `ALTOMAGIC` line and the `ALTOMAC` label are
+  gone; the brand is printed once, in the biggest type of the head.
+* The wordmark lives in the cached static layer, so it costs nothing per frame.
+* Guard: `BrandingTest.panelWearsOneAltoMagicWordmark` groups ink rows (luminance > 110)
+  in the text column into bands, requires the tallest band to be at least 16 rows and
+  every other band at most 8 (the tagline). Reverting to ALTOMAC + ALTOMAGIC yields a
+  second 12-row band and fails.
+* 144 tests pass. versionCode 46, 8,267,289 bytes, sha256
+  `d80a82dffd428e28d43baf3699a6fb5748af3dff47fccd21f5f66cd8247b7080`.
+
 ## 1.5.24 release: the right block became a master section (2026-12-25)
 
 The top-right block is one card again: a brand head, the level meters and the gate, stacked

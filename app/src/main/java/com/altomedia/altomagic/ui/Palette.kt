@@ -34,6 +34,9 @@ object Palette {
     val bodyType: Typeface = Typeface.create("sans-serif", Typeface.NORMAL)
     val monoType: Typeface = Typeface.create("monospace", Typeface.BOLD)
 
+    /** The wordmark's cut: the black-weight grotesque, the heaviest modern family on the device. */
+    val brandType: Typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+
     fun withAlpha(color: Int, alpha: Int): Int =
         Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 

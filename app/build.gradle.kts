@@ -26,8 +26,8 @@ android {
         applicationId = "com.altomedia.altomagic"
         minSdk = 26
         targetSdk = 34
-        versionCode = 45
-        versionName = "1.5.24"
+        versionCode = 46
+        versionName = "1.5.25"
 
         buildConfigField("String", "BUILD_TIME", "\"$buildStamp\"")
         buildConfigField("String", "APP_VENDOR", "\"ALTOMEDIA\"")

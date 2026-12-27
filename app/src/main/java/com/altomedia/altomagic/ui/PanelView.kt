@@ -288,6 +288,7 @@ class PanelView @JvmOverloads constructor(
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Palette.labelType }
+    private val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Palette.brandType }
     private val rect = RectF()
     private val path = Path()
 
@@ -885,18 +886,27 @@ class PanelView @JvmOverloads constructor(
             fill.color = 0xFF0E2337.toInt()
             c.drawRoundRect(rect, 12f, 12f, fill)
         }
-        drawText(c, "ALTOMAC", left + 96f, 61f, 25f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.06f)
+        // One wordmark, never two: ALTOMAGIC is the brand. The badge is drawn with an
+        // extrusion, a metal face and a cyan underglow so it reads as 3D hardware.
+        drawWordmark(c, "ALTOMAGIC", RectF(left + 96f, 32f, right - 6f, 82f))
+        fill.shader = LinearGradient(
+            left + 96f, 0f, right, 0f,
+            intArrayOf(Palette.CYAN, Palette.withAlpha(Palette.CYAN, 0)),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(left + 96f, 88f, right - 6f, 90f, fill)
+        fill.shader = null
         drawText(
             c,
             "MULTI - PROCESSOR - GUITAR EFFECTS",
             left + 96f,
-            77f,
+            103f,
             7.2f,
             Palette.LABEL_DIM,
             Paint.Align.LEFT,
             spacing = 0.08f,
         )
-        drawText(c, "ALTOMAGIC", left + 96f, 99f, 16f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.12f)
 
         drawChip(
             c,
@@ -905,6 +915,75 @@ class PanelView @JvmOverloads constructor(
             Palette.CYAN,
         )
         drawChip(c, RectF(right - 142f, 16f, right - 80f, 32f), "USB OTG", Palette.LABEL_DIM)
+    }
+
+    /**
+     * The ALTOMAGIC wordmark as a 3D badge: black-weight letterforms over an extruded
+     * depth, a brushed metal face, a specular bevel and a cyan underglow. The size is
+     * fitted to [box] so a long word never runs into the version chips.
+     */
+    private fun drawWordmark(c: Canvas, text: String, box: RectF) {
+        val p = brandPaint
+        p.typeface = Palette.brandType
+        p.textAlign = Paint.Align.LEFT
+        p.letterSpacing = 0.06f
+        p.style = Paint.Style.FILL
+        p.shader = null
+        p.clearShadowLayer()
+
+        var size = box.height() * 0.92f
+        p.textSize = size
+        val room = box.width()
+        val measured = p.measureText(text)
+        if (measured > room && measured > 0f) {
+            size *= room / measured
+            p.textSize = size
+        }
+        val x = box.left
+        val base = box.bottom - size * 0.06f
+        val capTop = base - size * 0.74f
+        val depth = maxOf(2f, size * 0.10f)
+
+        // Extrusion: every copy drops a hair lower and darker, so the mark stands off the
+        // plate the way a machined badge catches the light on its edge.
+        val steps = 8
+        for (i in steps downTo 1) {
+            p.color = Palette.mix(0xFF1E5075.toInt(), 0xFF01080F.toInt(), (i - 1) / (steps - 1f))
+            c.drawText(text, x, base + depth * i / steps, p)
+        }
+
+        // Cyan underglow: the neon the rest of the panel is lit with.
+        p.color = Palette.withAlpha(Palette.CYAN, 120)
+        p.setShadowLayer(size * 0.28f, 0f, size * 0.10f, Palette.withAlpha(Palette.CYAN, 160))
+        c.drawText(text, x, base + depth * 0.3f, p)
+        p.clearShadowLayer()
+
+        // Face: a hot specular lip, brushed steel through the body, cyan at the foot.
+        p.shader = LinearGradient(
+            0f, capTop, 0f, base + depth,
+            intArrayOf(
+                0xFFFFFFFF.toInt(),
+                0xFFEAF4FB.toInt(),
+                0xFFC2D9E7.toInt(),
+                0xFF87B4CB.toInt(),
+                0xFF4E93B4.toInt(),
+            ),
+            floatArrayOf(0f, 0.16f, 0.52f, 0.84f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawText(text, x, base, p)
+        p.shader = null
+
+        // Bevel: a dark seat under the glyphs, then the lit chrome edge on top of them.
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = maxOf(0.8f, size * 0.028f)
+        p.color = 0x77010A12
+        c.drawText(text, x, base + 0.9f, p)
+        p.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 150)
+        c.drawText(text, x, base - 0.9f, p)
+        p.style = Paint.Style.FILL
+
+        p.letterSpacing = 0f
     }
 
     /** A header chip: brushed plate, hairline edge and mono text. */

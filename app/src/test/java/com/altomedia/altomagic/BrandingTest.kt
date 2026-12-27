@@ -111,6 +111,57 @@ class BrandingTest {
         assertTrue("panel badge must be the artwork (vivid=$region)", region > 30)
     }
 
+    /**
+     * The brand is ALTOMAGIC, printed once. The mark is a 3D badge (metal face, extrusion,
+     * cyan underglow), so the panel must show a single bright band of glyphs beside the
+     * artwork - never a second, smaller brand line under it (the old ALTOMAC doubling).
+     */
+    @Test
+    fun panelWearsOneAltoMagicWordmark() {
+        val panel = PanelView(context)
+        panel.powered = true
+        panel.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        panel.layout(0, 0, 1920, 1080)
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        panel.draw(Canvas(bitmap))
+
+        // Ink rows only: anything brighter than the plate is a glyph. The tagline is a
+        // single short line, so any *second* tall band would be a doubled brand.
+        val rows = IntArray(1080)
+        for (y in 36 until 112) {
+            for (x in 1646 until 1896) {
+                val c = bitmap.getPixel(x, y)
+                val lum = 0.299f * android.graphics.Color.red(c) +
+                    0.587f * android.graphics.Color.green(c) +
+                    0.114f * android.graphics.Color.blue(c)
+                if (lum > 110f) rows[y]++
+            }
+        }
+        val bands = mutableListOf<IntRange>()
+        var start = -1
+        for (y in 36 until 112) {
+            if (rows[y] >= 8) {
+                if (start < 0) start = y
+            } else if (start >= 0) {
+                bands += start until y
+                start = -1
+            }
+        }
+        if (start >= 0) bands += start until 112
+        assertTrue("the brand block must print a wordmark, saw bands $bands", bands.isNotEmpty())
+        val mark = bands.maxByOrNull { it.last - it.first }!!
+        val markRows = mark.last - mark.first
+        assertTrue("the wordmark must be the biggest type in the head, got $markRows rows", markRows >= 16)
+        val tallestOther = bands.filter { it !== mark }.maxOfOrNull { it.last - it.first } ?: 0
+        assertTrue(
+            "ALTOMAGIC must be printed once, a second brand line was found in ${bands}",
+            tallestOther <= 8,
+        )
+    }
+
     private fun vividPixels(bitmap: Bitmap, left: Int, top: Int, right: Int, bottom: Int): Int {
         var vivid = 0
         for (y in top until bottom step 2) {

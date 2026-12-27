@@ -1,26 +1,30 @@
 {
   "channel": "stable",
-  "latest": "1.5.22",
+  "latest": "1.5.25",
   "mode": "flexible",
-  "version_name": "1.5.22",
-  "version_code": 43,
+  "version_name": "1.5.25",
+  "version_code": 46,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "7389ca90b80ad5cd3615255373911926427c467f60da06c5b54dd90dd1152982",
-  "title": "ALTOMAGIC 1.5.22 — perbaikan StackOverflowError saat ganti tipe pedal di popup",
-  "description": "Callback onType di popup memanggil dirinya sendiri; kini memanggil Activity, dengan tes regresi yang terbukti menangkap bug.",
+  "sha256": "d80a82dffd428e28d43baf3699a6fb5748af3dff47fccd21f5f66cd8247b7080",
+  "title": "ALTOMAGIC 1.5.25 — wordmark ALTOMAGIC 3D di kepala blok kanan atas",
+  "description": "Kepala blok kanan atas kini memakai satu merek: ALTOMAGIC, bukan ALTOMAC. Nama ditulis dengan huruf modern black-weight dan dirender sebagai badge 3D (ekstrusi, permukaan metal, bevel chrome, glow cyan).",
   "notes": [
-    "Perbaikan crash StackOverflowError saat mengubah TIPE pedal (mis. TUBE OD/CLASSIC/FUZZ/HIGH-GAIN) dari dalam popup mixer: pemanggilan di dalam callback memanggil dirinya sendiri sehingga rekursi tanpa henti. Sekarang memanggil method Activity-nya.",
-    "Tes regresi baru: membuka popup pedal, mengklik chip tipe lain, memastikan popup tetap terbuka dan aplikasi tidak berhenti. Tes ini terbukti GAGAL (StackOverflowError) bila perbaikan dicabut.",
-    "Seluruh sumber dipindai untuk pola pemanggilan-diri sejenis pada callback; tidak ada yang lain."
+    "Teks ALTOMAC di kepala blok kanan atas dihapus; merek sekarang hanya ALTOMAGIC dan dicetak satu kali, tidak dobel.",
+    "Wordmark digambar sebagai badge 3D: ekstrusi kedalaman bertingkat, permukaan metal putih-baja-cyan, bevel chrome di tepi huruf, dan glow cyan yang menyatu dengan neon panel.",
+    "Huruf memakai family black-weight (sans-serif-black) dengan tracking lebar, dan ukurannya otomatis mengecil bila ruang panel sempit, jadi tidak menabrak chip USB OTG dan versi.",
+    "Garis aksen cyan bergradasi dan tagline MULTI - PROCESSOR - GUITAR EFFECTS dirapikan tepat di bawah wordmark.",
+    "Tes regresi baru panelWearsOneAltoMagicWordmark: panel harus mencetak satu pita huruf tinggi di kepala blok; versi lama yang menulis ALTOMAC + ALTOMAGIC gagal di tes ini."
   ],
   "changelog": [
-    "Perbaikan crash StackOverflowError saat mengubah TIPE pedal (mis. TUBE OD/CLASSIC/FUZZ/HIGH-GAIN) dari dalam popup mixer: pemanggilan di dalam callback memanggil dirinya sendiri sehingga rekursi tanpa henti. Sekarang memanggil method Activity-nya.",
-    "Tes regresi baru: membuka popup pedal, mengklik chip tipe lain, memastikan popup tetap terbuka dan aplikasi tidak berhenti. Tes ini terbukti GAGAL (StackOverflowError) bila perbaikan dicabut.",
-    "Seluruh sumber dipindai untuk pola pemanggilan-diri sejenis pada callback; tidak ada yang lain."
+    "Teks ALTOMAC di kepala blok kanan atas dihapus; merek sekarang hanya ALTOMAGIC dan dicetak satu kali, tidak dobel.",
+    "Wordmark digambar sebagai badge 3D: ekstrusi kedalaman bertingkat, permukaan metal putih-baja-cyan, bevel chrome di tepi huruf, dan glow cyan yang menyatu dengan neon panel.",
+    "Huruf memakai family black-weight (sans-serif-black) dengan tracking lebar, dan ukurannya otomatis mengecil bila ruang panel sempit, jadi tidak menabrak chip USB OTG dan versi.",
+    "Garis aksen cyan bergradasi dan tagline MULTI - PROCESSOR - GUITAR EFFECTS dirapikan tepat di bawah wordmark.",
+    "Tes regresi baru panelWearsOneAltoMagicWordmark: panel harus mencetak satu pita huruf tinggi di kepala blok; versi lama yang menulis ALTOMAC + ALTOMAGIC gagal di tes ini."
   ],
   "packs": [
     {
@@ -34,6 +38,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8234302,
-  "release_date": "2026-12-25"
+  "size_bytes": 8267289,
+  "release_date": "2026-12-26"
 }
