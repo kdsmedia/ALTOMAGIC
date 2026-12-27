@@ -936,9 +936,17 @@ The user does not want work left only in the sandbox.
 * The PAT lives in `~/.git-credentials` (mode 600, `https://kdsmedia:<token>@github.com`).
   It is deliberately kept for the whole session: do not delete or rotate it, and never
   print it, paste it into a commit, or copy it out of that file.
-* `git push origin main` works as-is (the repo-local `credential.helper=store` reads that
-  file). The sandbox `GITHUB_TOKEN` is a read-only GitHub App token, so pushing with it
-  fails with 403 - use the store file.
+* `git push origin main` works as-is because the **global** URL-scoped helper is `store`
+  (`credential.https://github.com.helper = store`, `...username = kdsmedia`). The sandbox
+  also installs `credential.https://github.com.helper = !~/.openhands/git-credential-helper
+  github-2`, and git runs every matching helper in config order, so that read-only GitHub
+  App token answered first and every push returned
+  `403 Permission to kdsmedia/ALTOMAGIC.git denied to kdsmedia` even with the PAT in the
+  store file. After a sandbox reset, re-run:
+  `git config --global --unset-all credential.https://github.com.helper` then
+  `git config --global --add credential.https://github.com.helper store`.
+  `GITHUB_TOKEN` and `OH_GIT_CREDENTIAL_ACCESS_TOKEN_GITHUB*` are read-only for contents
+  (API `PUT /contents` answers 403), so never rely on them for a release.
 * Release flow after a version bump: build `:app:assembleRelease`, copy the APK to
   `ALTOMEDIA/altomagic.apk` **and** `ALTOMEDIA/ALTOMAGIC-release.apk`, patch `sha256` /
   `size_bytes` into `ALTOMEDIA/version.json` and `ota/manifest.json`, then commit+push.
