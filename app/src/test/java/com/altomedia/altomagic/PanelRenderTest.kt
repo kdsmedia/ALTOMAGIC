@@ -719,15 +719,17 @@ class PanelRenderTest {
         val lens = android.graphics.RectF(key.left + 24f, key.top + 8f, key.left + 56f, key.bottom - 8f)
         val lcd = view.screenFrames()[1]
 
+        // The lens cycles, so the clock is pinned to a known hue for the check.
+        view.powerLedClock = 0L
         val on = shot("/tmp/panel-power-on.png")
-        val greenOn = count(on, lens) { r, g, _ -> g > 110 && g - r > 40 }
-        assertTrue("the switch must be lit green while running (green=$greenOn)", greenOn > 60)
+        val litOn = count(on, lens) { r, g, b -> maxOf(r, g, b) > 120 && maxOf(r, g, b) - minOf(r, g, b) > 60 }
+        assertTrue("the switch must be lit while running (lit=$litOn)", litOn > 60)
 
         view.powered = false
         val off = shot("/tmp/panel-power-off.png")
         val greenOff = count(off, lens) { r, g, _ -> g > 110 && g - r > 40 }
         val redOff = count(off, lens) { r, g, _ -> r > 110 && r - g > 50 }
-        assertEquals("the green must go out with the unit (green=$greenOff)", 0, greenOff)
+        assertEquals("the wheel must stop with the unit (green=$greenOff)", 0, greenOff)
         assertTrue("the switch must stay visible while off (red=$redOff)", redOff > 60)
 
         // Everything else goes dark: the glass that was lit is now near black. The left
@@ -736,5 +738,53 @@ class PanelRenderTest {
         val litGlass = count(on, band) { r, g, b -> r + g + b > 210 }
         val darkGlass = count(off, band) { r, g, b -> r + g + b > 210 }
         assertTrue("the panel must go dark in standby (lit=$litGlass, off=$darkGlass)", darkGlass < litGlass / 20)
+    }
+
+    /**
+     * Owner request: "bisakan led pada tombol power menyala kelap-kelip RGB?" The lens
+     * sweeps the colour wheel while the unit runs, so red, green and blue all appear.
+     */
+    @Test
+    fun thePowerLensCyclesThroughRedGreenAndBlue() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+        val key = requireNotNull(view.keyRect("power"))
+        val lens = android.graphics.RectF(key.left + 24f, key.top + 8f, key.left + 56f, key.bottom - 8f)
+
+        fun countAt(at: Long, test: (Int, Int, Int) -> Boolean): Int {
+            view.powerLedClock = at
+            val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            FileOutputStream(File("/tmp/panel-power-led-$at.png")).use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
+            var n = 0
+            for (y in lens.top.toInt() until lens.bottom.toInt()) {
+                for (x in lens.left.toInt() until lens.right.toInt()) {
+                    val c = bitmap.getPixel(x, y)
+                    if (test(android.graphics.Color.red(c), android.graphics.Color.green(c), android.graphics.Color.blue(c))) n++
+                }
+            }
+            return n
+        }
+
+        val reds = countAt(0L) { r, g, b -> r > 120 && r - g > 60 && r - b > 60 }
+        val greens = countAt(PanelView.LED_CYCLE_MS / 3) { r, g, b -> g > 120 && g - r > 60 && g - b > 60 }
+        val blues = countAt(PanelView.LED_CYCLE_MS * 2 / 3) { r, g, b -> b > 120 && b - r > 60 && b - g > 60 }
+        assertTrue("the wheel must pass red (red=$reds)", reds > 40)
+        assertTrue("the wheel must pass green (green=$greens)", greens > 40)
+        assertTrue("the wheel must pass blue (blue=$blues)", blues > 40)
+
+        // And it breathes: the peak and the trough of one breath differ in brightness.
+        val bright = view.powerLedPulse(PanelView.LED_CYCLE_MS / 8)
+        val dim = view.powerLedPulse(PanelView.LED_CYCLE_MS * 3 / 8)
+        assertTrue("the lens must pulse (bright=$bright, dim=$dim)", bright - dim > 0.2f)
     }
 }

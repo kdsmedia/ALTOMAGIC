@@ -26,6 +26,7 @@ import com.altomedia.altomagic.model.FootKind
 import com.altomedia.altomagic.model.ModuleDef
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
@@ -844,31 +845,64 @@ class PanelView @JvmOverloads constructor(
     }
 
     /**
-     * POWER: the unit's own switch, the same keycap as every other key with a recessed
-     * lens on the left. The glyph carries the state - green with a halo while the chain
-     * runs, red while the unit is off - so the panel reads from across a stage.
+     * POWER: the unit's own switch, the same keycap as every other key with an engraved
+     * label. The lens and its glyph live on the live layer ([drawPowerLed]) because the
+     * LED cycles colour while the unit runs.
      */
     private fun drawPowerKey(c: Canvas, r: RectF) {
-        val on = powered
-        val tint = if (on) Palette.GREEN else Palette.RED
         drawKeycap(c, r, "", accent = null)
-
         val cx = r.left + 40f
         val cy = r.centerY()
-        val radius = 15f
-        if (on) {
-            fill.alpha = 255
-            fill.shader = RadialGradient(
-                cx, cy, radius * 2.6f,
-                intArrayOf(Palette.withAlpha(tint, 150), Palette.withAlpha(tint, 0)),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(cx, cy, radius * 2.6f, fill)
-            fill.shader = null
-        }
-        // The lens is a dark well sunk into the cap, so the glyph looks backlit.
+        val labelCx = (cx + LED_RADIUS + 8f + r.right - 12f) / 2f
+        textPaint.typeface = Palette.labelType
+        textPaint.textSize = 15f
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.letterSpacing = 0.10f
+        textPaint.color = 0xCC02070C.toInt()
+        c.drawText("POWER", labelCx + 1f, cy + 7f, textPaint)
+        textPaint.color = Palette.LABEL
+        c.drawText("POWER", labelCx, cy + 6f, textPaint)
+    }
+
+    /** The clock the power lens animates against; tests pin it to sample the wheel. */
+    internal var powerLedClock: Long? = null
+
+    /**
+     * The hue of the POWER lens: a full sweep of the wheel every [LED_CYCLE_MS] while the
+     * chain runs. Powered down it stays a dim red, so the switch can still be found.
+     */
+    internal fun powerLedColor(atMillis: Long): Int {
+        if (!powered) return Palette.RED
+        val hue = (atMillis % LED_CYCLE_MS) / LED_CYCLE_MS.toFloat() * 360f
+        return Color.HSVToColor(floatArrayOf(hue, 0.82f, 1f))
+    }
+
+    /** The same lens breathes, so it reads as a live LED rather than a painted dot. */
+    internal fun powerLedPulse(atMillis: Long): Float {
+        if (!powered) return 0.78f
+        val phase = (atMillis % LED_CYCLE_MS) / LED_CYCLE_MS.toFloat() * 4f * PI.toFloat()
+        return 0.62f + 0.38f * (0.5f + 0.5f * sin(phase))
+    }
+
+    /** POWER lens: halo, recessed well and glyph, lit by the cycling hue. */
+    private fun drawPowerLed(c: Canvas) {
+        val key = navs.firstOrNull { it.action == "power" } ?: return
+        val at = powerLedClock ?: SystemClock.uptimeMillis()
+        val tint = powerLedColor(at)
+        val pulse = powerLedPulse(at)
+        val cx = key.rect.left + 40f
+        val cy = key.rect.centerY()
+        val radius = LED_RADIUS
+
         fill.alpha = 255
+        fill.shader = RadialGradient(
+            cx, cy, radius * 2.8f,
+            intArrayOf(Palette.withAlpha(tint, (170 * pulse).toInt()), Palette.withAlpha(tint, 0)),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, radius * 2.8f, fill)
+        // The lens is a dark well sunk into the cap, so the glyph looks backlit.
         fill.shader = RadialGradient(
             cx, cy - radius * 0.4f, radius * 1.9f,
             intArrayOf(0xFF08141E.toInt(), 0xFF050D14.toInt()),
@@ -885,30 +919,17 @@ class PanelView @JvmOverloads constructor(
         c.drawCircle(cx, cy, radius + 6.4f, stroke)
 
         // power glyph: a ring broken at the top with a stem through the gap
-        stroke.color = Palette.withAlpha(tint, if (on) 255 else 210)
+        stroke.color = Palette.withAlpha(tint, (255 * pulse).toInt().coerceIn(0, 255))
         stroke.strokeWidth = 3f
         rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
         c.drawArc(rect, -62f, 304f, false, stroke)
         c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
-        if (on) {
-            stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 130)
-            stroke.strokeWidth = 1.2f
-            rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
-            c.drawArc(rect, -62f, 304f, false, stroke)
-            c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
-        }
-
-        // Engraved label, on the same two-pass trick as the keycaps: a dark seat under a
-        // bright face, so the word sits in the metal.
-        val labelCx = (cx + radius + 8f + r.right - 12f) / 2f
-        textPaint.typeface = Palette.labelType
-        textPaint.textSize = 15f
-        textPaint.textAlign = Paint.Align.CENTER
-        textPaint.letterSpacing = 0.10f
-        textPaint.color = 0xCC02070C.toInt()
-        c.drawText("POWER", labelCx + 1f, cy + 7f, textPaint)
-        textPaint.color = Palette.LABEL
-        c.drawText("POWER", labelCx, cy + 6f, textPaint)
+        // A white core keeps the glyph legible at the dark end of the wheel.
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), (120 * pulse).toInt())
+        stroke.strokeWidth = 1.2f
+        rect.set(cx - 8f, cy - 8f, cx + 8f, cy + 8f)
+        c.drawArc(rect, -62f, 304f, false, stroke)
+        c.drawLine(cx, cy - 11f, cx, cy - 1f, stroke)
     }
 
     /**
@@ -1414,6 +1435,7 @@ class PanelView @JvmOverloads constructor(
                 drawSpectrum(canvas)
                 faders.forEach { drawFader(canvas, it) }
                 drawBubble(canvas)
+                drawPowerLed(canvas)
             } else {
                 drawStandby(canvas)
             }
@@ -1435,7 +1457,7 @@ class PanelView @JvmOverloads constructor(
     private fun drawStandby(c: Canvas) {
         fill.color = 0xE604070C.toInt()
         c.drawRect(0f, 0f, designW, DESIGN_H, fill)
-        navs.firstOrNull { it.action == "power" }?.let { drawPowerKey(c, it.rect) }
+        drawPowerLed(c)
         // The unit's own screen says what to do next, the way a dark rig does.
         drawText(
             c,
@@ -2664,6 +2686,9 @@ class PanelView @JvmOverloads constructor(
         private const val MENU_W = 156f
         private const val MENU_H = 56f
         private const val MENU_GAP = 12f
+        /** The POWER lens: its radius and the time one sweep of the colour wheel takes. */
+        internal const val LED_RADIUS = 15f
+        internal const val LED_CYCLE_MS = 2400L
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         /** Press length that turns a footswitch tap into "open the pedal mixer". */
         const val FOOT_HOLD_MS = 500L

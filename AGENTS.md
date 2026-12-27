@@ -238,6 +238,34 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.31 release: the POWER lens is an RGB LED (2026-12-26)
+
+Owner request: "bisakan led pada tombol power menyala kelap-kelip RGB?"
+
+* The lens left the static layer. `drawPowerKey` now paints only the keycap shell and the
+  engraved `POWER` label; `drawPowerLed` paints the halo, the recessed well and the glyph
+  on the live layer, which the 33 ms `animator` already invalidates. A static lens could
+  never cycle, and the state colour would have been baked into the cached bitmap.
+* `powerLedColor(atMillis)` sweeps `Color.HSVToColor` through the wheel once per
+  `LED_CYCLE_MS` (2400 ms) while `powered`, and returns a steady `Palette.RED` when not, so
+  the switch stays findable on the standby face. `powerLedPulse(atMillis)` multiplies the
+  halo alpha and the glyph alpha by 0.62 .. 1.0 with two breaths per cycle (~0.8 Hz) - it
+  reads as a live LED, not as an alarm.
+* A 1.2 px white core rides on the glyph at 120 alpha so the power symbol stays legible at
+  the dark end of the wheel (deep blue and violet).
+* `LED_RADIUS = 15f` and `LED_CYCLE_MS` are internal constants; `powerLedClock` is the test
+  hook that pins the phase (`null` = `SystemClock.uptimeMillis()`).
+* The small POWER lamp in the bottom strip stays a state lamp (green/red): the button LED
+  is decoration, the strip lamp is status.
+* Guards: `PanelRenderTest.thePowerLensCyclesThroughRedGreenAndBlue` (counts red-, green-
+  and blue-dominant pixels in the lens at three pinned phases, then asserts the pulse peak
+  and trough differ by more than 0.2) and the reworked
+  `thePowerKeySwitchesThePanelAndStaysLitInStandby`, which now asks for *any* saturated
+  colour while on (a green-only check would be false at two thirds of the wheel).
+  Snapshots per phase: `/tmp/panel-power-led-<ms>.png`.
+* 152 tests pass. versionCode 52, 8,267,250 bytes, sha256
+  `757b37f08a66a57e85d0be18e941f7c33ab0df87f34ff94e1e1dbea6a2591e96`.
+
 ## 1.5.30 release: the EDIT key is gone, and with it the chain-order sheet (2026-12-26)
 
 Owner request: "hapus tombol EDIT karena itu tidak diperlukan". EDIT was the only way into
