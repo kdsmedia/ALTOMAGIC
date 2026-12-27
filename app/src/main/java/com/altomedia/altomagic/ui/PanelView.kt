@@ -410,13 +410,13 @@ class PanelView @JvmOverloads constructor(
             navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + keyH)))
         }
 
-        // TUNER, MENU, EDIT, SAVE on the left of the screen; TEMPO and PEDAL on the right.
-        // Both stacks centre their keys on the same four rows, and the two rows between
-        // TEMPO and PEDAL are deliberately empty: they are held for the next keys.
+        // TUNER, MENU, SAVE on the left of the screen; TEMPO, POWER and PEDAL on the
+        // right. Both stacks sit on the same four rows and both keep row 2 empty: the
+        // two freed slots are held for the next keys.
         val menuCx = (navLeft + navRight) / 2f
         val pageEdge = pageRight - 10f
-        listOf("tuner", "menu", "edit", "save").forEachIndexed { i, action ->
-            val top = 40f + i * (keyH + keyGap)
+        listOf(0 to "tuner", 1 to "menu", 3 to "save").forEach { (row, action) ->
+            val top = 40f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
         listOf(0 to "tap", 1 to "power", 3 to "pedals").forEach { (row, action) ->
@@ -1005,7 +1005,6 @@ class PanelView @JvmOverloads constructor(
 
     private fun navLabel(action: String): String = when (action) {
         "menu" -> "MENU"
-        "edit" -> "EDIT"
         "tuner" -> "TUNER"
         "tap" -> "TEMPO"
         "pedals" -> "PEDAL"
@@ -2671,7 +2670,7 @@ class PanelView @JvmOverloads constructor(
         private const val REPEAT_DELAY_MS = 420L
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
-            "menu", "edit", "power", "tuner", "tap", "save",
+            "menu", "power", "tuner", "tap", "save",
             "presetPrev", "presetOff", "presetNext", "pedals",
         )
     }

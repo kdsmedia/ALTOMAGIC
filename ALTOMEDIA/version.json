@@ -1,23 +1,22 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.29",
-  "version_code": 50,
+  "version_name": "1.5.30",
+  "version_code": 51,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "16109ec318ab2e5983f0e3e88ff082de9b3a09b075e14b672568857501915da1",
-  "size_bytes": 8267338,
+  "sha256": "7443fa3e8c09674bf5f69606f112d0c10af6d2f423a273e537c957e955e52ad8",
+  "size_bytes": 8267158,
   "release_date": "2026-12-26",
-  "title": "ALTOMAGIC 1.5.29 — tombol POWER di panel, alat bisa dimatikan di tempat",
-  "description": "Tombol POWER baru di kolom kanan layar menghidupkan dan mematikan unit tanpa keluar aplikasi: panel meredup seperti alat mati, layar menampilkan STANDBY, dan tombol POWER tetap menyala supaya mudah ditekan lagi.",
+  "title": "ALTOMAGIC 1.5.30 — tombol EDIT dihapus",
+  "description": "Tombol EDIT di kolom kiri layar dihapus atas permintaan pemilik. Baris yang dibebaskan kini kosong, sejajar dengan baris kosong di kolom kanan.",
   "changelog": [
-    "Tombol POWER baru (200x74, sama seperti tombol lain) di kolom kanan layar, tepat di bawah TEMPO. Glyph power menyala hijau saat unit hidup dan merah saat mati, dengan halo dan lensa tenggelam seperti saklar asli.",
-    "Tekan POWER saat hidup: engine ditutup, seluruh panel meredup, layar menampilkan STANDBY dan 'TEKAN POWER UNTUK MENYALAKAN'. Tidak kembali ke splash, tidak keluar aplikasi.",
-    "Saat unit mati hanya tombol POWER yang hidup; semua kontrol lain mati total seperti perangkat fisik.",
-    "Tekan POWER lagi: engine dibuka kembali lewat jalur normal (izin mikrofon tetap dipakai) dan panel menyala seperti semula.",
-    "Strip bawah kini berakhir dengan lampu POWER (hijau saat hidup, merah saat mati) menggantikan tombol kecil yang lama.",
-    "Pembukaan engine dibungkus runCatching: bila library native gagal dimuat, aplikasi melaporkan ENGINE GAGAL, bukan force close."
+    "Tombol EDIT dihapus dari panel; tidak ada lagi aksi edit yang bisa dipicu dari layar.",
+    "Layar urutan sinyal (ChainOrderSheet) yang dulu dibuka EDIT ikut dihapus karena tidak bisa dijangkau lagi.",
+    "Urutan sinyal di preset tetap tersimpan dan tetap dipakai mesin DSP, jadi bunyi semua preset tidak berubah.",
+    "Kolom kiri kini TUNER, MENU, SAVE dengan baris ketiga kosong; kolom kanan TEMPO, POWER, PEDAL dengan baris ketiga kosong juga — seimbang dan siap diisi tombol berikutnya.",
+    "Fungsi lain tidak berubah: transport preset, seluruh pedal, POWER, dan halaman setelan tetap sama."
   ],
   "packs": [
     {
@@ -31,14 +30,13 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.29",
+  "latest": "1.5.30",
   "notes": [
-    "Tombol POWER baru (200x74, sama seperti tombol lain) di kolom kanan layar, tepat di bawah TEMPO. Glyph power menyala hijau saat unit hidup dan merah saat mati, dengan halo dan lensa tenggelam seperti saklar asli.",
-    "Tekan POWER saat hidup: engine ditutup, seluruh panel meredup, layar menampilkan STANDBY dan 'TEKAN POWER UNTUK MENYALAKAN'. Tidak kembali ke splash, tidak keluar aplikasi.",
-    "Saat unit mati hanya tombol POWER yang hidup; semua kontrol lain mati total seperti perangkat fisik.",
-    "Tekan POWER lagi: engine dibuka kembali lewat jalur normal (izin mikrofon tetap dipakai) dan panel menyala seperti semula.",
-    "Strip bawah kini berakhir dengan lampu POWER (hijau saat hidup, merah saat mati) menggantikan tombol kecil yang lama.",
-    "Pembukaan engine dibungkus runCatching: bila library native gagal dimuat, aplikasi melaporkan ENGINE GAGAL, bukan force close."
+    "Tombol EDIT dihapus dari panel; tidak ada lagi aksi edit yang bisa dipicu dari layar.",
+    "Layar urutan sinyal (ChainOrderSheet) yang dulu dibuka EDIT ikut dihapus karena tidak bisa dijangkau lagi.",
+    "Urutan sinyal di preset tetap tersimpan dan tetap dipakai mesin DSP, jadi bunyi semua preset tidak berubah.",
+    "Kolom kiri kini TUNER, MENU, SAVE dengan baris ketiga kosong; kolom kanan TEMPO, POWER, PEDAL dengan baris ketiga kosong juga — seimbang dan siap diisi tombol berikutnya.",
+    "Fungsi lain tidak berubah: transport preset, seluruh pedal, POWER, dan halaman setelan tetap sama."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

@@ -2,10 +2,6 @@ package com.altomedia.altomagic
 
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
-import com.altomedia.altomagic.ui.ChainOrderSheet
-import android.view.View
-import android.view.ViewGroup
-import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -17,9 +13,8 @@ import org.robolectric.annotation.Config
 import java.io.File
 
 /**
- * The EDIT screen rewrites the mono lane of the signal chain. The order is stored in
- * the preset, pushed to the native chain and walked by `Chain::processBlock`, so the
- * board, the preset file and `kDefaultChainOrder` have to agree.
+ * The signal order is stored in the preset, pushed to the native chain and walked by
+ * `Chain::processBlock`, so the preset file and `kDefaultChainOrder` have to agree.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w1920dp-h1080dp-land-mdpi")
@@ -100,41 +95,5 @@ class ChainOrderTest {
         val target = Preset.blank()
         target.loadFrom(source)
         assertEquals(source.chainOrder, target.chainOrder)
-    }
-
-    @Test
-    fun theSheetMovesMonoPedalsAndLeavesTheBusAlone() {
-        val moves = mutableListOf<List<String>>()
-        val sheet = ChainOrderSheet(context, Modules.DEFAULT_CHAIN) { moves += it }
-        val arrows = clicksWith(sheet.window!!.decorView, "▼")
-        // One arrow per mono pedal; the stereo bus and the maximizer print no arrow.
-        assertEquals(Modules.MONO_LANE.size, arrows.size)
-
-        arrows.first().performClick()
-        assertEquals(1, moves.size)
-        val moved = moves.first()
-        assertEquals("COMP slipped one place down", "wah", moved[0])
-        assertEquals("comp", moved[1])
-        assertEquals(Modules.STEREO_BUS, moved.subList(Modules.MONO_LANE.size, moved.size - 1))
-        assertEquals(Modules.TAIL_ID, moved.last())
-    }
-
-    @Test
-    fun theFirstPedalCannotMoveUpAndTheLastCannotMoveDown() {
-        val moves = mutableListOf<List<String>>()
-        val sheet = ChainOrderSheet(context, Modules.DEFAULT_CHAIN) { moves += it }
-        val ups = clicksWith(sheet.window!!.decorView, "▲")
-        ups.first().performClick()
-        assertTrue("the lane cannot wrap at the top", moves.isEmpty())
-    }
-
-    private fun clicksWith(root: View, glyph: String): List<View> {
-        val found = mutableListOf<View>()
-        fun walk(view: View) {
-            if (view is TextView && view.text.toString() == glyph) found += view
-            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
-        }
-        walk(root)
-        return found
     }
 }

@@ -238,6 +238,25 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.30 release: the EDIT key is gone, and with it the chain-order sheet (2026-12-26)
+
+Owner request: "hapus tombol EDIT karena itu tidak diperlukan". EDIT was the only way into
+`ChainOrderSheet`, so the sheet went with it.
+
+* `buildGeometry` left stack is `0 to tuner, 1 to menu, 3 to save`: row 2 is empty, mirroring
+  the empty row 2 of the right column (TEMPO, POWER, free, PEDAL). Both freed rows are held.
+* `edit` left `navLabel`, `NAV_ACTIONS` and `MainActivity.onNav`; `showChainOrder()`, the
+  `ChainOrderSheet` import and `ui/ChainOrderSheet.kt` are deleted. `ChainOrderTest` keeps
+  the native-order contract and the preset-storage tests, and drops the two sheet tests.
+* The order itself is untouched: presets still carry `"chain"`, `Preset.sanitizeChain` still
+  pins the stereo bus and the maximizer, and `AudioEngine.setChainOrder` still runs on load.
+  Nothing about the sound of a preset changed - only the editor is unreachable now. If a
+  reorder UI comes back, rebuild it against `Modules.MONO_LANE` / `Modules.STEREO_BUS`.
+* Guard: `LayoutTest.theEditKeyIsGone` (`keyRect("edit")` null, the freed row sends nothing)
+  plus updated `everyPanelKeyIsTheSameSize` / `menuKeysFlankTheLcdOnBothSides` lists.
+* 151 tests pass. versionCode 51, 8,267,158 bytes, sha256
+  `7443fa3e8c09674bf5f69606f112d0c10af6d2f423a273e537c957e955e52ad8`.
+
 ## 1.5.29 release: one POWER key switches the unit in place (2026-12-26)
 
 Owner request: "tambah 1 tombol POWER untuk fungsi (on/off) alat ini tanpa harus keluar

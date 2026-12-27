@@ -117,7 +117,7 @@ class LayoutTest {
         val (view, _) = panel()
         // Owner report: the keys did not match. TUNER/MENU/EDIT/SAVE and TEMPO/PEDAL are
         // one part now, and the transport row shares their height.
-        val sideKeys = listOf("tuner", "menu", "edit", "save", "tap", "power", "pedals")
+        val sideKeys = listOf("tuner", "menu", "save", "tap", "power", "pedals")
         val rects = sideKeys.map { action ->
             requireNotNull(view.keyRect(action)) { "$action has no hit rect" }
         }
@@ -152,13 +152,15 @@ class LayoutTest {
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left: TUNER / MENU / EDIT / SAVE. Right: TEMPO, POWER, then a free row, then
-        // PEDAL. The third row holds no key at all - it stays reserved.
-        rowY.forEach { tap(view, menuX, it) }
+        // Left: TUNER / MENU / SAVE with the third row free. Right: TEMPO / POWER with
+        // the third row free / PEDAL. Both freed rows stay reserved.
+        tap(view, menuX, rowY[0])
+        tap(view, menuX, rowY[1])
+        tap(view, menuX, rowY[3])
         tap(view, pageX, rowY[0])
         tap(view, pageX, rowY[1])
         tap(view, pageX, rowY[3])
-        assertEquals(listOf("tuner", "menu", "edit", "save", "tap", "power", "pedals"), recorder.navs)
+        assertEquals(listOf("tuner", "menu", "save", "tap", "power", "pedals"), recorder.navs)
     }
 
     @Test
@@ -170,12 +172,30 @@ class LayoutTest {
         assertNull(view.keyRect("pageUp"))
         val before = view.pedalIndex
         tap(view, pageX, rowY[2])
-        assertEquals("the free row must send nothing", 0, recorder.navs.size)
-        assertEquals("the free row must not step the deck", before, view.pedalIndex)
+        tap(view, menuX, rowY[2])
+        assertEquals("the free rows must send nothing", 0, recorder.navs.size)
+        assertEquals("the free rows must not step the deck", before, view.pedalIndex)
         // TEMPO, POWER and PEDAL are the three keys of that column now.
         assertNotNull(view.keyRect("tap"))
         assertNotNull(view.keyRect("power"))
         assertNotNull(view.keyRect("pedals"))
+    }
+
+    /**
+     * Owner request: "hapus tombol EDIT karena itu tidak diperlukan". The key and its
+     * action are gone, and the row it used is dead.
+     */
+    @Test
+    fun theEditKeyIsGone() {
+        val (view, recorder) = panel()
+        assertNull(view.keyRect("edit"))
+        tap(view, menuX, rowY[2])
+        assertEquals("the freed row must send nothing", 0, recorder.navs.size)
+        assertFalse("no action may still be called edit", "edit" in recorder.navs)
+        // MENU and SAVE stay, TUNER stays on top.
+        assertNotNull(view.keyRect("tuner"))
+        assertNotNull(view.keyRect("menu"))
+        assertNotNull(view.keyRect("save"))
     }
 
     /**
