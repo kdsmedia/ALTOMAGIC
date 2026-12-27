@@ -294,8 +294,8 @@ menarik dan icon yang sesuai", plus "fitur yang tidak ada sebaiknya kodenya diha
   165 tests pass.
 * Snapshots: `/tmp/panel-blocks.png`, `/tmp/panel-lcd.png`,
   `/tmp/lcd-done.png` (glass at 2x).
-* versionCode 61, 8,265,688 bytes, sha256
-  `54eb9308d68910028c809b2110e89a008ae13ef2096d73ce0844d5059e3bc54b`.
+* versionCode 61, 8,265,693 bytes, sha256
+  `1660a240028b381f2c8840d8318c1e927a7338b40ef186172ab43e554dfdc7c0`.
 
 ## 1.5.39 release: every block wears the display's frame (2026-12-27)
 

@@ -9,7 +9,7 @@
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "54eb9308d68910028c809b2110e89a008ae13ef2096d73ce0844d5059e3bc54b",
+  "sha256": "1660a240028b381f2c8840d8318c1e927a7338b40ef186172ab43e554dfdc7c0",
   "title": "ALTOMAGIC 1.5.40 — tiga blok di atas, LCD tanpa blok di dalamnya",
   "description": "Baris atas kini hanya tiga blok: kiri, tengah (LCD + tombol kanan-kirinya), kanan. Tampilan dalam LCD dirombak tanpa kotak, memakai lampu, ikon, garis rambut, dan meter level tipis.",
   "notes": [
@@ -40,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8265688,
+  "size_bytes": 8265693,
   "release_date": "2026-12-27"
 }

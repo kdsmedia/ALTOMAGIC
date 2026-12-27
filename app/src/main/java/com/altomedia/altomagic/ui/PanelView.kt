@@ -1708,6 +1708,21 @@ class PanelView @JvmOverloads constructor(
         return textPaint.measureText(text)
     }
 
+    /**
+     * Fits [text] into [maxWidth] in the glass's own type: shrink the size first, only trim
+     * as a last resort. `fitText` measures with the mono face, so it trimmed names that the
+     * condensed face prints in full.
+     */
+    private fun lcdFit(text: String, maxWidth: Float, size: Float, minSize: Float = 24f,
+                       mono: Boolean = false, spacing: Float = 0f): Pair<String, Float> {
+        var s = size
+        while (s > minSize && lcdWidth(text, s, mono, spacing) > maxWidth) s -= 1f
+        if (lcdWidth(text, s, mono, spacing) <= maxWidth) return text to s
+        var cut = text.length
+        while (cut > 4 && lcdWidth(text.substring(0, cut) + "…", s, mono, spacing) > maxWidth) cut--
+        return text.substring(0, cut) + "…" to s
+    }
+
     /** A small status lamp: a lit core inside a faint ring, no chip or plate around it. */
     private fun drawLcdLamp(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
         fill.alpha = 255
@@ -1829,13 +1844,15 @@ class PanelView @JvmOverloads constructor(
 
         // The patch name is the biggest thing on the glass, and the tempo its counterweight.
         val name = if (presetActive) preset.name else "MANUAL MODE"
-        drawLcdText(c, fitText(name, right - left - 170f, 36f), left, top + 108f, 36f, Palette.LCD_BRIGHT, spacing = 0.02f)
         val bpm = "%.0f".format(preset.tempo)
         val bpmUnit = lcdWidth("BPM", 13f, spacing = 0.12f)
+        val bpmW = lcdWidth(bpm, 21f, mono = true)
+        val metroCx = right - bpmUnit - bpmW - 78f
+        val (titleText, titleSize) = lcdFit(name, metroCx - 26f - left, 36f, spacing = 0.02f)
+        drawLcdText(c, titleText, left, top + 108f, titleSize, Palette.LCD_BRIGHT, spacing = 0.02f)
         drawLcdText(c, bpm, right - bpmUnit - 10f, top + 104f, 21f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
         drawLcdText(c, "BPM", right, top + 104f, 13f, Palette.LCD_DIM, Paint.Align.RIGHT, spacing = 0.12f)
-        val bpmW = lcdWidth(bpm, 21f, mono = true)
-        drawMetronome(c, right - bpmUnit - bpmW - 78f, top + 96f, 24f, preset.tempo, presetActive)
+        drawMetronome(c, metroCx, top + 96f, 24f, preset.tempo, presetActive)
 
         drawLcdRule(c, left, right, top + 132f)
 
@@ -1870,7 +1887,8 @@ class PanelView @JvmOverloads constructor(
         val pageText = "PAGE ${lcdPage + 1}/4"
         val pageW = lcdWidth(pageText, 14f, mono = true) + 34f
         drawChainLink(c, left, top + 262f, 16f, Palette.LCD_TEXT)
-        drawLcdText(c, fitText(chain, right - left - 26f - pageW, 14f), left + 28f, top + 267f, 14f, Palette.LCD_TEXT, mono = true)
+        val (chainText, chainSize) = lcdFit(chain, right - left - 28f - pageW, 14f, 11f, mono = true)
+        drawLcdText(c, chainText, left + 28f, top + 267f, chainSize, Palette.LCD_TEXT, mono = true)
         drawPageIcon(c, right - pageW + 2f, top + 262f, 14f, Palette.LCD_DIM)
         drawLcdText(c, pageText, right, top + 267f, 14f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
 
