@@ -21,8 +21,16 @@ object Palette {
     const val GREEN = 0xFF57F5A0.toInt()
     const val RED = 0xFFE8443F.toInt()
     const val LCD_BG = 0xFF0A2C45.toInt()
-    const val LCD_TEXT = 0xFF9FE4FF.toInt()
-    const val LCD_BRIGHT = 0xFFF0FCFF.toInt()
+
+    /**
+     * The glass has its own palette: warm amber phosphor against the panel's cool white and
+     * steel, so a glance tells printed hardware from what the display is saying. Nothing
+     * outside the bezel uses these.
+     */
+    const val LCD_TEXT = 0xFFFFC46B.toInt()
+    const val LCD_BRIGHT = 0xFFFFF3D6.toInt()
+    const val LCD_DIM = 0xFFB4863F.toInt()
+    const val LCD_ON = 0xFF7CFFC4.toInt()
 
     /** Glass pane of a pedal block and plate, straight from the layout mockup. */
     const val GLASS_TOP = 0xFF14314A.toInt()

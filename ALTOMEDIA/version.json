@@ -1,23 +1,23 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.26",
-  "version_code": 47,
+  "version_name": "1.5.27",
+  "version_code": 48,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "ed06240ac1d26c24c67376784ec8e77cd3c3b5cdaee5de9b2b1c665107ad4cc3",
-  "size_bytes": 8267381,
+  "sha256": "8934b5be14d847cc47fbfcc9a91e5bf307192c90d07b67bff4050f2611440de6",
+  "size_bytes": 8267383,
   "release_date": "2026-12-26",
-  "title": "ALTOMAGIC 1.5.26 — blok display 3D: bezel sekrup + tombol keycap seragam",
-  "description": "Blok display kini perangkat keras sungguhan: pelat bezel bercetak dengan empat sekrup, kaca LCD tenggelam satu tingkat dengan bayangan dalam dan pantulan, plus tiga tombol transport di bawahnya. Semua tombol panel memakai satu ukuran dan satu bentuk keycap 3D.",
+  "title": "ALTOMAGIC 1.5.27 — layar berpalet amber, teks lebih besar",
+  "description": "Isi display kini punya palet sendiri: fosfor amber hangat, sehingga tulisan di dalam kaca tidak lagi menyamai tulisan putih-baja di panel. Ukuran teks dibesarkan dan diberi glow halus.",
   "changelog": [
-    "Display: pelat bezel bergradasi logam dengan bibir atas menyala, bibir bawah gelap, dan empat sekrup logam di sudutnya.",
-    "Kaca LCD ditanam satu tingkat di dalam bezel: bayangan dalam di tepi atas, garis tepi cyan tipis, scanline halus, dan sapuan pantulan diagonal supaya terbaca sebagai kaca.",
-    "Blok display, menu, dan merek kini punya bibir atas terang dan bibir bawah gelap, jadi panel terbaca sebagai perangkat yang menonjol dari chassis.",
-    "Semua tombol sama ukuran: TUNER/MENU/EDIT/SAVE dan TEMPO/PAGE/PAGE/PEDAL kini 200 x 74 unit, dan tiga tombol transport di bawah layar setinggi itu juga.",
-    "Tombol digambar sebagai keycap 3D: bayangan jatuh, sisi ekstrusi, permukaan miring yang terang di atas dan gelap di bawah, bibir cahaya, LED ber-glow, serta label terukir (bayangan 1 unit di bawah huruf).",
-    "Fungsi tidak berubah: aksi tombol, transport preset, tap layar, dan tahan-untuk-repeat tetap sama; hanya geometri dan gambar yang berubah."
+    "Palet display baru: label amber (FFC46B), judul dan angka warm white (FFF3D6), status redup amber (B4863F), dan status aktif mint (7CFFC4) — semuanya hanya dipakai di dalam kaca.",
+    "Di luar bezel tetap dingin: label putih F2F8FF, aksen cyan, dan blok kaca biru baja, jadi sekali lihat sudah jelas mana tulisan panel dan mana bacaan layar.",
+    "Ukuran teks display naik: BANK/PRESET 17, judul 34, BPM 19, nama pedal 17, ON/OFF 14, baris comp 15, baris bank 15, CHAIN dan PAGE 15 (sebelumnya 9.5-13).",
+    "Teks display diberi glow phosphor tipis (shadow layer radius 0.30x ukuran huruf) supaya terbaca sebagai layar yang menyala, bukan cetakan.",
+    "Blok GLOBAL yang menyala kini gradasi amber terang dengan tinta gelap (seperti legend backlit), bukan teks putih di atas amber.",
+    "Fungsi tidak berubah: hanya warna, ukuran, dan tata letak teks di dalam kaca."
   ],
   "packs": [
     {
@@ -31,14 +31,14 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.26",
+  "latest": "1.5.27",
   "notes": [
-    "Display: pelat bezel bergradasi logam dengan bibir atas menyala, bibir bawah gelap, dan empat sekrup logam di sudutnya.",
-    "Kaca LCD ditanam satu tingkat di dalam bezel: bayangan dalam di tepi atas, garis tepi cyan tipis, scanline halus, dan sapuan pantulan diagonal supaya terbaca sebagai kaca.",
-    "Blok display, menu, dan merek kini punya bibir atas terang dan bibir bawah gelap, jadi panel terbaca sebagai perangkat yang menonjol dari chassis.",
-    "Semua tombol sama ukuran: TUNER/MENU/EDIT/SAVE dan TEMPO/PAGE/PAGE/PEDAL kini 200 x 74 unit, dan tiga tombol transport di bawah layar setinggi itu juga.",
-    "Tombol digambar sebagai keycap 3D: bayangan jatuh, sisi ekstrusi, permukaan miring yang terang di atas dan gelap di bawah, bibir cahaya, LED ber-glow, serta label terukir (bayangan 1 unit di bawah huruf).",
-    "Fungsi tidak berubah: aksi tombol, transport preset, tap layar, dan tahan-untuk-repeat tetap sama; hanya geometri dan gambar yang berubah."
+    "Palet display baru: label amber (FFC46B), judul dan angka warm white (FFF3D6), status redup amber (B4863F), dan status aktif mint (7CFFC4) — semuanya hanya dipakai di dalam kaca.",
+    "Di luar bezel tetap dingin: label putih F2F8FF, aksen cyan, dan blok kaca biru baja, jadi sekali lihat sudah jelas mana tulisan panel dan mana bacaan layar.",
+    "Ukuran teks display naik: BANK/PRESET 17, judul 34, BPM 19, nama pedal 17, ON/OFF 14, baris comp 15, baris bank 15, CHAIN dan PAGE 15 (sebelumnya 9.5-13).",
+    "Teks display diberi glow phosphor tipis (shadow layer radius 0.30x ukuran huruf) supaya terbaca sebagai layar yang menyala, bukan cetakan.",
+    "Blok GLOBAL yang menyala kini gradasi amber terang dengan tinta gelap (seperti legend backlit), bukan teks putih di atas amber.",
+    "Fungsi tidak berubah: hanya warna, ukuran, dan tata letak teks di dalam kaca."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

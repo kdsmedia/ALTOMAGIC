@@ -1426,6 +1426,26 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * LCD text: the glass palette plus a phosphor glow, so the readout looks lit rather
+     * than printed. The shadow layer is cleared afterwards, because [textPaint] is shared.
+     */
+    private fun drawLcdText(
+        c: Canvas,
+        text: String,
+        x: Float,
+        y: Float,
+        size: Float,
+        color: Int,
+        align: Paint.Align = Paint.Align.LEFT,
+        mono: Boolean = false,
+        spacing: Float = 0f,
+    ) {
+        textPaint.setShadowLayer(size * 0.30f, 0f, 0f, Palette.withAlpha(color, 90))
+        drawText(c, text, x, y, size, color, align, mono, spacing)
+        textPaint.clearShadowLayer()
+    }
+
     private fun drawLcdDynamic(c: Canvas) {
         val left = lcdRect.left + 18f
         val right = lcdRect.right - 18f
@@ -1433,48 +1453,47 @@ class PanelView @JvmOverloads constructor(
         val module = deckModules.first()
         val on = preset.isOn(module.id)
 
-        drawText(c, "BANK %02d".format(bank), left, top + 40f, 13f, Palette.LCD_TEXT, Paint.Align.LEFT, spacing = 0.14f)
-        drawText(
+        drawLcdText(c, "BANK %02d".format(bank), left, top + 42f, 17f, Palette.LCD_TEXT, spacing = 0.14f)
+        drawLcdText(
             c,
             if (presetActive) "PRESET ${preset.slotLabel}" else "PRESET OFF",
             right,
-            top + 40f,
-            13f,
-            if (presetActive) Palette.LCD_TEXT else Palette.AMBER,
+            top + 42f,
+            17f,
+            if (presetActive) Palette.LCD_ON else Palette.LCD_DIM,
             Paint.Align.RIGHT,
             spacing = 0.14f,
         )
-        drawText(
+        drawLcdText(
             c,
-            fitText(if (presetActive) preset.name else "MANUAL MODE", right - left - 120f, 30f),
+            fitText(if (presetActive) preset.name else "MANUAL MODE", right - left - 150f, 34f),
             left,
-            top + 96f,
-            31f,
+            top + 104f,
+            34f,
             Palette.LCD_BRIGHT,
-            Paint.Align.LEFT,
             spacing = 0.02f,
         )
-        drawText(c, "%.0f BPM".format(preset.tempo), right, top + 92f, 17f, Palette.LCD_BRIGHT, Paint.Align.RIGHT, mono = true)
+        drawLcdText(c, "%.0f BPM".format(preset.tempo), right, top + 100f, 19f, Palette.LCD_BRIGHT, Paint.Align.RIGHT, mono = true)
 
         // Two state blocks, exactly where the mockup puts them: the selected pedal and
         // the global block that colours the whole chain.
-        val blockTop = top + 118f
-        val blockBottom = top + 182f
+        val blockTop = top + 120f
+        val blockBottom = top + 196f
         val split = left + (right - left) * 0.40f
         rect.set(left, blockTop, split - 6f, blockBottom)
-        fill.color = if (on) Palette.withAlpha(Palette.CYAN, 26) else 0x33060F18
+        fill.color = if (on) Palette.withAlpha(Palette.LCD_ON, 24) else 0x33060F18
         c.drawRoundRect(rect, 5f, 5f, fill)
-        stroke.color = if (on) Palette.withAlpha(Palette.LABEL, 200) else Palette.EDGE
+        stroke.color = if (on) Palette.withAlpha(Palette.LCD_ON, 210) else Palette.EDGE
         stroke.strokeWidth = 1.4f
         c.drawRoundRect(rect, 5f, 5f, stroke)
-        drawText(c, module.short, rect.centerX(), blockTop + 24f, 13f, Palette.LCD_BRIGHT, Paint.Align.CENTER, spacing = 0.08f)
-        drawText(
+        drawLcdText(c, module.short, rect.centerX(), blockTop + 32f, 17f, Palette.LCD_BRIGHT, Paint.Align.CENTER, spacing = 0.08f)
+        drawLcdText(
             c,
             if (on) "ON" else "OFF",
             rect.centerX(),
-            blockTop + 44f,
-            11f,
-            if (on) Palette.CYAN else Palette.LCD_TEXT,
+            blockTop + 62f,
+            14f,
+            if (on) Palette.LCD_ON else Palette.LCD_DIM,
             Paint.Align.CENTER,
             spacing = 0.10f,
         )
@@ -1482,61 +1501,53 @@ class PanelView @JvmOverloads constructor(
         val global = Modules.byId("global")
         val globalOn = preset.isOn(global.id) || global.alwaysOn
         rect.set(split + 6f, blockTop, right, blockBottom)
-        fill.shader = if (globalOn) {
-            LinearGradient(
+        if (globalOn) {
+            fill.alpha = 255
+            fill.shader = LinearGradient(
                 rect.left, rect.top, rect.left, rect.bottom,
-                intArrayOf(0xFFB77A18.toInt(), 0xFF7A4C06.toInt()),
+                intArrayOf(0xFFF2C063.toInt(), 0xFFB77A18.toInt()),
                 null,
                 Shader.TileMode.CLAMP,
             )
         } else {
-            null
+            fill.shader = null
+            fill.color = 0x33060F18
         }
-        fill.color = if (globalOn) fill.color else 0x33060F18
         c.drawRoundRect(rect, 5f, 5f, fill)
         fill.shader = null
         stroke.color = if (globalOn) Palette.withAlpha(Palette.AMBER, 235) else Palette.EDGE
         stroke.strokeWidth = 1.4f
         c.drawRoundRect(rect, 5f, 5f, stroke)
-        drawText(
-            c,
-            "GLOBAL",
-            rect.centerX(),
-            blockTop + 24f,
-            13f,
-            if (globalOn) Palette.LCD_BRIGHT else Palette.LCD_TEXT,
-            Paint.Align.CENTER,
-            spacing = 0.08f,
-        )
-        drawText(
+        // The lit block takes dark ink, the same way a backlit legend does.
+        val globalInk = if (globalOn) Palette.CHASSIS else Palette.LCD_DIM
+        drawLcdText(c, "GLOBAL", rect.centerX(), blockTop + 32f, 17f, globalInk, Paint.Align.CENTER, spacing = 0.08f)
+        drawLcdText(
             c,
             if (globalOn) "ON" else "OFF",
             rect.centerX(),
-            blockTop + 44f,
-            11f,
-            if (globalOn) Palette.LCD_BRIGHT else Palette.LCD_TEXT,
+            blockTop + 62f,
+            14f,
+            globalInk,
             Paint.Align.CENTER,
             spacing = 0.10f,
         )
 
-        drawText(
+        drawLcdText(
             c,
             "${module.short.lowercase()} : ${if (on) "GLOBAL" else "OFF"}",
             left,
-            top + 212f,
-            10f,
+            top + 222f,
+            15f,
             Palette.LCD_TEXT,
-            Paint.Align.LEFT,
             mono = true,
         )
-        drawText(
+        drawLcdText(
             c,
             "$DECK_SLOTS PEDAL PER BANK · HALAMAN ${deckPage + 1}/${(Modules.PEDALS.size + DECK_SLOTS - 1) / DECK_SLOTS} · URUT ${preset.chainOrder.indexOfFirst { it == module.id } + 1}",
             left,
-            top + 234f,
-            9.5f,
-            Palette.withAlpha(Palette.LCD_TEXT, 190),
-            Paint.Align.LEFT,
+            top + 250f,
+            15f,
+            Palette.withAlpha(Palette.LCD_TEXT, 200),
             spacing = 0.08f,
         )
 
@@ -1544,17 +1555,16 @@ class PanelView @JvmOverloads constructor(
         val chainText = "CHAIN ▸ " + preset.chainOrder
             .filter { preset.isOn(it) }
             .joinToString(" · ") { Modules.byId(it).short }
-        drawText(
+        drawLcdText(
             c,
-            fitText(chainText, right - left - 78f, 9.5f),
+            fitText(chainText, right - left - 86f, 15f),
             left,
-            top + 300f,
-            9.5f,
+            top + 288f,
+            15f,
             Palette.LCD_TEXT,
-            Paint.Align.LEFT,
             mono = true,
         )
-        drawText(c, "PAGE ${lcdPage + 1}/4", right, top + 300f, 9.5f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+        drawLcdText(c, "PAGE ${lcdPage + 1}/4", right, top + 288f, 15f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
     }
 
     /** Plate, ticks and labels for the gate strip under POWER. */

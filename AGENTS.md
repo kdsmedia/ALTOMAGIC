@@ -238,6 +238,36 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.27 release: the glass has its own amber palette and larger type (2026-12-26)
+
+Owner report: "warna teks di dalam display harus berbeda dengan warna teks di luar display"
+and "ukuran teks kurang besar, naikkan lagi misalnya 17". Both were true: `LCD_TEXT` was
+`#9FE4FF` and `LCD_BRIGHT` `#F0FCFF`, i.e. the same pale white as `LABEL`, and the smallest
+readout lines were 9.5-13.
+
+* `Palette` now carries the glass's own family, used nowhere outside the bezel:
+  `LCD_TEXT #FFC46B` (amber labels), `LCD_BRIGHT #FFF3D6` (warm white titles and values),
+  `LCD_DIM #B4863F` (muted amber for OFF) and `LCD_ON #7CFFC4` (mint state lamp). The panel
+  keeps its cool white `LABEL`, steel `LABEL_DIM`, cyan and glass-blue blocks.
+* `drawLcdText` is the only LCD text entry: it sets a phosphor glow
+  (`setShadowLayer(size * 0.30, 0, 0, withAlpha(color, 90))`) and clears it again, because
+  `textPaint` is shared with every other label.
+* Sizes grew: BANK/PRESET 13 -> 17, title 31 -> 34, BPM 17 -> 19, pedal name 13 -> 17,
+  ON/OFF 11 -> 14, `comp : x` 10 -> 15, the bank line and the CHAIN/PAGE row 9.5 -> 15. The
+  rows moved with them: blocks 120..196, `comp` at 222, bank at 250, chain at 288, so the
+  lowest baseline still clears the glass bottom (glass is `screenRect` inset 16).
+* The lit GLOBAL block takes dark ink (`Palette.CHASSIS`) on an amber gradient, the way a
+  backlit legend does, and the selected pedal block is ringed in mint.
+* `CHAIN` keeps its full read-out at 15 by reserving 86 units for `PAGE n/4` instead of 104.
+* Same paint-alpha trap as 1.5.26, second time: the amber GLOBAL gradient was invisible
+  because the previous `fill.color` left alpha 0x33 on the paint. Set `fill.alpha = 255`
+  before a shader whenever a translucent `fill.color` came before it.
+* Guard: `PanelRenderTest.theGlassHasItsOwnWarmPalette` counts warm pixels (`r > 120 &&
+  r - b > 45`) inside the glass (> 300) and inside the MENU key face (exactly 0), so the
+  inside/outside split cannot silently collapse again.
+* 148 tests pass. versionCode 48, 8,267,383 bytes, sha256
+  `8934b5be14d847cc47fbfcc9a91e5bf307192c90d07b67bff4050f2611440de6`.
+
 ## 1.5.26 release: the display is a bezelled module and every key is one part (2026-12-26)
 
 Owner report: "blok display masih belum 3D, ukuran tombolnya pun tidak sama". Both were

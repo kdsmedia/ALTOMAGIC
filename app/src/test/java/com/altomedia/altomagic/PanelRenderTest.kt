@@ -617,7 +617,8 @@ class PanelRenderTest {
         assertTrue("screw head must be metal (screw=$screw, moulding=$moulding)", screw > moulding + 25f)
         // The bezel band is lit, the glass is dark: the screen is sunk, not painted on.
         val band = lum(bezel.centerX(), bezel.top + 4f)
-        val pane = lum(glass.centerX(), glass.centerY())
+        // A quiet row of the glass, clear of the title, the state blocks and the chain line.
+        val pane = lum(glass.centerX(), glass.bottom - 100f)
         assertTrue("bezel must be brighter than the glass (band=$band, glass=$pane)", band > pane + 18f)
 
         // Keys are caps: a lit top lip, a shaded bottom and a cast shadow under them.
@@ -629,5 +630,50 @@ class PanelRenderTest {
         assertTrue("top lip must catch the light (lip=$lip, face=$face)", lip > face + 10f)
         assertTrue("the cap must shade towards the seat (face=$face, seat=$seat)", face > seat + 6f)
         assertTrue("the key must cast a shadow (shadow=$shadow, face=$face)", shadow < face - 20f)
+    }
+
+    /**
+     * Owner request: the text inside the display must not share the colour of the text
+     * outside it. The glass is amber phosphor, the panel is cool white on steel blue.
+     */
+    @Test
+    fun theGlassHasItsOwnWarmPalette() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+
+        fun warm(x: Int, y: Int): Boolean {
+            val c = bitmap.getPixel(x, y)
+            val r = android.graphics.Color.red(c)
+            val b = android.graphics.Color.blue(c)
+            return r > 120 && r - b > 45
+        }
+
+        val (_, glass) = view.screenFrames()
+        var glassWarm = 0
+        for (y in glass.top.toInt() + 12 until glass.bottom.toInt() - 12 step 2) {
+            for (x in glass.left.toInt() + 10 until glass.right.toInt() - 10 step 2) {
+                if (warm(x, y)) glassWarm++
+            }
+        }
+        assertTrue("the readout must be warm amber ink (warm=$glassWarm)", glassWarm > 300)
+
+        // Nothing printed outside the bezel may be warm: the labels are white on steel.
+        val key = requireNotNull(view.keyRect("menu"))
+        var keyWarm = 0
+        for (y in key.top.toInt() + 8 until key.bottom.toInt() - 8) {
+            for (x in key.left.toInt() + 8 until key.right.toInt() - 8) {
+                if (warm(x, y)) keyWarm++
+            }
+        }
+        assertEquals("a panel key must stay cool (warm=$keyWarm)", 0, keyWarm)
     }
 }
