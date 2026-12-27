@@ -579,4 +579,55 @@ class PanelRenderTest {
         view.bankNames = repo.bank(1).map { it.name }
         render(view, "/tmp/panel-render-page.png")
     }
+
+    /**
+     * The display block is hardware: a moulded bezel with four screws, the glass sunk one
+     * step into it, and every key a raised cap. Pixel checks, because the owner reported
+     * the block looked flat and the keys did not match.
+     */
+    @Test
+    fun theDisplayBezelAndTheKeysStandOffTheBlock() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        FileOutputStream(File("/tmp/panel-display.png")).use {
+            Bitmap.createBitmap(bitmap, 470, 0, 1080, 450)
+                .compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+
+        fun lum(x: Float, y: Float): Float {
+            val c = bitmap.getPixel(x.toInt(), y.toInt())
+            return 0.299f * android.graphics.Color.red(c) +
+                0.587f * android.graphics.Color.green(c) +
+                0.114f * android.graphics.Color.blue(c)
+        }
+
+        val (bezel, glass) = view.screenFrames()
+        // A screw head sits in the bezel corner: metal, far brighter than the moulding.
+        val screw = lum(bezel.left + 11f, bezel.top + 11f)
+        val moulding = lum(bezel.left + 11f, bezel.centerY())
+        assertTrue("screw head must be metal (screw=$screw, moulding=$moulding)", screw > moulding + 25f)
+        // The bezel band is lit, the glass is dark: the screen is sunk, not painted on.
+        val band = lum(bezel.centerX(), bezel.top + 4f)
+        val pane = lum(glass.centerX(), glass.centerY())
+        assertTrue("bezel must be brighter than the glass (band=$band, glass=$pane)", band > pane + 18f)
+
+        // Keys are caps: a lit top lip, a shaded bottom and a cast shadow under them.
+        val key = requireNotNull(view.keyRect("menu"))
+        val lip = lum(key.centerX(), key.top + 1.5f)
+        val face = lum(key.centerX(), key.centerY())
+        val seat = lum(key.centerX(), key.bottom - 2f)
+        val shadow = lum(key.centerX(), key.bottom + 6f)
+        assertTrue("top lip must catch the light (lip=$lip, face=$face)", lip > face + 10f)
+        assertTrue("the cap must shade towards the seat (face=$face, seat=$seat)", face > seat + 6f)
+        assertTrue("the key must cast a shadow (shadow=$shadow, face=$face)", shadow < face - 20f)
+    }
 }

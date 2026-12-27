@@ -68,7 +68,7 @@ class LayoutTest {
     private val transportY = 406f
     private val transportX = listOf(846f, 1023f, 1201f)
     private val menuX = 615f
-    private val pageX = 1422f
+    private val pageX = 1418f
     private val rowY = listOf(77f, 177f, 277f, 377f)
     private val gateKnobX = listOf(1608f, 1723f, 1838f)
     private val gateKnobY = 332f
@@ -108,6 +108,43 @@ class LayoutTest {
         tap(view, transportX[1], transportY)
         tap(view, transportX[2], transportY)
         assertEquals(listOf("presetPrev", "presetOff", "presetNext"), recorder.navs)
+    }
+
+    @Test
+    fun everyPanelKeyIsTheSameSize() {
+        val (view, _) = panel()
+        // Owner report: the keys did not match. TUNER/MENU/EDIT/SAVE and TEMPO/PAGE/PAGE/
+        // PEDAL are one part now, and the transport row shares their height.
+        val sideKeys = listOf("tuner", "menu", "edit", "save", "tap", "pageDown", "pageUp", "pedals")
+        val rects = sideKeys.map { action ->
+            requireNotNull(view.keyRect(action)) { "$action has no hit rect" }
+        }
+        val w = rects.first().width()
+        val h = rects.first().height()
+        rects.forEachIndexed { i, r ->
+            assertEquals("${sideKeys[i]} width", w, r.width(), 0.01f)
+            assertEquals("${sideKeys[i]} height", h, r.height(), 0.01f)
+        }
+        assertTrue("the key is a real target", w >= 180f && h >= 70f)
+        // The three transport keys are equal to each other and as tall as the side keys.
+        val transport = listOf("presetPrev", "presetOff", "presetNext")
+            .map { requireNotNull(view.keyRect(it)) }
+        transport.forEach { assertEquals("transport height", h, it.height(), 0.01f) }
+        assertEquals(transport[0].width(), transport[1].width(), 0.01f)
+        assertEquals(transport[1].width(), transport[2].width(), 0.01f)
+    }
+
+    @Test
+    fun theDisplayIsGlassSunkIntoItsBezel() {
+        val (view, _) = panel()
+        val (bezel, glass) = view.screenFrames()
+        // The plate is bigger than the glass on every side, and the glass stays inside
+        // the display block so the transport row below it is never covered.
+        assertTrue("bezel must be wider than the glass", bezel.width() > glass.width() + 24f)
+        assertTrue("bezel must be taller than the glass", bezel.height() > glass.height() + 24f)
+        assertTrue(glass.left > bezel.left && glass.top > bezel.top)
+        assertTrue(glass.right < bezel.right && glass.bottom < bezel.bottom)
+        assertTrue("the glass stops above the transport row", glass.bottom < 364f)
     }
 
     @Test

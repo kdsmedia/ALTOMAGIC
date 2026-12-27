@@ -181,6 +181,9 @@ class PanelView @JvmOverloads constructor(
     private val navs = ArrayList<NavHit>()
     private val legends = ArrayList<LegendHit>()
     private val lcdRect = RectF()
+
+    /** The display's bezel plate; [lcdRect] is the glass sunk inside it. */
+    private val screenRect = RectF()
     private val plateRect = RectF()
     private val brandRect = RectF()
     private val navRect = RectF()
@@ -231,6 +234,13 @@ class PanelView @JvmOverloads constructor(
 
     /** Preview of the gate lamp, so the pill paints without a running stream. */
     internal var gateOpenPreview: Boolean? = null
+
+    /** Test hook: the hit rect of one panel key, in design units. */
+    internal fun keyRect(action: String): RectF? =
+        navs.firstOrNull { it.action == action }?.let { RectF(it.rect) }
+
+    /** Test hook: the display's bezel plate and the glass sunk inside it. */
+    internal fun screenFrames(): List<RectF> = listOf(RectF(screenRect), RectF(lcdRect))
 
     private var scale = 1f
     /** Design-space width for the current screen: 1920 on 16:9, wider on tall phones. */
@@ -374,32 +384,43 @@ class PanelView @JvmOverloads constructor(
         brandRect.set(w * 0.800f, 5f, w - 10f, 446f)
         val navLeft = w * 0.257f
         val navRight = w * 0.384f
-        val pageLeft = w * 0.685f
         val pageRight = w * 0.796f
-        navRect.set(navLeft - 6f, 5f, navRight + 6f, 446f)
-        pageRect.set(lcdRect.left - 8f, 5f, pageRight + 6f, 446f)
-        lcdRect.set(w * 0.387f, 5f, w * 0.679f, 446f)
 
-        // Preset transport: two arrows and OFF, inside the display block, under the screen.
-        val transportTop = 382f
-        val tLeft = lcdRect.left + 14f
-        val tW = (lcdRect.right - 14f - tLeft) / 3f
+        // The display block: a bezel plate with the glass sunk into it, the transport row
+        // under the glass and the page keys beside it.
+        val screenLeft = w * 0.387f
+        val screenRight = w * 0.679f
+        screenRect.set(screenLeft, 12f, screenRight, 352f)
+        lcdRect.set(screenRect.left + 16f, screenRect.top + 16f, screenRect.right - 16f, screenRect.bottom - 16f)
+        navRect.set(navLeft - 6f, 5f, navRight + 6f, 446f)
+        pageRect.set(screenRect.left - 8f, 5f, pageRight + 6f, 446f)
+
+        // One key size for both stacks and the transport row: every button on the panel
+        // is the same part, only its label changes.
+        val keyW = 200f
+        val keyH = 74f
+        val keyGap = 26f
+
+        // Preset transport: two arrows and OFF, inside the display block, under the glass.
+        val transportTop = 364f
+        val tLeft = lcdRect.left
+        val tW = (lcdRect.right - tLeft) / 3f
         listOf("presetPrev", "presetOff", "presetNext").forEachIndexed { i, action ->
             val left = tLeft + tW * i
-            navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + 50f)))
+            navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + keyH)))
         }
 
         // TUNER, MENU, EDIT, SAVE on the left of the screen; TEMPO and the page keys on
-        // the right. Same height and rhythm on both sides.
-        val menuH = 74f
-        val menuGap = 26f
+        // the right. Both stacks centre their keys on the same four rows.
+        val menuCx = (navLeft + navRight) / 2f
+        val pageEdge = pageRight - 10f
         listOf("tuner", "menu", "edit", "save").forEachIndexed { i, action ->
-            val top = 40f + i * (menuH + menuGap)
-            navs.add(NavHit(action, RectF(navLeft + 10f, top, navRight - 10f, top + menuH)))
+            val top = 40f + i * (keyH + keyGap)
+            navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
         listOf("tap", "pageDown", "pageUp", "pedals").forEachIndexed { i, action ->
-            val top = 40f + i * (menuH + menuGap)
-            navs.add(NavHit(action, RectF(pageLeft + 10f, top, pageRight - 10f, top + menuH)))
+            val top = 40f + i * (keyH + keyGap)
+            navs.add(NavHit(action, RectF(pageEdge - keyW, top, pageEdge, top + keyH)))
         }
 
         // ---- master section inside the brand block: the head, the two ladders and the
@@ -608,6 +629,13 @@ class PanelView @JvmOverloads constructor(
             stroke.color = Palette.EDGE
             stroke.strokeWidth = 1.4f
             c.drawRoundRect(r, 10f, 10f, stroke)
+            // Lit top lip and dark bottom lip: the block stands off the chassis.
+            stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 26)
+            stroke.strokeWidth = 1.2f
+            c.drawLine(r.left + 16f, r.top + 1.8f, r.right - 16f, r.top + 1.8f, stroke)
+            stroke.color = 0xFF02080E.toInt()
+            stroke.strokeWidth = 1.4f
+            c.drawLine(r.left + 16f, r.bottom - 1.4f, r.right - 16f, r.bottom - 1.4f, stroke)
         }
     }
 
@@ -673,35 +701,110 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * The display: a moulded bezel plate with four screws, the glass sunk into it and a
+     * reflection sweep across the top. The glass rect is [lcdRect], the plate [screenRect].
+     */
     private fun drawLcdFrame(c: Canvas) {
-        rect.set(lcdRect)
-        fill.shader = RadialGradient(
-            rect.centerX(), rect.centerY(), 340f,
-            intArrayOf(Palette.withAlpha(Palette.CYAN, 34), Palette.withAlpha(Palette.CYAN, 0)),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRoundRect(RectF(rect.left - 18f, rect.top - 18f, rect.right + 18f, rect.bottom + 18f), 16f, 16f, fill)
-        fill.shader = null
+        val s = screenRect
+        val g = lcdRect
+
+        // The plate stands off the block: cast shadow first, then the moulding.
+        fill.color = 0x66000000
+        rect.set(s.left + 2f, s.top + 5f, s.right + 2f, s.bottom + 6f)
+        c.drawRoundRect(rect, 13f, 13f, fill)
+        // A colour with alpha also dims the next shader, so restore full opacity first.
+        fill.alpha = 255
         fill.shader = LinearGradient(
-            rect.left, rect.top, rect.right, rect.bottom,
-            intArrayOf(0xFF0A2430.toInt(), 0xFF051821.toInt()),
+            s.left, s.top, s.left, s.bottom,
+            intArrayOf(0xFF22455F.toInt(), 0xFF16324A.toInt(), 0xFF0A1C2B.toInt()),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(s, 13f, 13f, fill)
+        fill.shader = null
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 46)
+        stroke.strokeWidth = 1.4f
+        c.drawRoundRect(s, 13f, 13f, stroke)
+        stroke.color = 0xFF02080E.toInt()
+        stroke.strokeWidth = 1.6f
+        c.drawRoundRect(RectF(s.left, s.top + 1.6f, s.right, s.bottom + 1.6f), 13f, 13f, stroke)
+
+        // The well the glass sits in: one step down, lit on the far edge.
+        rect.set(s.left + 7f, s.top + 7f, s.right - 7f, s.bottom - 7f)
+        fill.shader = LinearGradient(
+            rect.left, rect.top, rect.left, rect.bottom,
+            intArrayOf(0xFF04101A.toInt(), 0xFF0B2131.toInt()),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(rect, 8f, 8f, fill)
+        c.drawRoundRect(rect, 9f, 9f, fill)
         fill.shader = null
-        stroke.color = Palette.withAlpha(Palette.CYAN, 40)
-        stroke.strokeWidth = 5f
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 20)
+        stroke.strokeWidth = 1.2f
         c.drawRoundRect(rect, 9f, 9f, stroke)
+
+        // Glass: near-black with the faintest cyan breath, so the LCD text carries.
+        fill.shader = RadialGradient(
+            g.centerX(), g.centerY(), g.width() * 0.72f,
+            intArrayOf(0xFF071C26.toInt(), 0xFF01070C.toInt()),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(g, 6f, 6f, fill)
+        fill.shader = null
+        // Inner shadow along the top and left edges: the glass is below the bezel lip.
+        stroke.color = 0xAA000000.toInt()
+        stroke.strokeWidth = 3f
+        c.drawRoundRect(g, 6f, 6f, stroke)
         stroke.color = 0xFF0E5A72.toInt()
-        stroke.strokeWidth = 1.6f
-        c.drawRoundRect(rect, 8f, 8f, stroke)
-        fill.color = Palette.withAlpha(Palette.CYAN, 9)
-        var y = rect.top + 6f
-        while (y < rect.bottom - 4f) {
-            c.drawRect(rect.left + 4f, y, rect.right - 4f, y + 1f, fill)
+        stroke.strokeWidth = 1.2f
+        c.drawRoundRect(RectF(g.left + 1f, g.top + 1f, g.right - 1f, g.bottom - 1f), 6f, 6f, stroke)
+
+        // Scanlines, then one diagonal reflection so the pane reads as glass.
+        fill.color = Palette.withAlpha(Palette.CYAN, 8)
+        var y = g.top + 6f
+        while (y < g.bottom - 4f) {
+            c.drawRect(g.left + 4f, y, g.right - 4f, y + 1f, fill)
             y += 4f
+        }
+        c.save()
+        c.clipRect(g)
+        fill.alpha = 255
+        fill.shader = LinearGradient(
+            g.left, g.top, g.left + g.width() * 0.75f, g.bottom,
+            intArrayOf(0x14FFFFFF, 0x00FFFFFF),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRect(g.left, g.top, g.right, g.bottom, fill)
+        fill.shader = null
+        fill.color = 0x0EFFFFFF
+        c.drawRect(g.left, g.top, g.right, g.top + 16f, fill)
+        c.restore()
+
+        // Four screws: the detail that makes the plate read as a bolted module.
+        listOf(
+            s.left + 11f to s.top + 11f,
+            s.right - 11f to s.top + 11f,
+            s.left + 11f to s.bottom - 11f,
+            s.right - 11f to s.bottom - 11f,
+        ).forEach { (cx, cy) ->
+            fill.alpha = 255
+            fill.shader = RadialGradient(
+                cx - 1.2f, cy - 1.2f, 5.2f,
+                intArrayOf(0xFFC2D3E0.toInt(), 0xFF6D8397.toInt(), 0xFF1D2B36.toInt()),
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(cx, cy, 4.6f, fill)
+            fill.shader = null
+            stroke.color = 0x9902080E.toInt()
+            stroke.strokeWidth = 1f
+            c.drawCircle(cx, cy, 4.6f, stroke)
+            stroke.color = 0xCC050D14.toInt()
+            stroke.strokeWidth = 1.4f
+            c.drawLine(cx - 3f, cy + 1.2f, cx + 3f, cy - 1.2f, stroke)
         }
     }
 
@@ -768,35 +871,96 @@ class PanelView @JvmOverloads constructor(
         c.drawLine(cx, cy - 8f, cx, cy - 1f, stroke)
     }
 
-    /** Big preset transport key: the three buttons under the LCD. */
-    private fun drawTransport(c: Canvas, r: RectF, label: String, accent: Int? = null) {
-        fill.color = 0x55000000
-        c.drawRoundRect(RectF(r.left + 1f, r.top + 3f, r.right + 1f, r.bottom + 3f), 6f, 6f, fill)
+    /**
+     * A panel key: cast shadow, extruded side, a domed cap with a lit top lip and a dark
+     * seat. Every key on the panel is this one part, so [buildGeometry] alone decides the
+     * size; [textSize] is the only per-key difference besides the accent ring and LED.
+     */
+    private fun drawKeycap(
+        c: Canvas,
+        r: RectF,
+        label: String,
+        accent: Int? = null,
+        textSize: Float = 14f,
+    ) {
+        val radius = 10f
+        fill.color = 0x77000000
+        rect.set(r.left + 2f, r.top + 5f, r.right + 3f, r.bottom + 7f)
+        c.drawRoundRect(rect, radius, radius, fill)
+        fill.alpha = 255
+        // the side of the cap: the key stands 5 units off the block
+        rect.set(r.left, r.top + 5f, r.right, r.bottom + 5f)
         fill.shader = LinearGradient(
-            r.left, r.top, r.left, r.bottom,
-            if (accent != null) {
-                intArrayOf(Palette.withAlpha(accent, 90), 0xFF232A32.toInt())
-            } else {
-                intArrayOf(0xFF3C444E.toInt(), 0xFF232A32.toInt())
-            },
+            0f, r.top + 5f, 0f, r.bottom + 5f,
+            intArrayOf(0xFF123049.toInt(), 0xFF03090F.toInt()),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(r, 6f, 6f, fill)
+        c.drawRoundRect(rect, radius, radius, fill)
         fill.shader = null
-        stroke.color = accent?.let { Palette.withAlpha(it, 220) } ?: Palette.withAlpha(Palette.CYAN, 130)
-        stroke.strokeWidth = if (accent != null) 2.2f else 1.4f
-        c.drawRoundRect(r, 6f, 6f, stroke)
+        // the cap itself, lit from the top
+        fill.shader = LinearGradient(
+            0f, r.top, 0f, r.bottom,
+            intArrayOf(0xFF33607F.toInt(), 0xFF17374F.toInt(), 0xFF0A1D2C.toInt()),
+            floatArrayOf(0f, 0.48f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawRoundRect(r, radius, radius, fill)
+        fill.shader = null
+        if (accent != null) {
+            fill.shader = RadialGradient(
+                r.centerX(), r.centerY(), r.width() * 0.85f,
+                intArrayOf(Palette.withAlpha(accent, 34), Palette.withAlpha(accent, 0)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawRoundRect(r, radius, radius, fill)
+            fill.shader = null
+        }
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 120)
+        stroke.strokeWidth = 1.4f
+        c.drawLine(r.left + radius, r.top + 1.5f, r.right - radius, r.top + 1.5f, stroke)
+        stroke.color = 0xB3000000.toInt()
+        stroke.strokeWidth = 2f
+        c.drawLine(r.left + radius, r.bottom - 1.3f, r.right - radius, r.bottom - 1.3f, stroke)
+        stroke.color = accent?.let { Palette.withAlpha(it, 235) } ?: Palette.EDGE
+        stroke.strokeWidth = if (accent != null) 2f else 1.3f
+        c.drawRoundRect(r, radius, radius, stroke)
+        if (accent != null) {
+            val lx = r.left + 15f
+            fill.alpha = 255
+            fill.shader = RadialGradient(
+                lx, r.centerY(), 11f,
+                intArrayOf(Palette.withAlpha(accent, 150), Palette.withAlpha(accent, 0)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            c.drawCircle(lx, r.centerY(), 11f, fill)
+            fill.shader = null
+            fill.color = accent
+            c.drawCircle(lx, r.centerY(), 4f, fill)
+            fill.color = 0x66FFFFFF
+            c.drawCircle(lx - 1.2f, r.centerY() - 1.2f, 1.4f, fill)
+        }
+        // engraved label: a dark copy one unit down, the bright one on the cap
+        val cx = if (accent != null) r.centerX() + 8f else r.centerX()
+        val baseline = r.centerY() + textSize * 0.36f
+        drawText(c, label, cx, baseline + 1.2f, textSize, 0xB3000000.toInt(), Paint.Align.CENTER, spacing = 0.14f)
         drawText(
             c,
             label,
-            r.centerX(),
-            r.centerY() + 8f,
-            22f,
-            accent ?: Palette.LABEL,
+            cx,
+            baseline,
+            textSize,
+            accent?.let { Palette.mix(it, 0xFFFFFFFF.toInt(), 0.35f) } ?: Palette.LABEL,
             Paint.Align.CENTER,
-            spacing = 0.10f,
+            spacing = 0.14f,
         )
+    }
+
+    /** Big preset transport key: the three buttons under the display. */
+    private fun drawTransport(c: Canvas, r: RectF, label: String, accent: Int? = null) {
+        drawKeycap(c, r, label, accent, textSize = 26f)
     }
 
     private fun navLabel(action: String): String = when (action) {
@@ -813,45 +977,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawButton(c: Canvas, r: RectF, label: String, accent: Int? = null) {
-        if (accent != null) {
-            fill.shader = RadialGradient(
-                r.centerX(), r.centerY(), r.width() * 0.9f,
-                intArrayOf(Palette.withAlpha(accent, 40), Palette.withAlpha(accent, 0)),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawRoundRect(r, 6f, 6f, fill)
-            fill.shader = null
-        }
-        fill.color = 0x33000000
-        c.drawRoundRect(RectF(r.left + 1f, r.top + 3f, r.right + 1f, r.bottom + 3f), 6f, 6f, fill)
-        fill.shader = LinearGradient(
-            r.left, r.top, r.left, r.bottom,
-            intArrayOf(0xFF15334C.toInt(), 0xFF0A1C2C.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRoundRect(r, 6f, 6f, fill)
-        fill.shader = null
-        fill.color = 0x18FFFFFF
-        c.drawRoundRect(RectF(r.left + 1.5f, r.top + 1.5f, r.right - 1.5f, r.top + 3f), 4f, 4f, fill)
-        stroke.color = accent?.let { Palette.withAlpha(it, 235) } ?: Palette.EDGE
-        stroke.strokeWidth = if (accent != null) 2f else 1.2f
-        c.drawRoundRect(r, 6f, 6f, stroke)
-        if (accent != null) {
-            fill.color = accent
-            c.drawCircle(r.left + 14f, r.centerY(), 3.6f, fill)
-        }
-        drawText(
-            c,
-            label,
-            if (accent != null) r.centerX() + 7f else r.centerX(),
-            r.centerY() + 5f,
-            13f,
-            accent ?: Palette.LABEL,
-            Paint.Align.CENTER,
-            spacing = 0.14f,
-        )
+        drawKeycap(c, r, label, accent, textSize = 15f)
     }
 
     /** The master section's head: the launcher artwork, the wordmark and the two chips. */

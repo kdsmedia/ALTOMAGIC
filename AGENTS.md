@@ -238,6 +238,44 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.26 release: the display is a bezelled module and every key is one part (2026-12-26)
+
+Owner report: "blok display masih belum 3D, ukuran tombolnya pun tidak sama". Both were
+true: the LCD was a flat rounded rect painted on the block, and the page keys were 193
+wide against the menu keys' 224 while the transport row was 50 tall against 74.
+
+* `buildGeometry` now derives the display from `screenRect` (the bezel plate, 0.387..0.679
+  of the design width, y 12..352) with `lcdRect` = that plate inset 16: the glass. The
+  page block is `screenRect.left - 8 .. pageRight + 6`, computed after the screen instead
+  of from a stale `lcdRect`.
+* One key size for the whole panel: `keyW = 200`, `keyH = 74`, `keyGap = 26`. The menu
+  stack centres its keys on the nav column, the page stack right-aligns on `pageRight-10`,
+  and the transport row under the glass is three keys of `(glass.width / 3)` at the same
+  74 height. `LayoutTest.pageX` moved 1422 -> 1418 with the narrower page column.
+* `drawKeycap` is the only key renderer now (`drawButton` and `drawTransport` are thin
+  wrappers that differ only in text size). It paints a cast shadow, a 5-unit extruded
+  side, a three-stop cap face, a lit top lip, a dark seat, an accent ring with a glowing
+  LED, and the label twice - a dark copy one unit down, the bright one on the cap - so
+  the text reads as engraved.
+* `drawLcdFrame` is a moulded module: cast shadow, metal plate with a lit top lip and a
+  dark bottom lip, a stepped well, the glass sunk into it with an inner shadow, scanlines,
+  a diagonal reflection sweep, and four metal screws in the corners.
+* `drawBlockFrames` gives the menu, display and brand blocks the same lit top lip and dark
+  bottom lip, so the whole top row stands off the chassis.
+* **Paint alpha trap**: `Paint.setColor` with a translucent colour leaves that alpha on the
+  paint, and `setShader` is modulated by it, so a shadow colour made the next gradient
+  nearly invisible (the screws first rendered at luminance 20). Restore `fill.alpha = 255`
+  before every shader after a translucent `fill.color`.
+* Guards: `LayoutTest.everyPanelKeyIsTheSameSize` (all eight side keys identical, transport
+  as tall), `keysKeepTheirSizeOnAWideScreen` (2400x1080 keeps 200x74),
+  `theDisplayIsGlassSunkIntoItsBezel` (plate bigger than glass on every side, glass above
+  the transport row), and `PanelRenderTest.theDisplayBezelAndTheKeysStandOffTheBlock`
+  (screw brighter than the moulding, bezel brighter than the glass, key lip brighter than
+  its face, face brighter than its seat, shadow under the key darker than the face).
+  Snapshots: `/tmp/panel-display.png`, `/tmp/panel-full.png`.
+* 147 tests pass. versionCode 47, 8,267,381 bytes, sha256
+  `ed06240ac1d26c24c67376784ec8e77cd3c3b5cdaee5de9b2b1c665107ad4cc3`.
+
 ## 1.5.25 release: the brand head prints ALTOMAGIC once, as a 3D badge (2026-12-26)
 
 Owner report: "di blok atas kanan mengapa ada teks ALTOMAC? seharusnya ALTOMAGIC, jangan
