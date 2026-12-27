@@ -238,6 +238,22 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
+
+Owner report: "Ukuran teks di dalam tobol tidak terlihat karena terlalu kecil, perbesar
+lagi ukuran teks nya" and "Ukuran Teks di blok nama pedal juga terlalu kecil".
+
+* Key labels: `drawButton` 15 -> **20**, `drawTransport` 26 -> **32**. The framed cap is
+  58 units tall, so a 20 px label still leaves 22 units of air above and below it.
+* Pedal names: `DECK_NAME_TEXT = 23f` (was a hard-coded 15). The baseline is
+  `plate.centerY() + textSize * 0.36f` instead of a fixed `+5.5f`, so the word stays
+  optically centred when the size changes again. The plate is 37 units tall and the
+  shrink-to-fit guard still runs first, so FLANGER and CHORUS sit inside the plate.
+* Nothing else moved: the geometry, the frames and the POWER switch are untouched.
+* 153 tests pass. versionCode 57, 8,267,178 bytes, sha256
+  `960064da75fb591b368858bfca8e1dec8e724a89b6c6173d3fa56883198080d0`.
+  Snapshots: `/tmp/keys-frame.png`, `/tmp/deck-names.png`, `/tmp/deck-names2.png`.
+
 ## 1.5.35 release: every key wears the display's frame (2026-12-26)
 
 Owner request: "Setiap tombol harus memiliki freme yang sama seperti LCD, kecuali tombol

@@ -1179,7 +1179,7 @@ class PanelView @JvmOverloads constructor(
 
     /** Big preset transport key: the three buttons under the display. */
     private fun drawTransport(c: Canvas, r: RectF, label: String, accent: Int? = null) {
-        drawKeycap(c, r, label, accent, textSize = 26f)
+        drawKeycap(c, r, label, accent, textSize = 32f)
     }
 
     private fun navLabel(action: String): String = when (action) {
@@ -1192,7 +1192,7 @@ class PanelView @JvmOverloads constructor(
     }
 
     private fun drawButton(c: Canvas, r: RectF, label: String, accent: Int? = null) {
-        drawKeycap(c, r, label, accent, textSize = 15f)
+        drawKeycap(c, r, label, accent, textSize = 20f)
     }
 
     /** The master section's head: the launcher artwork, the wordmark and the two chips. */
@@ -1545,16 +1545,21 @@ class PanelView @JvmOverloads constructor(
             c.drawRoundRect(plate, 7f, 7f, stroke)
 
             textPaint.typeface = Palette.labelType
-            textPaint.textSize = 15f
+            textPaint.textSize = DECK_NAME_TEXT
             textPaint.letterSpacing = 0.06f
             // long names shrink to the plate instead of spilling over its edge
-            val room = plate.width() - 12f
+            val room = plate.width() - 10f
             val wide = textPaint.measureText(slot.module.short)
-            if (wide > room) textPaint.textSize = 15f * room / wide
+            if (wide > room) textPaint.textSize = DECK_NAME_TEXT * room / wide
             textPaint.color = Palette.LABEL
             textPaint.textAlign = Paint.Align.CENTER
             textPaint.isFakeBoldText = true
-            c.drawText(slot.module.short, plate.centerX(), plate.centerY() + 5.5f, textPaint)
+            c.drawText(
+                slot.module.short,
+                plate.centerX(),
+                plate.centerY() + textPaint.textSize * 0.36f,
+                textPaint,
+            )
             textPaint.isFakeBoldText = false
         }
     }
@@ -2852,6 +2857,8 @@ class PanelView @JvmOverloads constructor(
         internal const val POWER_OVERHANG = 18f
         /** Corner cut of a key's plate: the display's chamfer, scaled down to a key. */
         internal const val KEY_CHAMFER = 10f
+        /** Pedal name on the board: big enough to read from a step back. */
+        internal const val DECK_NAME_TEXT = 23f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         /** Press length that turns a footswitch tap into "open the pedal mixer". */
         const val FOOT_HOLD_MS = 500L

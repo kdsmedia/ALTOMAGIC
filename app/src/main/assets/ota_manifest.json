@@ -1,29 +1,27 @@
 {
   "channel": "stable",
-  "latest": "1.5.35",
+  "latest": "1.5.36",
   "mode": "flexible",
-  "version_name": "1.5.35",
-  "version_code": 56,
+  "version_name": "1.5.36",
+  "version_code": 57,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.35 — semua tombol berbingkai neon seperti display",
-  "description": "Setiap tombol panel kini memakai bingkai yang sama dengan display: pelat bersudut potong dengan garis neon biru ke magenta, kerah gunmetal, dan muka silver metal timbul di dalamnya. Tombol POWER tetap bulat tanpa bingkai.",
+  "title": "ALTOMAGIC 1.5.36 — teks tombol dan nama pedal diperbesar",
+  "description": "Label di dalam tombol dan nama pedal di papan diperbesar supaya terbaca jelas: label tombol 15 -> 20 (transport 26 -> 32), nama pedal 15 -> 23.",
   "notes": [
-    "Semua tombol (TUNER, MENU, SAVE, TEMPO, PEDAL, dan tiga tombol transport) kini berbingkai sama seperti display: pelat bersudut potong 45 derajat dengan garis neon yang berjalan biru di kiri ke magenta di kanan.",
-    "Di dalam bingkai ada kerah gunmetal dan muka silver metal timbul dengan huruf terukir, jadi satu keluarga dengan display dan tetap terasa tombol fisik.",
-    "Tombol POWER tetap bulat tanpa bingkai, sesuai permintaan, dengan cincin LED RGB di tepinya.",
-    "Garis neon tiap tombol memakai resep yang sama dengan display (tiga lapis: halo lebar, garis, dan filamen terang), jadi ketebalan dan warnanya konsisten.",
-    "LED kecil pada TUNER, TEMPO, dan tombol OFF tetap ada sebagai penanda status."
+    "Label di dalam semua tombol diperbesar: TUNER, MENU, SAVE, TEMPO, dan PEDAL dari 15 menjadi 20, tombol transport (◀ OFF ▶) dari 26 menjadi 32.",
+    "Nama pedal di papan (COMP, WAH, DIST, PREAMP, CHORUS, FLANGER, dan seterusnya) diperbesar dari 15 menjadi 23, dengan posisi vertikal dihitung dari tinggi teks supaya tetap di tengah pelat nama.",
+    "Nama panjang tetap mengecil otomatis hanya bila melebihi lebar pelat, jadi tidak ada tulisan yang keluar dari bingkai.",
+    "Ukuran baru diukur terhadap pelat nama dan muka tombol yang ada, jadi tidak ada teks yang menabrak bingkai atau potensiometer."
   ],
   "changelog": [
-    "Semua tombol (TUNER, MENU, SAVE, TEMPO, PEDAL, dan tiga tombol transport) kini berbingkai sama seperti display: pelat bersudut potong 45 derajat dengan garis neon yang berjalan biru di kiri ke magenta di kanan.",
-    "Di dalam bingkai ada kerah gunmetal dan muka silver metal timbul dengan huruf terukir, jadi satu keluarga dengan display dan tetap terasa tombol fisik.",
-    "Tombol POWER tetap bulat tanpa bingkai, sesuai permintaan, dengan cincin LED RGB di tepinya.",
-    "Garis neon tiap tombol memakai resep yang sama dengan display (tiga lapis: halo lebar, garis, dan filamen terang), jadi ketebalan dan warnanya konsisten.",
-    "LED kecil pada TUNER, TEMPO, dan tombol OFF tetap ada sebagai penanda status."
+    "Label di dalam semua tombol diperbesar: TUNER, MENU, SAVE, TEMPO, dan PEDAL dari 15 menjadi 20, tombol transport (◀ OFF ▶) dari 26 menjadi 32.",
+    "Nama pedal di papan (COMP, WAH, DIST, PREAMP, CHORUS, FLANGER, dan seterusnya) diperbesar dari 15 menjadi 23, dengan posisi vertikal dihitung dari tinggi teks supaya tetap di tengah pelat nama.",
+    "Nama panjang tetap mengecil otomatis hanya bila melebihi lebar pelat, jadi tidak ada tulisan yang keluar dari bingkai.",
+    "Ukuran baru diukur terhadap pelat nama dan muka tombol yang ada, jadi tidak ada teks yang menabrak bingkai atau potensiometer."
   ],
   "packs": [
     {
