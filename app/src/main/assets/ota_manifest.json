@@ -1,17 +1,18 @@
 {
   "channel": "stable",
-  "latest": "1.5.41",
+  "latest": "1.5.42",
   "mode": "flexible",
-  "version_name": "1.5.40",
-  "version_code": 61,
+  "version_name": "1.5.42",
+  "version_code": 63,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.40 — tiga blok di atas, LCD tanpa blok di dalamnya",
-  "description": "Baris atas kini hanya tiga blok: kiri, tengah (LCD + tombol kanan-kirinya), kanan. Tampilan dalam LCD dirombak tanpa kotak, memakai lampu, ikon, garis rambut, dan meter level tipis.",
+  "title": "ALTOMAGIC 1.5.42 — volume tiap pedal disetel ulang, audio bersih",
+  "description": "Semua pedal yang tadinya kecil (wah, shell, cab, eq, delay, rev, tape, trem, zenm, phaser, flanger, chorus, harm, borve, pitch) sekarang keluar minimal sebesar sinyal masuk. PITCH tidak lagi kotor, dan level preset diturunkan supaya limiter tidak lagi bekerja terus-menerus — itu penyebab suara krek-krek.",
   "notes": [
+    "Setelah diukur ulang, CHORUS, FLANGER, HARM dan ZENM (ring mod) dinaikkan lagi 2 dB sehingga keempatnya tidak lagi tertinggal di bawah pedal lain.",
     "Level tiap pedal disetel ulang di mesin DSP: WAH, SHELL, CAB, CHORUS, FLANGER, TREM, ZENM, SPRING, ROTARY, VIB, HARM, DELAY, TAPE, REV dan PITCH sekarang keluar minimal sebesar sinyal masuk, tidak lagi lebih kecil dari pedal lain.",
     "TONE pada CHORUS dan PITCH dulu hanya menggeser filter 1000-1300 Hz, jadi keduanya selalu terdengar gelap dan pelan. Sekarang CHORUS 1,5-12,5 kHz dan PITCH 2-12 kHz.",
     "PITCH (octaver) dirombak: pembagi frekuensi diberi sinyal yang sudah dibatasi 1,2 kHz dan output kotaknya dihaluskan 1,8 kHz, jadi sub-oktaf tetap tepat satu oktaf, tidak lagi berdengung tajam, dan tidak lagi tertinggal sebagai drone.",
@@ -42,5 +43,5 @@
   ],
   "release_date": "2026-12-27",
   "sha256": "",
-  "size_bytes": 8266411
+  "size_bytes": 8266521
 }

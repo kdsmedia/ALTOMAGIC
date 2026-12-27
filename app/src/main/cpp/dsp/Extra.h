@@ -54,7 +54,7 @@ class RingMod {
       const float dry = b[i];
       // Multiplying by a carrier halves the energy of a two-tone product; without the
       // make-up the ring mod always sounded like a volume drop.
-      const float wet = tone_.process(dry * carrier) * 1.7f;
+      const float wet = tone_.process(dry * carrier) * 2.1f;
       b[i] = dry * (1.0f - mix) + wet * mix;
     }
   }

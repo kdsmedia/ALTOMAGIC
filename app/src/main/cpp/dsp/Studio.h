@@ -188,7 +188,7 @@ class Harmonist {
 
       const float x = b[i];
       line_.write(x + dcY_ * fb);
-      b[i] = x * (1.0f - mix) + dcY_ * mix * 1.5f;
+      b[i] = x * (1.0f - mix) + dcY_ * mix * 1.85f;
     }
   }
 

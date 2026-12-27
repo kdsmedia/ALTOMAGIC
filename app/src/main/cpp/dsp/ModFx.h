@@ -49,7 +49,7 @@ class Chorus {
       const float wet = tone_.process((wetA + wetB) * 0.5f);
       // A delayed copy summed with the dry signal loses ~2 dB to comb filtering, so
       // the wet tap carries the make-up that keeps the pedal at unity.
-      b[i] = dry * (1.0f - mix) + wet * mix * 1.6f;
+      b[i] = dry * (1.0f - mix) + wet * mix * 2.0f;
     }
   }
 
@@ -90,7 +90,7 @@ class Flanger {
       const float wet = line_.readInterp(delay);
       line_.write(dry + wet * fb);
       feedback_ = wet;
-      b[i] = dry * (1.0f - mix * 0.5f) + wet * mix * 1.42f;
+      b[i] = dry * (1.0f - mix * 0.5f) + wet * mix * 1.7f;
     }
   }
 

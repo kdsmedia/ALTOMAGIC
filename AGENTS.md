@@ -281,10 +281,17 @@ quiet, and playing produced "kretek-kretek".
   name every module and type slot.
 * dspcheck: aliasing < 1 %, hum -75 dBFS under the note, DC zero, 29/29 modules bounded,
   5.9 % of a desktop core. Library: 0 silent, 0 clipping, 0 ringing, 0 runaway, 0 noisy,
-  rms median -16 dBFS. 165 unit tests, the two live-mirror tests still fail on this sandbox's
-  TLS handshake, as they always have.
-* versionCode 62, 8,266,411 bytes, sha256
-  `cca219263c79ba8c2ea0a6636bc74e42c605de322b66b1b3a6150d7c72bdae0c`.
+  rms median -16 dBFS. 165 unit tests green.
+* Policy: publish **after** the release build exists. Running `OtaDownloadLiveTest` while
+  `ALTOMEDIA/version.json` names a hash the mirror does not serve yet fails with a bare
+  `AssertionError at line 63` and looks like a TLS fault; it is a publish race, not network.
+* `app/src/main/assets/ota_manifest.json` also carries `version_name` / `version_code` /
+  `title` / `description` beside `latest`. Bumping only `latest` leaves `UpdateManagerTest`
+  and `OtaTest` comparing 1.5.4x against the old pair and failing.
+* A second pass on the four pedals that were still 1-2.5 dB down (chorus 1.6 -> 2.0,
+  flanger 1.42 -> 1.7, harmonist 1.5 -> 1.85, ring mod 1.7 -> 2.1), shipped as 1.5.42.
+* versionCode 63, 1.5.42, 8,266,521 bytes, sha256
+  `4565d1605fe34a920045fc78f7bd7932c8a8e19a1ea8ce595f212dc36bd0a0d8`.
 
 ## 1.5.40 release: three blocks on top, and a glass with no blocks in it (2026-12-27)
 
