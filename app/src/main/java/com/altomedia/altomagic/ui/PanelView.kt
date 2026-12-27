@@ -422,7 +422,10 @@ class PanelView @JvmOverloads constructor(
         }
         listOf(0 to "power", 1 to "tap", 3 to "pedals").forEach { (row, action) ->
             val top = 40f + row * (keyH + keyGap)
-            navs.add(NavHit(action, RectF(pageEdge - keyW, top, pageEdge, top + keyH)))
+            // The mains switch is the one key that is bigger than a key: it stands proud
+            // of its row by POWER_OVERHANG on both sides, and its hit rect follows.
+            val over = if (action == "power") POWER_OVERHANG else 0f
+            navs.add(NavHit(action, RectF(pageEdge - keyW, top - over, pageEdge, top + keyH + over)))
         }
 
         // ---- master section inside the brand block: the head, the two ladders and the
@@ -948,15 +951,16 @@ class PanelView @JvmOverloads constructor(
 
         // Engraved glyph, centred in the dome: dark ink with a light lip under it. No
         // caption - the switch is the symbol, the way a hardware power button is.
+        val glyph = radius * 0.33f
         stroke.color = 0x66FFFFFF
-        stroke.strokeWidth = 3.2f
-        rect.set(cx - 13f, cy - 12f, cx + 13f, cy + 14f)
+        stroke.strokeWidth = 3.4f
+        rect.set(cx - glyph, cy - glyph * 0.86f, cx + glyph, cy + glyph * 1.14f)
         c.drawArc(rect, -62f, 304f, false, stroke)
-        c.drawLine(cx, cy - 17f, cx, cy - 2f, stroke)
+        c.drawLine(cx, cy - glyph * 1.28f, cx, cy - glyph * 0.06f, stroke)
         stroke.color = Palette.ENGRAVE
-        rect.set(cx - 13f, cy - 13f, cx + 13f, cy + 13f)
+        rect.set(cx - glyph, cy - glyph * 0.92f, cx + glyph, cy + glyph * 1.08f)
         c.drawArc(rect, -62f, 304f, false, stroke)
-        c.drawLine(cx, cy - 18f, cx, cy - 3f, stroke)
+        c.drawLine(cx, cy - glyph * 1.34f, cx, cy - glyph * 0.12f, stroke)
     }
 
     /** Radius of the round POWER button, inscribed in its hit rect. */
@@ -997,13 +1001,13 @@ class PanelView @JvmOverloads constructor(
         // even-odd annulus keeps the machined face clean while the light still reads.
         fill.alpha = 255
         fill.shader = RadialGradient(
-            cx, cy, radius * 1.55f,
+            cx, cy, radius * 1.38f,
             intArrayOf(Palette.withAlpha(tint, (150 * pulse).toInt()), Palette.withAlpha(tint, 0)),
             null,
             Shader.TileMode.CLAMP,
         )
         val halo = Path()
-        halo.addCircle(cx, cy, radius * 1.55f, Path.Direction.CW)
+        halo.addCircle(cx, cy, radius * 1.38f, Path.Direction.CW)
         halo.addCircle(cx, cy, radius + 0.5f, Path.Direction.CW)
         halo.fillType = Path.FillType.EVEN_ODD
         c.drawPath(halo, fill)
@@ -2822,6 +2826,8 @@ class PanelView @JvmOverloads constructor(
         internal const val LCD_CHAMFER = 26f
         /** Time one sweep of the POWER LED's colour wheel takes. */
         internal const val LED_CYCLE_MS = 2400L
+        /** How far the round POWER switch stands past its row, top and bottom. */
+        internal const val POWER_OVERHANG = 18f
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         /** Press length that turns a footswitch tap into "open the pedal mixer". */
         const val FOOT_HOLD_MS = 500L

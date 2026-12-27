@@ -1,32 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.33",
+  "latest": "1.5.34",
   "mode": "flexible",
-  "version_name": "1.5.33",
-  "version_code": 54,
+  "version_name": "1.5.34",
+  "version_code": 55,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "41f9cd56e94d367026c17f55c30cbe4ec97a9deb6b694a1115055e14a584ac07",
-  "title": "ALTOMAGIC 1.5.33 — tombol POWER bulat di baris atas",
-  "description": "Tombol POWER pindah ke baris paling atas kolom kanan dan kini berupa tombol bulat push: kubah aluminium dengan glyph terukir, tanpa teks, dan cincin LED RGB di sekeliling rimnya.",
+  "sha256": "270ee4924746fc1ed024e17ef4ee0879de4637e9d54f1aa22f0365b66e720178",
+  "title": "ALTOMAGIC 1.5.34 — tombol POWER dibesarkan",
+  "description": "Tombol POWER bulat kini jauh lebih besar (diameter 106 di ruang desain, sebelumnya 70), menonjol melewati barisnya sendiri, dengan glyph terukir yang ikut diperbesar.",
   "notes": [
-    "Tombol POWER naik ke baris paling atas kolom kanan, sejajar TUNER di sisi kiri; TEMPO turun satu baris ke posisi lamanya POWER.",
-    "Bentuknya kini tombol bulat push seperti saklar unit hardware: kubah aluminium berputar (spun metal), dinding samping yang menonjol, dan bayangan di bawahnya.",
-    "Glyph power diukir langsung di kubah (tinta gelap dengan garis terang tipis), tanpa tulisan POWER - simbolnya sendiri sudah cukup.",
-    "LED RGB pindah menjadi cincin di alur tepi kubah: warnanya tetap berputar penuh dan berdenyut, dengan halo yang hanya menyinari panel di luar tombol sehingga muka logam tetap bersih.",
-    "Saat alat dimatikan, cincin LED menjadi merah redup sehingga saklar tetap mudah ditemukan di layar STANDBY.",
-    "Tombol tetap bisa ditekan saat alat mati; area sentuhnya sama besar dengan tombol lain di kolom itu."
+    "Diameter tombol POWER naik dari 70 menjadi 106 unit desain, jadi terlihat dan terasa seperti saklar utama unit, bukan tombol kecil.",
+    "Tombol kini berdiri melewati barisnya sendiri 18 unit ke atas dan ke bawah, sehingga tidak lagi terkurung dalam kotak baris tombol biasa.",
+    "Area sentuh ikut membesar mengikuti tombol, jadi lebih mudah ditekan, termasuk saat alat mati.",
+    "Glyph power diukir ulang mengikuti ukuran kubah supaya tetap proporsional dan tajam.",
+    "Cincin LED RGB dan halonya disesuaikan dengan ukuran baru; tetap berputar warna dan berdenyut, serta merah redup saat alat mati.",
+    "Jarak ke tombol TEMPO di bawahnya tetap ada, jadi tidak ada area sentuh yang bertumpuk."
   ],
   "changelog": [
-    "Tombol POWER naik ke baris paling atas kolom kanan, sejajar TUNER di sisi kiri; TEMPO turun satu baris ke posisi lamanya POWER.",
-    "Bentuknya kini tombol bulat push seperti saklar unit hardware: kubah aluminium berputar (spun metal), dinding samping yang menonjol, dan bayangan di bawahnya.",
-    "Glyph power diukir langsung di kubah (tinta gelap dengan garis terang tipis), tanpa tulisan POWER - simbolnya sendiri sudah cukup.",
-    "LED RGB pindah menjadi cincin di alur tepi kubah: warnanya tetap berputar penuh dan berdenyut, dengan halo yang hanya menyinari panel di luar tombol sehingga muka logam tetap bersih.",
-    "Saat alat dimatikan, cincin LED menjadi merah redup sehingga saklar tetap mudah ditemukan di layar STANDBY.",
-    "Tombol tetap bisa ditekan saat alat mati; area sentuhnya sama besar dengan tombol lain di kolom itu."
+    "Diameter tombol POWER naik dari 70 menjadi 106 unit desain, jadi terlihat dan terasa seperti saklar utama unit, bukan tombol kecil.",
+    "Tombol kini berdiri melewati barisnya sendiri 18 unit ke atas dan ke bawah, sehingga tidak lagi terkurung dalam kotak baris tombol biasa.",
+    "Area sentuh ikut membesar mengikuti tombol, jadi lebih mudah ditekan, termasuk saat alat mati.",
+    "Glyph power diukir ulang mengikuti ukuran kubah supaya tetap proporsional dan tajam.",
+    "Cincin LED RGB dan halonya disesuaikan dengan ukuran baru; tetap berputar warna dan berdenyut, serta merah redup saat alat mati.",
+    "Jarak ke tombol TEMPO di bawahnya tetap ada, jadi tidak ada area sentuh yang bertumpuk."
   ],
   "packs": [
     {
@@ -40,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8267308,
+  "size_bytes": 8267232,
   "release_date": "2026-12-26"
 }

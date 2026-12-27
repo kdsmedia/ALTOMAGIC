@@ -115,9 +115,10 @@ class LayoutTest {
     @Test
     fun everyPanelKeyIsTheSameSize() {
         val (view, _) = panel()
-        // Owner report: the keys did not match. TUNER/MENU/EDIT/SAVE and TEMPO/PEDAL are
-        // one part now, and the transport row shares their height.
-        val sideKeys = listOf("tuner", "menu", "save", "tap", "power", "pedals")
+        // Owner report: the keys did not match. TUNER/MENU/SAVE and TEMPO/PEDAL are one
+        // part now, and the transport row shares their height. The round POWER switch is
+        // the deliberate exception: it stands proud of its row because it is a mains switch.
+        val sideKeys = listOf("tuner", "menu", "save", "tap", "pedals")
         val rects = sideKeys.map { action ->
             requireNotNull(view.keyRect(action)) { "$action has no hit rect" }
         }
@@ -127,6 +128,9 @@ class LayoutTest {
             assertEquals("${sideKeys[i]} width", w, r.width(), 0.01f)
             assertEquals("${sideKeys[i]} height", h, r.height(), 0.01f)
         }
+        val power = requireNotNull(view.keyRect("power"))
+        assertEquals("the switch keeps the key width", w, power.width(), 0.01f)
+        assertTrue("the switch must be taller than a key", power.height() >= h + 30f)
         assertTrue("the key is a real target", w >= 180f && h >= 70f)
         // The three transport keys are equal to each other and as tall as the side keys.
         val transport = listOf("presetPrev", "presetOff", "presetNext")
@@ -399,8 +403,8 @@ class LayoutTest {
         val power = requireNotNull(view.keyRect("power"))
         val tempo = requireNotNull(view.keyRect("tap"))
         assertTrue("the switch must be above TEMPO", power.bottom <= tempo.top)
-        // Top row of the panel, level with TUNER on the other side.
+        // Centred on the top row, level with TUNER on the other side.
         val tuner = requireNotNull(view.keyRect("tuner"))
-        assertEquals("the switch must share the top row", tuner.top, power.top, 0.01f)
+        assertEquals("the switch must share the top row", tuner.centerY(), power.centerY(), 0.01f)
     }
 }

@@ -238,6 +238,24 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.34 release: the POWER switch is a real switch now (2026-12-26)
+
+Owner report: "Tombol power kurang besar".
+
+* The switch grew from d 70 to **d 106**. `POWER_OVERHANG = 18f` lets its hit rect stand
+  18 units past its own row top and bottom, so `powerRadius` (still `min(w, h) / 2 - 2`)
+  returns 53 instead of 35. It is the only key that is not 200 x 74, and
+  `everyPanelKeyIsTheSameSize` now asserts exactly that: same width, at least 30 units
+  taller than a key.
+* Room check: the rect is (1318, 22)-(1518, 132) at 1920 wide, so it clears the display's
+  right rail (1303) and stops 8 units above TEMPO at 140. `thePowerSwitchSitsAboveTempo`
+  compares centres now, not tops, because the switch is no longer top-aligned with TUNER.
+* The glyph is drawn from the radius (`glyph = radius * 0.33f`) instead of fixed numbers,
+  so it stays proportional when the switch is resized again.
+* The halo factor dropped 1.55 -> 1.38: at the new size the old factor reached over TEMPO.
+* 153 tests pass. versionCode 55, 8,267,232 bytes, sha256
+  `270ee4924746fc1ed024e17ef4ee0879de4637e9d54f1aa22f0365b66e720178`.
+
 ## 1.5.33 release: a round POWER switch at the top of the right column (2026-12-26)
 
 Owner request: "Posisi tombol power pindahkan ke atas, dan buat menjadi tombol power yang
