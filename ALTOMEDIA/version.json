@@ -1,23 +1,23 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.39",
-  "version_code": 60,
+  "version_name": "1.5.40",
+  "version_code": 61,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "928767e0553d9dde78c975da2a8e08903e5043fd976d9addf5efe7ef5b2f004f",
-  "size_bytes": 8267299,
+  "sha256": "54eb9308d68910028c809b2110e89a008ae13ef2096d73ce0844d5059e3bc54b",
+  "size_bytes": 8265688,
   "release_date": "2026-12-27",
-  "title": "ALTOMAGIC 1.5.39 — semua blok memakai frame LCD",
-  "description": "Setiap blok di panel sekarang memakai frame yang sama dengan LCD: rail neon biru ke magenta, collar gunmetal, dan kaca yang tenggelam satu langkah.",
+  "title": "ALTOMAGIC 1.5.40 — tiga blok di atas, LCD tanpa blok di dalamnya",
+  "description": "Baris atas kini hanya tiga blok: kiri, tengah (LCD + tombol kanan-kirinya), kanan. Tampilan dalam LCD dirombak tanpa kotak, memakai lampu, ikon, garis rambut, dan meter level tipis.",
   "changelog": [
-    "Semua blok memakai frame LCD: blok menu, blok halaman, kepala brand/master, blok SPECTRUM, dan kedua puluh blok pedal.",
-    "Frame-nya identik dengan layar: rail neon tiga lapis (biru di kiri, magenta di kanan) dengan filamen putih, collar gunmetal bertepi terang, kaca tenggelam dengan bibir gelap di atas dan garis terang di bawah, serta seam di tiap sudut.",
-    "Ketebalan frame mengikuti ukuran blok, jadi blok pedal kecil dan blok besar terbaca sebagai satu keluarga hardware.",
-    "Blok menu, halaman dan brand tidak lagi saling menimpa, jadi rail masing-masing terlihat penuh. Posisi semua tombol tidak berubah.",
-    "Display tetap frame acuan, dan tombol tetap memakai frame versi 1.5.35. Tombol RESET/DONE dkk. tidak berubah.",
-    "163 tes lama + 1 tes baru (setiap blok wajib punya rail biru di kiri dan magenta di kanan) semuanya lolos: 164 tes, 0 gagal."
+    "Baris atas sekarang tiga blok: blok kiri (SPECTRUM), blok tengah yang memuat LCD beserta tombol di kiri dan kanannya, dan blok kanan (brand + master).",
+    "Tidak ada lagi blok/kotak di dalam LCD. Blok COMP dan GLOBAL yang dulu kotak berwarna diganti lampu kecil, teks, dan pembatas garis tipis.",
+    "LCD baru: nama preset besar, BPM dengan ikon metronom yang bergerak mengikuti tempo, baris status dengan lampu hijau untuk ON, baris routing, chain dengan ikon rantai, ikon halaman, dan meter OUTPUT berupa garis tipis dengan angka dB.",
+    "Warna huruf LCD: kuning amber untuk label, putih hangat untuk judul/nilai, mint untuk status ON, merah untuk peringatan.",
+    "Kode fitur yang tidak ada dibersihkan: 41 fungsi/properti mati dan 4 teks yang tidak terpakai dihapus, jadi tidak ada kode yang menyesatkan.",
+    "165 tes lolos, 0 gagal. Tes baru memastikan tidak ada blok berwarna besar di dalam LCD dan meter level benar-benar menyala saat ada sinyal."
   ],
   "packs": [
     {
@@ -31,14 +31,14 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.39",
+  "latest": "1.5.40",
   "notes": [
-    "Semua blok memakai frame LCD: blok menu, blok halaman, kepala brand/master, blok SPECTRUM, dan kedua puluh blok pedal.",
-    "Frame-nya identik dengan layar: rail neon tiga lapis (biru di kiri, magenta di kanan) dengan filamen putih, collar gunmetal bertepi terang, kaca tenggelam dengan bibir gelap di atas dan garis terang di bawah, serta seam di tiap sudut.",
-    "Ketebalan frame mengikuti ukuran blok, jadi blok pedal kecil dan blok besar terbaca sebagai satu keluarga hardware.",
-    "Blok menu, halaman dan brand tidak lagi saling menimpa, jadi rail masing-masing terlihat penuh. Posisi semua tombol tidak berubah.",
-    "Display tetap frame acuan, dan tombol tetap memakai frame versi 1.5.35. Tombol RESET/DONE dkk. tidak berubah.",
-    "163 tes lama + 1 tes baru (setiap blok wajib punya rail biru di kiri dan magenta di kanan) semuanya lolos: 164 tes, 0 gagal."
+    "Baris atas sekarang tiga blok: blok kiri (SPECTRUM), blok tengah yang memuat LCD beserta tombol di kiri dan kanannya, dan blok kanan (brand + master).",
+    "Tidak ada lagi blok/kotak di dalam LCD. Blok COMP dan GLOBAL yang dulu kotak berwarna diganti lampu kecil, teks, dan pembatas garis tipis.",
+    "LCD baru: nama preset besar, BPM dengan ikon metronom yang bergerak mengikuti tempo, baris status dengan lampu hijau untuk ON, baris routing, chain dengan ikon rantai, ikon halaman, dan meter OUTPUT berupa garis tipis dengan angka dB.",
+    "Warna huruf LCD: kuning amber untuk label, putih hangat untuk judul/nilai, mint untuk status ON, merah untuk peringatan.",
+    "Kode fitur yang tidak ada dibersihkan: 41 fungsi/properti mati dan 4 teks yang tidak terpakai dihapus, jadi tidak ada kode yang menyesatkan.",
+    "165 tes lolos, 0 gagal. Tes baru memastikan tidak ada blok berwarna besar di dalam LCD dan meter level benar-benar menyala saat ada sinyal."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

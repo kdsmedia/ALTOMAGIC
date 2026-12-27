@@ -230,7 +230,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        val callbacks = android.content.ComponentCallbacks2::class.java
         val pressure = level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
             level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL ||
             level == android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE

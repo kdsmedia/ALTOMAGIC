@@ -32,13 +32,6 @@ object ApkUpdater {
     fun updatesDir(context: Context): File =
         File(context.cacheDir, "updates").apply { mkdirs() }
 
-    /** True when the APK really is a ZIP whose manifest matches [packageName]. */
-    fun isInstallable(context: Context, file: File, packageName: String = context.packageName): Boolean {
-        if (!file.isFile || file.length() < 1024) return false
-        val info = context.packageManager.getPackageArchiveInfo(file.absolutePath, 0) ?: return false
-        return info.packageName == packageName
-    }
-
     /** SHA-256 of [file] as 64 lowercase hex characters, or null when unreadable. */
     fun sha256Of(file: File): String? = runCatching {
         val digest = MessageDigest.getInstance("SHA-256")

@@ -2,7 +2,6 @@ package com.altomedia.altomagic.model
 
 import android.content.Context
 import org.json.JSONArray
-import java.util.Locale
 
 /**
  * Serves the 200 shipped presets ([CuratedPresets]) and keeps user edits and
@@ -59,11 +58,6 @@ class PresetRepository(private val context: Context) {
         persistUser()
     }
 
-    fun deleteUser(preset: Preset) {
-        userPresets.remove(key(preset.bank, preset.slot))
-        persistUser()
-    }
-
     /** Drops every preset the user saved; the shipped bank stays untouched. */
     fun clearUserPresets(): Int {
         val removed = userPresets.size
@@ -74,26 +68,6 @@ class PresetRepository(private val context: Context) {
 
     fun isFavourite(preset: Preset) = favourites.contains(preset.slotLabel)
 
-    fun toggleFavourite(preset: Preset): Boolean {
-        val id = preset.slotLabel
-        val now = if (favourites.contains(id)) favourites.remove(id) else favourites.add(id)
-        prefs.edit().putStringSet("favourites", favourites).apply()
-        return now
-    }
-
     fun favourites(): List<Preset> = all().filter { isFavourite(it) }
 
-    fun genres(): List<String> = all().map { it.genre }.filter { it.isNotBlank() }.distinct().sorted()
-
-    fun byGenre(genre: String): List<Preset> = all().filter { it.genre.equals(genre, true) }
-
-    fun search(query: String): List<Preset> {
-        if (query.isBlank()) return all()
-        val q = query.lowercase(Locale.ROOT)
-        return all().filter {
-            it.name.lowercase(Locale.ROOT).contains(q) ||
-                it.genre.lowercase(Locale.ROOT).contains(q) ||
-                it.tags.any { tag -> tag.lowercase(Locale.ROOT).contains(q) }
-        }
-    }
 }

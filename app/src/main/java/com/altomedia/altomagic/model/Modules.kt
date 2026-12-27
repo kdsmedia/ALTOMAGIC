@@ -513,10 +513,6 @@ object Modules {
 
     fun byId(id: String): ModuleDef = BY_ID.getValue(id)
 
-    /** Looks up a module by current or legacy preset id. */
-    fun byAnyId(id: String): ModuleDef? =
-        BY_ID[id] ?: ALL.firstOrNull { id in it.legacyIds }
-
     fun indexOf(moduleId: String): Int = ALL.indexOfFirst { it.id == moduleId }
 
     val GLOBAL: ModuleDef = byId("global")
@@ -566,9 +562,6 @@ object Modules {
     /** Full factory order: mono lane, then the stereo bus, then the maximizer. */
     val DEFAULT_CHAIN: List<String> = MONO_LANE + STEREO_BUS + TAIL_ID
 
-    /** True when [moduleId] may be dragged to another place in the chain. */
-    fun isMovable(moduleId: String): Boolean = moduleId in MONO_LANE
-
     /**
      * Keeps a stored order usable: known ids only, no duplicates, movable pedals in
      * the order the preset asked for, and the pinned tail always last.
@@ -598,7 +591,6 @@ object Modules {
 
     const val BANK_COUNT = 20
 
-
     /**
      * Preset transport: the only place a preset is selected. The arrows walk the whole
      * library - every slot of every bank - so hundreds of presets scroll with two keys.
@@ -607,12 +599,6 @@ object Modules {
     const val ALWAYS_ON_ID = "gate"
 
     fun isAlwaysOn(moduleId: String): Boolean = moduleId == ALWAYS_ON_ID
-
-    val PRESET_TRANSPORT: List<FootDef> = listOf(
-        FootDef("presetPrev", FootKind.PRESET_PREV, "◀"),
-        FootDef("presetOff", FootKind.PRESET_OFF, "OFF"),
-        FootDef("presetNext", FootKind.PRESET_NEXT, "▶"),
-    )
 
     /**
      * Footswitch row: ten pedals, each switch toggling its own module. The row index

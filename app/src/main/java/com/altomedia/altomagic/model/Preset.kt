@@ -105,14 +105,6 @@ class Preset(
         }
     }
 
-    fun storeScene(index: Int) {
-        if (index !in scenes.indices) return
-        scenes[index] = BooleanArray(Modules.ALL.size) { i ->
-            val m = Modules.ALL[i]
-            if (m.alwaysOn) true else isOn(m.id)
-        }
-    }
-
     fun toJson(): JSONObject = JSONObject().apply {
         put("bank", bank)
         put("slot", slot)

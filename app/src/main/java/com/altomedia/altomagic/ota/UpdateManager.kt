@@ -49,7 +49,6 @@ class UpdateManager(
         val immediate: Boolean,
         val viaPlayCore: Boolean,
         val downloadUrl: String? = null,
-        val progressOnly: Boolean = false,
         /** SHA-256 of the published package, empty when the manifest carries none. */
         val sha256: String = "",
         val title: String = "",

@@ -662,6 +662,60 @@ class PanelRenderTest {
      */
 
     /**
+     * The glass is ruled, not boxed: no filled chips inside the display. The old mockup
+     * drew two rounded blocks (the pedal and the lit GLOBAL block) across the middle of
+     * the screen. The read-out now uses lamps, a diamond, a metronome and hairlines, so a
+     * big amber fill can only come back by accident.
+     */
+    @Test
+    fun theGlassIsRuledNotBoxed() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(2, 4).copy()
+        view.powered = true
+        view.meterPreview = floatArrayOf(0f, 0f, 0f, 0f)
+        val quiet = drawToBitmap(view)
+        view.meterPreview = floatArrayOf(0.5f, 0.6f, 0.6f, 0f)
+        val loud = drawToBitmap(view)
+        FileOutputStream(File("/tmp/panel-lcd.png")).use {
+            Bitmap.createBitmap(loud, 740, 10, 570, 340)
+                .compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+
+        val (_, glass) = view.screenFrames()
+        fun count(bmp: Bitmap, y0: Int, y1: Int, test: (Int, Int, Int) -> Boolean): Int {
+            var n = 0
+            for (y in y0 until y1) {
+                for (x in glass.left.toInt() + 8 until glass.right.toInt() - 8) {
+                    val c = bmp.getPixel(x, y)
+                    val r = android.graphics.Color.red(c)
+                    val g = android.graphics.Color.green(c)
+                    val b = android.graphics.Color.blue(c)
+                    if (test(r, g, b)) n++
+                }
+            }
+            return n
+        }
+
+        // A lit GLOBAL block was ~15 000 amber pixels; the diamond head is a few hundred.
+        val top = glass.top.toInt()
+        val bottom = glass.bottom.toInt()
+        val amberFill = count(quiet, top, bottom) { r, g, b -> r > 170 && g > 120 && b < 90 }
+        assertTrue("the glass must not carry filled chips, found $amberFill amber pixels", amberFill < 2500)
+
+        // Lamps and the metronome needle print in the glass's own mint.
+        val mint = count(quiet, top, bottom) { r, g, b -> g > 190 && g - r > 40 && g - b > 40 }
+        assertTrue("the read-out must carry lit lamps and a needle, found $mint mint pixels", mint > 60)
+
+        // The hairline meter sits near the bottom and only lights when there is a signal.
+        val barTop = top + 296
+        val barBottom = top + 308
+        val darkBar = count(quiet, barTop, barBottom) { r, g, b -> r > 120 && g > 90 }
+        val litBar = count(loud, barTop, barBottom) { r, g, b -> r > 120 && g > 90 }
+        assertTrue("the level rule must light up (dark=$darkBar lit=$litBar)", litBar > darkBar + 200)
+    }
+
+    /**
      * The owner asked for one frame: every block wears the display's own, so the panel
      * reads as a single hardware family. Each block's rail must glow blue on the left and
      * magenta on the right, the same gradient the glass has. A block that keeps the old

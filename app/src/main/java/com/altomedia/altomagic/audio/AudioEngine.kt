@@ -112,8 +112,6 @@ object AudioEngine {
         speakerOut = speaker
     }
 
-    fun isSpeakerRoute(): Boolean = speakerOut
-
     fun stop() {
         if (handle == 0L) return
         NativeEngine.nativeStop(handle)
@@ -261,10 +259,6 @@ object AudioEngine {
         NativeEngine.nativeSetLimiter(handle, enabled)
     }
 
-    fun isHumEnabled(): Boolean = humEnabled
-
-    fun humFrequency(): Float = humFreq
-
     fun notchDepth(): Float = humDepth
 
     fun setCrosstalk(enabled: Boolean) {
@@ -286,12 +280,6 @@ object AudioEngine {
     }
 
     fun isDemoMode() = demoMode
-
-    fun setDemoMode(enabled: Boolean) {
-        demoMode = enabled
-        if (handle == 0L) return
-        NativeEngine.nativeSetDemoSource(handle, enabled)
-    }
 
     /** -60..0 dB mapped to a 0..1 meter position. */
     fun meterFraction(linearPeak: Float): Float {

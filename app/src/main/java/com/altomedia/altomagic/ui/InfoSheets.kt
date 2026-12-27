@@ -287,5 +287,4 @@ object AppActions {
         android.widget.Toast.makeText(context, "Info build disalin", android.widget.Toast.LENGTH_SHORT).show()
     }
 
-    fun versionLabel(): String = "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"
 }

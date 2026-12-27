@@ -172,12 +172,9 @@ class PanelView @JvmOverloads constructor(
     /** Deck index used by knobs that belong to the gate strip instead of a deck plate. */
     private val GATE_DECK = -1
 
-    /** Bank knobs get their own index range so they never clash with the two plates. */
-    private val DECK_KNOB_BASE = 1000
     private val DECK_COLS = 10
-    private val DECK_SLOTS = DECK_COLS * 2
-    private val DECK_KNOB_RADIUS = 50f
     private val TWO_PI = (2.0 * Math.PI).toFloat()
+    private val DECK_SLOTS = DECK_COLS * 2
     private val feet = ArrayList<FootHit>()
     private val navs = ArrayList<NavHit>()
     private val legends = ArrayList<LegendHit>()
@@ -187,7 +184,6 @@ class PanelView @JvmOverloads constructor(
     private val screenRect = RectF()
     private val plateRect = RectF()
     private val brandRect = RectF()
-    private val navRect = RectF()
     private val pageRect = RectF()
     private val meterRect = RectF()
     private val inMeterRect = RectF()
@@ -221,8 +217,6 @@ class PanelView @JvmOverloads constructor(
 
     private val spectrumValues = FloatArray(AudioEngine.SPECTRUM_VALUES)
     private val spectrumPath = Path()
-    private var spectrumShader: LinearGradient? = null
-    private var spectrumShaderHeight = -1f
     private var spectrumLive = false
     private var livePulse = 0f
     private var inPeak = 0f
@@ -245,7 +239,7 @@ class PanelView @JvmOverloads constructor(
 
     /** Every block that wears [drawModuleFrame], so a test can walk the panel. */
     internal fun blockFrames(): List<RectF> =
-        listOf(RectF(plateRect), RectF(navRect), RectF(pageRect), RectF(brandRect)) +
+        listOf(RectF(plateRect), RectF(pageRect), RectF(brandRect)) +
             slots.map { RectF(it.frameRect) }
 
     private var scale = 1f
@@ -400,10 +394,9 @@ class PanelView @JvmOverloads constructor(
         lcdRect.set(screenRect.left + 16f, screenRect.top + 16f, screenRect.right - 16f, screenRect.bottom - 16f)
         // The page block stops short of the brand head for the same reason it stops short
         // of the menu block: eight units of chassis keep both neon rails legible.
-        pageRect.set(screenRect.left - 8f, 5f, brandRect.left - 8f, 446f)
-        // The menu block stops short of the page block so each keeps its own lit rail; the
-        // two frames used to overlap by eight units and the later block hid the rail.
-        navRect.set(navLeft - 6f, 5f, pageRect.left - 6f, 446f)
+        // One middle block carries the display and the keys on both sides of it, so the
+        // top row reads as three blocks - left, centre, right - not four.
+        pageRect.set(navLeft - 6f, 5f, brandRect.left - 8f, 446f)
 
         // One key size for both stacks and the transport row: every button on the panel
         // is the same part, only its label changes.
@@ -485,7 +478,6 @@ class PanelView @JvmOverloads constructor(
 
         // ---- the twenty blocks
         slots.clear()
-        val bankTop = 541f
         val bankGapX = 10f
         val bankW = (w - 24f - bankGapX * (DECK_COLS - 1)) / DECK_COLS
         val rowTop = 541f
@@ -628,7 +620,7 @@ class PanelView @JvmOverloads constructor(
     private fun drawBlockFrames(c: Canvas) {
         // Every block wears the display's own frame, so the panel is one hardware family:
         // menu stack, page stack and the brand/master head.
-        listOf(navRect, pageRect, brandRect).forEach { r -> drawModuleFrame(c, r) }
+        listOf(pageRect, brandRect).forEach { r -> drawModuleFrame(c, r) }
     }
 
     private fun drawStrip(c: Canvas) {
@@ -684,30 +676,6 @@ class PanelView @JvmOverloads constructor(
         fill.color = powerTint
         c.drawCircle(powerCx, 1056f, 5.5f, fill)
         drawText(c, "POWER", powerCx + 10f, 1059f, 8f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.10f)
-    }
-
-    private fun drawStatusStatic(c: Canvas) {
-        val labels = listOf("SIGNAL", "PEAK", "CLIP", "BYPASS")
-        labels.forEachIndexed { i, label ->
-            val cx = 26f + i * 76f
-            stroke.color = 0xFF414B56.toInt()
-            stroke.strokeWidth = 1f
-            c.drawCircle(cx, 66f, 7f, stroke)
-            drawText(c, label, cx + 12f, 70f, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.12f)
-        }
-        val rows = listOf(
-            "DSP CORE" to "WDF · 4× OS",
-            "ENGINE" to "OBOE · NDK",
-            "LATENCY" to "",
-            "RATE / BUF" to "",
-        )
-        rows.forEachIndexed { i, row ->
-            val y = 96f + i * 17f
-            drawText(c, row.first, 20f, y, 9f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.12f)
-            if (row.second.isNotEmpty()) {
-                drawText(c, row.second, 320f, y, 9f, Palette.LABEL, Paint.Align.RIGHT, mono = true)
-            }
-        }
     }
 
     /** An octagonal plate: the reference hardware cuts its corners at 45 degrees. */
@@ -1585,24 +1553,6 @@ class PanelView @JvmOverloads constructor(
         drawModuleFrame(c, plateRect)
     }
 
-    private fun drawKnobTicks(c: Canvas, knob: KnobHit) {
-        val tickCount = 11
-        for (i in 0 until tickCount) {
-            val a = Math.toRadians((-135f + 270f * i / (tickCount - 1f)).toDouble())
-            val r1 = knob.r + 6f
-            val r2 = knob.r + 10f
-            stroke.color = if (i == 0 || i == tickCount - 1) Palette.LABEL_DIM else 0xFF3A4048.toInt()
-            stroke.strokeWidth = 1f
-            c.drawLine(
-                knob.cx + (cos(a) * r1).toFloat(),
-                knob.cy + (sin(a) * r1).toFloat(),
-                knob.cx + (cos(a) * r2).toFloat(),
-                knob.cy + (sin(a) * r2).toFloat(),
-                stroke,
-            )
-        }
-    }
-
     private fun drawDeckStatic(c: Canvas) {
         slots.forEach { slot ->
             val f = slot.frameRect
@@ -1634,20 +1584,6 @@ class PanelView @JvmOverloads constructor(
             )
             textPaint.isFakeBoldText = false
         }
-    }
-
-    private fun captionFor(foot: FootDef): String = when (foot.kind) {
-        FootKind.BANK_DOWN -> "BANK DOWN"
-        FootKind.BANK_UP -> "BANK UP"
-        FootKind.TUNER -> "TUNER"
-        FootKind.TAP -> "TAP TEMPO"
-        FootKind.SCENE -> "SCENE ${foot.index + 1}"
-        FootKind.CTRL -> "CTRL ${foot.index + 1}"
-        FootKind.FX -> Modules.byId(foot.moduleId!!).code
-        FootKind.PRESET -> "PRESET ${Modules.SLOTS[foot.index]}"
-        FootKind.PRESET_PREV -> "PRESET −"
-        FootKind.PRESET_OFF -> "PRESET OFF"
-        FootKind.PRESET_NEXT -> "PRESET +"
     }
 
     // ------------------------------------------------------------ dynamic layer
@@ -1764,125 +1700,217 @@ class PanelView @JvmOverloads constructor(
         textPaint.clearShadowLayer()
     }
 
+    /** Width of a string in the LCD's own type, so icons can sit beside right-aligned ink. */
+    private fun lcdWidth(text: String, size: Float, mono: Boolean = false, spacing: Float = 0f): Float {
+        textPaint.typeface = if (mono) Palette.monoType else Palette.labelType
+        textPaint.textSize = size
+        textPaint.letterSpacing = spacing
+        return textPaint.measureText(text)
+    }
+
+    /** A small status lamp: a lit core inside a faint ring, no chip or plate around it. */
+    private fun drawLcdLamp(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+        fill.alpha = 255
+        fill.shader = RadialGradient(
+            cx, cy, r * 3.2f,
+            intArrayOf(Palette.withAlpha(color, 120), Palette.withAlpha(color, 0)),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        c.drawCircle(cx, cy, r * 3.2f, fill)
+        fill.shader = null
+        fill.color = Palette.withAlpha(color, 255)
+        c.drawCircle(cx, cy, r, fill)
+        fill.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 210)
+        c.drawCircle(cx - r * 0.25f, cy - r * 0.25f, r * 0.42f, fill)
+        fill.alpha = 255
+    }
+
+    /**
+     * A metronome whose needle leans with the beat and whose body lights on the downbeat.
+     * The phase comes from the preset tempo, so the display ticks with the patch.
+     */
+    private fun drawMetronome(c: Canvas, left: Float, cy: Float, size: Float, tempo: Float, lit: Boolean) {
+        val beatMs = (60_000f / tempo.coerceIn(30f, 300f))
+        val phase = (SystemClock.uptimeMillis() % beatMs.toLong()).toFloat() / beatMs
+        val swing = 0.9f - phase * 1.8f
+        val base = cy + size * 0.5f
+        val apex = cy - size * 0.42f
+        val ink = if (lit) Palette.LCD_TEXT else Palette.LCD_DIM
+        stroke.shader = null
+        stroke.color = ink
+        stroke.strokeWidth = size * 0.09f
+        c.drawLine(left, base, left + size * 0.5f, apex, stroke)
+        c.drawLine(left + size * 0.5f, apex, left + size, base, stroke)
+        c.drawLine(left + size * 0.16f, base, left + size * 0.84f, base, stroke)
+        stroke.color = if (lit) Palette.LCD_ON else ink
+        stroke.strokeWidth = size * 0.10f
+        c.drawLine(
+            left + size * 0.5f,
+            base - size * 0.06f,
+            left + size * 0.5f + swing * size * 0.36f,
+            apex + size * 0.22f,
+            stroke,
+        )
+        fill.color = if (lit) Palette.LCD_ON else Palette.LCD_DIM
+        c.drawCircle(left + size * 0.5f + swing * size * 0.36f, apex + size * 0.20f, size * 0.07f, fill)
+    }
+
+    /** A link, for the signal chain: two interlocking arcs. */
+    private fun drawChainLink(c: Canvas, left: Float, cy: Float, size: Float, color: Int) {
+        stroke.shader = null
+        stroke.color = color
+        stroke.strokeWidth = size * 0.14f
+        rect.set(left, cy - size * 0.34f, left + size * 0.62f, cy + size * 0.34f)
+        c.drawArc(rect, 40f, 280f, false, stroke)
+        rect.set(left + size * 0.42f, cy - size * 0.34f, left + size * 1.04f, cy + size * 0.34f)
+        c.drawArc(rect, 220f, 280f, false, stroke)
+    }
+
+    /** Three stacked leaves, the read-out's page marker. */
+    private fun drawPageIcon(c: Canvas, left: Float, cy: Float, size: Float, color: Int) {
+        stroke.shader = null
+        stroke.color = color
+        stroke.strokeWidth = size * 0.12f
+        for (i in 0..2) {
+            val y = cy - size * 0.42f + i * size * 0.34f
+            c.drawLine(left, y, left + size, y, stroke)
+        }
+    }
+
+    /** A diamond marks the global block: the one stage no pedal order can move. */
+    private fun drawDiamond(c: Canvas, cx: Float, cy: Float, r: Float, color: Int) {
+        val path = Path()
+        path.moveTo(cx, cy - r)
+        path.lineTo(cx + r, cy)
+        path.lineTo(cx, cy + r)
+        path.lineTo(cx - r, cy)
+        path.close()
+        fill.shader = null
+        fill.alpha = 255
+        fill.color = color
+        c.drawPath(path, fill)
+        fill.alpha = 255
+    }
+
+    /** A hairline separator: the read-out is ruled like a panel legend, never boxed. */
+    private fun drawLcdRule(c: Canvas, left: Float, right: Float, y: Float) {
+        stroke.shader = null
+        stroke.strokeWidth = 1f
+        stroke.color = Palette.withAlpha(Palette.LCD_TEXT, 70)
+        c.drawLine(left, y, right, y, stroke)
+        stroke.color = Palette.withAlpha(Palette.LCD_TEXT, 150)
+        c.drawLine(left, y, left + (right - left) * 0.18f, y, stroke)
+        stroke.alpha = 255
+    }
+
     private fun drawLcdDynamic(c: Canvas) {
         val left = lcdRect.left + 26f
         val right = lcdRect.right - 26f
         val top = lcdRect.top
         val module = deckModules.first()
         val on = preset.isOn(module.id)
-
-        drawLcdText(c, "BANK %02d".format(bank), left, top + 42f, 17f, Palette.LCD_TEXT, spacing = 0.14f)
-        drawLcdText(
-            c,
-            if (presetActive) "PRESET ${preset.slotLabel}" else "PRESET OFF",
-            right,
-            top + 42f,
-            17f,
-            if (presetActive) Palette.LCD_ON else Palette.LCD_DIM,
-            Paint.Align.RIGHT,
-            spacing = 0.14f,
-        )
-        drawLcdText(
-            c,
-            fitText(if (presetActive) preset.name else "MANUAL MODE", right - left - 150f, 34f),
-            left,
-            top + 104f,
-            34f,
-            Palette.LCD_BRIGHT,
-            spacing = 0.02f,
-        )
-        drawLcdText(c, "%.0f BPM".format(preset.tempo), right, top + 100f, 19f, Palette.LCD_BRIGHT, Paint.Align.RIGHT, mono = true)
-
-        // Two state blocks, exactly where the mockup puts them: the selected pedal and
-        // the global block that colours the whole chain.
-        val blockTop = top + 120f
-        val blockBottom = top + 196f
-        val split = left + (right - left) * 0.40f
-        rect.set(left, blockTop, split - 6f, blockBottom)
-        fill.color = if (on) Palette.withAlpha(Palette.LCD_ON, 24) else 0x33060F18
-        c.drawRoundRect(rect, 5f, 5f, fill)
-        stroke.color = if (on) Palette.withAlpha(Palette.LCD_ON, 210) else Palette.EDGE
-        stroke.strokeWidth = 1.4f
-        c.drawRoundRect(rect, 5f, 5f, stroke)
-        drawLcdText(c, module.short, rect.centerX(), blockTop + 32f, 17f, Palette.LCD_BRIGHT, Paint.Align.CENTER, spacing = 0.08f)
-        drawLcdText(
-            c,
-            if (on) "ON" else "OFF",
-            rect.centerX(),
-            blockTop + 62f,
-            14f,
-            if (on) Palette.LCD_ON else Palette.LCD_DIM,
-            Paint.Align.CENTER,
-            spacing = 0.10f,
-        )
-
         val global = Modules.byId("global")
         val globalOn = preset.isOn(global.id) || global.alwaysOn
-        rect.set(split + 6f, blockTop, right, blockBottom)
-        if (globalOn) {
+
+        // Header: the bank on the left, the slot on the right, each with its own lamp.
+        drawLcdLamp(c, left + 4f, top + 37f, 4f, if (presetActive) Palette.LCD_ON else Palette.LCD_DIM)
+        drawLcdText(c, "BANK %02d".format(bank), left + 18f, top + 43f, 17f, Palette.LCD_TEXT, spacing = 0.16f)
+        val slotText = if (presetActive) "PRESET ${preset.slotLabel}" else "PRESET OFF"
+        val slotInk = if (presetActive) Palette.LCD_ON else Palette.LCD_DIM
+        drawLcdText(c, slotText, right, top + 43f, 17f, slotInk, Paint.Align.RIGHT, spacing = 0.16f)
+        drawLcdLamp(
+            c,
+            right - lcdWidth(slotText, 17f, spacing = 0.16f) - 12f,
+            top + 37f,
+            3.4f,
+            if (presetActive) Palette.LCD_ON else Palette.RED,
+        )
+
+        // The patch name is the biggest thing on the glass, and the tempo its counterweight.
+        val name = if (presetActive) preset.name else "MANUAL MODE"
+        drawLcdText(c, fitText(name, right - left - 170f, 36f), left, top + 108f, 36f, Palette.LCD_BRIGHT, spacing = 0.02f)
+        val bpm = "%.0f".format(preset.tempo)
+        val bpmUnit = lcdWidth("BPM", 13f, spacing = 0.12f)
+        drawLcdText(c, bpm, right - bpmUnit - 10f, top + 104f, 21f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+        drawLcdText(c, "BPM", right, top + 104f, 13f, Palette.LCD_DIM, Paint.Align.RIGHT, spacing = 0.12f)
+        val bpmW = lcdWidth(bpm, 21f, mono = true)
+        drawMetronome(c, right - bpmUnit - bpmW - 78f, top + 96f, 24f, preset.tempo, presetActive)
+
+        drawLcdRule(c, left, right, top + 132f)
+
+        // State row: lamps and words, the way a rack unit prints its status. No boxes.
+        var x = left
+        drawLcdLamp(c, x + 5f, top + 168f, 4.6f, if (on) Palette.LCD_ON else Palette.LCD_DIM)
+        drawLcdText(c, module.short, x + 20f, top + 175f, 19f, if (on) Palette.LCD_BRIGHT else Palette.LCD_DIM, spacing = 0.10f)
+        x += 20f + lcdWidth(module.short, 19f, spacing = 0.10f) + 12f
+        drawLcdText(c, if (on) "ON" else "OFF", x, top + 175f, 15f, if (on) Palette.LCD_ON else Palette.LCD_DIM, spacing = 0.14f)
+        x += lcdWidth("OFF", 15f, spacing = 0.14f) + 22f
+        stroke.shader = null
+        stroke.color = Palette.withAlpha(Palette.LCD_TEXT, 60)
+        stroke.strokeWidth = 1f
+        c.drawLine(x, top + 159f, x, top + 180f, stroke)
+        x += 20f
+        drawDiamond(c, x + 5f, top + 168f, 5.2f, if (globalOn) Palette.AMBER else Palette.LCD_DIM)
+        drawLcdText(c, "GLOBAL", x + 20f, top + 175f, 19f, if (globalOn) Palette.LCD_BRIGHT else Palette.LCD_DIM, spacing = 0.10f)
+        x += 20f + lcdWidth("GLOBAL", 19f, spacing = 0.10f) + 12f
+        drawLcdText(c, if (globalOn) "ON" else "OFF", x, top + 175f, 15f, if (globalOn) Palette.LCD_ON else Palette.LCD_DIM, spacing = 0.14f)
+
+        drawLcdRule(c, left, right, top + 188f)
+
+        // Routing line: which pedal, where it sits, and which page of the board is up.
+        val route = "%s › GLOBAL".format(module.short)
+        drawLcdText(c, route, left, top + 222f, 14f, Palette.LCD_TEXT, mono = true)
+        val pages = (Modules.PEDALS.size + DECK_SLOTS - 1) / DECK_SLOTS
+        val deckInfo = "HALAMAN ${deckPage + 1}/$pages · URUT ${preset.chainOrder.indexOfFirst { it == module.id } + 1}"
+        drawLcdText(c, deckInfo, right, top + 222f, 13f, Palette.withAlpha(Palette.LCD_TEXT, 190), Paint.Align.RIGHT, spacing = 0.08f)
+
+        // Chain read-out: the link icon, then the pedals in the order they are heard.
+        val chain = preset.chainOrder.filter { preset.isOn(it) }.joinToString(" › ") { Modules.byId(it).short }
+        val pageText = "PAGE ${lcdPage + 1}/4"
+        val pageW = lcdWidth(pageText, 14f, mono = true) + 34f
+        drawChainLink(c, left, top + 262f, 16f, Palette.LCD_TEXT)
+        drawLcdText(c, fitText(chain, right - left - 26f - pageW, 14f), left + 28f, top + 267f, 14f, Palette.LCD_TEXT, mono = true)
+        drawPageIcon(c, right - pageW + 2f, top + 262f, 14f, Palette.LCD_DIM)
+        drawLcdText(c, pageText, right, top + 267f, 14f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+
+        // The glass's own output meter: one thin lit rule with its number, the way a
+        // modern unit shows level - no box, no bar graph.
+        val outLinear = meterPreview?.getOrNull(1) ?: AudioEngine.outLevel
+        val level = AudioEngine.meterFraction(outLinear)
+        val outDb = AudioEngine.linearToDb(outLinear)
+        drawLcdText(c, "OUT", left, top + 294f, 11f, Palette.LCD_DIM, spacing = 0.16f)
+        drawLcdText(
+            c,
+            "%.1f dB".format(outDb),
+            right,
+            top + 294f,
+            11f,
+            if (outDb > -1f) Palette.RED else Palette.LCD_TEXT,
+            Paint.Align.RIGHT,
+            mono = true,
+        )
+        val trackY = top + 300f
+        fill.shader = null
+        fill.alpha = 255
+        fill.color = Palette.withAlpha(Palette.LCD_TEXT, 40)
+        c.drawRect(left, trackY, right, trackY + 2f, fill)
+        fill.alpha = 255
+        if (level > 0.001f) {
+            val lit = left + (right - left) * level
+            // The translucent track left alpha 40 on the paint; a shader inherits it.
             fill.alpha = 255
             fill.shader = LinearGradient(
-                rect.left, rect.top, rect.left, rect.bottom,
-                intArrayOf(0xFFF2C063.toInt(), 0xFFB77A18.toInt()),
-                null,
+                left, 0f, right, 0f,
+                intArrayOf(Palette.LCD_ON, Palette.LCD_TEXT, Palette.AMBER, Palette.RED),
+                floatArrayOf(0f, 0.55f, 0.82f, 1f),
                 Shader.TileMode.CLAMP,
             )
-        } else {
+            c.drawRect(left, trackY - 0.5f, lit, trackY + 2.5f, fill)
             fill.shader = null
-            fill.color = 0x33060F18
         }
-        c.drawRoundRect(rect, 5f, 5f, fill)
-        fill.shader = null
-        stroke.color = if (globalOn) Palette.withAlpha(Palette.AMBER, 235) else Palette.EDGE
-        stroke.strokeWidth = 1.4f
-        c.drawRoundRect(rect, 5f, 5f, stroke)
-        // The lit block takes dark ink, the same way a backlit legend does.
-        val globalInk = if (globalOn) Palette.CHASSIS else Palette.LCD_DIM
-        drawLcdText(c, "GLOBAL", rect.centerX(), blockTop + 32f, 17f, globalInk, Paint.Align.CENTER, spacing = 0.08f)
-        drawLcdText(
-            c,
-            if (globalOn) "ON" else "OFF",
-            rect.centerX(),
-            blockTop + 62f,
-            14f,
-            globalInk,
-            Paint.Align.CENTER,
-            spacing = 0.10f,
-        )
-
-        drawLcdText(
-            c,
-            "${module.short.lowercase()} : ${if (on) "GLOBAL" else "OFF"}",
-            left,
-            top + 222f,
-            15f,
-            Palette.LCD_TEXT,
-            mono = true,
-        )
-        drawLcdText(
-            c,
-            "$DECK_SLOTS PEDAL PER BANK · HALAMAN ${deckPage + 1}/${(Modules.PEDALS.size + DECK_SLOTS - 1) / DECK_SLOTS} · URUT ${preset.chainOrder.indexOfFirst { it == module.id } + 1}",
-            left,
-            top + 250f,
-            15f,
-            Palette.withAlpha(Palette.LCD_TEXT, 200),
-            spacing = 0.08f,
-        )
-
-        // The chain read-out walks the preset order and is cut to fit beside PAGE.
-        val chainText = "CHAIN ▸ " + preset.chainOrder
-            .filter { preset.isOn(it) }
-            .joinToString(" · ") { Modules.byId(it).short }
-        drawLcdText(
-            c,
-            fitText(chainText, right - left - 86f, 15f),
-            left,
-            top + 288f,
-            15f,
-            Palette.LCD_TEXT,
-            mono = true,
-        )
-        drawLcdText(c, "PAGE ${lcdPage + 1}/4", right, top + 288f, 15f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+        fill.alpha = 255
+        stroke.alpha = 255
     }
 
     /** Plate, ticks and labels for the gate strip under POWER. */
@@ -2206,49 +2234,6 @@ class PanelView @JvmOverloads constructor(
             )
             gc.drawCircle(glowHalf, glowHalf, glowHalf, fill)
             fill.shader = null
-        }
-    }
-
-
-    private fun drawKnobs(c: Canvas) {
-        deckModules.forEachIndexed { di, module ->
-            val on = preset.isOn(module.id)
-            knobs.filter { it.deckIndex == di }.forEach { knob ->
-                val param = module.params[knob.paramIndex]
-                drawKnob(c, knob, param.toNorm(preset.value(module.id, knob.paramIndex)), on, Palette.CYAN)
-            }
-        }
-    }
-
-    /** Ticks and captions are part of the pot block: a bypassed pedal shows neither. */
-    private fun drawKnobTicksAndLabels(c: Canvas) {
-        deckModules.forEachIndexed { di, module ->
-            module.primaryParams.forEach { param ->
-                val knob = knobs.firstOrNull { it.deckIndex == di && it.paramIndex == module.params.indexOf(param) }
-                    ?: return@forEachIndexed
-                val live = preset.isOn(module.id) || module.alwaysOn
-                drawKnobTicks(c, knob)
-                drawText(
-                    c,
-                    param.label,
-                    knob.cx,
-                    knob.cy + knob.r + 19f,
-                    11f,
-                    if (live) Palette.LABEL else Palette.LABEL_DIM,
-                    Paint.Align.CENTER,
-                    spacing = 0.06f,
-                )
-                drawText(
-                    c,
-                    param.format(preset.value(module.id, module.params.indexOf(param))),
-                    knob.cx,
-                    knob.cy + knob.r + 34f,
-                    11f,
-                    if (live) Palette.LABEL else Palette.LABEL_DIM,
-                    Paint.Align.CENTER,
-                    mono = true,
-                )
-            }
         }
     }
 
@@ -2916,11 +2901,6 @@ class PanelView @JvmOverloads constructor(
     companion object {
         const val DESIGN_W = 1920f
         const val DESIGN_H = 1080f
-        /** Width of the centred LCD; the menu stacks flank it. */
-        private const val LCD_W = 860f
-        private const val MENU_W = 156f
-        private const val MENU_H = 56f
-        private const val MENU_GAP = 12f
         /** Corner cut of the display plate, its bezel and its glass. */
         internal const val LCD_CHAMFER = 26f
         /** Time one sweep of the POWER LED's colour wheel takes. */

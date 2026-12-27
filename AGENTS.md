@@ -239,6 +239,64 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.40 release: three blocks on top, and a glass with no blocks in it (2026-12-27)
+
+Two owner requests, one build: "mengapa di atas ada 4 freme blok? Seharusnya 3 dong, blok
+tengah untuk lcd dan tombol kanan kirinya" and "jangan ada blok di dalam lcd, buat
+tampilan lcd lebih realistis dinamis natural modern profesional dengan warna font yang
+menarik dan icon yang sesuai", plus "fitur yang tidak ada sebaiknya kodenya dihapus".
+
+* **The top row is three blocks.** `pageRect` now spans `navLeft - 6 .. brandRect.left - 8`
+  and carries the menu keys, the display, the transport row and the page keys, so the row
+  reads left block / centre block / right block. `navRect` is gone (frames, `blockFrames`
+  and the geometry that placed it). Nothing that is tapped moved: the keys keep their own
+  column maths, so `LayoutTest.menuX` (615) and `pageX` (1418) are unchanged.
+* **No boxes inside the glass.** The two rounded chips (the selected pedal and the lit
+  amber GLOBAL block) are gone. The read-out is now typographic and icon-led, with no
+  filled shape anywhere:
+  * header: a lamp + `BANK 01` on the left, `PRESET 01-A` + its lamp (mint when a preset
+    is in charge, red on MANUAL) on the right;
+  * the patch name at 36 px warm white, the tempo as `70 BPM` with a **metronome** whose
+    needle leans with the beat and whose body lights on the downbeat (phase from
+    `SystemClock.uptimeMillis()` and the preset tempo);
+  * a hairline rule, then the state row: `● COMP ON │ ◆ GLOBAL ON` - lamps and a diamond,
+    mint for ON, dim amber for OFF;
+  * a second rule, the routing line (`COMP › GLOBAL` left, `HALAMAN 1/2 · URUT 1` right);
+  * the chain read-out with a **chain-link icon**, the pedals joined by `›`, and a page
+    icon + `PAGE 1/4` on the right;
+  * at the bottom the glass's own **output meter**: `OUT` and `-12.0 dB` (red past -1 dB)
+    over one 2-unit lit rule painted with a mint -> amber -> red gradient. The bar is the
+    only fill in the display and it is the level, which is what makes the glass feel live.
+* New helpers: `drawLcdLamp`, `drawMetronome`, `drawChainLink`, `drawPageIcon`,
+  `drawDiamond`, `drawLcdRule` and `lcdWidth` (measures in the LCD's own type so an icon
+  can sit beside right-aligned ink). Ink stays inside the amber family, the states are
+  mint, the titles warm white: `Palette.LCD_TEXT / LCD_BRIGHT / LCD_DIM / LCD_ON`.
+* **Paint-alpha trap, fifth time in this repo.** The output track is drawn at alpha 40 and
+  the lit bar reuses the same `fill` paint: without `fill.alpha = 255` the gradient was
+  modulated to 16 % and the bar vanished, and - because the LCD draws before the deck -
+  the leftover alpha dimmed every pedal LED to a faint ring in the same frame. Every new
+  helper now restores `fill.alpha` / `stroke.alpha` to 255 before it returns, and
+  `drawLcdDynamic` clears both paints at the end.
+* **Dead code removed** (41 symbols plus four strings): `drawKnobs`, `drawKnobTicks`,
+  `drawKnobTicksAndLabels`, `drawStatusStatic`, `captionFor`, `bankTop`, `spectrumShader`,
+  `spectrumShaderHeight`, `DECK_KNOB_BASE/RADIUS`, `LCD_W`, `MENU_W/H/GAP`; `Palette`
+  surfaces (`CHASSIS_HI`, `DECK`, `PANEL`, `PANEL_HI`, `PLATE_TOP/BOTTOM/TEXT`, `LCD_BG`,
+  `bodyType`, `fillPaint`, `strokePaint`); `Modules.byAnyId`, `isMovable`,
+  `PRESET_TRANSPORT`; `Preset.storeScene`; `PresetRepository.deleteUser`,
+  `toggleFavourite`, `genres`, `byGenre`, `search`; `AudioEngine.isSpeakerRoute`,
+  `isHumEnabled`, `humFrequency`, `setDemoMode`; `ApkUpdater.isInstallable`;
+  `UpdateManager.UpdateInfo.progressOnly`; `AppActions.versionLabel`; the unused
+  `callbacks` local; `app_tagline`, `power_on`, `rotate_title`, `rotate_body`.
+* Guards: `PanelRenderTest.theGlassIsRuledNotBoxed` (fewer than 2 500 amber pixels inside
+  the glass, so the lit GLOBAL chip cannot come back; mint lamps and needle present; the
+  level rule lights by more than 200 px when a level is fed through `meterPreview`) and
+  `everyBlockWearsTheDisplaysFrame` (still blue left / magenta right on all 23 blocks).
+  165 tests pass.
+* Snapshots: `/tmp/panel-blocks.png`, `/tmp/panel-lcd.png`,
+  `/tmp/lcd-done.png` (glass at 2x).
+* versionCode 61, 8,265,688 bytes, sha256
+  `54eb9308d68910028c809b2110e89a008ae13ef2096d73ce0844d5059e3bc54b`.
+
 ## 1.5.39 release: every block wears the display's frame (2026-12-27)
 
 Owner request: "Sekarang buat semua blok menggunakan freme yang sama seperti freme lcd".
