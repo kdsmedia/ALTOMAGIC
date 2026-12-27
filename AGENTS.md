@@ -239,6 +239,44 @@ Inspect those after any layout change.
   user-reorderable signal chain (the C++ chain order is still compile time, `kModuleCount`).
   The gate stays always-on by owner decision; the spec asks for it to be switchable.
 
+## 1.5.39 release: every block wears the display's frame (2026-12-27)
+
+Owner request: "Sekarang buat semua blok menggunakan freme yang sama seperti freme lcd".
+
+* `drawModuleFrame(c, r)` is the display's treatment extracted into one painter and worn
+  by every block: cast shadow, dark body, the interior glass sunk one step with a **dark
+  lip on top and a lit hairline at the bottom**, a gunmetal collar with a lit top lip, the
+  **three-pass neon light pipe** (`11 / 5.5 / 2.2` under a 1 px white filament, the same
+  `NEON_BLUE -> CYAN -> INDIGO -> VIOLET -> MAGENTA` gradient the glass has) and the two
+  collar seams at each corner. It scales with the block: `cut = clamp(m * 0.076, 9, 26)`,
+  `collar = clamp(m * 0.024, 5, 9)`, rail widths `* clamp(m / 340, 0.55, 1)`, so a
+  126-unit pedal cell and the 470-unit left block read as the same part, not as a big and
+  a small sticker.
+* It replaces the flat navy fill and the single steel border in `drawBlockFrames` (menu,
+  page, brand), `drawPanelsStatic` (the SPECTRUM block) and `drawDeckStatic` (all twenty
+  pedal cells). The LCD keeps `drawLcdFrame` - it is the reference - and the keys keep
+  `drawKeycap` from 1.5.35, so the family is now glass -> keys -> blocks, outermost first.
+* Geometry had to stop the blocks overlapping: `navRect` ends at `pageRect.left - 6` and
+  `pageRect` at `brandRect.left - 8`. They used to overlap by eight units, so the later
+  block's dark body and shadow painted over the earlier one's rail (the menu block's
+  right rail was completely hidden, the page block's sat under the brand rail). Nothing
+  that is tapped moved: the menu keys stay centred on the nav column and the page keys
+  stay right-aligned on `pageRight - 10`, so `LayoutTest.menuX` (615) and `pageX` (1418)
+  are unchanged.
+* Paint trap, third time in this repo: assigning `fill.shader` to `stroke.shader` and not
+  clearing `fill.shader` left the neon gradient on the fill paint, and the deck name
+  plates were painted with it - twenty violet bars. `fill.shader = null` right after the
+  hand-off is the fix. Any shader handed to another paint must be cleared on the source.
+* Guard: `PanelRenderTest.everyBlockWearsTheDisplaysFrame` renders the panel, walks
+  `PanelView.blockFrames()` (a new internal helper: plate, nav, page, brand, then every
+  drawn cell) and requires each block's left rail to be blue (`b > 150 && b - r > 40`) and
+  its right rail magenta (`r > 150 && r - g > 60`). It fails on 1.5.38 (flat navy borders)
+  and on any overlap that hides a rail again. 164 tests pass.
+* Snapshots: `/tmp/panel-blocks.png`, `/tmp/crop-cells.png` (one cell at 2x),
+  `/tmp/crop-menu.png` (menu block at 2x).
+* versionCode 60, 8,267,299 bytes, sha256
+  `928767e0553d9dde78c975da2a8e08903e5043fd976d9addf5efe7ef5b2f004f`.
+
 ## 1.5.38 release: the compressor gets its KNEE (2026-12-27)
 
 The 20-pedal spec lists KNEE as a missing compressor control (see 1.5.6). It is the

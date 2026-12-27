@@ -1,29 +1,31 @@
 {
   "channel": "stable",
-  "latest": "1.5.38",
+  "latest": "1.5.39",
   "mode": "flexible",
-  "version_name": "1.5.38",
-  "version_code": 59,
+  "version_name": "1.5.39",
+  "version_code": 60,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.38 — KNEE pada kompresor",
-  "description": "Kompresor kini punya kontrol KNEE 0-24 dB: 0 dB tetap kompresor lama, nilai lebih besar membuat rasio masuk secara halus di sekitar threshold.",
+  "title": "ALTOMAGIC 1.5.39 — semua blok memakai frame LCD",
+  "description": "Setiap blok di panel sekarang memakai frame yang sama dengan LCD: rail neon biru ke magenta, collar gunmetal, dan kaca yang tenggelam satu langkah.",
   "notes": [
-    "KNEE pada kompresor (CP-2): 0 sampai 24 dB, ada di konsol pedal. 0 dB berarti kompresor hard-knee yang lama, jadi semua preset terdengar sama.",
-    "KNEE tidak ditambahkan ke pelat papan (hanya di konsol), supaya tata letak potensio papan tidak berubah.",
-    "Bank preset per pedal dari 1.5.37 tetap ada: ketuk slot A-D untuk memuat, tahan untuk menyimpan konsol pedal itu.",
-    "Konsol pedal tetap muat di layar ponsel landscape: isi bisa digulir, RESET/DONE selalu terlihat.",
-    "Total knob papan sekarang 155, dan mesin DSP tetap lolos semua pemeriksaan anti-noise (hum -75 dBFS, DC 0, sisa 0 setelah tail)."
+    "Semua blok memakai frame LCD: blok menu, blok halaman, kepala brand/master, blok SPECTRUM, dan kedua puluh blok pedal.",
+    "Frame-nya identik dengan layar: rail neon tiga lapis (biru di kiri, magenta di kanan) dengan filamen putih, collar gunmetal bertepi terang, kaca tenggelam dengan bibir gelap di atas dan garis terang di bawah, serta seam di tiap sudut.",
+    "Ketebalan frame mengikuti ukuran blok, jadi blok pedal kecil dan blok besar terbaca sebagai satu keluarga hardware.",
+    "Blok menu, halaman dan brand tidak lagi saling menimpa, jadi rail masing-masing terlihat penuh. Posisi semua tombol tidak berubah.",
+    "Display tetap frame acuan, dan tombol tetap memakai frame versi 1.5.35. Tombol RESET/DONE dkk. tidak berubah.",
+    "163 tes lama + 1 tes baru (setiap blok wajib punya rail biru di kiri dan magenta di kanan) semuanya lolos: 164 tes, 0 gagal."
   ],
   "changelog": [
-    "KNEE pada kompresor (CP-2): 0 sampai 24 dB, ada di konsol pedal. 0 dB berarti kompresor hard-knee yang lama, jadi semua preset terdengar sama.",
-    "KNEE tidak ditambahkan ke pelat papan (hanya di konsol), supaya tata letak potensio papan tidak berubah.",
-    "Bank preset per pedal dari 1.5.37 tetap ada: ketuk slot A-D untuk memuat, tahan untuk menyimpan konsol pedal itu.",
-    "Konsol pedal tetap muat di layar ponsel landscape: isi bisa digulir, RESET/DONE selalu terlihat.",
-    "Total knob papan sekarang 155, dan mesin DSP tetap lolos semua pemeriksaan anti-noise (hum -75 dBFS, DC 0, sisa 0 setelah tail)."
+    "Semua blok memakai frame LCD: blok menu, blok halaman, kepala brand/master, blok SPECTRUM, dan kedua puluh blok pedal.",
+    "Frame-nya identik dengan layar: rail neon tiga lapis (biru di kiri, magenta di kanan) dengan filamen putih, collar gunmetal bertepi terang, kaca tenggelam dengan bibir gelap di atas dan garis terang di bawah, serta seam di tiap sudut.",
+    "Ketebalan frame mengikuti ukuran blok, jadi blok pedal kecil dan blok besar terbaca sebagai satu keluarga hardware.",
+    "Blok menu, halaman dan brand tidak lagi saling menimpa, jadi rail masing-masing terlihat penuh. Posisi semua tombol tidak berubah.",
+    "Display tetap frame acuan, dan tombol tetap memakai frame versi 1.5.35. Tombol RESET/DONE dkk. tidak berubah.",
+    "163 tes lama + 1 tes baru (setiap blok wajib punya rail biru di kiri dan magenta di kanan) semuanya lolos: 164 tes, 0 gagal."
   ],
   "packs": [
     {
@@ -39,5 +41,5 @@
   ],
   "release_date": "2026-12-27",
   "sha256": "",
-  "size_bytes": 8267199
+  "size_bytes": 8267299
 }

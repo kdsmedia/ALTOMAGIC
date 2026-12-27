@@ -660,6 +660,64 @@ class PanelRenderTest {
      * Owner request: the text inside the display must not share the colour of the text
      * outside it. The glass is amber phosphor, the panel is cool white on steel blue.
      */
+
+    /**
+     * The owner asked for one frame: every block wears the display's own, so the panel
+     * reads as a single hardware family. Each block's rail must glow blue on the left and
+     * magenta on the right, the same gradient the glass has. A block that keeps the old
+     * flat navy border fails here.
+     */
+    @Test
+    fun everyBlockWearsTheDisplaysFrame() {
+        val view = PanelView(context)
+        view.preset = PresetRepository(context).preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        FileOutputStream(File("/tmp/panel-blocks.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+
+        // The rail is a two-pixel filament: take the brightest pixel across the edge so a
+        // one-unit rounding difference cannot make the check flaky.
+        fun brightest(x: Int, y: Int): IntArray {
+            var best = intArrayOf(0, 0, 0)
+            var bestLum = -1f
+            for (dx in -2..3) {
+                val c = bitmap.getPixel((x + dx).coerceIn(0, bitmap.width - 1), y)
+                val rgb = intArrayOf(
+                    android.graphics.Color.red(c),
+                    android.graphics.Color.green(c),
+                    android.graphics.Color.blue(c),
+                )
+                val lum = 0.299f * rgb[0] + 0.587f * rgb[1] + 0.114f * rgb[2]
+                if (lum > bestLum) { bestLum = lum; best = rgb }
+            }
+            return best
+        }
+
+        val blocks = view.blockFrames()
+        assertTrue("the panel must report its blocks, got ${blocks.size}", blocks.size >= 20)
+        blocks.forEach { r ->
+            val y = r.centerY().toInt()
+            val left = brightest(r.left.toInt(), y)
+            val right = brightest(r.right.toInt() - 1, y)
+            assertTrue(
+                "the left rail of $r must glow blue, got ${left.toList()}",
+                left[2] > 150 && left[2] - left[0] > 40,
+            )
+            assertTrue(
+                "the right rail of $r must glow magenta, got ${right.toList()}",
+                right[0] > 150 && right[0] - right[1] > 60,
+            )
+        }
+    }
+
     @Test
     fun theGlassHasItsOwnWarmPalette() {
         val repo = PresetRepository(context)

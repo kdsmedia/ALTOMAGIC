@@ -243,6 +243,11 @@ class PanelView @JvmOverloads constructor(
     /** Test hook: the display's bezel plate and the glass sunk inside it. */
     internal fun screenFrames(): List<RectF> = listOf(RectF(screenRect), RectF(lcdRect))
 
+    /** Every block that wears [drawModuleFrame], so a test can walk the panel. */
+    internal fun blockFrames(): List<RectF> =
+        listOf(RectF(plateRect), RectF(navRect), RectF(pageRect), RectF(brandRect)) +
+            slots.map { RectF(it.frameRect) }
+
     private var scale = 1f
     /** Design-space width for the current screen: 1920 on 16:9, wider on tall phones. */
     private var designW = DESIGN_W
@@ -393,8 +398,12 @@ class PanelView @JvmOverloads constructor(
         val screenRight = w * 0.679f
         screenRect.set(screenLeft, 12f, screenRight, 352f)
         lcdRect.set(screenRect.left + 16f, screenRect.top + 16f, screenRect.right - 16f, screenRect.bottom - 16f)
-        navRect.set(navLeft - 6f, 5f, navRight + 6f, 446f)
-        pageRect.set(screenRect.left - 8f, 5f, pageRight + 6f, 446f)
+        // The page block stops short of the brand head for the same reason it stops short
+        // of the menu block: eight units of chassis keep both neon rails legible.
+        pageRect.set(screenRect.left - 8f, 5f, brandRect.left - 8f, 446f)
+        // The menu block stops short of the page block so each keeps its own lit rail; the
+        // two frames used to overlap by eight units and the later block hid the rail.
+        navRect.set(navLeft - 6f, 5f, pageRect.left - 6f, 446f)
 
         // One key size for both stacks and the transport row: every button on the panel
         // is the same part, only its label changes.
@@ -617,29 +626,9 @@ class PanelView @JvmOverloads constructor(
      * floor, so the row reads as hardware panels rather than floating keys.
      */
     private fun drawBlockFrames(c: Canvas) {
-        listOf(navRect, pageRect, brandRect).forEach { r ->
-            fill.shader = LinearGradient(
-                r.left, r.top, r.left, r.bottom,
-                intArrayOf(Palette.GLASS_TOP, 0xFF0A1B2A.toInt(), Palette.GLASS_BOT),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawRoundRect(r, 10f, 10f, fill)
-            fill.shader = null
-            stroke.color = Palette.withAlpha(Palette.CYAN, 45)
-            stroke.strokeWidth = 3.4f
-            c.drawRoundRect(r, 11f, 11f, stroke)
-            stroke.color = Palette.EDGE
-            stroke.strokeWidth = 1.4f
-            c.drawRoundRect(r, 10f, 10f, stroke)
-            // Lit top lip and dark bottom lip: the block stands off the chassis.
-            stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 26)
-            stroke.strokeWidth = 1.2f
-            c.drawLine(r.left + 16f, r.top + 1.8f, r.right - 16f, r.top + 1.8f, stroke)
-            stroke.color = 0xFF02080E.toInt()
-            stroke.strokeWidth = 1.4f
-            c.drawLine(r.left + 16f, r.bottom - 1.4f, r.right - 16f, r.bottom - 1.4f, stroke)
-        }
+        // Every block wears the display's own frame, so the panel is one hardware family:
+        // menu stack, page stack and the brand/master head.
+        listOf(navRect, pageRect, brandRect).forEach { r -> drawModuleFrame(c, r) }
     }
 
     private fun drawStrip(c: Canvas) {
@@ -742,6 +731,114 @@ class PanelView @JvmOverloads constructor(
      * deep blue-black glass sunk inside it. The glass rect is [lcdRect], the plate
      * [screenRect].
      */
+    /**
+     * The display's frame, worn by every block on the panel: a cast shadow, a dark body,
+     * the neon light pipe (blue on the left, magenta on the right, three passes under a
+     * white filament) and a gunmetal collar with a lit top lip and a dark seat. The
+     * thicknesses scale with the block, so a 126-unit pedal cell and the 470-unit left
+     * block read as the same hardware.
+     */
+    private fun drawModuleFrame(c: Canvas, r: RectF) {
+        val m = minOf(r.width(), r.height())
+        val cut = (m * 0.076f).coerceIn(9f, LCD_CHAMFER)
+        val collar = (m * 0.024f).coerceIn(5f, 9f)
+        val k = (m / 340f).coerceIn(0.55f, 1f)
+        val plate = chamfer(r, cut)
+
+        fill.color = 0x77000000
+        c.drawPath(chamfer(RectF(r.left + 3f, r.top + 5f, r.right + 3f, r.bottom + 7f), cut), fill)
+        fill.color = 0xFF070C12.toInt()
+        c.drawPath(plate, fill)
+
+        // Interior glass, one step below the collar.
+        val inner = chamfer(
+            RectF(r.left + collar, r.top + collar, r.right - collar, r.bottom - collar),
+            (cut - collar).coerceAtLeast(4f),
+        )
+        fill.alpha = 255
+        fill.shader = LinearGradient(
+            r.left, r.top + collar, r.left, r.bottom - collar,
+            intArrayOf(Palette.GLASS_TOP, 0xFF0A1B2A.toInt(), Palette.GLASS_BOT),
+            floatArrayOf(0f, 0.5f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        c.drawPath(inner, fill)
+        fill.shader = null
+        // Dark lip on top of the well, lit hairline at its bottom: the interior is sunk.
+        stroke.color = 0xFF000000.toInt()
+        stroke.strokeWidth = 2f
+        c.drawPath(inner, stroke)
+        stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 26)
+        stroke.strokeWidth = 1f
+        c.drawPath(
+            chamfer(
+                RectF(r.left + collar, r.top + collar, r.right - collar, r.bottom - collar - 1.5f),
+                (cut - collar).coerceAtLeast(4f),
+            ),
+            stroke,
+        )
+
+        // Gunmetal collar: bright at the top lip, seated at the bottom.
+        val collarPath = chamfer(
+            RectF(r.left + collar * 0.5f, r.top + collar * 0.5f, r.right - collar * 0.5f, r.bottom - collar * 0.5f),
+            cut - collar * 0.5f,
+        )
+        fill.shader = LinearGradient(
+            0f, r.top, 0f, r.bottom,
+            intArrayOf(Palette.GUNMETAL_HI, Palette.GUNMETAL, Palette.GUNMETAL_LO),
+            floatArrayOf(0f, 0.45f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        stroke.shader = fill.shader
+        stroke.strokeWidth = collar
+        c.drawPath(collarPath, stroke)
+        stroke.shader = null
+        fill.shader = null
+
+        // The light pipe, at the same three passes the display uses.
+        fill.shader = LinearGradient(
+            r.left, 0f, r.right, 0f,
+            intArrayOf(
+                Palette.NEON_BLUE, Palette.NEON_CYAN, Palette.NEON_INDIGO,
+                Palette.NEON_VIOLET, Palette.NEON_MAGENTA,
+            ),
+            floatArrayOf(0f, 0.26f, 0.52f, 0.78f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        stroke.shader = fill.shader
+        fill.shader = null
+        stroke.strokeWidth = 11f * k
+        stroke.alpha = 44
+        c.drawPath(plate, stroke)
+        stroke.alpha = 110
+        stroke.strokeWidth = 5.5f * k
+        c.drawPath(plate, stroke)
+        stroke.alpha = 255
+        stroke.strokeWidth = 2.2f * k
+        c.drawPath(plate, stroke)
+        stroke.shader = null
+        stroke.color = 0xCCFFFFFF.toInt()
+        stroke.strokeWidth = 1f * k
+        stroke.alpha = 110
+        c.drawPath(plate, stroke)
+        stroke.alpha = 255
+
+        // Two short seams on the collar corners, the machined detail the display has.
+        stroke.color = 0x99000000.toInt()
+        stroke.strokeWidth = 1.2f
+        val reach = cut
+        listOf(
+            r.left + collar to r.top + collar,
+            r.right - collar to r.top + collar,
+            r.left + collar to r.bottom - collar,
+            r.right - collar to r.bottom - collar,
+        ).forEach { (cx, cy) ->
+            val dx = if (cx < r.centerX()) 1f else -1f
+            val dy = if (cy < r.centerY()) 1f else -1f
+            c.drawLine(cx + dx * 2f, cy + dy * 2f, cx + dx * (reach - 2f), cy + dy * (reach - 2f), stroke)
+        }
+    }
+
     private fun drawLcdFrame(c: Canvas) {
         val s = screenRect
         val g = lcdRect
@@ -1485,21 +1582,7 @@ class PanelView @JvmOverloads constructor(
 
     /** The left block frame. It is deliberately empty: the pedal mixer lives in its popup. */
     private fun drawPanelsStatic(c: Canvas) {
-        val p = plateRect
-        fill.shader = LinearGradient(
-            p.left, p.top, p.left, p.bottom,
-            intArrayOf(Palette.GLASS_TOP, 0xFF0A1B2A.toInt(), Palette.GLASS_BOT),
-            floatArrayOf(0f, 0.5f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRoundRect(p, 10f, 10f, fill)
-        fill.shader = null
-        stroke.color = Palette.withAlpha(Palette.CYAN, 55)
-        stroke.strokeWidth = 4f
-        c.drawRoundRect(p, 11f, 11f, stroke)
-        stroke.color = Palette.EDGE
-        stroke.strokeWidth = 1.6f
-        c.drawRoundRect(p, 10f, 10f, stroke)
+        drawModuleFrame(c, plateRect)
     }
 
     private fun drawKnobTicks(c: Canvas, knob: KnobHit) {
@@ -1524,18 +1607,7 @@ class PanelView @JvmOverloads constructor(
         slots.forEach { slot ->
             val f = slot.frameRect
             val box = RectF(f.left + 4f, f.top + 4f, f.right - 4f, f.bottom - 4f)
-            fill.shader = LinearGradient(
-                box.left, box.top, box.left, box.bottom,
-                intArrayOf(Palette.GLASS_TOP, 0xFF0B1E2F.toInt(), Palette.GLASS_BOT),
-                floatArrayOf(0f, 0.5f, 1f),
-                Shader.TileMode.CLAMP,
-            )
-            c.drawRoundRect(box, 12f, 12f, fill)
-            fill.shader = null
-            stroke.color = Palette.withAlpha(0xFF3E7CA8.toInt(), 210)
-            stroke.strokeWidth = 2.4f
-            c.drawRoundRect(box, 12f, 12f, stroke)
-
+            drawModuleFrame(c, f)
             // name plate: a dark bar inset at the top of the block
             val plate = RectF(box.left + 9f, box.top + 8f, box.right - 9f, box.top + NAME_PLATE_BOTTOM - 2f)
             fill.color = 0xFF0A1B2A.toInt()
