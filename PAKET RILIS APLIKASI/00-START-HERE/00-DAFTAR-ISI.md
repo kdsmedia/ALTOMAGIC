@@ -11,10 +11,10 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `00-START-HERE/00-DAFTAR-ISI.md` | 24 |
+| `00-START-HERE/00-DAFTAR-ISI.md` | 25 |
 | `00-START-HERE/01-RINGKASAN-PAKET.docx` | 38 |
 | `00-START-HERE/01-RINGKASAN-PAKET.md` | 3 |
-| `00-START-HERE/01-RINGKASAN-PAKET.pdf` | 6 |
+| `00-START-HERE/01-RINGKASAN-PAKET.pdf` | 7 |
 | `00-START-HERE/02-LAPORAN-AKHIR-PAKET.docx` | 37 |
 | `00-START-HERE/02-LAPORAN-AKHIR-PAKET.md` | 2 |
 | `00-START-HERE/02-LAPORAN-AKHIR-PAKET.pdf` | 5 |
@@ -184,6 +184,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/prototype-web/js/presets.js` | 16 |
 | `01-SOURCE-CODE/ALTOMAGIC/prototype-web/js/ui.js` | 17 |
 | `01-SOURCE-CODE/ALTOMAGIC/prototype-web/ota/manifest.json` | 1 |
+| `01-SOURCE-CODE/ALTOMAGIC/tools/articles_to_txt.py` | 7 |
 | `01-SOURCE-CODE/ALTOMAGIC/tools/audit_package.py` | 5 |
 | `01-SOURCE-CODE/ALTOMAGIC/tools/build_archives.py` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/tools/docrender.py` | 15 |
@@ -345,7 +346,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `07-PLAY-CONSOLE/deklarasi-play-console.pdf` | 8 |
 | `07-PLAY-CONSOLE/store-listing.docx` | 39 |
 | `07-PLAY-CONSOLE/store-listing.md` | 5 |
-| `07-PLAY-CONSOLE/store-listing.pdf` | 7 |
+| `07-PLAY-CONSOLE/store-listing.pdf` | 8 |
 
 ## 08-TUTORIAL-PUBLIKASI
 
@@ -369,17 +370,28 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
+| `09-WEBSITE-BLOG/README.md` | 3 |
 | `09-WEBSITE-BLOG/index.html` | 12 |
 | `09-WEBSITE-BLOG/artikel/01-mengenal-altomagic.html` | 15 |
+| `09-WEBSITE-BLOG/artikel/01-mengenal-altomagic.txt` | 6 |
 | `09-WEBSITE-BLOG/artikel/02-latar-belakang.html` | 14 |
+| `09-WEBSITE-BLOG/artikel/02-latar-belakang.txt` | 6 |
 | `09-WEBSITE-BLOG/artikel/03-fitur-dan-keunggulan.html` | 14 |
+| `09-WEBSITE-BLOG/artikel/03-fitur-dan-keunggulan.txt` | 5 |
 | `09-WEBSITE-BLOG/artikel/04-cara-menggunakan.html` | 14 |
+| `09-WEBSITE-BLOG/artikel/04-cara-menggunakan.txt` | 5 |
 | `09-WEBSITE-BLOG/artikel/05-tutorial-instalasi.html` | 12 |
+| `09-WEBSITE-BLOG/artikel/05-tutorial-instalasi.txt` | 4 |
 | `09-WEBSITE-BLOG/artikel/06-panduan-setiap-pedal.html` | 20 |
+| `09-WEBSITE-BLOG/artikel/06-panduan-setiap-pedal.txt` | 8 |
 | `09-WEBSITE-BLOG/artikel/07-faq.html` | 15 |
+| `09-WEBSITE-BLOG/artikel/07-faq.txt` | 5 |
 | `09-WEBSITE-BLOG/artikel/08-riwayat-versi.html` | 14 |
+| `09-WEBSITE-BLOG/artikel/08-riwayat-versi.txt` | 5 |
 | `09-WEBSITE-BLOG/artikel/09-troubleshooting.html` | 14 |
+| `09-WEBSITE-BLOG/artikel/09-troubleshooting.txt` | 5 |
 | `09-WEBSITE-BLOG/artikel/10-pengumuman-rilis.html` | 12 |
+| `09-WEBSITE-BLOG/artikel/10-pengumuman-rilis.txt` | 3 |
 | `09-WEBSITE-BLOG/aset/01-pengenalan.png` | 178 |
 | `09-WEBSITE-BLOG/aset/02-latar-belakang.png` | 63 |
 | `09-WEBSITE-BLOG/aset/03-fitur-keunggulan.png` | 176 |
@@ -442,7 +454,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.44.zip` | 9946 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.44.zip` | 9973 |
 | `11-BACKUP-ARSIP/ALTOMAGIC-konfigurasi-1.5.44.zip` | 51 |
 | `11-BACKUP-ARSIP/ALTOMAGIC-source-1.5.44.zip` | 2758 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.md` | 1 |
@@ -450,4 +462,4 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 ---
 
-Jumlah berkas: **381** · Ukuran total: **41.6 MB**.
+Jumlah berkas: **393** · Ukuran total: **41.7 MB**.

@@ -328,9 +328,13 @@ versionCode 65, versionName 1.5.44.
 The package is generated, not hand-edited. Three scripts live in `tools/`:
 
 * `docrender.py <md> --subtitle TEXT [--cover] [--pdf] [--docx]` - markdown to PDF
-  (reportlab) and DOCX (python-docx). Needs `/usr/bin/python3` with `python3-reportlab`,
-  `python3-docx`, `python3-pil` from apt; the pip in `$PATH` is broken (no pip module and
-  a segfaulting `ensurepip`). Two trailing spaces in a line become a hard break.
+  (reportlab) and DOCX (python-docx). Two trailing spaces in a line become a hard break;
+  table columns are sized from their longest unbreakable token so a folder name like
+  `03-PLAY-STORE-ASSETS` never splits mid-word. Toolchain: the sandbox python moved to
+  `/usr/local/bin/python3` (3.13) and the distro packages were gone, so
+  `python3 -m pip install "reportlab==4.3.1" python-docx pillow` is the bootstrap; keep
+  reportlab pinned, the whole package was rendered with 4.3.1. To eyeball a page without
+  poppler, `pip install pypdfium2` and `PdfDocument(path)[0].render(scale=1.2).to_pil()`.
 * `render_package_docs.py` - re-renders every package `.md` that already has a PDF/DOCX,
   using the per-folder subtitle table.
 * `audit_package.py [--write]` - counts files/empty files/placeholders/broken local HTML
@@ -339,6 +343,9 @@ The package is generated, not hand-edited. Three scripts live in `tools/`:
   `mipmap-xxxhdpi` is not a hit.
 * `build_archives.py` - rebuilds the three `11-BACKUP-ARSIP/*.zip` and refreshes their
   hashes in `MANIFEST-BACKUP.md` and `PANDUAN-PEMULIHAN.md`.
+* `articles_to_txt.py` - turns `09-WEBSITE-BLOG/artikel/*.html` into paste-ready `.txt`
+  (title, meta summary, headings on their own line, tables as pipe rows, lists as `- `,
+  `[SISIPKAN GAMBAR: aset/xx.png - caption]`). Fix the HTML, then regenerate the txt.
 
 Order that keeps the numbers honest: edit md -> `render_package_docs.py` ->
 `audit_package.py --write` -> re-render `02-LAPORAN-AKHIR-PAKET` -> `build_archives.py` ->

@@ -23,7 +23,7 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 | Dokumen legal 9 judul x 4 format | `04-LEGAL` |
 | Dokumentasi teknis 11 dokumen | `05-DOKUMENTASI-TEKNIS` |
 | Tutorial publikasi PDF 13 halaman | `08-TUTORIAL-PUBLIKASI` |
-| 10 artikel + 12 halaman HTML | `09-WEBSITE-BLOG` |
+| 10 artikel: `.txt` siap copas blog + `.html` untuk situs, 12 halaman HTML | `09-WEBSITE-BLOG` |
 | Tautan internal situs 0 rusak | pemeriksaan otomatis |
 | JSON-LD valid di semua halaman | pemeriksaan otomatis |
 | Arsip backup + hash | `11-BACKUP-ARSIP/MANIFEST-BACKUP.md` |

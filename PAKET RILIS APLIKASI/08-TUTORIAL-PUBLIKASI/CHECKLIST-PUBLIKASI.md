@@ -49,7 +49,7 @@ Cetak halaman ini dan centang setiap butir.
 ## E. Rilis
 
 - [ ] AAB diunggah di Pengujian internal
-- [ ] Nama rilis: 1.5.44 (64)
+- [ ] Nama rilis: 1.5.44 (65)
 - [ ] Catatan rilis diisi (bahasa Indonesia)
 - [ ] Play App Signing diterima, kunci unggah baru dibuat
 - [ ] Rilis diluncurkan

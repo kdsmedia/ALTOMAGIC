@@ -9,8 +9,8 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Jumlah berkas dalam paket | **381** |
-| Ukuran total | **41.6 MB** |
+| Jumlah berkas dalam paket | **393** |
+| Ukuran total | **41.7 MB** |
 | Berkas kosong | **0** |
 | Placeholder teks yang belum diisi | **0** |
 | Tautan HTML rusak | **0** |
@@ -26,7 +26,7 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 | Folder | Berkas |
 |---|---|
 | `00-START-HERE` | 10 |
-| `01-SOURCE-CODE` | 168 |
+| `01-SOURCE-CODE` | 169 |
 | `02-BUILD` | 12 |
 | `03-PLAY-STORE-ASSETS` | 24 |
 | `04-LEGAL` | 36 |
@@ -34,7 +34,7 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 | `06-TESTING` | 9 |
 | `07-PLAY-CONSOLE` | 15 |
 | `08-TUTORIAL-PUBLIKASI` | 13 |
-| `09-WEBSITE-BLOG` | 48 |
+| `09-WEBSITE-BLOG` | 59 |
 | `10-UPDATE-MAINTENANCE` | 15 |
 | `11-BACKUP-ARSIP` | 5 |
 

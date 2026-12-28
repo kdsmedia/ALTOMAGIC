@@ -1,7 +1,7 @@
 
 # Ringkasan Paket Rilis ALTOMAGIC
 
-Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosikan, dan merawat aplikasi **ALTOMAGIC** versi **1.5.44** (version code **64**).
+Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosikan, dan merawat aplikasi **ALTOMAGIC** versi **1.5.44** (version code **65**).
 
 ## Apa yang ada di dalam
 
@@ -15,8 +15,8 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 | `05-DOKUMENTASI-TEKNIS` | arsitektur, spesifikasi, JNI, data, server, keamanan, kompatibilitas, notifikasi, OTA, struktur, build | 11 dokumen |
 | `06-TESTING` | laporan pengujian + log mentah | 1 laporan x 3 format + 6 log |
 | `07-PLAY-CONSOLE` | store listing, deklarasi, data safety, content rating, app access | 5 dokumen |
-| `08-TUTORIAL-PUBLIKASI` | tutorial publikasi PDF berbahasa Indonesia + 8 diagram | 1 PDF + 8 gambar |
-| `09-WEBSITE-BLOG` | 10 artikel, 12 halaman, aset, SEO | 23 HTML + 5 berkas SEO |
+| `08-TUTORIAL-PUBLIKASI` | tutorial publikasi 24 bab + 8 diagram | 1 PDF + sumber MD + 8 gambar |
+| `09-WEBSITE-BLOG` | 10 artikel, 12 halaman, aset, SEO | 23 HTML + 10 TXT siap copas + 5 berkas SEO |
 | `10-UPDATE-MAINTENANCE` | version history, changelog, release notes, prosedur, backup | 5 dokumen |
 | `11-BACKUP-ARSIP` | tiga arsip zip + manifest + panduan pemulihan | 3 arsip + 2 dokumen |
 
@@ -41,8 +41,9 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 1. **Ingin merilis ke Play Store?** Baca `08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.pdf`, lalu salin nilai dari `07-PLAY-CONSOLE`.
 2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.44-release.apk`.
 3. **Ingin mengembangkan?** Buka `01-SOURCE-CODE/ALTOMAGIC` dan ikuti `CARA-BUILD-SOURCE.md`.
-4. **Ingin mempublikasikan situs?** Unggah isi `09-WEBSITE-BLOG` (index.html di akar).
-5. **Ingin memasang kebijakan privasi di Play Console?** Publikasikan `09-WEBSITE-BLOG/halaman/privacy-policy.html` lalu tempel URL-nya.
+4. **Ingin mengisi blog?** Salin isi `09-WEBSITE-BLOG/artikel/*.txt` (polos, siap tempel) beserta gambarnya dari `aset/`.
+5. **Ingin mempublikasikan situs contoh?** Unggah isi `09-WEBSITE-BLOG` (`index.html` di akar).
+6. **Ingin memasang kebijakan privasi di Play Console?** Publikasikan `09-WEBSITE-BLOG/halaman/privacy-policy.html` lalu tempel URL-nya.
 6. **Ingin memelihara?** Ikuti `10-UPDATE-MAINTENANCE/prosedur-update.md`.
 
 ## Yang perlu dilakukan pemilik

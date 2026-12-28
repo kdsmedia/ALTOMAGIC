@@ -1,0 +1,251 @@
+Panduan Setiap Pedal ALTOMAGIC: dari COMP sampai DELAY
+======================================================
+
+Ringkasan untuk kolom deskripsi/meta:
+Penjelasan setiap pedal ALTOMAGIC: fungsi, daftar potensio beserta rentangnya, dan setelan awal untuk compressor sampai reverb.
+
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+Halaman ini menjelaskan setiap pedal yang ada di ALTOMAGIC: apa fungsinya, potensio apa yang tersedia, dan setelan awal yang masuk akal. Gunakan tabel di setiap bagian sebagai titik tolak, bukan harga mati - telinga Anda yang menentukan.
+
+[SISIPKAN GAMBAR: aset/06-panduan-pedal.png - Panduan setiap pedal ALTOMAGIC]
+
+Cara membaca panduan ini
+
+Setiap bagian berisi:
+
+- Fungsi - apa yang dilakukan pedal.
+- Potensio - daftar knob beserta rentangnya.
+- Setelan awal - nilai yang aman untuk mulai.
+- Catatan - hal yang sering salah dipahami.
+
+Knob bertanda primer tampil di pelat pedal; knob lain ada di konsol. Semua nilai dapat diubah dari konsol pedal (tekan lama footswitch).
+
+COMP - Compressor (CP-2)
+
+Fungsi: meratakan dinamika agar nada terdengar stabil dan panjang.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+THRESHOLD | -60..0 dB | -24 dB
+RATIO | 1..20:1 | 4:1
+ATTACK | 0,1..100 ms | 8 ms
+RELEASE | 10..1000 ms | 180 ms
+LEVEL | 0..100 % | 50 %
+MIX | 0..100 % | 100 %
+KNEE | 0..24 dB | 0 dB
+
+Catatan: attack terlalu cepat memotong serangan petikan. Untuk gitar ritmis, 8-15 ms biasanya lebih enak.
+
+WAH - Auto Wah (AW-1)
+
+Fungsi: filter yang bergerak mengikuti amplitudo permainan.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+SENS | 0..100 % | 55 %
+RANGE | 200..2000 Hz | 900 Hz
+RATE | 0,1..8 Hz | 2 Hz
+DEPTH | 0..100 % | 60 %
+MIX | 0..100 % | 100 %
+
+Catatan: wah otomatis paling terdengar pada permainan dengan dinamika. Bila hasilnya datar, naikkan SENS.
+
+SHELL - Swell (SW-1)
+
+Fungsi: membuat serangan nada menjadi lembut (violin-like swell).
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+TIME | 50..2000 ms | 350 ms
+CURVE | 0..100 % | 50 %
+SENS | 0..100 % | 60 %
+MIX | 0..100 % | 100 %
+
+BORVE - Booster (BO-1)
+
+Fungsi: menaikkan level sebelum drive, atau sebagai clean boost.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+GAIN | 0..30 dB | 6 dB
+TONE | -12..+12 dB | 0 dB
+MIX | 0..100 % | 100 %
+
+Catatan: booster sebelum drive menambah saturasi, sesudah drive menambah volume. Urutan dapat diubah per preset.
+
+DRST - Drive (OD-1)
+
+Fungsi: overdrive lembut, responsif terhadap volume gitar.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+DRIVE | 0..100 % | 40 %
+TONE | 500..8000 Hz | 3000 Hz
+LEVEL | 0..100 % | 55 %
+BIAS | -1..1 | 0
+MIX | 0..100 % | 100 %
+
+DIST - Distortion (DS-3)
+
+Fungsi: distorsi lebih keras dengan kompresi lebih kuat.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+GAIN | 0..100 % | 60 %
+TONE | 500..8000 Hz | 2500 Hz
+LEVEL | 0..100 % | 50 %
+MIX | 0..100 % | 100 %
+
+FUZZ (FZ-4)
+
+Fungsi: fuzz klasik dengan karakter kasar.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+FUZZ | 0..100 % | 70 %
+TONE | 400..6000 Hz | 2200 Hz
+LEVEL | 0..100 % | 45 %
+GATE | 0..100 % | 20 %
+
+Catatan: fuzz sangat sensitif terhadap volume gitar. Turunkan volume gitar sedikit untuk suara lebih bersih.
+
+PREAMP - Preamp (AP-5)
+
+Fungsi: dua tingkat 12AX7 dengan tone stack di antaranya, sag catu daya, dan transformator keluaran.
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+GAIN | 0..100 % | 45 %
+BASS | -12..+12 dB | 0 dB
+MID | -12..+12 dB | 0 dB
+TREBLE | -12..+12 dB | 0 dB
+PRESENCE | 0..100 % | 50 %
+LEVEL | 0..100 % | 55 %
+
+Catatan: preamp sudah memiliki kompresi alami. Menambah booster di depannya akan menaikkan saturasi, bukan sekadar volume.
+
+CAB - Kabinet (CB-1)
+
+Fungsi: simulasi kabinet speaker dengan respons yang diukur (bukan sekadar filter).
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+TYPE | 4 pilihan | 4x12
+MIC | 0..100 % | 50 %
+LOW | -12..+12 dB | 0 dB
+HIGH | -12..+12 dB | 0 dB
+LEVEL | 0..100 % | 70 %
+
+Catatan: tanpa CAB, suara preamp akan terdengar tajam dan "kertas". Selalu pasang CAB setelah preamp atau distorsi.
+
+EQ - Equalizer (EQ-3)
+
+Tiga pita sederhana: LOW, MID, HIGH (-12..+12 dB). Cocok untuk koreksi cepat.
+
+EQ7 - Graphic EQ 7 pita
+
+Tujuh pita (100 Hz - 6,4 kHz) dengan penguatan -12..+12 dB. Gunakan untuk membentuk nada secara detail atau mengoreksi ruangan.
+
+PITCH - Pitch Shifter
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+SHIFT | -12..+12 semitone | -12
+FINE | -50..+50 cent | 0
+MIX | 0..100 % | 40 %
+TONE | 500..8000 Hz | 4000 Hz
+
+Catatan: pitch shifter paling meyakinkan pada interval oktaf. Interval kecil (2-3 semitone) cenderung terdengar "metalik".
+
+HARM - Harmonist
+
+Menambahkan satu suara harmoni dengan interval tetap: 3rd, 5th, 7th, atau oktaf. Gunakan MIX 30-50 % agar tidak menutupi nada utama.
+
+CHORUS (CH-5)
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+RATE | 0,05..8 Hz | 0,6 Hz
+DEPTH | 0..100 % | 35 %
+TONE | 800..8000 Hz | 3500 Hz
+MIX | 0..100 % | 40 %
+
+Catatan: chorus menurunkan RMS karena efek comb filter. Karena itu levelnya sudah dikompensasi di dalam pedal.
+
+FLANGER (FL-6)
+
+Sama seperti chorus tetapi dengan umpan balik dan rentang lebih lebar; suaranya "whoosh". RATE 0,1-0,5 Hz dengan feedback 40 % memberi efek lembut.
+
+PHASER (PH-7)
+
+Empat tahap all-pass yang bergerak. DEPTH tinggi dengan RATE lambat memberi suara klasik 70-an.
+
+TREM - Tremolo (TR-8)
+
+Modulasi amplitudo. RATE 1-6 Hz, DEPTH 20-70 %, dan SHAPE untuk memilih sinus atau persegi. Tersedia sinkronisasi tempo.
+
+ZENM - Ring Modulator
+
+Mengalikan sinyal dengan osilator. FREQ 20-2000 Hz. Hasilnya suara logam; gunakan MIX rendah untuk sentuhan halus.
+
+DELAY (DL-4)
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+TIME | 20..1200 ms | 350 ms
+FEEDBACK | 0..95 % | 28 %
+TONE | 800..8000 Hz | 4000 Hz
+MIX | 0..100 % | 30 %
+
+Catatan: feedback di atas 90 % dapat berosilasi; ALTOMAGIC membatasi agar tidak tumbuh tanpa batas, tetapi tetap terdengar panjang.
+
+TAPE - Tape Echo
+
+Delay dengan wow dan flutter serta saturasi pita. TIME 40-900 ms, WOW dan FLUTTER untuk gerakan pita, TAPE AGE untuk keausan.
+
+REV - Reverb
+
+Reverb algoritmik dengan DECAY, DAMPING, PRE-DELAY, dan MIX. Untuk ambient, DECAY 3-6 detik; untuk ruang kecil, 0,8-1,5 detik.
+
+SPRING - Spring Reverb
+
+Reverb pegas dengan karakter "boing". Cocok untuk surf dan blues. Dwell tinggi membuat suara lebih bergetar.
+
+VIBRATO, ROTARY, ACOUSTIC
+
+Ketiganya ada di rantai DSP dan dapat dipakai melalui preset, tetapi belum memiliki tombol sendiri di papan. Vibrato memodulasi pitch, rotary mensimulasikan speaker berputar, dan acoustic menambahkan resonansi tubuh gitar akustik.
+
+NOISE GATE (NG-9) - selalu aktif
+
+Potensio | Rentang | Awal
+-------- | ------- | ----
+THRESHOLD | -70..-20 dB | -55 dB
+DECAY | 10..500 ms | 120 ms
+SENS | 0..100 % | 55 %
+ATTACK | 0,2..50 ms | 5 ms
+HOLD | 0..400 ms | 60 ms
+DEPTH | 0..100 % | 100 %
+
+Gate memakai histeresis: menutup hanya setelah sinyal turun di bawah 55 % ambang buka, sehingga nada yang memudar tidak terpotong-terpotong.
+
+Urutan yang disarankan
+
+COMP -> WAH/SHELL -> BOOSTER -> DRIVE/DIST/FUZZ -> PREAMP -> CAB -> EQ -> MODULASI -> DELAY/REV
+
+Urutan ini bukan aturan. Banyak suara menarik lahir dari urutan yang "salah", misalnya reverb sebelum distorsi.
+
+Ringkasan
+
+Pedal | Inti fungsinya
+----- | --------------
+COMP | meratakan dinamika
+WAH, SHELL | filter dan swell
+BORVE | menaikkan level
+DRST, DIST, FUZZ, PREAMP | distorsi
+CAB, EQ, EQ7, ACOUSTIC | bentuk nada
+PITCH, HARM | pitch dan harmoni
+CHORUS, FLANGER, PHASER, TREM, ZENM, VIBRATO, ROTARY | modulasi
+DELAY, TAPE, REV, SPRING | waktu dan ruang
+
+Untuk cara memakai panel, lihat cara menggunakan ALTOMAGIC. Bila ada yang tidak berfungsi seperti dijelaskan, lihat troubleshooting.

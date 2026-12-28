@@ -1,0 +1,83 @@
+Tutorial Instalasi ALTOMAGIC (APK dan Google Play)
+==================================================
+
+Ringkasan untuk kolom deskripsi/meta:
+Cara memasang ALTOMAGIC dari APK atau Google Play, memverifikasi hash berkas, dan mengatasi pesan pemasangan yang sering muncul.
+
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+Ada dua cara memasang ALTOMAGIC: dari Google Play Store setelah aplikasi tayang, atau dari berkas APK yang disediakan pemilik aplikasi. Artikel ini menjelaskan keduanya, termasuk cara memeriksa berkas dan mengatasi pesan yang sering muncul.
+
+[SISIPKAN GAMBAR: aset/05-tutorial-instalasi.png - Tutorial instalasi ALTOMAGIC]
+
+Ringkasan berkas yang tersedia
+
+Berkas | Untuk siapa | Ukuran | SHA-256 (16 karakter pertama)
+------ | ----------- | ------ | -----------------------------
+ALTOMAGIC-1.5.44-release.apk | pemasangan manual | 8.265.815 byte | 6abed2edec77047d
+ALTOMAGIC-1.5.44-release.aab | unggah ke Play Console | 7.057.405 byte | 34d549e1e383a5ee
+
+APK dan AAB dibangun dari kode yang sama. AAB hanya untuk Play Store, tidak dapat dipasang langsung di ponsel.
+
+Cara 1: memasang dari APK
+
+Langkah
+
+- Unduh berkas APK dari sumber resmi ALTOMEDIA.
+- Periksa hash berkas (lihat bagian verifikasi di bawah).
+- Buka berkas dari aplikasi pengelola berkas.
+- Android akan meminta izin "Instal aplikasi tidak dikenal". Buka pengaturan yang ditawarkan, aktifkan izin untuk aplikasi pengelola berkas, lalu kembali.
+- Tekan Instal, tunggu beberapa detik.
+- Buka ALTOMAGIC dan berikan izin mikrofon saat diminta.
+
+Verifikasi hash (opsional tetapi disarankan)
+
+Di komputer:
+
+Hasilnya harus sama dengan nilai pada tabel di atas. Bila berbeda, berkas rusak atau bukan dari sumber resmi - jangan dipasang.
+
+Cara 2: memasang dari Google Play
+
+- Buka Play Store dan cari ALTOMAGIC - Gitar Multi-FX.
+- Periksa nama pengembang: ALTOMEDIA.
+- Tekan Instal.
+- Setelah selesai, buka aplikasi dari tombol Buka.
+
+Play Store menangani pembaruan otomatis. Bila Anda memasang dari APK, pembaruan datang dari kanal OTA di dalam aplikasi.
+
+Pesan yang sering muncul
+
+Pesan | Arti | Tindakan
+----- | ---- | --------
+"Aplikasi tidak terpasang" | versi lebih baru sudah terpasang, atau tanda tangan berbeda | hapus versi lama lebih dahulu
+"Diblokir oleh Play Protect" | berkas di luar Play Store | periksa hash; bila cocok, pilih "Instal tetap"
+"Tidak cukup ruang penyimpanan" | ruang kosong kurang dari 20 MB | kosongkan penyimpanan
+"Aplikasi tidak kompatibel" | Android di bawah 8.0 | perangkat tidak didukung
+"Izin mikrofon ditolak" | izin tidak diberikan | buka Pengaturan > Aplikasi > ALTOMAGIC > Izin
+
+Memasang di perangkat kedua
+
+Preset tidak disinkronkan otomatis. Untuk memindahkan preset:
+
+- Di perangkat lama, ekspor preset dari menu pengaturan.
+- Pindahkan berkas ekspor (format altopatch) ke perangkat baru.
+- Impor melalui menu yang sama.
+
+Menghapus pemasangan
+
+Menghapus aplikasi juga menghapus preset yang tersimpan di dalamnya. Ekspor lebih dahulu bila ingin menyimpannya. Rincian ada di kebijakan penghapusan data.
+
+Setelah memasang
+
+- Nyalakan POWER dan berikan izin mikrofon.
+- Colok gitar.
+- Mainkan satu nada dan pastikan meter bergerak.
+- Pilih satu preset dan coba nyalakan beberapa pedal.
+
+Bila langkah 3 gagal, lihat troubleshooting: tidak ada suara.
+
+Catatan keamanan
+
+- Hanya pasang APK dari sumber yang Anda percayai. Paket rilis ini menyertakan hash agar Anda dapat memeriksanya.
+- Jangan memasang APK yang dikirim melalui pesan pribadi tanpa verifikasi hash.
+- ALTOMAGIC tidak meminta kata sandi, nomor kartu, atau data pribadi apa pun saat pemasangan.

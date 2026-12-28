@@ -1,0 +1,128 @@
+Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon
+=================================================================
+
+Ringkasan untuk kolom deskripsi/meta:
+Solusi masalah ALTOMAGIC: tidak ada suara, suara krek, latensi tinggi, aplikasi menutup, dan pembaruan gagal.
+
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+Daftar masalah yang paling sering dilaporkan beserta penyebab dan solusinya. Urutannya dari yang paling sering terjadi.
+
+[SISIPKAN GAMBAR: aset/09-troubleshooting.png - Troubleshooting ALTOMAGIC]
+
+1. Tidak ada suara sama sekali
+
+Gejala: panel berjalan, meter tidak bergerak, tidak ada suara.
+
+Periksa berurutan:
+
+- Izin mikrofon. Pengaturan Android > Aplikasi > ALTOMAGIC > Izin > Mikrofon > Izinkan.
+- Mesin menyala. Tombol POWER harus menyala (LED berputar). Bila unit dalam mode standby, tekan POWER.
+- Colokan. Colokan 3,5 mm harus TRRS (empat segmen). Colokan TRS biasa (tiga segmen) tidak membawa sinyal mikrofon.
+- Perangkat masukan. Buka SETING > Koneksi audio dan pastikan perangkat masukan yang dipakai benar (misalnya adaptor USB, bukan mikrofon internal).
+- INPUT gain. Fader INPUT di kiri atas minimal 0 dB; coba naikkan.
+- Preset OFF. Bila semua pedal mati dan preset dilepas, suara tetap harus terdengar (dry). Bila tidak, masalahnya di jalur masukan, bukan efek.
+
+2. Suara terdengar "krek" atau berkedip
+
+Gejala: nada panjang terpotong-potong halus, terutama saat memudar.
+
+Penyebab dan solusi:
+
+- Noise gate terlalu agresif. Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.44 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.
+- Buffer terlalu kecil. Ubah mode buffer ke AMAN.
+- Gain masukan terlalu tinggi sehingga limiter bekerja terus-menerus. Turunkan INPUT.
+
+3. Latensi terasa lambat
+
+Gejala: nada keluar terlambat, sulit bermain cepat.
+
+Solusi berurutan:
+
+- SETING > Routing & latensi > buffer LOW.
+- Tutup aplikasi lain yang memakai audio.
+- Nonaktifkan penghemat baterai untuk ALTOMAGIC.
+- Gunakan adaptor USB audio (sering lebih rendah latensinya).
+- Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.
+
+Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
+
+4. Suara terputus-putus atau pecah
+
+- Naikkan buffer ke AMAN.
+- Pastikan penyimpanan tidak penuh.
+- Matikan mode hemat daya ekstrem.
+- Bila memakai adaptor USB, coba kabel lain (kabel data berkualitas rendah sering menyebabkan putus).
+
+5. Aplikasi menutup sendiri
+
+- Buka aplikasi lagi.
+- Bila muncul laporan galat, salin teksnya.
+- Kirim laporan melalui halaman kontak dengan model ponsel dan versi Android.
+
+Laporan galat ALTOMAGIC ditulis ke penyimpanan privat aplikasi dan hanya ditampilkan kepada Anda; tidak dikirim otomatis.
+
+6. Layar terpotong atau tidak penuh
+
+- Pastikan orientasi lanskap.
+- Panel selalu 16:9; pada layar lebih lebar akan ada pita gelap di sisi. Itu normal.
+- Bila tombol terasa tidak responsif, tekan tepat di tengah tombol, bukan di tepi.
+
+7. Pedal tidak mau menyala
+
+- Tekan singkat, bukan lama. Tekan lama membuka konsol.
+- Bila pedal memang mati dan Anda menekan lama, tidak terjadi apa-apa - itu disengaja agar tekan lama tidak berubah menjadi tekan singkat.
+- Periksa apakah preset sedang aktif dan pedal itu dimatikan oleh preset.
+
+8. Nilai potensio tidak berubah
+
+- Pastikan pedal dalam keadaan ON. Pedal yang mati tidak menampilkan potensio.
+- Bila memakai penggeser presisi, geser pelan; nilai berubah satu langkah per gerakan.
+
+9. Preset tidak tersimpan
+
+- Pastikan menekan SAVE setelah memberi nama.
+- Bila penyimpanan penuh, hapus preset yang tidak dipakai.
+- Menghapus data aplikasi akan menghapus semua preset; ekspor lebih dahulu.
+
+10. Pembaruan gagal
+
+Pesan | Solusi
+----- | ------
+"Gagal mengunduh" | periksa koneksi; coba lagi, cermin lain dipakai otomatis
+"Hash tidak cocok" | unduhan rusak; ulangi
+"Instalasi diblokir" | berikan izin "instal aplikasi tidak dikenal" untuk ALTOMAGIC
+"Versi lebih lama" | unduhan dari cermin basi; tunggu beberapa menit lalu coba lagi
+
+11. Tuner tidak stabil
+
+- Pastikan hanya satu senar berbunyi.
+- Turunkan noise gate bila nada rendah tidak terbaca.
+- Gunakan pick-up neck untuk nada yang lebih bulat.
+
+12. Suara terlalu pelan dibanding aplikasi lain
+
+- Naikkan OUTPUT hingga 100 %.
+- Naikkan INPUT (perhatikan meter agar tidak merah terus).
+- Periksa apakah limiter aktif dan apakah gain staging preset terlalu rendah.
+
+Kapan harus melapor
+
+Laporkan bila:
+
+- masalah terjadi pada versi terbaru dan dapat diulang,
+- ada pesan galat,
+- atau suara berubah tanpa sebab yang jelas.
+
+Sertakan: model ponsel, versi Android, versi aplikasi (1.5.44), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
+
+Ringkasan cepat
+
+Masalah | Coba pertama
+------- | ------------
+Tidak ada suara | izin mikrofon, POWER, colokan TRRS
+Krek/berkedip | threshold gate, buffer, INPUT gain
+Latensi | buffer LOW, adaptor USB
+Putus-putus | buffer AMAN, kabel USB lain
+Menutup sendiri | kirim laporan galat
+Pembaruan gagal | ulangi, izin instalasi

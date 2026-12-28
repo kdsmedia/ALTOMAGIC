@@ -1,0 +1,100 @@
+Kenapa Kami Membangun ALTOMAGIC: Latar Belakang dan Tujuan
+==========================================================
+
+Ringkasan untuk kolom deskripsi/meta:
+Latar belakang pembuatan ALTOMAGIC: masalah yang ingin diselesaikan, tiga keputusan teknis yang membentuknya, dan hal yang sengaja tidak dikerjakan.
+
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+Setiap aplikasi punya alasan. Artikel ini menjelaskan masalah yang ingin diselesaikan ALTOMAGIC, keputusan teknis yang diambil karena masalah itu, dan hal-hal yang sengaja tidak dikerjakan.
+
+[SISIPKAN GAMBAR: aset/02-latar-belakang.png - Latar belakang dan tujuan pembuatan ALTOMAGIC]
+
+Masalah yang ingin diselesaikan
+
+Gitaris rumahan menghadapi tiga pilihan yang semuanya tidak nyaman:
+
+- Membeli pedal satu per satu. Mahal, memakan tempat, dan setiap pedal butuh adaptor.
+- Memakai perangkat lunak di komputer. Butuh laptop, kartu suara, dan latensi yang tidak selalu stabil.
+- Memakai aplikasi efek di ponsel. Banyak yang bagus, tetapi sering kali menuntut akun, iklan, langganan, atau koneksi internet.
+
+ALTOMAGIC dibuat untuk pilihan keempat: aplikasi ponsel yang serius memproses audio, tanpa iklan, tanpa akun, dan tanpa server.
+
+Tiga keputusan yang membentuk produk ini
+
+1. Pemrosesan di C++, bukan di Kotlin
+
+Membuat efek di sisi Java/Kotlin mungkin untuk efek sederhana, tetapi sulit menjaga latensi dan konsistensi. ALTOMAGIC memakai C++17 melalui NDK karena:
+
+- pemrosesan per sampel jauh lebih murah,
+- algoritma yang sama dapat diuji di komputer tanpa Android (harness host),
+- dan perilaku audio tidak berubah karena pengumpulan sampah.
+
+Konsekuensinya: setiap parameter harus menyeberang lewat JNI. Itu sebabnya ada kontrak 22 fungsi yang dijaga pengujian.
+
+2. Nilai parameter adalah satuan fisik
+
+Keputusan ini terlihat sepele, tetapi mengubah seluruh desain. Ali-alih menyimpan 0-100 untuk semua knob, ALTOMAGIC menyimpan dB, milidetik, hertz, persen, dan Q. Alasannya:
+
+- angka di layar bisa langsung dibaca gitaris (-24 dB, 350 ms, 2,5 kHz),
+- preset tidak perlu tabel konversi,
+- dan pengukuran level dapat dibandingkan dengan alat ukur audio biasa.
+
+Harga yang dibayar: setiap knob harus mendeklarasikan rentang, satuan, dan kurva (linear atau logaritmik). Itu dikerjakan sekali di satu berkas, Modules.kt, yang menjadi sumber kebenaran bagi panel dan mesin.
+
+3. Panel digambar sendiri, bukan susunan widget
+
+Tampilan ALTOMAGIC bukan kumpulan tombol Android, melainkan satu canvas 1920x1080 yang digambar ulang. Keputusan ini diambil karena panel perangkat keras punya proporsi, bayangan, dan tekstur yang tidak dapat dicapai dengan widget standar.
+
+Agar tetap ringan, lapisan statis (bingkai, layar, tombol) disimpan sebagai bitmap dan hanya lapisan dinamis (LED, meter, spektrum, potensio yang bergerak) yang digambar ulang sekitar 30 kali per detik.
+
+Yang sengaja tidak dikerjakan
+
+Tanpa akun dan tanpa server
+
+Tidak ada login, tidak ada sinkronisasi awan, tidak ada basis data pengguna. Ini keputusan produk sekaligus keputusan keamanan: data yang tidak dikumpulkan tidak dapat bocor. Preset disimpan di ponsel dan dapat diekspor sendiri.
+
+Tanpa iklan
+
+Tidak ada SDK iklan. Aplikasi tidak meminta ID iklan dan tidak melacak apa pun. Pendapatan, bila ada, datang dari penjualan aplikasi atau fitur tambahan di masa depan - bukan dari perhatian pengguna.
+
+Tanpa klaim berlebihan
+
+ALTOMAGIC tidak mengklaim "suara amplifier asli" atau "sama dengan perangkat keras seharga puluhan juta". Yang diklaim hanya yang dapat diukur: rentang level preset, jumlah pedal, jumlah potensio, latensi pada perangkat tertentu, dan hasil pengujian.
+
+Bagaimana kualitas dijaga
+
+Sejak awal, proyek ini memakai pengujian yang dapat diulang:
+
+Jenis pengujian | Alat | Yang dijaga
+--------------- | ---- | -----------
+Kontrak data | NativeContractTest, ModulesTest | urutan modul dan jumlah knob
+Perilaku UI | LayoutTest, PanelRenderTest | tekan singkat, tekan lama, tampilan panel
+Audio | dspcheck, modulelevel, presetcheck | level, THD, aliasing, hum, DC, CPU
+Pembaruan | OtaTest, UpdateManagerTest, ApkUpdaterTest | manifes, hash, penolakan berkas salah
+Stabilitas | CrashProbeTest, ViewSizeAuditTest | ketukan acak dan ukuran tampilan ekstrem
+
+Jumlahnya bukan jaminan bebas cacat, tetapi membuat kesalahan lama tidak kembali diam-diam.
+
+Pelajaran dari pengembangan
+
+Beberapa cacat nyata ditemukan justru karena pengujian dijalankan ulang:
+
+- Gate berkedip. Variabel ambang tutup dideklarasikan tetapi tidak dipakai, sehingga gate menutup tepat di ambang buka. Pada nada yang memudar, gerbang membuka dan menutup berulang - terdengar sebagai kretek halus.
+- Empat pedal terlalu pelan. Chorus, flanger, harmonist, dan ring modulator kehilangan level karena sifat pemrosesannya sendiri, bukan karena kesalahan pemakaian.
+- Library terlalu lebar. Setelah gate diperbaiki, level 200 preset bergeser; kalibrasi ulang mempersempit rentang dari 9 dB menjadi 1,4 dB.
+
+Semua perbaikan itu tercatat pada riwayat versi.
+
+Tujuan jangka panjang
+
+- Stabil di lebih banyak ponsel, terutama pada jalur audio USB dan ponsel dengan latensi tinggi.
+- Menambah pedal yang diminta pengguna tanpa mengorbankan kualitas algoritma.
+- Menjaga aplikasi tetap offline-first: pembaruan boleh lewat jaringan, tetapi bermain gitar tidak boleh bergantung pada internet.
+- Mendokumentasikan semuanya, termasuk batasan, agar pengguna tahu apa yang dibeli.
+
+Penutup
+
+ALTOMAGIC lahir dari keinginan sederhana: membuat efek gitar yang serius tanpa membuat penggunanya menyerahkan data, perhatian, atau koneksi internet. Setiap keputusan teknis di atas melayani keinginan itu.
+
+Lanjutkan dengan fitur dan keunggulan ALTOMAGIC untuk melihat hasilnya secara rinci.

@@ -1,0 +1,98 @@
+Mengenal ALTOMAGIC: Prosesor Gitar Multi-Efek 27 Pedal di Ponsel Android
+========================================================================
+
+Ringkasan untuk kolom deskripsi/meta:
+ALTOMAGIC mengubah ponsel Android menjadi prosesor gitar 27 pedal dengan 144 potensio, 200 preset terkalibrasi, tuner, dan spektrum. Tanpa iklan dan tanpa akun.
+
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+ALTOMAGIC adalah aplikasi Android yang mengubah ponsel menjadi prosesor efek gitar. Bukan aplikasi pemutar musik, bukan tuner sederhana, dan bukan simulator yang hanya menggambar pedal di layar: di dalamnya ada rantai DSP yang benar-benar memproses sinyal gitar, ditulis dalam C++17, dengan latensi rendah dan panel yang meniru perangkat keras.
+
+Artikel ini menjelaskan apa yang sebenarnya ada di dalam ALTOMAGIC, bagaimana ia bekerja, untuk siapa aplikasi ini dibuat, dan apa yang perlu Anda siapkan sebelum mencobanya.
+
+[SISIPKAN GAMBAR: aset/01-pengenalan.png - Mengenal ALTOMAGIC: prosesor gitar 27 pedal di Android]
+
+Apa itu ALTOMAGIC
+
+ALTOMAGIC mengambil sinyal dari colokan headset 3,5 mm (TRRS) atau adaptor USB audio, memprosesnya melalui rantai efek, lalu mengeluarkannya ke speaker ponsel, headset, atau antarmuka audio. Seluruh pemrosesan berjalan di perangkat. Tidak ada server, tidak ada akun, dan tidak ada audio yang dikirim ke internet.
+
+Di dalam aplikasi ada tiga lapisan:
+
+Lapisan | Isi | Ditulis dengan
+------- | --- | --------------
+Panel | 20 tombol pedal, layar tengah, kolom tombol kiri-kanan, 155 potensio | Kotlin, digambar langsung di canvas
+Model | daftar modul, rentang knob, preset, level | Kotlin
+Mesin efek | gate, 27 pedal, bus stereo, limiter, tuner, spektrum | C++17 melalui NDK
+
+Ketiganya dihubungkan oleh jembatan JNI yang terdiri dari 22 fungsi. Kotak Kontrak JNI ini dijaga oleh pengujian otomatis: setiap fungsi di sisi Kotlin harus punya padanan di sisi C++, sehingga aplikasi tidak dapat dibangun dalam keadaan setengah jadi.
+
+27 pedal, bukan 27 tombol kosong
+
+Banyak aplikasi efek menggambar pedal yang isinya hanya satu potensio. Di ALTOMAGIC, setiap pedal punya algoritma sendiri:
+
+Kelompok | Pedal
+-------- | -----
+Dinamika dan filter | COMP, WAH, SHELL (swell), BORVE (booster)
+Distorsi | DRST (drive), DIST, FUZZ, PREAMP dua tingkat
+Nada | CAB (kabinet dengan IR), EQ, EQ7, ACOUSTIC
+Pitch dan harmoni | PITCH, HARM
+Modulasi | CHORUS, FLANGER, PHASER, TREM, ZENM (ring mod), VIBRATO, ROTARY
+Waktu | DELAY, TAPE, REV, SPRING
+
+Selain itu ada noise gate yang selalu aktif di awal rantai, dan blok global berisi master volume serta input gain. Totalnya 144 potensio pada pedal, 6 pada gate, dan 5 pada global.
+
+Setiap potensio memakai satuan nyata: dB untuk level, milidetik untuk waktu, hertz untuk frekuensi, persen untuk kedalaman, dan Q untuk ketajaman filter. Angka yang tampil di layar adalah angka yang dipakai mesin, bukan angka 0-100 yang diterjemahkan di belakang.
+
+Panel yang mengikuti perangkat keras
+
+Panel ALTOMAGIC dirancang seperti unit keras: bingkai neon, layar LCD berbingkai dengan tombol logam, dan papan pedal di bawah. Semua digambar dalam ruang desain 1920x1080 lalu diperkecil sesuai layar, sehingga proporsinya tetap sama di ponsel 16:9 maupun layar lebar.
+
+Bagian-bagian pentingnya:
+
+- Layar tengah menampilkan bank, nomor preset, nama preset, tempo, nama pedal terpilih, dan urutan rantai.
+- Kolom kiri: TUNER, MENU, SAVE.
+- Kolom kanan: POWER bulat di atas, TEMPO dan PEDAL di bawahnya.
+- Baris transport di bawah layar: panah kiri, OFF, panah kanan untuk memilih preset.
+- Papan pedal di bawah: 20 tombol, sepuluh per baris, masing-masing dengan footswitch, LED, dan nama pedal.
+
+Cara kerja yang perlu dipahami
+
+Tekan singkat dan tekan lama
+
+Tekan singkat pada footswitch menyalakan atau mematikan pedal. Tekan lama sekitar setengah detik membuka konsol pedal: seluruh potensio pedal itu, chip tipe, tombol ON/BYPASS, dan penggeser presisi di bawah setiap knob.
+
+Aturan penting: pedal yang mati tidak menampilkan potensio. Ini bukan kekurangan, melainkan keputusan desain agar panel tidak penuh angka yang tidak bisa diubah. Nilai pedal tetap tersimpan; menyalakannya kembali mengembalikan setiap posisi knob seperti semula.
+
+Preset dan mode manual
+
+Saat preset dimuat, seluruh pedal mengikuti isi preset. Begitu Anda mengubah pedal dengan tangan - menyalakan, mematikan, atau mengganti tipe - aplikasi otomatis melepas preset dan kembali ke mode manual. Dengan begitu layar tidak pernah mengklaim sebuah preset aktif padahal bunyi sudah berbeda.
+
+Noise gate yang selalu bekerja
+
+Gate ada di awal rantai dan tidak dapat dimatikan. Tiga potensio utamanya (threshold, decay, sens) berada di blok kanan atas panel; tiga lainnya (attack, hold, depth) ada di konsolnya. Gate memakai deteksi berfrekuensi rendah agar nada bas tidak memotong ekornya, dan histeresis supaya gerbang tidak berkedip saat nada memudar.
+
+Untuk siapa aplikasi ini
+
+- Gitaris latihan yang ingin banyak suara tanpa membeli pedal satu per satu.
+- Perekam rumahan yang butuh suara gitar langsung ke antarmuka audio.
+- Pengguna panggung kecil yang ingin satu ponsel menggantikan pedalboard.
+- Penggemar DSP yang ingin melihat bagaimana efek nyata diukur dan dikalibrasi.
+
+ALTOMAGIC bukan pengganti amplifier profesional, dan tidak dirancang untuk pertunjukan besar tanpa pengujian. Tetapi untuk latihan, demo, dan panggung kecil, ia cukup lengkap.
+
+Yang perlu disiapkan
+
+- Ponsel Android 8.0 atau lebih baru.
+- Colokan headset 3,5 mm (TRRS) dengan pin mikrofon aktif, atau adaptor USB audio.
+- Kabel gitar (dan amplifier atau speaker aktif bila ingin suara keluar).
+- Izin mikrofon diberikan saat menekan POWER.
+
+Bila ponsel Anda mematikan pin mikrofon saat colokan dipakai, sinyal tidak akan terbaca. Solusinya adaptor USB audio, bukan aplikasi lain.
+
+Ringkasan
+
+ALTOMAGIC adalah prosesor gitar lengkap yang berjalan di ponsel: 27 pedal dengan algoritma masing-masing, 155 potensio bersatuan fisik, 200 preset terkalibrasi, tuner, spektrum, dan pembaruan di dalam aplikasi. Semua diproses di perangkat, tanpa iklan dan tanpa akun.
+
+Untuk melanjutkan, baca cara menggunakan ALTOMAGIC dari nol atau langsung panduan setiap pedal.
+
+<div class="cta"><h3>Coba sendiri</h3><p>APK uji tersedia di paket rilis ini, dan versi Play Store akan tayang setelah peninjauan selesai. Sebelum memasang, baca <a href="05-tutorial-instalasi.html">tutorial instalasi</a> agar tidak salah memilih berkas.</p></div>

@@ -239,10 +239,10 @@ def build_pdf(md_path, out_path, subtitle, cover=False):
             avail = A4[0] - 100
             weights = []
             for col in range(len(header)):
-                lengths = sorted(([len(header[col]) * 1.4] +
-                                  [len(r[col]) for r in rows if col < len(r)]), reverse=True)
-                typical = sum(lengths[:3]) / len(lengths[:3])
-                weights.append(max(5.0, min(typical, 60)) ** 0.8)
+                longest_word = max([len(w) for w in header[col].split()] +
+                                   [len(w) for r in rows if col < len(r)
+                                    for w in r[col].split()] + [4])
+                weights.append(max(6.0, min(longest_word + 2, 55)))
             total = sum(weights)
             widths = [avail * w / total for w in weights]
             table = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT")

@@ -1,0 +1,132 @@
+Riwayat Versi dan Pembaruan ALTOMAGIC
+=====================================
+
+Ringkasan untuk kolom deskripsi/meta:
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan perubahan panel.
+
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+Catatan perubahan dari versi awal sampai 1.5.44, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+
+[SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
+
+Ringkasan rilis terakhir
+
+Versi | Version code | Fokus
+----- | ------------ | -----
+1.5.44 | 65 | targetSdk 36 (Android 16), audit menyeluruh, level pedal, kalibrasi preset
+1.5.42 | 63 | perbaikan level pedal yang terlalu pelan
+1.5.41 | 62 | stabilitas pemutaran dan pengaturan
+1.5.40 | 61 | perbaikan dialog dan tata letak
+1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.44 - audit menyeluruh
+
+Perbaikan
+
+- Noise gate: variabel ambang tutup kini benar-benar dipakai, sehingga gate tidak berkedip saat nada memudar. Ini penyebab bunyi "kretek" halus pada nada panjang.
+- Play Core: listener pembaruan dilepas setelah selesai dan status batal diperlakukan sebagai gagal, sehingga lembar pembaruan tidak menggantung.
+- Empat pedal (chorus, flanger, harmonist, ring modulator) dinaikkan levelnya agar mendekati unity.
+- Pemetaan TONE pada chorus dan pitch shifter diperlebar agar tidak gelap dan pelan.
+
+Kalibrasi
+
+- Seluruh 200 preset diukur ulang setelah perbaikan gate. Rentang level kini 1,4 dB (-17,4 sampai -16,0 dBFS), puncak maksimum 0,712.
+
+Kualitas
+
+- 165 pengujian otomatis lulus, 0 gagal.
+- Lint rilis: 0 error.
+- DSP host: hum -75,4 dBFS di bawah nada, DC 0, sisa ekor 0, 29/29 modul terbatas.
+
+Versi 1.5.42 - level pedal
+
+- Chorus, flanger, harmonist, dan ring modulator dinaikkan 1,6-2,1x pada tahap keluaran.
+- Ditambahkan alat ukur modulelevel untuk mengukur level tiap pedal secara objektif.
+
+Versi 1.5.36 - keterbacaan panel
+
+- Ukuran teks tombol naik dari 15 ke 20, teks transport dari 26 ke 32.
+- Nama pedal pada pelat naik dari 15 ke 23 dengan penskalaan otomatis untuk nama panjang.
+
+Versi 1.5.35 - bingkai tombol
+
+- Setiap tombol memakai bingkai neon yang sama dengan layar, kecuali POWER.
+
+Versi 1.5.34 - tombol POWER
+
+- Tombol POWER diperbesar menjadi diameter 106 dan dipindah ke baris atas kolom kanan.
+
+Versi 1.5.33 - POWER bulat
+
+- POWER menjadi sakelar bulat bergaya push dengan cincin LED.
+
+Versi 1.5.31 - LED RGB
+
+- LED POWER berputar warna dan berdenyut; dihitung di lapisan dinamis agar tidak membeku di cache.
+
+Versi 1.5.30 - EDIT dihapus
+
+- Tombol EDIT dan lembar urutan rantai dihapus. Urutan rantai tetap tersimpan di preset.
+
+Versi 1.5.29 - POWER di panel
+
+- Satu tombol POWER menyalakan dan mematikan unit tanpa keluar aplikasi.
+
+Versi 1.5.24 - master section
+
+- Blok kanan atas menjadi master: meter IN/OUT 28 segmen, blok gate dengan tiga potensio, dan chip versi.
+
+Versi 1.5.23 - spektrum dan fader
+
+- Analyzer 48 pita dan dua fader (INPUT/OUTPUT) menggantikan tombol volume.
+
+Versi 1.5.20 - perbaikan crash delay
+
+- DelayLine::readInterp menolak delay non-finite dan indeks di luar batas; sample rate 0 ditolak.
+
+Versi 1.5.17 - stabilitas native
+
+- Buffer audio berukuran tetap; sambungan ulang lewat thread terpisah; penangan sinyal native mencatat backtrace.
+
+Versi 1.5.14 - pelaporan galat
+
+- Laporan galat Java disimpan lokal dan ditampilkan sekali saat aplikasi dibuka.
+
+Versi 1.4.0 - papan audit
+
+- 30 modul, 200 preset, IR kabinet nyata, anti-derau lengkap.
+
+Versi 1.3.x - fondasi
+
+- Panel 1920x1080, preset transport, gate selalu aktif, demo string Karplus-Strong.
+
+Versi 1.2.x - publikasi awal
+
+- Ikon dan logo, OTA di dalam aplikasi, pengaturan audio lengkap.
+
+Versi 1.0 - awal
+
+- Kerangka aplikasi: panel, mesin audio Oboe, beberapa efek dasar.
+
+Cara membaca nomor versi
+
+ALTOMAGIC memakai pola mayor.minor.patch:
+
+- mayor naik bila ada perubahan besar pada arsitektur atau cara pakai.
+- minor naik bila ada fitur baru.
+- patch naik untuk perbaikan.
+
+Version code adalah bilangan bulat yang selalu naik dan dipakai Play Store serta pembaruan OTA.
+
+Kompatibilitas preset
+
+Preset dari versi lama tetap dapat dimuat. Aplikasi mengisi setiap modul dengan nilai pabrik lebih dahulu, lalu menimpa dengan nilai dari berkas. Modul yang belum ada saat preset dibuat otomatis memakai nilai pabrik, sehingga tidak ada preset yang gagal dimuat.
+
+Rencana berikutnya
+
+- Uji dengar pada lebih banyak perangkat dan adaptor.
+- Tombol papan untuk vibrato, rotary, dan acoustic.
+- Dokumentasi parameter yang lebih rinci untuk setiap pedal.
+
+Perubahan rencana dapat terjadi; yang tercatat di halaman ini adalah yang sudah dirilis.

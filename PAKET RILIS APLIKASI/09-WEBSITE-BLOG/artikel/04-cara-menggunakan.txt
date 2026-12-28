@@ -1,0 +1,117 @@
+Cara Menggunakan ALTOMAGIC dari Nol sampai Siap Manggung
+========================================================
+
+Ringkasan untuk kolom deskripsi/meta:
+Panduan langkah demi langkah memakai ALTOMAGIC: menyalakan mesin, menyambung gitar, menyetel pedal, menyimpan preset, dan bersiap panggung.
+
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+
+Panduan ini menuntun Anda dari memasang aplikasi sampai menyimpan preset pertama. Semua langkah dijelaskan sesuai urutan yang akan Anda temui di layar.
+
+[SISIPKAN GAMBAR: aset/04-cara-menggunakan.png - Cara menggunakan ALTOMAGIC]
+
+1. Memasang dan membuka
+
+- Pasang APK dari paket rilis, atau pasang dari Google Play setelah aplikasi tayang.
+- Buka ALTOMAGIC. Layar splash menampilkan logo dan versi, lalu panel utama muncul.
+- Aplikasi selalu lanskap. Putar ponsel mendatar bila perlu.
+
+2. Menyalakan mesin
+
+Tombol POWER berbentuk bulat di kanan atas panel.
+
+- Tekan POWER. Android akan meminta izin mikrofon.
+- Berikan izin agar sinyal gitar terbaca.
+- LED pada tombol POWER menyala berputar warna, menandakan mesin aktif.
+
+Bila izin ditolak, panel tetap dapat dijelajahi tetapi tidak ada suara. Anda dapat memberikan izin kemudian melalui Pengaturan Android.
+
+3. Menyambungkan gitar
+
+Jalur | Cara | Catatan
+----- | ---- | -------
+Colokan 3,5 mm TRRS | colok kabel gitar ke colokan headset ponsel | pin mikrofon harus aktif
+Adaptor USB-C ke audio | sambungkan adaptor, lalu pilih perangkat di SETING > Koneksi audio | paling stabil untuk latensi
+Antarmuka audio USB | sama seperti adaptor | pilih masukan yang benar
+
+Setelah tersambung, mainkan satu nada. Meter level di blok kanan atas harus bergerak. Bila tidak bergerak, lihat troubleshooting.
+
+4. Memahami panel
+
+[SISIPKAN GAMBAR: aset/ss-01-panel-utama.png - Panel utama ALTOMAGIC]
+Bagian | Fungsi
+------ | ------
+Kiri atas | spektrum dan dua fader (OUTPUT dan INPUT)
+Tengah | layar: bank, preset, tempo, pedal terpilih, rantai
+Kanan atas | POWER, TEMPO, PEDAL, meter, noise gate
+Bawah | 20 tombol pedal dan strip status
+
+5. Menyalakan dan mematikan pedal
+
+- Tekan singkat footswitch: pedal menyala (LED hijau) atau mati.
+- Tekan lama sekitar setengah detik: konsol pedal terbuka.
+
+Pedal yang mati tidak menampilkan potensio. Nilai yang pernah Anda setel tetap tersimpan dan kembali saat pedal dinyalakan.
+
+6. Menyetel suara pedal
+
+- Tekan lama footswitch pedal yang menyala.
+- Konsol menampilkan semua potensio pedal itu.
+- Putar knob dengan jari, atau geser penggeser presisi di bawahnya untuk nilai yang tepat.
+- Chip tipe (misalnya TUBE OD, CLASSIC, FUZZ) mengubah karakter pedal bila tersedia.
+- Tekan ON/BYPASS untuk mematikan pedal; konsol akan menutup.
+
+[SISIPKAN GAMBAR: aset/ss-04-konsol-drive.png - Konsol pedal DRST]
+
+7. Memilih dan menyimpan preset
+
+- Panah kiri/kanan di bawah layar berpindah slot preset; menahan panah akan mengulang dengan cepat.
+- OFF melepas preset dan mematikan semua pedal.
+- SAVE menyimpan keadaan sekarang ke slot yang dipilih.
+
+Saat Anda mengubah pedal dengan tangan, layar menampilkan MANUAL MODE. Itu normal: preset dilepas agar tidak ada klaim palsu tentang suara yang sedang berbunyi.
+
+8. Menyetel noise gate
+
+Gate selalu aktif. Tiga potensio di blok kanan atas:
+
+Potensio | Fungsi | Saran awal
+-------- | ------ | ----------
+THRESHOLD | ambang saat gate membuka | -55 dB
+DECAY | waktu tutup setelah sinyal berhenti | 120 ms
+SENS | kepekaan deteksi | 55 %
+
+Bila nada panjang terpotong, turunkan threshold atau naikkan decay. Bila dengung tetap terdengar saat gitar tidak dimainkan, naikkan threshold perlahan.
+
+9. Mengatur volume
+
+Dua fader di kiri atas:
+
+- OUTPUT mengatur volume keluaran (0-100 %).
+- INPUT mengatur penguatan masukan (0-24 dB).
+
+Atur INPUT sampai meter masukan sesekali menyentuh bagian kuning, tidak merah terus-menerus. Setelah itu atur OUTPUT sesuai kebutuhan telinga.
+
+10. Menyimpan preset pertama Anda
+
+- Pilih bank dan slot yang diinginkan.
+- Setel pedal dan potensio.
+- Tekan SAVE.
+- Beri nama preset, lalu simpan.
+
+Preset tersimpan di ponsel dan tidak dikirim ke mana pun.
+
+11. Bersiap untuk panggung
+
+- Uji latensi: mainkan nada pendek berulang; bila terasa lambat, ubah buffer di SETING > Routing & latensi ke LOW.
+- Urutkan preset yang akan dipakai dalam satu bank agar berpindah cepat dengan panah.
+- Kalibrasi colokan melalui SETING > Kalibrasi bila sinyal terlalu pelan atau terlalu keras.
+- Aktifkan mode buffer aman bila suara terputus-putus.
+
+Ringkasan alur kerja
+
+POWER -> colok gitar -> pilih pedal -> setel knob -> SAVE -> pindah preset dengan panah
+
+Itu seluruh alur dasarnya. Sisanya adalah kebiasaan: menjaga gain staging, menamai preset dengan jelas, dan menguji di perangkat yang akan dipakai tampil.
+
+Untuk penjelasan tiap pedal, lanjutkan ke panduan setiap pedal. Bila ada masalah, lihat troubleshooting atau FAQ.
