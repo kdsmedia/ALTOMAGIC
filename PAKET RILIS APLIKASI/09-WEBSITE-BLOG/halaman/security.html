@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informasi Keamanan dan Perlindungan Data</title>
+<meta name="description" content="Kendali keamanan ALTOMAGIC: HTTPS, daftar putih host, verifikasi SHA-256, dan penyimpanan privat.">
+<meta name="keywords" content="keamanan altomagic, verifikasi hash pembaruan aplikasi">
+<meta name="author" content="ALTOMEDIA">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://kdsmedia.github.io/ALTOMAGIC/halaman/security.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ALTOMAGIC">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Informasi Keamanan dan Perlindungan Data">
+<meta property="og:description" content="Kendali keamanan ALTOMAGIC: HTTPS, daftar putih host, verifikasi SHA-256, dan penyimpanan privat.">
+<meta property="og:image" content="https://kdsmedia.github.io/ALTOMAGIC/aset/og-default-1200x630.png">
+<meta property="og:image:alt" content="Informasi Keamanan dan Perlindungan Data">
+<meta property="og:url" content="https://kdsmedia.github.io/ALTOMAGIC/halaman/security.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Informasi Keamanan dan Perlindungan Data">
+<meta name="twitter:description" content="Kendali keamanan ALTOMAGIC: HTTPS, daftar putih host, verifikasi SHA-256, dan penyimpanan privat.">
+<meta name="twitter:image" content="https://kdsmedia.github.io/ALTOMAGIC/aset/og-default-1200x630.png">
+<meta name="theme-color" content="#050c15">
+<link rel="icon" href="../aset/ikon-512.png" sizes="512x512">
+<link rel="apple-touch-icon" href="../aset/ikon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Informasi Keamanan dan Perlindungan Data","description":"Kendali keamanan ALTOMAGIC: HTTPS, daftar putih host, verifikasi SHA-256, dan penyimpanan privat.","inLanguage":"id-ID","url":"https://kdsmedia.github.io/ALTOMAGIC/halaman/security.html","isPartOf":{"@type":"WebSite","name":"ALTOMAGIC","url":"https://kdsmedia.github.io/ALTOMAGIC/"},"publisher":{"@type":"Organization","name":"ALTOMEDIA"}}</script>
+<style>
+:root{--bg:#050c15;--panel:#0b1622;--line:#1e4a66;--ink:#e8f4ff;--dim:#9fb6cc;--cyan:#35d6ff;--amber:#f0a93b;--mag:#ff5adc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--cyan)}
+header{position:sticky;top:0;background:rgba(5,12,21,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);z-index:9}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px;flex-wrap:wrap}
+header img{width:32px;height:32px;border-radius:8px}
+header b{letter-spacing:.14em;font-size:14px}
+header nav{margin-left:auto;display:flex;gap:14px;font-size:14px}
+header nav a{color:var(--dim);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
+main{padding:34px 0 60px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.24;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:26px 0 8px;color:var(--amber)}
+p,li{color:#d7e7f6}
+.lead{color:var(--dim);font-size:19px;margin:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#0e1d2b;color:var(--cyan);font-weight:600}
+tr:nth-child(even) td{background:#091320}
+blockquote{margin:22px 0;padding:16px 20px;border-left:3px solid var(--mag);background:#0b1622;color:var(--dim)}
+code{background:#0e1d2b;padding:1px 5px;border-radius:4px;font-size:15px;color:#a9e7ff}
+pre{background:#0b1622;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}
+pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:22px 0}
+.toc{font-size:15px}
+.toc a{display:block;padding:3px 0;text-decoration:none;color:var(--dim)}
+.toc a:hover{color:var(--cyan)}
+figure{margin:24px 0}
+figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:22px 0}
+.grid a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink)}
+.grid a img{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
+.grid a span{display:block;padding:12px 14px;font-weight:600;font-size:15px}
+.grid a small{display:block;padding:0 14px 14px;color:var(--dim);font-weight:400}
+.meta{color:var(--dim);font-size:14px;margin:0 0 18px}
+.cta{background:linear-gradient(180deg,#0e2436,#0a1725);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:30px 0}
+.cta h3{margin-top:0}
+@media(max-width:640px){header .wrap{height:auto;padding:10px 20px}header nav{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="../aset/ikon-512.png" alt="Ikon aplikasi ALTOMAGIC" width="32" height="32">
+<b>ALTOMAGIC</b>
+<nav>
+<a href="../index.html">Beranda</a>
+<a href="../artikel/06-panduan-setiap-pedal.html">Panduan Pedal</a>
+<a href="../artikel/07-faq.html">FAQ</a>
+<a href="../halaman/privacy-policy.html">Privasi</a>
+<a href="../halaman/contact.html">Kontak</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<h1 id="informasi-keamanan-dan-perlindungan-data">Informasi Keamanan dan Perlindungan Data</h1>
+<details class="card toc"><summary><strong>Isi artikel</strong> (7 bagian)</summary><div class="toc-list">
+<a href="#1-prinsip-desain">1. Prinsip desain</a>
+<a href="#2-keamanan-komunikasi">2. Keamanan komunikasi</a>
+<a href="#3-keamanan-data-lokal">3. Keamanan data lokal</a>
+<a href="#4-keamanan-pemrosesan-audio">4. Keamanan pemrosesan audio</a>
+<a href="#5-penandatanganan-aplikasi">5. Penandatanganan aplikasi</a>
+<a href="#6-pelaporan-kerentanan">6. Pelaporan kerentanan</a>
+<a href="#7-kepatuhan">7. Kepatuhan</a>
+</div></details>
+<p>Dokumen ini menjelaskan kendali keamanan yang benar-benar diterapkan pada ALTOMAGIC 1.5.43.</p>
+<h2 id="1-prinsip-desain">1. Prinsip desain</h2>
+<ul><li><strong>Minimal data</strong>: aplikasi tidak meminta identitas dan tidak menyimpan data pribadi.</li><li><strong>Minimal izin</strong>: hanya izin yang dipakai yang dideklarasikan.</li><li><strong>Minimal jaringan</strong>: hanya pemeriksaan pembaruan dan unduhan yang diminta pengguna.</li><li><strong>Tanpa server</strong>: tidak ada basis data pusat yang bisa bocor.</li></ul>
+<h2 id="2-keamanan-komunikasi">2. Keamanan komunikasi</h2>
+<ul><li>Semua koneksi memakai <strong>HTTPS</strong>.</li><li>Manifes pembaruan hanya diterima dari host yang ada di daftar putih aplikasi (<code>OtaManifest.ALLOWED_HOSTS</code>): <code>raw.githubusercontent.com</code>, <code>api.github.com</code>, <code>github.com</code>, <code>cdn.jsdelivr.net</code>. Alamat di luar daftar diabaikan.</li><li>Berkas pembaruan diverifikasi <strong>SHA-256</strong> terhadap nilai pada manifes sebelum dipasang. Bila hash tidak cocok, unduhan ditolak.</li><li>Sebelum pemasangan, berkas diperiksa sebagai paket Android yang sah: harus mengandung <code>AndroidManifest.xml</code> dan <code>classes.dex</code> serta memiliki nama paket yang sama.</li><li>Unduhan tidak pernah membuka peramban; pemasangan selalu melalui <code>FileProvider</code> dengan jalur yang dibatasi (<code>res/xml/updates_paths.xml</code>).</li></ul>
+<h2 id="3-keamanan-data-lokal">3. Keamanan data lokal</h2>
+<ul><li>Semua data aplikasi berada di penyimpanan privat aplikasi (<code>/data/data/com.altomedia.altomagic</code>), yang tidak dapat dibaca aplikasi lain pada perangkat yang tidak di-root.</li><li>Tidak ada data sensitif (kata sandi, token, kunci) yang disimpan oleh aplikasi.</li><li>Aplikasi tidak menulis ke penyimpanan bersama, sehingga tidak ada berkas yang bisa dibaca aplikasi lain.</li></ul>
+<h2 id="4-keamanan-pemrosesan-audio">4. Keamanan pemrosesan audio</h2>
+<ul><li>Semua pemrosesan berjalan di proses aplikasi, tanpa mengirim audio ke luar.</li><li>Buffer audio berukuran tetap dan tidak dialokasikan ulang saat callback berjalan, untuk mencegah akses memori yang tidak sah.</li><li>Setiap masukan jalur umpan balik dibatasi (clamp) dan status rekursif dibersihkan dari nilai denormal, sehingga tidak ada osilasi tak terbatas.</li></ul>
+<h2 id="5-penandatanganan-aplikasi">5. Penandatanganan aplikasi</h2>
+<ul><li>APK rilis ditandatangani dengan kunci ALTOMEDIA (<code>CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID</code>).</li><li>Kunci dan kata sandinya <strong>tidak</strong> disertakan dalam paket rilis publik ini; lihat dokumen signing di folder <code>02-BUILD</code> untuk prosedur pengelolaannya.</li><li>Untuk distribusi Play Store, Play App Signing dapat dipakai sehingga kunci penandatanganan akhir dipegang Google.</li></ul>
+<h2 id="6-pelaporan-kerentanan">6. Pelaporan kerentanan</h2>
+<p>Bila Anda menemukan celah keamanan, laporkan secara privat melalui https://github.com/kdsmedia/ALTOMAGIC/issues dengan judul "SECURITY". Kami akan menanggapi dan, bila perlu, menerbitkan perbaikan pada rilis berikutnya. Mohon jangan mempublikasikan detail celah sebelum perbaikan tersedia.</p>
+<h2 id="7-kepatuhan">7. Kepatuhan</h2>
+<ul><li><strong>UU No. 27 Tahun 2022</strong> tentang Pelindungan Data Pribadi: karena tidak ada data pribadi yang dikumpulkan, kewajiban pengendali data tidak timbul; prinsip minimalisasi tetap diterapkan.</li><li><strong>Kebijakan Google Play</strong>: deklarasi Data Safety pada Play Console mengikuti isi dokumen ini.</li><li><strong>Izin sensitif</strong>: mikrofon dan pemasangan paket dijelaskan pada dokumen izin dan pada deskripsi toko.</li></ul>
+</div></main>
+<footer><div class="wrap">
+<span>&copy; 2026 ALTOMEDIA &middot; Karawang, Jawa Barat, Indonesia</span>
+<span>
+<a href="../halaman/privacy-policy.html">Kebijakan Privasi</a> &middot;
+<a href="../halaman/terms.html">Syarat</a> &middot;
+<a href="../halaman/disclaimer.html">Disclaimer</a> &middot;
+<a href="../halaman/about.html">Tentang</a> &middot;
+<a href="../halaman/copyright.html">Hak Cipta</a>
+</span>
+</div></footer>
+</body>
+</html>

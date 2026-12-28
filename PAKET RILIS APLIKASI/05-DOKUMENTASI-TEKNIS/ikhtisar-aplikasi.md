@@ -1,0 +1,67 @@
+
+# Ikhtisar Aplikasi ALTOMAGIC
+
+ALTOMAGIC adalah aplikasi Android native yang mengubah ponsel menjadi **prosesor multi-efek gitar**. Sinyal gitar masuk melalui colokan headset 3,5 mm (TRRS) atau adaptor USB audio, diproses oleh rantai DSP yang ditulis dalam C++17, lalu dikeluarkan ke speaker, headset, atau antarmuka audio.
+
+## 1. Identitas produk
+
+| Atribut | Nilai |
+|---|---|
+| Nama aplikasi | ALTOMAGIC |
+| Nama panjang | ALTOMAGIC - Gitar Multi-FX |
+| Package / applicationId | `com.altomedia.altomagic` |
+| Versi | 1.5.43 (versionCode 64) |
+| Pengembang | ALTOMEDIA, Karawang, Jawa Barat, Indonesia |
+| Kategori Play Store | Musik & Audio |
+| Orientasi | Lanskap tetap (16:9) |
+| Minimum Android | API 26 (Android 8.0 Oreo) |
+| Target Android | API 34 (Android 14) |
+
+## 2. Apa yang dilakukan aplikasi
+
+- **27 pedal efek** dalam rantai DSP, ditambah **noise gate** yang selalu aktif dan **blok global** (master volume, input gain).
+- **155 potensio** (144 pada pedal, 6 pada gate, 5 pada global), semuanya bernilai satuan fisik (dB, ms, Hz, %, Q) sehingga angka di layar sama dengan angka di DSP.
+- **20 tombol pedal** pada papan bawah, sepuluh per baris, masing-masing dengan footswitch dan LED.
+- **200 preset bawaan**: 20 bank tematik x 10 slot (A-J).
+- **Tuner kromatis**, **spektrum analyzer** 48 pita, **master level meter** IN/OUT, dan **limiter** keluaran.
+- **Konsol per pedal** (tekan lama footswitch) berisi seluruh potensio, chip tipe, dan sakelar ON/BYPASS.
+- **Pembaruan OTA** di dalam aplikasi dan **paket preset** yang dapat diunduh.
+
+## 3. Arsitektur tingkat tinggi
+
+```
++-------------------------------+        +--------------------------------+
+|  UI (Kotlin, canvas 1920x1080)|        |  Audio (C++17, NDK)            |
+|  PanelView, sheets, overlays  |        |  AudioEngine (Oboe)            |
+|  model: Modules, Preset,      | JNI    |  Chain -> 27 pedal + gate      |
+|  PresetRepository, levels     |<------>|  Spectrum, meter, tuner        |
++-------------------------------+        +--------------------------------+
+              |                                        |
+              | SharedPreferences                      | FloatRing (mono in, stereo out)
+              v                                        v
+        Penyimpanan privat                    Speaker / headset / USB
+```
+
+- **Kotlin** menangani tampilan, model data, preset, pengaturan, dan pembaruan.
+- **C++** menangani seluruh pemrosesan audio; tidak ada alokasi memori di dalam callback audio.
+- **JNI** menjadi satu-satunya jembatan; kontraknya dijaga oleh `NativeContractTest`.
+
+## 4. Rantai DSP
+
+Urutan bawaan: gate -> lane mono (comp, wah, swell, booster, pitch, harmonist, drive, dist, fuzz, preamp, eq, cab, acoustic, chorus, flanger, phaser, tremolo, ringmod, bitcrush, eq7, spring) -> bus stereo (vibrato, rotary, delay, tapeecho, reverb) -> maximizer.
+
+- Efek mono memakai cross-fade bypass; efek waktu stereo memakai bypass wet-only sehingga ekor (trail) tetap berbunyi.
+- Urutan dapat diubah lewat preset (`chain`), tetapi bus stereo dan maximizer dipatok di akhir.
+
+## 5. Prinsip kualitas audio
+
+- Nilai parameter adalah satuan fisik, bukan 0..100 ternormalisasi, karena angka yang sama ditampilkan di LCD.
+- Anti-derau: DC blocker, high-pass 75 Hz, notch 50/60 Hz pada masukan; DC blocker dan limiter lunak 0,92 pada keluaran.
+- Setiap jalur umpan balik dibatasi; setiap status rekursif melewati `flushDenorm()`.
+- Level preset dikalibrasi ke **-16 dBFS RMS** dengan puncak di bawah **-3 dBFS**, sehingga limiter tidak bekerja terus-menerus.
+
+## 6. Batas yang diketahui
+
+- Aplikasi membutuhkan colokan TRRS yang benar-benar meneruskan mikrofon; sebagian ponsel mematikan jalur itu.
+- Tidak ada pemuatan IR eksternal; kabin memakai IR sintetis yang dibangkitkan saat persiapan.
+- Belum ada fitur VIBRATO/ACOUSTIC/ROTARY sebagai pedal di papan (ketiganya ada di rantai DSP, dapat dipakai lewat preset).

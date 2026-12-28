@@ -1,0 +1,122 @@
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://kdsmedia.github.io/ALTOMAGIC/#org",
+      "name": "ALTOMEDIA",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Karawang",
+        "addressRegion": "Jawa Barat",
+        "addressCountry": "ID"
+      },
+      "url": "https://kdsmedia.github.io/ALTOMAGIC/",
+      "logo": "https://kdsmedia.github.io/ALTOMAGIC/aset/ikon-512.png"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://kdsmedia.github.io/ALTOMAGIC/#site",
+      "url": "https://kdsmedia.github.io/ALTOMAGIC/",
+      "name": "ALTOMAGIC",
+      "inLanguage": "id-ID",
+      "publisher": {
+        "@id": "https://kdsmedia.github.io/ALTOMAGIC/#org"
+      }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "ALTOMAGIC - Gitar Multi-FX",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "Android 8.0+",
+      "softwareVersion": "1.5.43",
+      "url": "https://kdsmedia.github.io/ALTOMAGIC/",
+      "image": "https://kdsmedia.github.io/ALTOMAGIC/aset/ikon-512.png",
+      "description": "Prosesor gitar multi-efek 27 pedal untuk Android dengan 200 preset terkalibrasi, tuner kromatis, dan pembaruan OTA. Tanpa iklan dan tanpa akun.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "IDR"
+      },
+      "author": {
+        "@id": "https://kdsmedia.github.io/ALTOMAGIC/#org"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Apakah ALTOMAGIC gratis?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ya, gratis dan tanpa iklan. Tidak ada langganan maupun pembelian di dalam aplikasi."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah perlu akun untuk memakai ALTOMAGIC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tidak. Aplikasi langsung dapat dipakai setelah dipasang."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Apakah data saya dikirim ke internet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Tidak. Internet hanya dipakai untuk memeriksa dan mengunduh pembaruan aplikasi."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Kenapa ALTOMAGIC meminta izin mikrofon?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Karena colokan headset 3,5 mm menyalurkan sinyal gitar sebagai masukan mikrofon. Tidak ada rekaman audio yang disimpan atau dikirim."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Berapa jumlah pedal dan preset ALTOMAGIC?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ada 27 pedal efek, 20 di antaranya memiliki tombol di papan, ditambah noise gate. Preset bawaan berjumlah 200 (20 bank x 10 slot)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Android versi apa yang didukung?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Android 8.0 (API 26) ke atas dengan orientasi lanskap."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Beranda",
+          "item": "https://kdsmedia.github.io/ALTOMAGIC/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Artikel",
+          "item": "https://kdsmedia.github.io/ALTOMAGIC/artikel/01-mengenal-altomagic.html"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Panduan pedal",
+          "item": "https://kdsmedia.github.io/ALTOMAGIC/artikel/06-panduan-setiap-pedal.html"
+        }
+      ]
+    }
+  ]
+}

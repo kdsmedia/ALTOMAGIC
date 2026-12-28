@@ -1,0 +1,324 @@
+#include "AudioEngine.h"
+
+#include <android/log.h>
+
+#include <chrono>
+#include <thread>
+
+#define LOG_TAG "AltomagicEngine"
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN, LOG_TAG, __VA_ARGS__)
+
+namespace am {
+
+namespace {
+
+/** Marks a callback as in flight for as long as the scope lives. */
+class CallbackScope {
+ public:
+  explicit CallbackScope(std::atomic<int>& counter) : counter_(counter) {
+    counter_.fetch_add(1, std::memory_order_acquire);
+  }
+  ~CallbackScope() { counter_.fetch_sub(1, std::memory_order_release); }
+
+ private:
+  std::atomic<int>& counter_;
+};
+
+constexpr int32_t kMaxFrames = 4096;
+/** Buffers are allocated once at this size and never replaced, so the audio thread can
+ *  never be handed a pointer that a restart just freed. */
+constexpr int32_t kBufferFrames = 8192;
+constexpr int kRingSize = 16384;  // power of two, hard ceiling only
+constexpr int kStarveFade = 256;  // cosine ramp after the ring ran dry or re-aligned
+/** Largest read-rate correction: 0.3 % is ~5 cents, below what a guitar shows. */
+constexpr double kMaxDrift = 0.003;
+constexpr double kDriftGain = 0.05;
+}  // namespace
+
+AudioEngine::AudioEngine() {
+  capacity_ = kBufferFrames;
+  monoBuffer_.reset(new float[capacity_]);
+  outL_.reset(new float[capacity_]);
+  outR_.reset(new float[capacity_]);
+  chain.params_ = &params;
+  chain.prepare(48000.0f, capacity_);
+  ring_.resize(kRingSize);
+  restartThread_ = std::thread([this] { restartLoop(); });
+}
+
+AudioEngine::~AudioEngine() {
+  stop();
+  {
+    std::lock_guard<std::mutex> lock(restartMutex_);
+    shuttingDown_ = true;
+  }
+  restartCv_.notify_all();
+  if (restartThread_.joinable()) restartThread_.join();
+}
+
+void AudioEngine::requestRestart() {
+  std::lock_guard<std::mutex> lock(restartMutex_);
+  if (shuttingDown_) return;
+  restartWanted_ = true;
+  restartCv_.notify_one();
+}
+
+void AudioEngine::restartLoop() {
+  std::unique_lock<std::mutex> lock(restartMutex_);
+  while (true) {
+    restartCv_.wait(lock, [this] { return restartWanted_ || shuttingDown_; });
+    if (shuttingDown_) return;
+    restartWanted_ = false;
+    const bool wantInput = wantInput_;
+    lock.unlock();
+    start(requestedSampleRate_, requestedFramesPerBurst_, wantInput);
+    lock.lock();
+  }
+}
+
+int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool wantInput) {
+  std::lock_guard<std::mutex> lock(mutex_);
+  closeStreams();
+  requestedSampleRate_ = sampleRate > 0 ? sampleRate : 48000;
+  requestedFramesPerBurst_ = framesPerBurst > 0 ? framesPerBurst : 192;
+  wantInput_ = wantInput;
+
+  if (!openOutput()) return -1;
+  const bool inputOk = wantInput && openInput();
+  ring_.reset();  // counter only: the storage stays put, the input callback may be live
+  readPos_ = 0.0;
+  readRate_ = 1.0;
+  starveFade_ = kStarveFade;
+  hasInput_.store(inputOk);
+  params.demoSource.store(!inputOk);
+  running_.store(true);
+  updateLatency();
+  LOGI("engine started: %d Hz, input=%d, burst=%d, latency=%.1f ms", sampleRate_.load(),
+       inputOk ? 1 : 0, requestedFramesPerBurst_, latencyMs_.load());
+  return 0;
+}
+
+bool AudioEngine::openOutput() {
+  oboe::AudioStreamBuilder builder;
+  builder.setDirection(oboe::Direction::Output)
+      ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+      ->setSharingMode(oboe::SharingMode::Exclusive)
+      ->setFormat(oboe::AudioFormat::Float)
+      ->setSampleRate(requestedSampleRate_)
+      ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::Medium)
+      ->setChannelCount(oboe::ChannelCount::Stereo)
+      ->setFramesPerDataCallback(requestedFramesPerBurst_)
+      ->setDataCallback(&outputCallback_)
+      ->setErrorCallback(&errorCallback_);
+
+  oboe::Result result = builder.openStream(outputStream_);
+  if (result != oboe::Result::OK) {
+    builder.setSharingMode(oboe::SharingMode::Shared);
+    result = builder.openStream(outputStream_);
+  }
+  if (result != oboe::Result::OK) {
+    LOGW("output stream failed: %s", oboe::convertToText(result));
+    return false;
+  }
+
+  const int32_t burst = outputStream_->getFramesPerBurst();
+  burst_ = std::max(1, burst);
+  outputStream_->setBufferSizeInFrames(burst * 2);
+  float rate = static_cast<float>(outputStream_->getSampleRate());
+  if (!std::isfinite(rate) || rate < 8000.0f) rate = static_cast<float>(requestedSampleRate_);
+  if (!std::isfinite(rate) || rate < 8000.0f) rate = 48000.0f;
+  sampleRate_.store(static_cast<int32_t>(rate));
+  // The buffers belong to the object, not to this stream: reallocating them here would
+  // pull the memory out from under a callback that is still running.
+  chain.prepare(rate, capacity_);
+  spectrum.prepare(static_cast<float>(rate));
+
+  result = outputStream_->requestStart();
+  if (result != oboe::Result::OK) {
+    LOGW("output requestStart failed: %s", oboe::convertToText(result));
+    return false;
+  }
+  return true;
+}
+
+bool AudioEngine::openInput() {
+  oboe::AudioStreamBuilder builder;
+  builder.setDirection(oboe::Direction::Input)
+      ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+      ->setSharingMode(oboe::SharingMode::Exclusive)
+      ->setFormat(oboe::AudioFormat::Float)
+      ->setSampleRate(sampleRate_.load())
+      ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::Medium)
+      ->setChannelCount(oboe::ChannelCount::Mono)
+      ->setFramesPerDataCallback(std::max(1, requestedFramesPerBurst_))
+      ->setInputPreset(oboe::InputPreset::Unprocessed)
+      ->setDataCallback(&inputCallback_)
+      ->setErrorCallback(&errorCallback_);
+
+  oboe::Result result = builder.openStream(inputStream_);
+  if (result != oboe::Result::OK) {
+    LOGW("input (unprocessed) failed: %s, retrying voice recognition",
+         oboe::convertToText(result));
+    builder.setSharingMode(oboe::SharingMode::Shared)
+        ->setInputPreset(oboe::InputPreset::VoiceRecognition);
+    result = builder.openStream(inputStream_);
+  }
+  if (result != oboe::Result::OK) {
+    LOGW("input stream unavailable: %s", oboe::convertToText(result));
+    return false;
+  }
+  // A large capture buffer is the usual cause of a guitar that answers late, so
+  // hold the input to two bursts as well.
+  inputStream_->setBufferSizeInFrames(inputStream_->getFramesPerBurst() * 2);
+  result = inputStream_->requestStart();
+  if (result != oboe::Result::OK) {
+    LOGW("input requestStart failed: %s", oboe::convertToText(result));
+    inputStream_->close();
+    inputStream_.reset();
+    return false;
+  }
+  return true;
+}
+
+void AudioEngine::stop() {
+  std::lock_guard<std::mutex> lock(mutex_);
+  closeStreams();
+}
+
+void AudioEngine::waitForCallbacks() {
+  // Closing the streams should already have stopped the callbacks, but the DSP buffers are
+  // reallocated right after this and a single straggler would read freed memory.
+  for (int i = 0; i < 200 && activeCallbacks_.load(std::memory_order_acquire) > 0; ++i) {
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+  }
+}
+
+void AudioEngine::closeStreams() {
+  running_.store(false);
+  if (inputStream_) {
+    inputStream_->requestStop();
+    inputStream_->close();
+    inputStream_.reset();
+  }
+  if (outputStream_) {
+    outputStream_->requestStop();
+    outputStream_->close();
+    outputStream_.reset();
+  }
+  waitForCallbacks();
+  spectrum.clear();
+  hasInput_.store(false);
+}
+
+void AudioEngine::updateLatency() {
+  if (!outputStream_) return;
+  const auto latency = outputStream_->calculateLatencyMillis();
+  if (latency) latencyMs_.store(static_cast<float>(latency.value()));
+}
+
+void AudioEngine::onInputAudio(const float* data, int32_t numFrames) {
+  if (data == nullptr || numFrames <= 0) return;
+  CallbackScope scope(activeCallbacks_);
+  ring_.writeBlock(data, std::min(numFrames, kRingSize));
+}
+
+void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels) {
+  if (out == nullptr || numFrames <= 0) return;
+  CallbackScope scope(activeCallbacks_);
+  if (numFrames > capacity_) numFrames = capacity_;
+  float* mono = monoBuffer_.get();
+
+  // Occupancy is the input latency. Hold it at two bursts: any more is stale audio
+  // that only adds delay, any less risks running dry mid-block.
+  const int target = std::max<int>(numFrames, burst_) * 2;
+  const int w = ring_.writeIndex();
+  int occupancy = w - static_cast<int>(readPos_);
+  if (occupancy > kRingSize - 4 || occupancy < 0) {
+    // A real overflow (or the counter wrapped): re-align once, then fade back in.
+    readPos_ = static_cast<double>(w - target);
+    occupancy = target;
+    starveFade_ = kStarveFade;
+  }
+
+  // Nudge the read rate instead of jumping the pointer: the ring can then neither
+  // drain nor overflow, which is what used to crackle on every long take.
+  const double err = static_cast<double>(occupancy - target) / static_cast<double>(target);
+  const double want = 1.0 + clampf(static_cast<float>(err * kDriftGain), -kMaxDrift, kMaxDrift);
+  readRate_ += (want - readRate_) * 0.02;
+
+  int got = 0;
+  double pos = readPos_;
+  const double end = static_cast<double>(w) - 2.0;
+  for (; got < numFrames && pos <= end; ++got, pos += readRate_) {
+    mono[got] = ring_.sampleAt(pos);
+  }
+  if (got < numFrames) {
+    std::fill(mono + got, mono + numFrames, 0.0f);
+    // Nothing captured yet (or the input stopped): resume at the newest sample
+    // rather than replaying history.
+    pos = end > 0.0 ? end : 0.0;
+    if (hasInput_.load()) {
+      xruns_.fetch_add(1);
+      starveFade_ = kStarveFade;
+    }
+  }
+  readPos_ = pos;
+
+  // A dry block and a re-alignment both leave a step in the waveform; ramp it out.
+  if (starveFade_ > 0) {
+    const int fade = std::min(starveFade_, numFrames);
+    const int done = kStarveFade - starveFade_;
+    for (int i = 0; i < fade; ++i) {
+      // A raised cosine: the linear ramp still left an audible edge on every resync.
+      const float t = static_cast<float>(done + i) / kStarveFade;
+      mono[i] *= 0.5f - 0.5f * std::cos(3.14159265f * t);
+    }
+    starveFade_ -= fade;
+  }
+
+  chain.resetMeters();
+  chain.process(mono, numFrames, outL_.get(), outR_.get());
+  spectrum.push(outL_.get(), outR_.get(), numFrames);
+
+  if (channels >= 2) {
+    for (int32_t i = 0; i < numFrames; ++i) {
+      out[i * 2] = outL_[i];
+      out[i * 2 + 1] = outR_[i];
+    }
+  } else {
+    for (int32_t i = 0; i < numFrames; ++i) out[i] = 0.5f * (outL_[i] + outR_[i]);
+  }
+
+  if (outputStream_) {
+    const auto xruns = outputStream_->getXRunCount();
+    if (xruns) {
+      xruns_.store(xruns.value());
+      // A device that cannot keep up with the requested buffer would crackle on
+      // every patch, so grow the buffer instead of dropping frames.
+      if (xruns.value() > lastXruns_ + 2 && !growingBuffer_) {
+        lastXruns_ = xruns.value();
+        const int current = outputStream_->getBufferSizeInFrames();
+        const int cap = burst_ * 8;
+        if (current < cap) {
+          growingBuffer_ = true;
+          const int want = std::min(cap, current + burst_ * 2);
+          const auto grown = outputStream_->setBufferSizeInFrames(want);
+          growingBuffer_ = false;
+          if (grown) {
+            LOGW("xruns=%d, buffer %d -> %d frames", lastXruns_, current, grown.value());
+          }
+        }
+      }
+    }
+  }
+}
+
+void AudioEngine::onStreamError(oboe::Result error) {
+  LOGW("stream error: %s", oboe::convertToText(error));
+  // Reopening from this thread would close the very stream whose callback is on the
+  // stack, so the work is handed to the restart thread.
+  if (error == oboe::Result::ErrorDisconnected) requestRestart();
+}
+
+}  // namespace am

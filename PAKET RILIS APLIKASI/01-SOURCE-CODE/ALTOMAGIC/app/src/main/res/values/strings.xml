@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ALTOMAGIC</string>
+    <string name="notification_channel_audio">Audio engine</string>
+    <string name="notification_engine_running">DSP engine running in background</string>
+</resources>

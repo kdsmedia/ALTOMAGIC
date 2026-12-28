@@ -1,0 +1,13 @@
+{
+  "name": "ALTOMAGIC — Multi-FX Processor",
+  "short_name": "ALTOMAGIC",
+  "description": "Professional multi-effects guitar processor with 9 DSP modules and 26 virtual footswitches.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b0c0e",
+  "theme_color": "#121417",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

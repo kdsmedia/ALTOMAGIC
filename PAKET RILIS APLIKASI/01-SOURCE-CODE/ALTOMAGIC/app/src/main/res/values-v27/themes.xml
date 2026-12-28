@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Cutout mode only exists from API 27; the base theme stays valid on 26. -->
+    <style name="Theme.AltoMagic" parent="Theme.AltoMagic.Base">
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

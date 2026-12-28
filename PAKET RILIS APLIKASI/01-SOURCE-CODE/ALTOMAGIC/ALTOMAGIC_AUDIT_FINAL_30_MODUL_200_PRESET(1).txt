@@ -1,0 +1,1150 @@
+================================================================================
+ALTOMAGIC MULTI-FX PROCESSOR — FINAL KODE LENGKAP KESELURUHAN
+Platform   : Android (Kotlin + NDK C++ + Google Oboe)
+Arsitektur : Atomic parameter control, guarded chain updates, Oboe low-latency I/O
+Cakupan    : 30 Modul Efek (17 Inti + 13 Tambahan) + 200 Preset (20 Bank x 10 Slot)
+================================================================================
+
+CATATAN KEAMANAN AUDIO & HARDWARE:
+- Semua modul waktu/feedback (DL-4, FL-6, PH-7, RV-7, TE-7, PP-8, SH-6, PS-2)
+  memiliki clamp feedback, soft-limiter internal, dan denormal flush.
+- Input memiliki DC Blocker + High-Pass 75 Hz untuk meredam hum 50/60 Hz.
+- Output memiliki DC Blocker + Soft Safety Limiter (ceiling 0.92).
+- Gunakan USB OTG Audio Interface (Hi-Z) dan hindari loopback speaker-mic
+  atau monitoring lewat Bluetooth untuk mencegah feedback & latensi tinggi.
+
+--------------------------------------------------------------------------------
+1. app/build.gradle.kts
+--------------------------------------------------------------------------------
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.example.guitarfx"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.example.guitarfx"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 4
+        versionName = "4.0.0-200P-30FX"
+
+        externalNativeBuild {
+            cmake {
+                arguments("-DANDROID_STL=c++_shared")
+                cppFlags("-std=c++17 -O3 -ffast-math")
+            }
+        }
+        ndk {
+            abiFilters.addAll(listOf("arm64-v8a", "armeabi-v7a"))
+        }
+    }
+
+    buildFeatures {
+        prefab = true
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+}
+
+dependencies {
+    implementation("com.google.oboe:oboe:1.9.0")
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
+--------------------------------------------------------------------------------
+2. app/src/main/cpp/CMakeLists.txt
+--------------------------------------------------------------------------------
+cmake_minimum_required(VERSION 3.22.1)
+project("pedal_dsp")
+
+find_package(oboe REQUIRED CONFIG)
+
+add_library(pedal_dsp SHARED pedal_dsp.cpp)
+target_link_libraries(pedal_dsp oboe::oboe log)
+
+--------------------------------------------------------------------------------
+3. app/src/main/AndroidManifest.xml
+--------------------------------------------------------------------------------
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <application
+        android:allowBackup="true"
+        android:label="ALTOMAGIC FX"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+
+--------------------------------------------------------------------------------
+4. app/src/main/java/com/example/guitarfx/PedalModels.kt
+--------------------------------------------------------------------------------
+package com.example.guitarfx
+
+enum class PedalId(
+    val code: String,
+    val label: String,
+    val paramNames: List<String>,
+    val modes: List<String> = emptyList()
+) {
+    // 17 Modul Inti ALTOMAGIC
+    NG_9("NG-9", "NOISE GATE", listOf("Threshold", "Decay", "Sens")),
+    CP_2("CP-2", "COMPRESSOR", listOf("Threshold", "Ratio", "Attack", "Release", "Level")),
+    AW_1("AW-1", "AUTO WAH", listOf("Sens", "Attack", "Decay", "Freq", "Reso")),
+    SG_1("SG-1", "SLOW GEAR", listOf("Sens", "Attack", "Curve", "Level", "Mix")),
+    CB_0("CB-0", "CLEAN BOOST", listOf("Gain", "Tone", "Level", "Mix")),
+    OD_1(
+        "OD-1", "TUBE DRIVER",
+        listOf("Gain", "Bass", "Middle", "Treble", "Presence", "Volume"),
+        listOf("TUBE OD", "CLASSIC", "FUZZ", "HIGH-GAIN")
+    ),
+    DS_3(
+        "DS-3", "HI-GAIN DIST",
+        listOf("Gain", "Tone", "Bite", "Level"),
+        listOf("CLASSIC", "MODERN", "METAL")
+    ),
+    FZ_4(
+        "FZ-4", "VINTAGE FUZZ",
+        listOf("Gain", "Bias", "Tone", "Level"),
+        listOf("GERMANIUM", "SILICON", "MUFF")
+    ),
+    CH_5("CH-5", "ANALOG CHORUS", listOf("Rate", "Depth", "Mix")),
+    FL_6("FL-6", "JET FLANGER", listOf("Rate", "Depth", "Feedback")),
+    PH_7("PH-7", "PHASE SHIFTER", listOf("Rate", "Feedback", "Mix")),
+    TR_8("TR-8", "STEREO TREMOLO", listOf("Rate", "Depth", "Shape")),
+    EQ_3("EQ-3", "3-BAND EQ", listOf("Low", "Mid", "High")),
+    DL_4("DL-4", "ANALOG DELAY", listOf("Time", "Feedback", "Mix")),
+    RV_7("RV-7", "HALL REVERB", listOf("Decay", "Damping", "Mix")),
+    CB_1("CB-1", "SPEAKER CAB", listOf("Cutoff", "Resonance", "Drive")),
+    GL_1("GL-1", "GLOBAL / MIX", listOf("Input Trim", "Master Vol", "Mix / Blend", "Phones Vol", "Send / Ret")),
+
+    // 12 Modul Tambahan ALTOMAGIC
+    OC_1("OC-1", "OCTAVER", listOf("Oct -1", "Oct -2", "Dry", "Tracking"), listOf("ANALOG", "POLY", "SUB")),
+    PS_2("PS-2", "PITCH HARMONIZER", listOf("Shift", "Mix", "Feedback", "Voice"), listOf("DETUNE", "INTERVAL", "HARMONY")),
+    RM_3("RM-3", "RING MODULATOR", listOf("Freq", "Mix", "Tone", "Wave"), listOf("SINE", "TRIANGLE", "SQUARE")),
+    BC_4("BC-4", "BITCRUSHER LO-FI", listOf("Bits", "SampleRate", "Mix", "Filter"), listOf("RETRO", "CRUSH", "TELEPHONE")),
+    SR_5("SR-5", "SPRING REVERB", listOf("Dwell", "Tone", "Mix", "Splash"), listOf("TANK-1", "TANK-2", "VINTAGE")),
+    SH_6("SH-6", "SHIMMER REVERB", listOf("Decay", "Shimmer", "Mix", "LowCut"), listOf("OCT-UP", "FIFTH", "DUAL")),
+    TE_7("TE-7", "TAPE ECHO", listOf("Time", "Flutter", "Feedback", "Mix"), listOf("SPACE", "RE-201", "WORN")),
+    PP_8("PP-8", "PING-PONG DELAY", listOf("Time", "Feedback", "Spread", "Mix"), listOf("STEREO", "SYNC", "WIDE")),
+    IR_9("IR-9", "CAB IR LOADER", listOf("Slot", "LowCut", "HiCut", "Level"), listOf("1X12", "2X12", "4X12")),
+    EQ_7("EQ-7", "7-BAND GRAPHIC EQ", listOf("63Hz", "160Hz", "400Hz", "1kHz", "2.5kHz", "6.3kHz", "12kHz")),
+    LM_1("LM-1", "LIMITER MAXIMIZER", listOf("Threshold", "Ceiling", "Release", "Gain"), listOf("SOFT", "TAPE", "BRICKWALL")),
+    FX_0("FX-0", "FX SEND/RETURN", listOf("Send", "Return", "Blend", "Phase"), listOf("SERIES", "PARALLEL", "SAFE")),
+    AP_5("AP-5", "ANALOG PREAMP", listOf("Gain", "Bass", "Middle", "Treble", "Level", "Mix"), listOf("VINTAGE", "CLEAN", "HOT"))
+}
+
+data class PedalNode(
+    val id: PedalId,
+    var enabled: Boolean = false,
+    var mode: Int = 0,
+    val params: FloatArray = floatArrayOf(0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f, 0.5f)
+)
+
+data class GuitarPreset(
+    val id: String,
+    val bank: String,
+    val name: String,
+    val bpm: Int,
+    val category: String,
+    val nodes: List<PedalNode>
+)
+
+object PedalGuard {
+    fun sanitize(node: PedalNode): PedalNode {
+        val safeParams = FloatArray(7) { i ->
+            val raw = if (i < node.params.size) node.params[i] else 0.5f
+            if (raw.isNaN() || raw.isInfinite()) 0.5f else raw.coerceIn(0f, 1f)
+        }
+        when (node.id) {
+            PedalId.FL_6 -> safeParams[2] = safeParams[2].coerceAtMost(0.80f)
+            PedalId.PH_7 -> safeParams[1] = safeParams[1].coerceAtMost(0.65f)
+            PedalId.DL_4 -> safeParams[1] = safeParams[1].coerceAtMost(0.78f)
+            PedalId.RV_7 -> safeParams[0] = safeParams[0].coerceAtMost(0.90f)
+            PedalId.PS_2 -> safeParams[2] = safeParams[2].coerceAtMost(0.65f)
+            PedalId.TE_7 -> safeParams[2] = safeParams[2].coerceAtMost(0.80f)
+            PedalId.PP_8 -> safeParams[1] = safeParams[1].coerceAtMost(0.78f)
+            PedalId.SH_6 -> safeParams[0] = safeParams[0].coerceAtMost(0.88f)
+            else -> Unit
+        }
+        val maxMode = (node.id.modes.size - 1).coerceAtLeast(0)
+        return PedalNode(
+            id = node.id,
+            enabled = node.enabled,
+            mode = node.mode.coerceIn(0, maxMode),
+            params = safeParams
+        )
+    }
+}
+
+--------------------------------------------------------------------------------
+5. app/src/main/java/com/example/guitarfx/PedalEngineBridge.kt
+--------------------------------------------------------------------------------
+package com.example.guitarfx
+
+import android.content.Context
+import android.media.AudioManager
+
+class PedalEngineBridge {
+    init {
+        System.loadLibrary("pedal_dsp")
+    }
+
+    external fun startAudio(sampleRate: Int, framesPerBurst: Int)
+    external fun stopAudio()
+    external fun setChain(pedalOrdinals: IntArray, enabledFlags: BooleanArray)
+    external fun updateParam(pedalOrdinal: Int, paramIndex: Int, value: Float)
+    external fun updateMode(pedalOrdinal: Int, mode: Int)
+    external fun setMuted(muted: Boolean)
+    external fun getOutputMeterDb(): Float
+    external fun getGainReductionDb(): Float
+
+    fun startWithSystemDefaults(context: Context) {
+        val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val sr = am.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000
+        val burst = am.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull() ?: 192
+        startAudio(sr, burst)
+    }
+
+    fun applyChain(nodes: List<PedalNode>) {
+        val safeNodes = nodes.map { PedalGuard.sanitize(it) }
+        val ordinals = IntArray(safeNodes.size) { safeNodes[it].id.ordinal }
+        val flags = BooleanArray(safeNodes.size) { safeNodes[it].enabled }
+        setChain(ordinals, flags)
+        safeNodes.forEach { node ->
+            updateMode(node.id.ordinal, node.mode)
+            node.params.forEachIndexed { idx, value ->
+                updateParam(node.id.ordinal, idx, value)
+            }
+        }
+    }
+}
+
+--------------------------------------------------------------------------------
+6. app/src/main/cpp/pedal_dsp.cpp (29 MODUL LENGKAP + ANTI-FEEDBACK)
+--------------------------------------------------------------------------------
+#include <jni.h>
+#include <oboe/Oboe.h>
+#include <vector>
+#include <cmath>
+#include <algorithm>
+#include <atomic>
+#include <mutex>
+
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+
+namespace {
+
+constexpr int MAX_PARAMS = 7;
+
+enum PedalType {
+    NG_9 = 0, CP_2, AW_1, SG_1, CB_0,
+    OD_1, DS_3, FZ_4,
+    CH_5, FL_6, PH_7, TR_8, EQ_3,
+    DL_4, RV_7, CB_1, GL_1,
+    OC_1, PS_2, RM_3, BC_4, SR_5, SH_6,
+    TE_7, PP_8, IR_9, EQ_7, LM_1, FX_0, AP_5,
+    PEDAL_COUNT
+};
+
+inline float flushDenormal(float v) {
+    return (std::fabs(v) < 1e-15f || !std::isfinite(v)) ? 0.0f : v;
+}
+
+inline float softSafetyLimiter(float x, float ceiling = 0.92f) {
+    if (!std::isfinite(x)) return 0.0f;
+    return flushDenormal(std::tanh(x / ceiling) * ceiling);
+}
+
+inline float safeFeedback(float wet, float fbAmount, float maxFb = 0.82f) {
+    float clamped = std::clamp(fbAmount, 0.0f, maxFb);
+    return flushDenormal(std::clamp(wet * clamped, -0.95f, 0.95f));
+}
+
+struct DcBlocker {
+    float x1 = 0.0f, y1 = 0.0f;
+    inline float process(float x) {
+        float y = x - x1 + 0.995f * y1;
+        x1 = x;
+        y1 = flushDenormal(y);
+        return y1;
+    }
+};
+
+struct ParamSmoother {
+    std::atomic<float> target{0.5f};
+    float current = 0.5f;
+    inline float step(float alpha = 0.002f) {
+        float t = target.load(std::memory_order_relaxed);
+        current += (t - current) * alpha;
+        current = flushDenormal(current);
+        return current;
+    }
+};
+
+struct PedalState {
+    std::atomic<bool> enabled{false};
+    std::atomic<int> mode{0};
+    ParamSmoother p[MAX_PARAMS];
+};
+
+struct RingBuffer {
+    std::vector<float> buf;
+    size_t writeIdx = 0;
+
+    void init(size_t maxSamples) {
+        buf.assign(maxSamples, 0.0f);
+        writeIdx = 0;
+    }
+
+    inline float readLinear(float delaySamples) const {
+        if (buf.empty()) return 0.0f;
+        float sizeF = static_cast<float>(buf.size());
+        float readPos = static_cast<float>(writeIdx) - delaySamples;
+        while (readPos < 0.0f) readPos += sizeF;
+        while (readPos >= sizeF) readPos -= sizeF;
+
+        size_t i0 = static_cast<size_t>(readPos);
+        size_t i1 = (i0 + 1) % buf.size();
+        float frac = readPos - static_cast<float>(i0);
+        return flushDenormal(buf[i0] * (1.0f - frac) + buf[i1] * frac);
+    }
+
+    inline void write(float x) {
+        if (buf.empty()) return;
+        buf[writeIdx] = flushDenormal(x);
+        writeIdx = (writeIdx + 1) % buf.size();
+    }
+};
+
+struct Biquad {
+    float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
+    float z1 = 0, z2 = 0;
+
+    inline float process(float x) {
+        float y = b0 * x + z1;
+        z1 = flushDenormal(b1 * x - a1 * y + z2);
+        z2 = flushDenormal(b2 * x - a2 * y);
+        return flushDenormal(y);
+    }
+
+    void setPeaking(float sr, float freq, float q, float gainDb) {
+        freq = std::clamp(freq, 20.0f, sr * 0.45f);
+        float A = std::pow(10.0f, gainDb / 40.0f);
+        float w0 = 2.0f * static_cast<float>(M_PI) * freq / sr;
+        float alpha = std::sin(w0) / (2.0f * std::max(0.1f, q));
+        float cosw0 = std::cos(w0);
+        float a0 = 1.0f + alpha / A;
+        b0 = (1.0f + alpha * A) / a0;
+        b1 = (-2.0f * cosw0) / a0;
+        b2 = (1.0f - alpha * A) / a0;
+        a1 = (-2.0f * cosw0) / a0;
+        a2 = (1.0f - alpha / A) / a0;
+    }
+
+    void setLowPass(float sr, float freq, float q) {
+        freq = std::clamp(freq, 20.0f, sr * 0.45f);
+        float w0 = 2.0f * static_cast<float>(M_PI) * freq / sr;
+        float alpha = std::sin(w0) / (2.0f * std::max(0.1f, q));
+        float cosw0 = std::cos(w0);
+        float a0 = 1.0f + alpha;
+        b0 = ((1.0f - cosw0) * 0.5f) / a0;
+        b1 = (1.0f - cosw0) / a0;
+        b2 = ((1.0f - cosw0) * 0.5f) / a0;
+        a1 = (-2.0f * cosw0) / a0;
+        a2 = (1.0f - alpha) / a0;
+    }
+
+    void setHighPass(float sr, float freq, float q) {
+        freq = std::clamp(freq, 20.0f, sr * 0.45f);
+        float w0 = 2.0f * static_cast<float>(M_PI) * freq / sr;
+        float alpha = std::sin(w0) / (2.0f * std::max(0.1f, q));
+        float cosw0 = std::cos(w0);
+        float a0 = 1.0f + alpha;
+        b0 = ((1.0f + cosw0) * 0.5f) / a0;
+        b1 = -(1.0f + cosw0) / a0;
+        b2 = ((1.0f + cosw0) * 0.5f) / a0;
+        a1 = (-2.0f * cosw0) / a0;
+        a2 = (1.0f - alpha) / a0;
+    }
+
+    void setHighShelf(float sr, float freq, float gainDb) {
+        freq = std::clamp(freq, 20.0f, sr * 0.45f);
+        float A = std::pow(10.0f, gainDb / 40.0f);
+        float w0 = 2.0f * static_cast<float>(M_PI) * freq / sr;
+        float cosw0 = std::cos(w0);
+        float alpha = std::sin(w0) / 2.0f * std::sqrt(2.0f);
+        float twoSqrtAAlpha = 2.0f * std::sqrt(A) * alpha;
+        float a0 = (A + 1.0f) - (A - 1.0f) * cosw0 + twoSqrtAAlpha;
+        b0 = (A * ((A + 1.0f) + (A - 1.0f) * cosw0 + twoSqrtAAlpha)) / a0;
+        b1 = (-2.0f * A * ((A - 1.0f) + (A + 1.0f) * cosw0)) / a0;
+        b2 = (A * ((A + 1.0f) + (A - 1.0f) * cosw0 - twoSqrtAAlpha)) / a0;
+        a1 = (2.0f * ((A - 1.0f) - (A + 1.0f) * cosw0)) / a0;
+        a2 = ((A + 1.0f) - (A - 1.0f) * cosw0 - twoSqrtAAlpha) / a0;
+    }
+};
+
+class GuitarDspEngine : public oboe::AudioStreamDataCallback {
+public:
+    float sampleRate = 48000.0f;
+    std::mutex chainMutex;
+    std::vector<int> chainOrder;
+    PedalState pedals[PEDAL_COUNT];
+
+    std::atomic<bool> outputMuted{false};
+    std::atomic<float> outPeakDb{-120.0f};
+    std::atomic<float> compGrDb{0.0f};
+
+    DcBlocker dcIn, dcOut;
+    Biquad humHighPass75Hz;
+
+    float gateEnv = 0.0f;
+    bool gateOpen = false;
+    float compEnv = 0.0f;
+    float wahEnv = 0.0f;
+    float swellEnv = 0.0f;
+    float swellGain = 0.0f;
+    float octFlip = 1.0f;
+    float prevSign = 0.0f;
+    float crushHold = 0.0f;
+    float crushCounter = 0.0f;
+    float limiterEnv = 0.0f;
+
+    float chorusPhase = 0.0f, flangerPhase = 0.0f, phaserPhase = 0.0f;
+    float tremoloPhase = 0.0f, rmPhase = 0.0f, flutterPhase = 0.0f;
+    float apState[4] = {0.0f};
+    float phaserFb = 0.0f;
+
+    Biquad eqLow, eqMid, eqHigh, boostTone;
+    Biquad odBass, odMid, odTreble, odPresence;
+    Biquad dsTone, dsBite, fzTone, cabLowpass, wahFilter;
+    Biquad rmTone, bcFilter, srTone, irHp, irLp;
+    Biquad apBass, apMid, apTreble;
+    Biquad eq7[7];
+
+    RingBuffer chorusBuf, flangerBuf, delayBuf, pitchBuf, tapeBuf, pingPongBuf;
+    RingBuffer rvComb[4], springComb[3], shimmerBuf;
+    float rvCombLp[4] = {0.0f};
+    RingBuffer rvAp[2];
+
+    oboe::AudioStream* inputStream = nullptr;
+
+    void init(float sr) {
+        sampleRate = sr;
+        humHighPass75Hz.setHighPass(sr, 75.0f, 0.707f);
+        eqLow.setPeaking(sr, 120.0f, 0.8f, 0.0f);
+        eqMid.setPeaking(sr, 900.0f, 1.0f, 0.0f);
+        eqHigh.setPeaking(sr, 3800.0f, 0.8f, 0.0f);
+        boostTone.setHighShelf(sr, 2800.0f, 0.0f);
+        odBass.setPeaking(sr, 120.0f, 0.8f, 0.0f);
+        odMid.setPeaking(sr, 750.0f, 1.1f, 0.0f);
+        odTreble.setPeaking(sr, 3200.0f, 0.9f, 0.0f);
+        odPresence.setHighShelf(sr, 5200.0f, 0.0f);
+        dsTone.setLowPass(sr, 4200.0f, 0.707f);
+        dsBite.setPeaking(sr, 2600.0f, 1.4f, 0.0f);
+        fzTone.setLowPass(sr, 3600.0f, 0.707f);
+        cabLowpass.setLowPass(sr, 4200.0f, 0.707f);
+        rmTone.setLowPass(sr, 3500.0f, 0.707f);
+        bcFilter.setLowPass(sr, 4500.0f, 0.707f);
+        srTone.setLowPass(sr, 3800.0f, 0.707f);
+        irHp.setHighPass(sr, 80.0f, 0.707f);
+        irLp.setLowPass(sr, 5200.0f, 0.707f);
+        apBass.setPeaking(sr, 120.0f, 0.8f, 0.0f);
+        apMid.setPeaking(sr, 900.0f, 1.0f, 0.0f);
+        apTreble.setPeaking(sr, 4200.0f, 0.8f, 0.0f);
+
+        const float eq7Freqs[7] = {63.f, 160.f, 400.f, 1000.f, 2500.f, 6300.f, 12000.f};
+        for (int i = 0; i < 7; ++i) eq7[i].setPeaking(sr, eq7Freqs[i], 1.2f, 0.0f);
+
+        chorusBuf.init(static_cast<size_t>(sr * 0.06f));
+        flangerBuf.init(static_cast<size_t>(sr * 0.03f));
+        delayBuf.init(static_cast<size_t>(sr * 1.5f));
+        pitchBuf.init(static_cast<size_t>(sr * 0.2f));
+        tapeBuf.init(static_cast<size_t>(sr * 1.5f));
+        pingPongBuf.init(static_cast<size_t>(sr * 1.5f));
+        shimmerBuf.init(static_cast<size_t>(sr * 0.4f));
+
+        const float combMs[4] = {29.7f, 37.1f, 41.1f, 43.7f};
+        for (int i = 0; i < 4; ++i) {
+            rvComb[i].init(static_cast<size_t>(sr * (combMs[i] / 1000.0f)) + 16);
+            rvCombLp[i] = 0.0f;
+        }
+        const float sprMs[3] = {19.3f, 27.9f, 35.1f};
+        for (int i = 0; i < 3; ++i) springComb[i].init(static_cast<size_t>(sr * (sprMs[i] / 1000.0f)) + 16);
+
+        const float apMs[2] = {5.0f, 1.7f};
+        for (int i = 0; i < 2; ++i) rvAp[i].init(static_cast<size_t>(sr * (apMs[i] / 1000.0f)) + 16);
+    }
+
+    inline float processPedal(int id, float x, float dryInput) {
+        PedalState& s = pedals[id];
+        if (!s.enabled.load(std::memory_order_relaxed)) return x;
+
+        const int mode = s.mode.load(std::memory_order_relaxed);
+        const float p0 = s.p[0].step();
+        const float p1 = s.p[1].step();
+        const float p2 = s.p[2].step();
+        const float p3 = s.p[3].step();
+        const float p4 = s.p[4].step();
+        const float p5 = s.p[5].step();
+        const float p6 = s.p[6].step();
+
+        switch (id) {
+            case NG_9: {
+                float sens = 0.5f + p2 * 2.5f;
+                float openThresh = 0.004f + p0 * 0.08f;
+                float closeThresh = openThresh * 0.6f;
+                float decay = 0.9982f + p1 * 0.0017f;
+                float absX = std::fabs(x) * sens;
+                gateEnv = (absX > gateEnv) ? absX : flushDenormal(gateEnv * decay);
+                if (gateEnv >= openThresh) gateOpen = true;
+                else if (gateEnv <= closeThresh) gateOpen = false;
+                float g = gateOpen ? 1.0f : (gateEnv / (openThresh + 1e-6f));
+                return x * g * g;
+            }
+            case CP_2: {
+                float absX = std::fabs(x);
+                float atk = 0.90f + p2 * 0.095f;
+                float rel = 0.995f + p3 * 0.0045f;
+                float coeff = (absX > compEnv) ? atk : rel;
+                compEnv = flushDenormal(coeff * compEnv + (1.0f - coeff) * absX);
+                float thresh = 0.05f + p0 * 0.45f;
+                float ratio = 1.0f + p1 * 7.0f;
+                float gr = (compEnv > thresh) ? std::pow(compEnv / thresh, (1.0f / ratio) - 1.0f) : 1.0f;
+                compGrDb.store(20.0f * std::log10(std::max(gr, 1e-4f)), std::memory_order_relaxed);
+                return std::tanh(x * gr * (0.5f + p4 * 1.6f));
+            }
+            case AW_1: {
+                float env = std::min(1.0f, std::fabs(x) * (3.0f + p0 * 12.0f));
+                wahEnv = flushDenormal((env > wahEnv) ? ((0.70f + p1 * 0.25f) * wahEnv + (0.30f - p1 * 0.25f) * env) : (wahEnv * (0.990f + p2 * 0.009f)));
+                wahFilter.setPeaking(sampleRate, (250.0f + p3 * 900.0f) + wahEnv * 2400.0f, 1.8f + p4 * 5.5f, 11.0f);
+                return std::tanh(wahFilter.process(x) * 1.2f);
+            }
+            case SG_1: {
+                swellEnv = flushDenormal(0.99f * swellEnv + 0.01f * std::fabs(x) * (1.0f + p0 * 6.0f));
+                float target = (swellEnv > 0.04f) ? 1.0f : 0.0f;
+                float rate = (target > swellGain) ? (0.0001f + (1.0f - p1) * 0.0025f) : 0.005f;
+                swellGain = flushDenormal(swellGain + rate * (target - swellGain));
+                float wet = x * std::pow(std::clamp(swellGain, 0.0f, 1.0f), 0.6f + p2 * 2.2f) * (0.4f + p3 * 1.3f);
+                return x * (1.0f - p4) + wet * p4;
+            }
+            case CB_0: {
+                boostTone.setHighShelf(sampleRate, 2800.0f, (p1 - 0.5f) * 14.0f);
+                float wet = boostTone.process(std::tanh(x * (1.0f + p0 * 4.0f))) * (0.3f + p2 * 1.3f);
+                return x * (1.0f - p3) + wet * p3;
+            }
+            case OD_1: {
+                float drive = 1.5f + p0 * 12.0f;
+                float y = (mode == 0) ? std::tanh(x * drive + 0.12f * x * x)
+                        : (mode == 1) ? std::tanh(x * drive * 1.2f)
+                        : (mode == 2) ? (std::clamp(x * drive * 1.5f, -1.0f, 1.0f) - 0.3f * std::pow(std::clamp(x * drive * 1.5f, -1.0f, 1.0f), 3))
+                                      : (std::atan(x * drive * 2.0f) / static_cast<float>(M_PI * 0.5));
+                odBass.setPeaking(sampleRate, 120.0f, 0.8f, (p1 - 0.5f) * 16.0f);
+                odMid.setPeaking(sampleRate, 750.0f, 1.1f, (p2 - 0.5f) * 16.0f);
+                odTreble.setPeaking(sampleRate, 3200.0f, 0.9f, (p3 - 0.5f) * 16.0f);
+                odPresence.setHighShelf(sampleRate, 5200.0f, (p4 - 0.5f) * 12.0f);
+                return odPresence.process(odTreble.process(odMid.process(odBass.process(y)))) * (0.25f + p5 * 1.0f);
+            }
+            case DS_3: {
+                float gain = 4.0f + p0 * 24.0f;
+                float y = (mode == 0) ? std::tanh(x * gain)
+                        : (mode == 1) ? (std::atan(x * gain * 1.4f) / static_cast<float>(M_PI * 0.5))
+                                      : std::clamp(x * gain * 1.8f, -0.95f, 0.95f);
+                dsTone.setLowPass(sampleRate, 1200.0f + p1 * 4800.0f, 0.707f);
+                dsBite.setPeaking(sampleRate, 2600.0f, 1.4f, p2 * 10.0f);
+                return dsBite.process(dsTone.process(y)) * (0.25f + p3 * 0.95f);
+            }
+            case FZ_4: {
+                float y = x * (6.0f + p0 * 28.0f) + (p1 - 0.5f) * 0.4f;
+                y = (mode == 0) ? std::tanh(y * 0.85f)
+                  : (mode == 1) ? std::clamp(y, -0.9f, 0.9f)
+                                : (std::clamp(y, -1.0f, 1.0f) - 0.35f * std::pow(std::clamp(y, -1.0f, 1.0f), 3));
+                fzTone.setLowPass(sampleRate, 1000.0f + p2 * 4200.0f, 0.707f);
+                return fzTone.process(y) * (0.25f + p3 * 0.9f);
+            }
+            case CH_5: {
+                chorusPhase += (0.25f + p0 * 3.5f) / sampleRate;
+                if (chorusPhase >= 1.0f) chorusPhase -= 1.0f;
+                float lfo = 0.5f + 0.5f * std::sin(2.0f * static_cast<float>(M_PI) * chorusPhase);
+                float wet = chorusBuf.readLinear((0.012f + lfo * ((2.0f + p1 * 12.0f) / 1000.0f)) * sampleRate);
+                chorusBuf.write(x);
+                return x * (1.0f - p2 * 0.5f) + wet * p2;
+            }
+            case FL_6: {
+                flangerPhase += (0.1f + p0 * 2.0f) / sampleRate;
+                if (flangerPhase >= 1.0f) flangerPhase -= 1.0f;
+                float lfo = 0.5f + 0.5f * std::sin(2.0f * static_cast<float>(M_PI) * flangerPhase);
+                float delayed = flangerBuf.readLinear((0.001f + lfo * ((0.5f + p1 * 7.0f) / 1000.0f)) * sampleRate);
+                flangerBuf.write(std::tanh(x + safeFeedback(delayed, p2, 0.80f)));
+                return 0.6f * x + 0.45f * delayed;
+            }
+            case PH_7: {
+                phaserPhase += (0.15f + p0 * 4.0f) / sampleRate;
+                if (phaserPhase >= 1.0f) phaserPhase -= 1.0f;
+                float a = 0.2f + 0.65f * (0.5f + 0.5f * std::sin(2.0f * static_cast<float>(M_PI) * phaserPhase));
+                float cur = x + safeFeedback(phaserFb, p1, 0.65f);
+                for (int i = 0; i < 4; ++i) {
+                    float y = -a * cur + apState[i];
+                    apState[i] = flushDenormal(cur + a * y);
+                    cur = y;
+                }
+                phaserFb = std::tanh(cur);
+                return x * (1.0f - p2 * 0.5f) + cur * p2;
+            }
+            case TR_8: {
+                tremoloPhase += (1.0f + p0 * 11.0f) / sampleRate;
+                if (tremoloPhase >= 1.0f) tremoloPhase -= 1.0f;
+                float sine = 0.5f - 0.5f * std::cos(2.0f * static_cast<float>(M_PI) * tremoloPhase);
+                float shaped = std::clamp((sine - 0.5f) * (1.0f + p2 * 4.0f) + 0.5f, 0.0f, 1.0f);
+                return x * (1.0f - p1 * (1.0f - shaped));
+            }
+            case EQ_3: {
+                eqLow.setPeaking(sampleRate, 120.0f, 0.8f, (p0 - 0.5f) * 20.0f);
+                eqMid.setPeaking(sampleRate, 900.0f, 1.0f, (p1 - 0.5f) * 20.0f);
+                eqHigh.setPeaking(sampleRate, 3800.0f, 0.8f, (p2 - 0.5f) * 20.0f);
+                return eqHigh.process(eqMid.process(eqLow.process(x)));
+            }
+            case DL_4: {
+                float wet = delayBuf.readLinear((0.06f + p0 * 0.9f) * sampleRate);
+                delayBuf.write(std::tanh(x + safeFeedback(wet, p1, 0.78f)) * 0.92f);
+                return x + wet * p2;
+            }
+            case RV_7: {
+                float fb = 0.62f + std::clamp(p0, 0.0f, 0.9f) * 0.24f;
+                float damp = std::clamp(p1, 0.0f, 0.85f) * 0.5f;
+                float sum = 0.0f;
+                for (int i = 0; i < 4; ++i) {
+                    float y = rvComb[i].readLinear(static_cast<float>(rvComb[i].buf.size() - 16));
+                    rvCombLp[i] = flushDenormal(y * (1.0f - damp) + rvCombLp[i] * damp);
+                    rvComb[i].write(x * 0.22f + safeFeedback(rvCombLp[i], fb, 0.86f));
+                    sum += y;
+                }
+                float apOut = sum * 0.5f;
+                for (int i = 0; i < 2; ++i) {
+                    float delayed = rvAp[i].readLinear(static_cast<float>(rvAp[i].buf.size() - 16));
+                    float v = flushDenormal(apOut + delayed * 0.5f);
+                    rvAp[i].write(v);
+                    apOut = delayed - v * 0.5f;
+                }
+                return x + apOut * p2 * 0.7f;
+            }
+            case CB_1: {
+                cabLowpass.setLowPass(sampleRate, 2200.0f + p0 * 3500.0f, 0.5f + p1 * 1.1f);
+                return cabLowpass.process(std::tanh(x * (1.0f + p2 * 0.7f)));
+            }
+            case GL_1: {
+                float mixed = dryInput * (1.0f - p2) + x * p2;
+                return mixed * (p1 * 1.4f);
+            }
+            case OC_1: {
+                float sgn = (x >= 0.0f) ? 1.0f : -1.0f;
+                if (sgn != prevSign && sgn > 0.0f) octFlip = -octFlip;
+                prevSign = sgn;
+                float oct1 = octFlip * std::fabs(x) * 0.9f;
+                float oct2 = (mode == 2) ? (oct1 * 0.5f) : (oct1 * 0.35f);
+                return x * (0.3f + p2 * 0.9f) + oct1 * p0 + oct2 * p1;
+            }
+            case PS_2: {
+                float ratio = (mode == 0) ? (1.0f + (p0 - 0.5f) * 0.06f)
+                            : (mode == 1) ? 1.498f : 1.259f;
+                float d = (0.015f + (ratio - 1.0f) * 0.03f) * sampleRate;
+                float wet = pitchBuf.readLinear(std::clamp(d, 64.0f, sampleRate * 0.18f));
+                pitchBuf.write(std::tanh(x + safeFeedback(wet, p2, 0.65f)));
+                return x * (1.0f - p1 * 0.5f) + wet * p1;
+            }
+            case RM_3: {
+                rmPhase += (30.0f + p0 * 750.0f) / sampleRate;
+                if (rmPhase >= 1.0f) rmPhase -= 1.0f;
+                float carrier = (mode == 0) ? std::sin(2.0f * static_cast<float>(M_PI) * rmPhase)
+                              : (mode == 1) ? (4.0f * std::fabs(rmPhase - 0.5f) - 1.0f)
+                                            : ((rmPhase < 0.5f) ? 1.0f : -1.0f);
+                rmTone.setLowPass(sampleRate, 1200.0f + p2 * 4500.0f, 0.707f);
+                return x * (1.0f - p1) + rmTone.process(x * carrier) * p1;
+            }
+            case BC_4: {
+                float step = 1.0f + (1.0f - p1) * 28.0f;
+                crushCounter += 1.0f;
+                if (crushCounter >= step) {
+                    crushCounter = 0.0f;
+                    float levels = 4.0f + p0 * 252.0f;
+                    crushHold = std::round(x * levels) / levels;
+                }
+                bcFilter.setLowPass(sampleRate, 900.0f + p3 * 6500.0f, 0.707f);
+                return x * (1.0f - p2) + bcFilter.process(crushHold) * p2;
+            }
+            case SR_5: {
+                float sum = 0.0f;
+                for (int i = 0; i < 3; ++i) {
+                    float y = springComb[i].readLinear(static_cast<float>(springComb[i].buf.size() - 12));
+                    springComb[i].write(std::tanh(x * (0.25f + p0 * 0.6f) + safeFeedback(y, 0.58f + p3 * 0.22f, 0.80f)));
+                    sum += y;
+                }
+                srTone.setLowPass(sampleRate, 1600.0f + p1 * 3800.0f, 0.707f);
+                return x + srTone.process(sum) * p2 * 0.6f;
+            }
+            case SH_6: {
+                float wet = shimmerBuf.readLinear(sampleRate * 0.14f);
+                float shimmer = std::tanh(wet * (0.4f + p1 * 0.9f));
+                shimmerBuf.write(x + safeFeedback(wet, p0, 0.88f) * 0.7f);
+                return x + shimmer * p2 * 0.65f;
+            }
+            case TE_7: {
+                flutterPhase += (2.5f + p1 * 4.5f) / sampleRate;
+                if (flutterPhase >= 1.0f) flutterPhase -= 1.0f;
+                float wow = std::sin(2.0f * static_cast<float>(M_PI) * flutterPhase) * 0.002f * sampleRate;
+                float wet = tapeBuf.readLinear((0.08f + p0 * 0.65f) * sampleRate + wow);
+                tapeBuf.write(std::tanh(x + safeFeedback(wet, p2, 0.80f)) * 0.9f);
+                return x + wet * p3;
+            }
+            case PP_8: {
+                float wet = pingPongBuf.readLinear((0.10f + p0 * 0.70f) * sampleRate);
+                pingPongBuf.write(std::tanh(x + safeFeedback(wet, p1, 0.78f)) * 0.9f);
+                return x * (1.0f - p3 * 0.4f) + wet * p3;
+            }
+            case IR_9: {
+                irHp.setHighPass(sampleRate, 60.0f + p1 * 180.0f, 0.707f);
+                irLp.setLowPass(sampleRate, 2600.0f + p2 * 4200.0f, 0.707f);
+                return irLp.process(irHp.process(std::tanh(x * 1.15f))) * (0.3f + p3 * 1.1f);
+            }
+            case EQ_7: {
+                const float gains[7] = {p0, p1, p2, p3, p4, p5, p6};
+                float y = x;
+                for (int i = 0; i < 7; ++i) {
+                    eq7[i].setPeaking(sampleRate, 63.0f * std::pow(2.38f, static_cast<float>(i)), 1.2f, (gains[i] - 0.5f) * 18.0f);
+                    y = eq7[i].process(y);
+                }
+                return y;
+            }
+            case LM_1: {
+                float absX = std::fabs(x) * (0.5f + p3 * 1.8f);
+                float rel = 0.996f + p2 * 0.0035f;
+                limiterEnv = flushDenormal(std::max(absX, limiterEnv * rel));
+                float thresh = 0.25f + p0 * 0.65f;
+                float g = (limiterEnv > thresh) ? (thresh / limiterEnv) : 1.0f;
+                return softSafetyLimiter(x * g * (0.5f + p3 * 1.8f), 0.70f + p1 * 0.25f);
+            }
+            case FX_0: {
+                float pol = (mode == 2 && p3 > 0.5f) ? -1.0f : 1.0f;
+                float ret = x * p1 * pol;
+                return (mode == 1) ? (x * (1.0f - p2) + ret * p2) : ret;
+            }
+            case AP_5: {
+                const float drive = 1.0f + p0 * 9.0f;
+                apBass.setPeaking(sampleRate, 120.0f, 0.8f, (p1 - 0.5f) * 18.0f);
+                apMid.setPeaking(sampleRate, 900.0f, 1.0f, (p2 - 0.5f) * 18.0f);
+                apTreble.setPeaking(sampleRate, 4200.0f, 0.8f, (p3 - 0.5f) * 18.0f);
+                float wet = apTreble.process(apMid.process(apBass.process(std::tanh(x * drive))));
+                wet *= (0.25f + p4 * 1.25f);
+                return x * (1.0f - p5) + wet * p5;
+            }
+            default:
+                return x;
+        }
+    }
+
+    oboe::DataCallbackResult onAudioReady(oboe::AudioStream* stream, void* audioData, int32_t numFrames) override {
+        auto* out = static_cast<float*>(audioData);
+        int32_t channels = stream->getChannelCount();
+
+        if (inputStream != nullptr) inputStream->read(out, numFrames, 0);
+        else std::fill_n(out, numFrames * channels, 0.0f);
+
+        if (outputMuted.load(std::memory_order_relaxed)) {
+            std::fill_n(out, numFrames * channels, 0.0f);
+            outPeakDb.store(-120.0f, std::memory_order_relaxed);
+            return oboe::DataCallbackResult::Continue;
+        }
+
+        std::vector<int> localChain;
+        if (chainMutex.try_lock()) {
+            localChain = chainOrder;
+            chainMutex.unlock();
+        }
+
+        float peak = 0.0f;
+        for (int i = 0; i < numFrames; ++i) {
+            float inputTrim = 0.4f + pedals[GL_1].p[0].step() * 1.4f;
+            float dry = humHighPass75Hz.process(dcIn.process(out[i * channels] * inputTrim));
+
+            float sample = dry;
+            for (int pedalId : localChain) sample = processPedal(pedalId, sample, dry);
+
+            sample = softSafetyLimiter(dcOut.process(sample), 0.92f);
+            peak = std::max(peak, std::fabs(sample));
+            for (int ch = 0; ch < channels; ++ch) out[i * channels + ch] = sample;
+        }
+
+        outPeakDb.store((peak > 1e-6f) ? (20.0f * std::log10(peak)) : -120.0f, std::memory_order_relaxed);
+        return oboe::DataCallbackResult::Continue;
+    }
+};
+
+GuitarDspEngine gEngine;
+std::shared_ptr<oboe::AudioStream> gOutStream;
+std::shared_ptr<oboe::AudioStream> gInStream;
+
+} // namespace
+
+extern "C" {
+
+JNIEXPORT void JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_startAudio(JNIEnv*, jobject, jint sampleRate, jint framesPerBurst) {
+    gEngine.init(static_cast<float>(sampleRate));
+
+    oboe::AudioStreamBuilder inBuilder;
+    inBuilder.setDirection(oboe::Direction::Input)
+             ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+             ->setSharingMode(oboe::SharingMode::Exclusive)
+             ->setFormat(oboe::AudioFormat::Float)
+             ->setChannelCount(oboe::ChannelCount::Mono)
+             ->setSampleRate(sampleRate)
+             ->openStream(gInStream);
+    if (gInStream) { gEngine.inputStream = gInStream.get(); gInStream->requestStart(); }
+
+    oboe::AudioStreamBuilder outBuilder;
+    outBuilder.setDirection(oboe::Direction::Output)
+              ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
+              ->setSharingMode(oboe::SharingMode::Exclusive)
+              ->setFormat(oboe::AudioFormat::Float)
+              ->setChannelCount(oboe::ChannelCount::Mono)
+              ->setSampleRate(sampleRate)
+              ->setFramesPerCallback(framesPerBurst)
+              ->setDataCallback(&gEngine)
+              ->openStream(gOutStream);
+    if (gOutStream) gOutStream->requestStart();
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_stopAudio(JNIEnv*, jobject) {
+    if (gOutStream) { gOutStream->stop(); gOutStream->close(); gOutStream.reset(); }
+    if (gInStream) { gEngine.inputStream = nullptr; gInStream->stop(); gInStream->close(); gInStream.reset(); }
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_setChain(JNIEnv* env, jobject, jintArray ordinals, jbooleanArray enabled) {
+    jsize len = env->GetArrayLength(ordinals);
+    jint* ordPtr = env->GetIntArrayElements(ordinals, nullptr);
+    jboolean* enPtr = env->GetBooleanArrayElements(enabled, nullptr);
+    {
+        std::lock_guard<std::mutex> lock(gEngine.chainMutex);
+        gEngine.chainOrder.clear();
+        for (jsize i = 0; i < len; ++i) {
+            int id = ordPtr[i];
+            if (id >= 0 && id < PEDAL_COUNT) {
+                gEngine.chainOrder.push_back(id);
+                gEngine.pedals[id].enabled.store(enPtr[i] == JNI_TRUE, std::memory_order_relaxed);
+            }
+        }
+    }
+    env->ReleaseIntArrayElements(ordinals, ordPtr, JNI_ABORT);
+    env->ReleaseBooleanArrayElements(enabled, enPtr, JNI_ABORT);
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_updateParam(JNIEnv*, jobject, jint pedalOrdinal, jint paramIndex, jfloat value) {
+    if (pedalOrdinal >= 0 && pedalOrdinal < PEDAL_COUNT && paramIndex >= 0 && paramIndex < MAX_PARAMS) {
+        gEngine.pedals[pedalOrdinal].p[paramIndex].target.store(std::clamp(value, 0.0f, 1.0f), std::memory_order_relaxed);
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_updateMode(JNIEnv*, jobject, jint pedalOrdinal, jint mode) {
+    if (pedalOrdinal >= 0 && pedalOrdinal < PEDAL_COUNT) {
+        gEngine.pedals[pedalOrdinal].mode.store(mode, std::memory_order_relaxed);
+    }
+}
+
+JNIEXPORT void JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_setMuted(JNIEnv*, jobject, jboolean muted) {
+    gEngine.outputMuted.store(muted == JNI_TRUE, std::memory_order_relaxed);
+}
+
+JNIEXPORT jfloat JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_getOutputMeterDb(JNIEnv*, jobject) {
+    return gEngine.outPeakDb.load(std::memory_order_relaxed);
+}
+
+JNIEXPORT jfloat JNICALL
+Java_com_example_guitarfx_PedalEngineBridge_getGainReductionDb(JNIEnv*, jobject) {
+    return gEngine.compGrDb.load(std::memory_order_relaxed);
+}
+
+} // extern "C"
+
+--------------------------------------------------------------------------------
+7. app/src/main/java/com/example/guitarfx/AltomagicPresetBank.kt (200 PRESET)
+--------------------------------------------------------------------------------
+package com.example.guitarfx
+
+private fun node(
+    id: PedalId,
+    enabled: Boolean = true,
+    mode: Int = 0,
+    p0: Float = 0.5f, p1: Float = 0.5f, p2: Float = 0.5f,
+    p3: Float = 0.5f, p4: Float = 0.5f, p5: Float = 0.5f, p6: Float = 0.5f
+): PedalNode = PedalGuard.sanitize(
+    PedalNode(id, enabled, mode, floatArrayOf(p0, p1, p2, p3, p4, p5, p6))
+)
+
+object AltomagicPresetBank {
+    private val bankThemes = listOf(
+        "BANK 01" to "Clean", "BANK 02" to "Blues", "BANK 03" to "Rock",
+        "BANK 04" to "Metal", "BANK 05" to "Lead", "BANK 06" to "Funk",
+        "BANK 07" to "Modulation", "BANK 08" to "Shoegaze", "BANK 09" to "Bass/Acoustic",
+        "BANK 10" to "Experimental",
+        "BANK 11" to "Ambient", "BANK 12" to "Country",
+        "BANK 13" to "Jazz", "BANK 14" to "Punk",
+        "BANK 15" to "Hard Rock", "BANK 16" to "Djent",
+        "BANK 17" to "Post Rock", "BANK 18" to "Worship",
+        "BANK 19" to "Studio", "BANK 20" to "Special FX"
+    )
+
+    private val slotLetters = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")
+
+    val allPresets: List<GuitarPreset> = buildList {
+        bankThemes.forEachIndexed { bIdx, (bankLabel, category) ->
+            slotLetters.forEachIndexed { sIdx, letter ->
+                val id = String.format("%02d-%s", bIdx + 1, letter)
+                val bpm = 70 + ((bIdx * 13 + sIdx * 9) % 120)
+                val name = "$category ${bIdx + 1}${letter} PATCH"
+
+                val chain = when (bIdx % 10) {
+                    0 -> listOf(
+                        node(PedalId.CP_2, true, 0, 0.35f, 0.45f, 0.25f, 0.50f, 0.68f),
+                        node(PedalId.CH_5, true, 0, 0.25f + sIdx * 0.03f, 0.45f, 0.35f),
+                        node(PedalId.RV_7, true, 0, 0.45f + sIdx * 0.03f, 0.45f, 0.32f),
+                        node(PedalId.IR_9, true, 0, 0.0f, 0.20f, 0.78f, 0.75f),
+                        node(PedalId.LM_1, true, 0, 0.78f, 0.92f, 0.45f, 0.55f)
+                    )
+                    1 -> listOf(
+                        node(PedalId.NG_9, true, 0, 0.22f, 0.48f, 0.55f),
+                        node(PedalId.OD_1, true, sIdx % 3, 0.48f + sIdx * 0.02f, 0.54f, 0.64f, 0.60f, 0.52f, 0.72f),
+                        node(PedalId.SR_5, true, sIdx % 3, 0.45f, 0.55f, 0.28f, 0.30f),
+                        node(PedalId.IR_9, true, 1, 0.0f, 0.20f, 0.70f, 0.75f),
+                        node(PedalId.LM_1, true, 0, 0.76f, 0.92f, 0.45f, 0.55f)
+                    )
+                    2 -> listOf(
+                        node(PedalId.NG_9, true, 0, 0.28f, 0.50f, 0.58f),
+                        node(PedalId.OD_1, true, 1, 0.62f + sIdx * 0.02f, 0.52f, 0.62f, 0.64f, 0.58f, 0.72f),
+                        node(PedalId.TE_7, true, sIdx % 3, 0.38f, 0.22f, 0.34f, 0.26f),
+                        node(PedalId.IR_9, true, 2, 0.0f, 0.22f, 0.68f, 0.76f),
+                        node(PedalId.LM_1, true, 0, 0.75f, 0.92f, 0.45f, 0.55f)
+                    )
+                    3 -> listOf(
+                        node(PedalId.NG_9, true, 0, 0.46f, 0.40f, 0.70f),
+                        node(PedalId.DS_3, true, sIdx % 3, 0.74f + sIdx * 0.015f, 0.62f, 0.68f, 0.70f),
+                        node(PedalId.EQ_7, true, 0, 0.62f, 0.54f, 0.38f, 0.46f, 0.58f, 0.66f, 0.55f),
+                        node(PedalId.IR_9, true, 2, 0.0f, 0.28f, 0.64f, 0.76f),
+                        node(PedalId.LM_1, true, 2, 0.72f, 0.90f, 0.40f, 0.56f)
+                    )
+                    4 -> listOf(
+                        node(PedalId.NG_9, true, 0, 0.35f, 0.50f, 0.60f),
+                        node(PedalId.OD_1, true, 3, 0.72f + sIdx * 0.015f, 0.54f, 0.70f, 0.64f, 0.58f, 0.75f),
+                        node(PedalId.PP_8, true, sIdx % 3, 0.42f, 0.38f, 0.65f, 0.32f),
+                        node(PedalId.IR_9, true, 2, 0.0f, 0.24f, 0.70f, 0.76f),
+                        node(PedalId.LM_1, true, 1, 0.76f, 0.92f, 0.45f, 0.55f)
+                    )
+                    5 -> listOf(
+                        node(PedalId.CP_2, true, 0, 0.58f, 0.66f, 0.18f, 0.38f, 0.74f),
+                        node(PedalId.AW_1, true, 0, 0.60f + sIdx * 0.02f, 0.32f, 0.46f, 0.44f, 0.65f),
+                        node(PedalId.IR_9, true, 0, 0.0f, 0.22f, 0.74f, 0.75f),
+                        node(PedalId.LM_1, true, 0, 0.78f, 0.92f, 0.45f, 0.55f)
+                    )
+                    6 -> listOf(
+                        node(PedalId.FL_6, sIdx % 2 == 0, 0, 0.28f + sIdx * 0.03f, 0.65f, 0.55f),
+                        node(PedalId.PH_7, sIdx % 2 == 1, 0, 0.32f + sIdx * 0.03f, 0.52f, 0.48f),
+                        node(PedalId.TR_8, true, 0, 0.45f, 0.55f, 0.35f + sIdx * 0.04f),
+                        node(PedalId.LM_1, true, 0, 0.78f, 0.92f, 0.45f, 0.55f)
+                    )
+                    7 -> listOf(
+                        node(PedalId.FZ_4, true, sIdx % 3, 0.68f, 0.50f, 0.48f, 0.66f),
+                        node(PedalId.SH_6, true, sIdx % 3, 0.72f, 0.45f + sIdx * 0.03f, 0.52f, 0.35f),
+                        node(PedalId.TE_7, true, 0, 0.56f, 0.35f, 0.48f, 0.40f),
+                        node(PedalId.LM_1, true, 1, 0.75f, 0.92f, 0.45f, 0.55f)
+                    )
+                    8 -> listOf(
+                        node(PedalId.OC_1, true, sIdx % 3, 0.45f, 0.35f, 0.65f, 0.55f),
+                        node(PedalId.EQ_7, true, 0, 0.72f, 0.64f, 0.46f, 0.48f, 0.54f, 0.62f, 0.58f),
+                        node(PedalId.IR_9, true, 1, 0.0f, 0.12f, 0.68f, 0.78f),
+                        node(PedalId.LM_1, true, 0, 0.78f, 0.92f, 0.45f, 0.55f)
+                    )
+                    else -> listOf(
+                        node(PedalId.BC_4, sIdx % 2 == 0, sIdx % 3, 0.35f, 0.45f, 0.55f, 0.45f),
+                        node(PedalId.RM_3, sIdx % 2 == 1, sIdx % 3, 0.30f + sIdx * 0.04f, 0.45f, 0.55f, 0.0f),
+                        node(PedalId.PS_2, true, sIdx % 3, 0.58f, 0.38f, 0.35f, 0.50f),
+                        node(PedalId.AP_5, true, sIdx % 3, 0.30f + sIdx * 0.025f, 0.52f, 0.48f, 0.55f, 0.62f, 0.70f),
+                        node(PedalId.LM_1, true, 2, 0.72f, 0.90f, 0.45f, 0.55f)
+                    )
+                }
+                add(GuitarPreset(id, bankLabel, name, bpm, category, chain))
+            }
+        }
+    }
+
+    init {
+        require(allPresets.size == 200) { "ALTOMAGIC harus memiliki tepat 200 preset." }
+        require(allPresets.map { it.id }.distinct().size == 200) { "ID preset duplikat terdeteksi." }
+        require(PedalId.values().size == 30) { "ALTOMAGIC harus memiliki tepat 30 modul." }
+    }
+
+    fun loadPreset(engine: PedalEngineBridge, presetId: String): GuitarPreset? {
+        val preset = allPresets.find { it.id == presetId } ?: return null
+        engine.applyChain(preset.nodes)
+        return preset
+    }
+}
+
+--------------------------------------------------------------------------------
+8. app/src/main/java/com/example/guitarfx/MainActivity.kt
+--------------------------------------------------------------------------------
+package com.example.guitarfx
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Bundle
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+
+class MainActivity : AppCompatActivity() {
+
+    private val engine = PedalEngineBridge()
+
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            engine.startWithSystemDefaults(this)
+            AltomagicPresetBank.loadPreset(engine, "04-A")
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
+            engine.startWithSystemDefaults(this)
+            AltomagicPresetBank.loadPreset(engine, "04-A")
+        } else {
+            micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        engine.setMuted(true)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        engine.setMuted(false)
+    }
+
+    override fun onDestroy() {
+        engine.stopAudio()
+        super.onDestroy()
+    }
+}
+
+================================================================================
+9. HASIL AUDIT & CATATAN WAJIB SEBELUM DISEBUT RELEASE-READY
+================================================================================
+
+PERUBAHAN YANG DITERAPKAN:
+1. Jumlah modul dinaikkan menjadi tepat 30:
+   - 17 modul inti.
+   - 12 modul tambahan sebelumnya.
+   - 1 modul baru AP-5 ANALOG PREAMP.
+2. AP-5 ditambahkan konsisten pada enum Kotlin dan enum C++ (urutan ordinal
+   harus sama), memiliki enam parameter, tiga mode, filter bass/mid/treble,
+   pemrosesan drive, level, dan mix.
+3. Preset diperluas menjadi 20 bank x 10 slot = 200 preset.
+4. ID preset tetap unik dengan pola 01-A sampai 20-J.
+5. Resep rantai efek memakai sepuluh keluarga chain yang berbeda dan
+   diulang secara terencana pada bank 11-20; nama kategori bank tetap berbeda.
+6. Ditambahkan pemeriksaan jumlah preset, keunikan ID, dan jumlah enum modul.
+7. Versi aplikasi dinaikkan ke 4.0.0-200P-30FX.
+
+TEMUAN KRITIS DARI AUDIT SUMBER:
+A. Antarmuka pengguna belum dibuat. MainActivity hanya meminta izin,
+   memulai audio, dan memuat preset 04-A. Belum ada layar pedalboard,
+   pemilih preset, kontrol parameter, penyimpanan preset, tuner, metronom,
+   atau kontrol routing yang dapat dipakai pengguna.
+B. Klaim "lock-free" tidak tepat untuk implementasi lama: chainMutex masih
+   memakai mutex dan callback menyalin std::vector. Penyalinan vector dapat
+   mengalokasikan memori di audio callback. Ini perlu diganti dengan
+   snapshot chain fixed-size/double-buffer atau mekanisme RT-safe sebelum
+   klaim lock-free/production-grade digunakan.
+C. Jalur input-output belum merupakan implementasi full-duplex yang kokoh.
+   Input dibaca dari callback output dengan read timeout nol; hasil baca
+   tidak diperiksa. Kegagalan baca dapat menghasilkan blok audio tidak valid.
+   Perlu desain callback input/output yang sinkron, pemeriksaan hasil baca,
+   serta pengujian perangkat USB audio yang nyata.
+D. Stream dibuka tanpa pemeriksaan status Result. Jika input atau output gagal
+   dibuka, aplikasi tidak memberi status error yang dapat dipahami pengguna.
+E. Pengaturan sample rate dan frames-per-burst perlu mengikuti nilai stream
+   yang benar-benar berhasil dibuka; perangkat dapat menolak konfigurasi
+   yang diminta. Perlu fallback dan validasi format/channel.
+F. DSP saat ini memproses sampel kanal pertama lalu menyalin hasil mono ke
+   semua kanal output. Ini bukan pemrosesan stereo independen. Efek ping-pong
+   juga belum memiliki jalur kiri/kanan stereo yang sesungguhnya.
+G. Parameter GL-1 Phones Vol dan Send/Ret belum semuanya memiliki jalur
+   perangkat keras/route yang terpisah. Nama parameter tidak otomatis berarti
+   fitur routing telah tersedia.
+H. IR-9 saat ini hanya filter high-pass/low-pass; belum membaca file impulse
+   response. Jangan menyebutnya convolution IR loader sebelum convolution
+   engine dan pemuatan IR benar-benar dibuat.
+I. PS-2 dan OC-1 adalah pendekatan pitch sederhana, bukan pitch-shifter
+   berkualitas studio. Perlu algoritma granular/phase-vocoder dan pengujian
+   tracking jika kualitas pitch profesional ditargetkan.
+J. Noise gate, compressor, limiter, reverb, delay, dan modul lain masih
+   memerlukan pengujian level, respons transien, stabilitas parameter,
+   clipping, denormal, CPU, dan latensi pada perangkat Android nyata.
+K. PedalGuard membatasi parameter ke 0..1, tetapi rentang semantik tiap
+   parameter belum diekspos sebagai satuan fisik (ms, dB, Hz, rasio).
+L. Belum tersedia pengujian unit untuk kesesuaian ordinal Kotlin/C++,
+   pengujian semua 30 modul, validasi seluruh 200 preset, serta uji audio
+   jangka panjang.
+
+CHECKLIST VERIFIKASI BUILD:
+- Pastikan Android SDK 35, NDK, CMake 3.22.1, dan toolchain Kotlin tersedia.
+- Pastikan dependency Oboe 1.9.0 dapat di-resolve.
+- Build debug dan release pada arm64-v8a serta armeabi-v7a.
+- Verifikasi RECORD_AUDIO dan penanganan izin ditolak.
+- Uji input USB OTG Hi-Z, cabut/pasang interface, pergantian sample rate,
+  mute/unmute, pause/resume, dan penghentian stream.
+- Uji semua 30 modul satu per satu dan kombinasi chain.
+- Verifikasi tepat 200 preset, ID unik, parameter valid, mode valid,
+  dan tidak ada preset yang menyebabkan output melonjak.
+- Ukur round-trip latency, callback underrun/xrun, penggunaan CPU,
+  suhu perangkat, dan kestabilan minimal 30 menit.
+
+STATUS:
+Jumlah spesifikasi telah diperbarui menjadi 30 modul dan 200 preset.
+Namun file ini belum boleh dianggap aplikasi siap rilis profesional sebelum
+temuan A-L diselesaikan, seluruh source dikompilasi, dan pengujian perangkat
+keras/audio nyata dinyatakan lulus.
+================================================================================

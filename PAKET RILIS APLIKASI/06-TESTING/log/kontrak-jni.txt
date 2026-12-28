@@ -1,0 +1,9 @@
+=== JNI contract (2026-12-28T00:50Z) ===
+external fun Kotlin : 22
+simbol JNI di .so  : 22
+
+--- daftar simbol JNI ---
+nativeCreate nativeDestroy nativeGetMeters nativeGetSpectrum nativePluck nativeSetChainOrder nativeSetCrashPath nativeSetCrosstalk nativeSetDemoSource nativeSetEnabled nativeSetHum nativeSetLimiter nativeSetMute nativeSetParam nativeSetPresetTrim nativeSetRumble nativeSetTempo nativeSetTuner nativeSetType nativeSoftReset nativeStart nativeStop 
+
+--- externals tanpa simbol (harus kosong) ---
+--- selesai ---

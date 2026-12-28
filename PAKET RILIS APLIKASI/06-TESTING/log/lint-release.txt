@@ -1,0 +1,353 @@
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/Modules.kt:44: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+            1 -> String.format("%.1f", value)
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/Modules.kt:45: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
+            else -> String.format("%.2f", value)
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DefaultLocale":
+   Calling String#toLowerCase() or #toUpperCase() without specifying an
+   explicit locale is a common source of bugs. The reason for that is that
+   those methods will use the current locale on the user's device, and even
+   though the code appears to work correctly when you are developing the app,
+   it will fail in some locales. For example, in the Turkish locale, the
+   uppercase replacement for i is not I.
+
+   If you want the methods to just perform ASCII replacement, for example to
+   convert an enum name, call String#toUpperCase(Locale.ROOT) instead. If you
+   really want to use the current locale, call
+   String#toUpperCase(Locale.getDefault()) instead.
+
+   https://developer.android.com/reference/java/util/Locale.html#default_locale
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/InfoSheets.kt:258: Warning: Consider adding a <queries> declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details [QueryPermissionsNeeded]
+        val resolved = intent.resolveActivity(context.packageManager)
+                              ~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/InfoSheets.kt:274: Warning: Consider adding a <queries> declaration to your manifest when calling this method; see https://g.co/dev/packagevisibility for details [QueryPermissionsNeeded]
+        val resolved = market.resolveActivity(context.packageManager)
+                              ~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "QueryPermissionsNeeded":
+   Apps that target Android 11 cannot query or interact with other installed
+   apps by default. If you need to query or interact with other installed
+   apps, you may need to add a <queries> declaration in your manifest.
+
+   As a corollary, the methods PackageManager#getInstalledPackages and
+   PackageManager#getInstalledApplications will no longer return information
+   about all installed apps. To query specific apps or types of apps, you can
+   use methods like PackageManager#getPackageInfo or
+   PackageManager#queryIntentActivities.
+
+   https://g.co/dev/packagevisibility
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/UiKit.kt:198: Warning: Use SwitchCompat from AppCompat or MaterialSwitch from Material library [UseSwitchCompatOrMaterialCode from androidx.appcompat]
+        val switch = Switch(context).apply {
+        ^
+
+   Explanation for issues of type "UseSwitchCompatOrMaterialCode":
+   Use SwitchCompat from AppCompat or MaterialSwitch from Material library
+
+   Vendor: Android Open Source Project
+   Identifier: androidx.appcompat
+   Feedback: https://issuetracker.google.com/issues/new?component=460343
+
+/workspace/project/ALTOMAGIC/app/build.gradle.kts:111: Warning: A newer version of androidx.core:core-ktx than 1.13.1 is available: 1.20.0 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.13.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/build.gradle.kts:112: Warning: A newer version of androidx.appcompat:appcompat than 1.7.0 is available: 1.8.0 [GradleDependency]
+    implementation("androidx.appcompat:appcompat:1.7.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/build.gradle.kts:113: Warning: A newer version of androidx.recyclerview:recyclerview than 1.3.2 is available: 1.4.0 [GradleDependency]
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/build.gradle.kts:114: Warning: A newer version of com.google.oboe:oboe than 1.8.1 is available: 1.11.2 [GradleDependency]
+    implementation("com.google.oboe:oboe:1.8.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/build.gradle.kts:119: Warning: A newer version of androidx.test:core than 1.6.1 is available: 1.7.0 [GradleDependency]
+    testImplementation("androidx.test:core:1.6.1")
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+/workspace/project/ALTOMAGIC/app/src/main/AndroidManifest.xml:34: Warning: Expecting android:resizeableActivity="true" for this activity so the user can take advantage of the multi-window environment on all devices. NOTE: beginning with Android 12, all apps run in multi-window mode on large screen devices. [NonResizeableActivity]
+            android:resizeableActivity="false"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "NonResizeableActivity":
+   The <activity> element should be allowed to be resized to allow users to
+   take advantage of the multi-window environments available on larger screen
+   Android devices.
+
+   To fix the issue, consider declaring the corresponding activity element
+   with resizableActivity="true" attribute.
+
+   https://developer.android.com/topic/arc/window-management
+
+/workspace/project/ALTOMAGIC/app/src/main/AndroidManifest.xml:34: Warning: Activity should not be non-resizable. With this setting, apps cannot be used in multi-window or free form mode. [DiscouragedApi]
+            android:resizeableActivity="false"
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/AndroidManifest.xml:35: Warning: Should not restrict activity to fixed orientation. This may not be suitable for different form factors, causing the app to be letterboxed. [DiscouragedApi]
+            android:screenOrientation="sensorLandscape">
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "DiscouragedApi":
+   Discouraged APIs are allowed and are not deprecated, but they may be unfit
+   for common use (e.g. due to slow performance or subtle behavior).
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:88: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            body.shader = RadialGradient(
+                          ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:88: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+            body.shader = RadialGradient(
+                          ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:98: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        body.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:98: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        body.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:107: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        body.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:107: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        body.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SplashView.kt:43: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SplashView.kt:43: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SplashView.kt:74: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SplashView.kt:74: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/TunerView.kt:88: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = LinearGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/TunerView.kt:88: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = LinearGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/TunerView.kt:118: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = RadialGradient(
+                      ^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/TunerView.kt:118: Warning: Avoid object allocations during draw/layout operations (preallocate and reuse instead) [DrawAllocation]
+        fill.shader = RadialGradient(
+                      ^
+
+   Explanation for issues of type "DrawAllocation":
+   You should avoid allocating objects during a drawing or layout operation.
+   These are called frequently, so a smooth UI can be interrupted by garbage
+   collection pauses caused by the object allocations.
+
+   The way this is generally handled is to allocate the needed objects up
+   front and to reuse them for each drawing operation.
+
+   Some methods allocate memory on your behalf (such as Bitmap.create), and
+   these should be handled in the same way.
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ota/ApkUpdater.kt:280: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ota/ApkUpdater.kt:288: Warning: Unnecessary; SDK_INT is never < 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioService.kt:42: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioService.kt:58: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:968: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/Trail.kt:13: Warning: Do not place Android context classes in static fields (static reference to Trail which has field app pointing to Context); this is a memory leak [StaticFieldLeak]
+/**
+^
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/Trail.kt:26: Warning: Do not place Android context classes in static fields; this is a memory leak [StaticFieldLeak]
+    private var app: Context? = null
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "StaticFieldLeak":
+   A static field will leak contexts.
+
+   Non-static inner classes have an implicit reference to their outer class.
+   If that outer class is for example a Fragment or Activity, then this
+   reference means that the long-running handler/loader/task will hold a
+   reference to the activity which prevents it from getting garbage
+   collected.
+
+   Similarly, direct field references to activities and fragments from these
+   longer running instances can cause leaks.
+
+   ViewModel classes should never point to Views or non-application Contexts.
+
+/workspace/project/ALTOMAGIC/app/src/main/res/values/colors.xml:5: Warning: The resource R.color.cyan appears to be unused [UnusedResources]
+    <color name="cyan">#00E5FF</color>
+           ~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/res/values/colors.xml:6: Warning: The resource R.color.ic_launcher_background appears to be unused [UnusedResources]
+    <color name="ic_launcher_background">#0A0C10</color>
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:36: Warning: Custom view KnobView is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+class KnobView @JvmOverloads constructor(
+      ~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/UiKit.kt:319: Warning: Custom view SheetRoot is missing constructor used by tools: (Context) or (Context,AttributeSet) or (Context,AttributeSet,int) [ViewConstructor]
+    class SheetRoot(
+          ~~~~~~~~~
+
+   Explanation for issues of type "ViewConstructor":
+   Some layout tools (such as the Android layout editor) need to find a
+   constructor with one of the following signatures:
+   * View(Context context)
+   * View(Context context, AttributeSet attrs)
+   * View(Context context, AttributeSet attrs, int defStyle)
+
+   If your custom view needs to perform initialization which does not apply
+   when used in a layout editor, you can surround the given code with a check
+   to see if View#isInEditMode() is false, since that method will return false
+   at runtime but true within a user interface editor.
+
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:117: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        readout.text = "STEP 1/3 · MENGUKUR NOISE FLOOR…"
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:133: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    values[0].text = "%.0f dB".format(gateThreshold)
+                                      ~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:134: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    readout.text = "STEP 2/3 · PETIK SENAR SEKARAS MUNGKIN…"
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:155: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    values[1].text = "%+.1f dB".format(inputTrim)
+                                      ~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:156: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    readout.text = "STEP 3/3 · MENGUKUR CROSSTALK…"
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:174: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    values[2].text = "ON"
+                                      ~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:176: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    readout.text = "SELESAI · GATE %.0f dB · TRIM %+.1f dB · CROSSTALK ON".format(gateThreshold, inputTrim)
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:300: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        text = "ALWAYS ON"
+                                ~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:282: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        status.text = "MENGUNDUH PAKET UPDATE…"
+                       ~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:287: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    status.text = "MENGUNDUH… ${(fraction * 100).toInt()}%"
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:287: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    status.text = "MENGUNDUH… ${(fraction * 100).toInt()}%"
+                                   ~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:294: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        status.text = "TERUNDUH · RESTART UNTUK MEMASANG"
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:295: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        primary.text = "INSTALL NOW"
+                                        ~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:297: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        status.text = "UNDUHAN GAGAL · COBA LAGI"
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:316: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+        status.text = "ALAMAT UNDUHAN TIDAK VALID · $primaryUrl"
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:316: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+        status.text = "ALAMAT UNDUHAN TIDAK VALID · $primaryUrl"
+                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:321: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+    status.text = "MENGUNDUH… 0%"
+                   ~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:322: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+    primary.text = "MENGUNDUH…"
+                    ~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:333: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    status.text = "MENGUNDUH…"
+                                   ~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:334: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    primary.text = "MENGUNDUH…"
+                                    ~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:338: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    status.text = "MENGUNDUH… $percent%"
+                                  ~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:338: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    status.text = "MENGUNDUH… $percent%"
+                                   ~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:339: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    primary.text = "MENGUNDUH $percent%"
+                                   ~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:339: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    primary.text = "MENGUNDUH $percent%"
+                                    ~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:346: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                status.text = "MIRROR $index/$total · $host"
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:346: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                status.text = "MIRROR $index/$total · $host"
+                               ~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:353: Warning: Do not concatenate text displayed with setText. Use resource string with placeholders. [SetTextI18n]
+                    status.text = "UNDUHAN GAGAL · ${error ?: "COBA LAGI"}"
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:353: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    status.text = "UNDUHAN GAGAL · ${error ?: "COBA LAGI"}"
+                                   ~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:377: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    primary.text = "PASANG SEKARANG"
+                                    ~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:382: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                        else status.text = "IZINKAN INSTALASI APLIKASI DARI SUMBER INI, LALU TEKAN PASANG"
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:401: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    status.text = "BERKAS UNDUHAN BUKAN APK · PERIKSA ALAMAT RILIS"
+                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SettingsSheet.kt:211: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+                    engineLine.text = "%.1f kHz · buffer %s · %d ms · XRUN %d".format(
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "SetTextI18n":
+   When calling TextView#setText
+   * Never call Number#toString() to format numbers; it will not handle
+   fraction separators and locale-specific digits properly. Consider using
+   String#format with proper format specifications (%d or %f) instead.
+   * Do not pass a string literal (e.g. "Hello") to display text. Hardcoded
+   text can not be properly translated to other languages. Consider using
+   Android resource strings instead.
+   * Do not build messages by concatenating text chunks. Such messages can not
+   be properly translated.
+
+   https://developer.android.com/guide/topics/resources/localization.html
+
+0 errors, 71 warnings

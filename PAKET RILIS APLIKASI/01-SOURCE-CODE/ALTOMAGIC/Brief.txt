@@ -1,0 +1,211 @@
+================================================================================
+          PRODUCT REQUIREMENTS DOCUMENT (PRD) & TECHNICAL SPECIFICATION
+================================================================================
+Nama Aplikasi        : ALTOMAGIC
+Package Name         : com.altomedia.altomagic
+Platform Target      : Android 8.0+ (Oreo, API Level 26 ke atas)
+Orientasi Layar      : Lanskap Penuh (Fixed Landscape - 16:9 / Responsive)
+Antarmuka Hardware   : TRRS 3.5mm Headset Jack (Gitar via Mic In, Monitoring Out)
+                       & USB OTG Audio Interface
+Bahasa Pengembangan  : C++ (Native Audio Engine via Android NDK / Oboe & JUCE)
+                       Kotlin / Java (Android UI & Platform Integration)
+Metode Pembaruan     : Over-The-Air (OTA) Auto-Update Engine terintegrasi
+================================================================================
+
+--------------------------------------------------------------------------------
+1. RINGKASAN EKSEKUTIF & ORIENTASI LANSKAP PENUH
+--------------------------------------------------------------------------------
+ALTOMAGIC adalah aplikasi pemrosesan multi-efek gitar profesional (all-in-one 
+virtual guitar rig) untuk platform Android 8.0 ke atas yang berjalan secara 
+eksklusif dalam orientasi lanskap penuh (fixed landscape orientation). 
+
+Tampilan aplikasi mengadopsi persis tata letak, kontrol fisik, modulasi, 
+dan ergonomi unit multi-efek fisik papan atas ke dalam antarmuka digital layar 
+sentuh. Orientasi lanskap memastikan semua kontrol mulai dari knob potensio, 
+layar parameter, hingga dua baris penuh tombol kaki (footswitch) virtual dapat 
+dioperasikan secara ideal dan proporsional saat ponsel atau tablet diletakkan 
+di atas meja, dudukan, atau lantai studio.
+
+--------------------------------------------------------------------------------
+2. DESAIN IDENTITAS VISUAL & IKON APLIKASI
+--------------------------------------------------------------------------------
+Desain ikon aplikasi ALTOMAGIC dirancang keren, modern, dan profesional:
+- Latar Belakang: Tekstur gelap metalik (Brushed dark titanium / #121417) 
+  dengan kontur sudut miring yang tegas dan bevel 3D presisi.
+- Simbol Utama (Centerpiece): Monogram futuristik huruf "A" yang digabungkan 
+  secara siluet dengan bentuk Headstock Gitar Elektrik tajam dan Gelombang 
+  Frekuensi Audio (Waveform) bercahaya.
+- Gradien Warna: Neon Elektrik Cyan (#00F2FE) bertransisi ke Electric Purple 
+  (#9B51E0) dan Hot Amber/Orange (#FF7B00).
+- Detail: Grid sirkuit mikro, garis laser presisi, serta pendaran neon tipis.
+- Gaya Desain: Cyber-industrial, high-end studio gear aesthetic, premium, 
+  dan berwibawa (bukan mainan).
+
+--------------------------------------------------------------------------------
+3. SISTEM PEMBARUAN OTOMATIS (OVER-THE-AIR / OTA UPDATE ENGINE)
+--------------------------------------------------------------------------------
+Untuk memastikan aplikasi selalu mendapatkan algoritma DSP terbaru, model ampli 
+baru, preset, dan perbaikan bug secara instan tanpa hambatan:
+- Mekanisme OTA Terintegrasi: Memanfaatkan In-App Updates API (Google Play Core) 
+  dan server OTA internal Altomedia (https://ota.altomedia.com/altomagic).
+- Silent Check on Launch: Setiap kali aplikasi dibuka dengan koneksi internet, 
+  modul latar belakang memeriksa versi file .apk/.aab dan modul pustaka DSP .so.
+- Mode Pembaruan:
+  * Immediate Update: Pembaruan kritis/keamanan atau driver audio wajib dipasang 
+    sebelum masuk ke aplikasi utama.
+  * Flexible Update: Unduhan fitur baru, model ampli, atau preset berjalan di 
+    latar belakang, dan memberikan opsi restart setelah selesai.
+- Modular OTA Content Update: Preset, model IR (Impulse Response), dan file 
+  efek dapat diperbarui secara independen tanpa mengunduh ulang seluruh APK.
+
+--------------------------------------------------------------------------------
+4. DESAIN UI LANSKAP & KESESUAIAN VISUAL (SESUAI GAMBAR)
+--------------------------------------------------------------------------------
+Antarmuka ALTOMAGIC wajib identik secara visual dengan perangkat keras pada gambar:
+- Estetika Hardware: Sasis utama berupa pelat aluminium sikat gelap (dark brushed 
+  charcoal aluminum #1C1D21) dengan garis pembatas panel beraksen jingga (amber) 
+  dan putih (frost white). Port jack digambarkan di sisi atas unit.
+- Tata Letak Konsisten Sesuai Gambar:
+  * Seperempat Kiri Atas: Layar LCD Grafis Backlit warna biru/cyan dengan tombol 
+    navigasi (MENU, EDIT, EXIT, PAGE < >, SAVE, ENCODER).
+  * Tiga Perempat Atas (Horizontal): 8 Modul Efek berjejer rapi dari kiri ke kanan 
+    dengan kenop putar taktil (potensiometer) berskala melingkar dan LED.
+  * Paruh Bawah: Dua baris horizontal penuh berisi 22 Footswitch Virtual dengan 
+    cincin LED RGB menyala bulat dan layar mini (scribble strip) di atas setiap tombol.
+
+--------------------------------------------------------------------------------
+5. SPESIFIKASI AUDIO ENGINE & DSP AKURASI TINGGI (ANALOG CIRCUIT MODELING)
+--------------------------------------------------------------------------------
+Untuk memastikan efek terdengar identik dan seakurat perangkat fisik asli:
+- Analog Circuit Emulation: Menggunakan Wave Digital Filters (WDF) dan State-Space 
+  Modeling berbasis komponen fisik asli (resistor, kapasitor, induktor, dioda, 
+  op-amp, transistor Germanium/Silikon, dan tabung hampa 12AX7/6L6/EL34).
+- Non-Linear Waveshaping: Emulasi distorsi bertingkat (cascaded saturation) yang 
+  merespons dinamika petikan tangan dan volume potensio gitar secara organik.
+- Zero-Latency Convolution Engine: Modul Cab Sim berbasis Impulse Response (IR) 
+  1024-sample dengan latensi 0 ms untuk suara kabinet gitar nyata.
+- Over-Sampling 4x / 8x: Pada modul distorsi dan saturasi untuk mencegah aliasing 
+  dan menjaga suara tetap hangat, kaya harmonik, dan tidak pecah (fizzy).
+
+--------------------------------------------------------------------------------
+6. SISTEM DETEKSI OTOMATIS & KALIBRASI HEADSET HP (TRRS 3.5mm)
+--------------------------------------------------------------------------------
+- Automatic Jack Detection:
+  * Menggunakan BroadcastReceiver (Intent.ACTION_HEADSET_PLUG) dan AudioManager.
+  * Auto-Mute on Unplug: Jika jack headset terlepas, aplikasi wajib melakukan 
+    instant mute (< 10 ms) untuk mencegah feedback melengking dari speaker HP.
+  * Smart Pin-out Handshake: Mode live monitoring hanya aktif saat kabel TRRS 
+    4-pole atau adaptor gitar analog (iRig style) terdeteksi.
+- Auto-Calibration Wizard:
+  * Crosstalk Cancellation: Mengaktifkan filter fase pembalik (phase-inverted 
+    cancellation) untuk meminimalkan kebocoran output ke input pada jack 3.5mm.
+  * Auto Input Gain Leveling: Menyetel INPUT TRIM otomatis tepat pada -3 dBFS 
+    saat senar dipetik keras.
+  * Auto Noise Floor Measurement: Menyetel THRESHOLD awal Noise Gate secara presisi.
+
+--------------------------------------------------------------------------------
+7. DETAIL ARSITEKTUR RANTAI EFEK & KOLABORASI MULTI-EFEK SIMULTAN
+--------------------------------------------------------------------------------
+- Kolaborasi Bebas Tanpa Batas: Pengguna dapat mengaktifkan satu, beberapa, atau 
+  seluruh 8 modul sekaligus tanpa batasan (simultaneous multi-effect routing).
+- Rantai Sinyal Standar (Default Signal Chain):
+  INPUT (3.5mm Mic In) -> NOISE GATE -> COMPRESSOR -> AUTO-WAH ->
+  DRIVE/DISTORTION -> AMP MODELER -> MODULATION -> DELAY -> REVERB -> MASTER OUT.
+- Spillover & Trails: Saat DELAY atau REVERB dinonaktifkan, ekor pantulan/gaung 
+  tidak terputus mendadak, melainkan memudar alami selagi efek lain tetap aktif.
+
+--------------------------------------------------------------------------------
+8. SPESIFIKASI LENGKAP MODUL EFEK: POTENSIO, TOMBOL & INDIKATOR
+--------------------------------------------------------------------------------
+MODUL 1: NOISE GATE (Wajib Ada - Emulasi ISP Decimator II / BOSS NS-2)
+- Fungsi: Memotong noise, dengung kabel, dan desis pickup tanpa memotong sustain.
+- Potensio: THRESHOLD (-70 dB s.d. -20 dB), DECAY / RELEASE (10 ms - 500 ms), 
+  SENSITIVITY.
+- Indikator: LED Ring Gate (Merah = Gate Closed, Hijau = Gate Open).
+
+MODUL 2: COMPRESSOR / GATE (Emulasi BOSS CS-3 / MXR Dyna Comp)
+- Fungsi: Meratakan dinamika, menambah sustain, dan memberi karakter "squish".
+- Potensio: THRESHOLD, RATIO (1:1 s.d. Limiter), ATTACK, RELEASE, LEVEL.
+- Indikator: LED GR (Gain Reduction) meter visual, LED Bypass status.
+
+MODUL 3: DRIVE / DISTORTION (Emulasi TS9, BOSS DS-1, ProCo RAT, Big Muff)
+- Fungsi: Overdrive hangat hingga distorsi high-gain.
+- Potensio: GAIN, BASS, MIDDLE, TREBLE, PRESENCE, VOLUME.
+- Indikator: LED Tipe Mode (TUBE OD, CLASSIC DIST, FUZZ, HIGH-GAIN).
+
+MODUL 4: AMP / PREAMP MODELING (Fender Twin, Marshall JCM800, Mesa Rectifier)
+- Fungsi: Simulasi preamp dan power-amp tabung hampa.
+- Potensio: DRIVE, BASS, MID, TREBLE, MASTER, SAG, BIAS.
+- Indikator: LED jenis ampli (CLEAN, CRUNCH, LEAD, MODERN).
+
+MODUL 5: MODULATION (Emulasi BOSS CE-2, MXR Phase 90, EHX Flanger)
+- Fungsi: Efek spasial dan modulasi fase/nada.
+- Potensio: SPEED, DEPTH, WIDTH, REGEN, MIX.
+- Indikator: LED Tipe (CHORUS, FLANGER, PHASER, TREMOLO).
+
+MODUL 6: DELAY (Emulasi Carbon Copy, Tape Echoplex, BOSS DD-3)
+- Fungsi: Gema pantulan berulang berirama.
+- Potensio: TIME, FEEDBACK, TONE, MODULATION, MIX.
+- Indikator: LED Tipe (DIGITAL, ANALOG, TAPE).
+
+MODUL 7: REVERB (Emulasi Fender Spring, EMT 140 Plate, Lexicon Hall)
+- Fungsi: Simulasi ruang dan gema atmosferik.
+- Potensio: DECAY, PRE-DELAY, TONE, MIX.
+- Indikator: LED Tipe (HALL, SPRING, PLATE, SHIMMER).
+
+MODUL 8: AUTO-WAH / ENVELOPE FILTER (Emulasi EHX Q-Tron / Mu-Tron III)
+- Fungsi: Filter wah-wah dinamis otomatis yang merespons petikan gitar.
+- Potensio: SENS, ATTACK, DECAY, FREQ, RESO (Q-factor suara "quack").
+- Indikator: LED sweep peak.
+
+MODUL 9: GLOBAL / MIX & MASTER VOLUME (Kontrol Akhir)
+- Potensio: INPUT TRIM, MASTER VOL (Volume utama akhir), MIX / BLEND, 
+  HEADPHONE VOL, SEND / RETURN LEVEL.
+
+--------------------------------------------------------------------------------
+9. SISTEM KONTROL FOOTSWITCH VIRTUAL (22 SWITCHES)
+--------------------------------------------------------------------------------
+Baris Atas (Navigasi & Kontrol System):
+1. BANK DOWN (▼) & BANK UP (▲): Berpindah bank preset (Bank 01 - 99).
+2. TUNER: Tuner kromatik visual layar penuh dengan auto-mute audio.
+3. TAP TEMPO: Tombol ketuk berulang untuk menyelaraskan BPM delay/modulasi.
+4. SCENE 1, 2, 3, 4: Snapshot untuk mengubah status ON/OFF beberapa efek sekaligus.
+5. CTRL 1, 2, 3, 4: Tombol fungsi kustom (Lead Boost, Delay Freeze, dll.).
+
+Baris Bawah (Bypass Efek & Pemilihan Preset):
+- FX 1 s.d. FX 8 (Bypass Switches): On/Off instan untuk setiap modul 
+  (GATE, COMP, DRIVE, AMP, MOD, DELAY, REVERB, AUTO-WAH).
+- PRESET A, B, C, D, E, F: Akses cepat langsung ke 6 preset dalam bank aktif.
+- RGB LED & Scribble Strip: Cincin LED berwarna dan layar teks mini di atas 
+  setiap tombol.
+
+--------------------------------------------------------------------------------
+10. DESAIN & ALUR MENU PENGATURAN LENGKAP (SYSTEM SETTINGS)
+--------------------------------------------------------------------------------
+Diakses melalui tombol MENU di panel atas layar:
+- Audio & Latency: Audio API (Auto/AAudio/OpenSL ES), Buffer Size (64–512 samples), 
+  Sample Rate (44.1/48 kHz), Background Audio Execution (ON/OFF).
+- Hardware & Calibration: Jack TRRS 3.5mm Calibration Tool, Crosstalk Cancellation 
+  Filter, 50Hz/60Hz Ground Hum Notch Filter, Input Gain Level Auto-Match.
+- MIDI & Kontrol Eksternal: MIDI Learn Mode (USB OTG / Bluetooth MIDI), Haptic Feedback.
+- Backup & Akun: Cloud Sync via Altomedia Cloud, Ekspor/Impor preset (.altopatch).
+
+--------------------------------------------------------------------------------
+11. DESAIN & ALUR HALAMAN PRESET LENGKAP (PRESET MANAGER FULLSCREEN)
+--------------------------------------------------------------------------------
+Tombol PRESET di panel atas membuka layar penuh manajemen preset:
+- 99 Bank × 6 Preset (A-F): Total 594 slot preset cepat.
+- Kategori Tab Utama: ALL PRESETS, FAVORITES (⭐), GENRE-BASED (Rock, Metal, Blues, 
+  Jazz, Ambient, Funk, Acoustic, Pop), USER PRESETS, dan ARTIST PACKS.
+- Fitur Manajemen: Search & Tags, Quick Audition (Preview Mode), Interactive Chain 
+  Thumbnail, dan Preset Action Sheet (RENAME, DUPLICATE, EXPORT/SHARE, CLOUD BACKUP).
+
+--------------------------------------------------------------------------------
+12. SPESIFIKASI TEKNIS & KINERJA ANDROID 8.0+
+--------------------------------------------------------------------------------
+- Prioritas Thread Audio: SCHED_FIFO (real-time priority) lewat Android NDK.
+- Latensi Target: Total round-trip latency < 10 ms pada perangkat Android Oreo+.
+- CPU Optimization: SIMD Vectorization (ARM NEON) untuk pemrosesan DSP tanpa dropout.
+- UI Responsiveness: Antarmuka vector rendering 60 FPS dengan rendering haptic dinamis 
+  saat knob diputar dalam orientasi lanskap.
+================================================================================

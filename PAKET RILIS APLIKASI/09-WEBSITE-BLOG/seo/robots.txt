@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /seo/
+
+# ALTOMAGIC - ALTOMEDIA
+Sitemap: https://kdsmedia.github.io/ALTOMAGIC/sitemap.xml

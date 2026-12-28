@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial Instalasi ALTOMAGIC (APK dan Google Play)</title>
+<meta name="description" content="Cara memasang ALTOMAGIC dari APK atau Google Play, memverifikasi hash berkas, dan mengatasi pesan pemasangan yang sering muncul.">
+<meta name="keywords" content="cara install altomagic, download altomagic apk, pasang aplikasi efek gitar android, verifikasi sha256 apk">
+<meta name="author" content="ALTOMEDIA">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://kdsmedia.github.io/ALTOMAGIC/artikel/05-tutorial-instalasi.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ALTOMAGIC">
+<meta property="og:locale" content="id_ID">
+<meta property="og:title" content="Tutorial Instalasi ALTOMAGIC (APK dan Google Play)">
+<meta property="og:description" content="Cara memasang ALTOMAGIC dari APK atau Google Play, memverifikasi hash berkas, dan mengatasi pesan pemasangan yang sering muncul.">
+<meta property="og:image" content="https://kdsmedia.github.io/ALTOMAGIC/aset/05-tutorial-instalasi.png">
+<meta property="og:image:alt" content="Tutorial Instalasi ALTOMAGIC (APK dan Google Play)">
+<meta property="og:url" content="https://kdsmedia.github.io/ALTOMAGIC/artikel/05-tutorial-instalasi.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tutorial Instalasi ALTOMAGIC (APK dan Google Play)">
+<meta name="twitter:description" content="Cara memasang ALTOMAGIC dari APK atau Google Play, memverifikasi hash berkas, dan mengatasi pesan pemasangan yang sering muncul.">
+<meta name="twitter:image" content="https://kdsmedia.github.io/ALTOMAGIC/aset/05-tutorial-instalasi.png">
+<meta name="theme-color" content="#050c15">
+<link rel="icon" href="../aset/ikon-512.png" sizes="512x512">
+<link rel="apple-touch-icon" href="../aset/ikon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Tutorial Instalasi ALTOMAGIC (APK dan Google Play)","description":"Cara memasang ALTOMAGIC dari APK atau Google Play, memverifikasi hash berkas, dan mengatasi pesan pemasangan yang sering muncul.","inLanguage":"id-ID","image":"https://kdsmedia.github.io/ALTOMAGIC/aset/05-tutorial-instalasi.png","url":"https://kdsmedia.github.io/ALTOMAGIC/artikel/05-tutorial-instalasi.html","datePublished":"2026-12-27","dateModified":"2026-12-28","author":{"@type":"Organization","name":"ALTOMEDIA"},"publisher":{"@type":"Organization","name":"ALTOMEDIA"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kdsmedia.github.io/ALTOMAGIC/artikel/05-tutorial-instalasi.html"}}</script>
+<style>
+:root{--bg:#050c15;--panel:#0b1622;--line:#1e4a66;--ink:#e8f4ff;--dim:#9fb6cc;--cyan:#35d6ff;--amber:#f0a93b;--mag:#ff5adc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.78 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--cyan)}
+header{position:sticky;top:0;background:rgba(5,12,21,.95);border-bottom:1px solid var(--line);backdrop-filter:blur(8px);z-index:9}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;align-items:center;gap:12px;height:64px;flex-wrap:wrap}
+header img{width:32px;height:32px;border-radius:8px}
+header b{letter-spacing:.14em;font-size:14px}
+header nav{margin-left:auto;display:flex;gap:14px;font-size:14px}
+header nav a{color:var(--dim);text-decoration:none}
+header nav a:hover{color:var(--cyan)}
+main{padding:34px 0 60px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.24;margin:0 0 14px;letter-spacing:-.01em}
+h2{font-size:clamp(21px,3vw,27px);margin:38px 0 12px;padding-top:10px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:26px 0 8px;color:var(--amber)}
+p,li{color:#d7e7f6}
+.lead{color:var(--dim);font-size:19px;margin:0 0 20px}
+table{width:100%;border-collapse:collapse;margin:20px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#0e1d2b;color:var(--cyan);font-weight:600}
+tr:nth-child(even) td{background:#091320}
+blockquote{margin:22px 0;padding:16px 20px;border-left:3px solid var(--mag);background:#0b1622;color:var(--dim)}
+code{background:#0e1d2b;padding:1px 5px;border-radius:4px;font-size:15px;color:#a9e7ff}
+pre{background:#0b1622;border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto}
+pre code{background:none;padding:0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+footer{border-top:1px solid var(--line);padding:26px 0 44px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:22px 0}
+.toc{font-size:15px}
+.toc a{display:block;padding:3px 0;text-decoration:none;color:var(--dim)}
+.toc a:hover{color:var(--cyan)}
+figure{margin:24px 0}
+figure img{width:100%;height:auto;border-radius:12px;border:1px solid var(--line);display:block}
+figcaption{color:var(--dim);font-size:14px;margin-top:8px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin:22px 0}
+.grid a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:var(--ink)}
+.grid a img{width:100%;height:auto;display:block;border-bottom:1px solid var(--line)}
+.grid a span{display:block;padding:12px 14px;font-weight:600;font-size:15px}
+.grid a small{display:block;padding:0 14px 14px;color:var(--dim);font-weight:400}
+.meta{color:var(--dim);font-size:14px;margin:0 0 18px}
+.cta{background:linear-gradient(180deg,#0e2436,#0a1725);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:30px 0}
+.cta h3{margin-top:0}
+@media(max-width:640px){header .wrap{height:auto;padding:10px 20px}header nav{margin-left:0}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<img src="../aset/ikon-512.png" alt="Ikon aplikasi ALTOMAGIC" width="32" height="32">
+<b>ALTOMAGIC</b>
+<nav>
+<a href="../index.html">Beranda</a>
+<a href="../artikel/06-panduan-setiap-pedal.html">Panduan Pedal</a>
+<a href="../artikel/07-faq.html">FAQ</a>
+<a href="../halaman/privacy-policy.html">Privasi</a>
+<a href="../halaman/contact.html">Kontak</a>
+</nav>
+</div></header>
+<main><div class="wrap">
+<p class="meta">Diterbitkan 27 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.43</p>
+<h1 id="tutorial-instalasi-altomagic-apk-dan-google-play">Tutorial Instalasi ALTOMAGIC (APK dan Google Play)</h1>
+<details class="card toc"><summary><strong>Isi artikel</strong> (8 bagian)</summary><div class="toc-list">
+<a href="#ringkasan-berkas-yang-tersedia">Ringkasan berkas yang tersedia</a>
+<a href="#cara-1-memasang-dari-apk">Cara 1: memasang dari APK</a>
+<a href="#cara-2-memasang-dari-google-play">Cara 2: memasang dari Google Play</a>
+<a href="#pesan-yang-sering-muncul">Pesan yang sering muncul</a>
+<a href="#memasang-di-perangkat-kedua">Memasang di perangkat kedua</a>
+<a href="#menghapus-pemasangan">Menghapus pemasangan</a>
+<a href="#setelah-memasang">Setelah memasang</a>
+<a href="#catatan-keamanan">Catatan keamanan</a>
+</div></details>
+<p>Ada dua cara memasang ALTOMAGIC: dari Google Play Store setelah aplikasi tayang, atau dari berkas APK yang disediakan pemilik aplikasi. Artikel ini menjelaskan keduanya, termasuk cara memeriksa berkas dan mengatasi pesan yang sering muncul.</p>
+<figure><img src="../aset/05-tutorial-instalasi.png" alt="Tutorial instalasi ALTOMAGIC" loading="lazy" width="1200" height="630"><figcaption>Tutorial instalasi ALTOMAGIC</figcaption></figure>
+<h2 id="ringkasan-berkas-yang-tersedia">Ringkasan berkas yang tersedia</h2>
+<table><thead><tr><th>Berkas</th><th>Untuk siapa</th><th>Ukuran</th><th>SHA-256 (16 karakter pertama)</th></tr></thead><tbody><tr><td><code>ALTOMAGIC-1.5.43-release.apk</code></td><td>pemasangan manual</td><td>8.266.551 byte</td><td><code>6abed2edec77047d</code></td></tr><tr><td><code>ALTOMAGIC-1.5.43-release.aab</code></td><td>unggah ke Play Console</td><td>7.062.022 byte</td><td><code>34d549e1e383a5ee</code></td></tr></tbody></table>
+<p>APK dan AAB dibangun dari kode yang sama. AAB hanya untuk Play Store, tidak dapat dipasang langsung di ponsel.</p>
+<h2 id="cara-1-memasang-dari-apk">Cara 1: memasang dari APK</h2>
+<h3 id="langkah">Langkah</h3>
+<ol><li>Unduh berkas APK dari sumber resmi ALTOMEDIA.</li><li>Periksa hash berkas (lihat bagian verifikasi di bawah).</li><li>Buka berkas dari aplikasi pengelola berkas.</li><li>Android akan meminta izin "Instal aplikasi tidak dikenal". Buka pengaturan yang ditawarkan, aktifkan izin untuk aplikasi pengelola berkas, lalu kembali.</li><li>Tekan <strong>Instal</strong>, tunggu beberapa detik.</li><li>Buka ALTOMAGIC dan berikan izin mikrofon saat diminta.</li></ol>
+<h3 id="verifikasi-hash-opsional-tetapi-disarankan">Verifikasi hash (opsional tetapi disarankan)</h3>
+<p>Di komputer:</p>
+<pre><code>sha256sum ALTOMAGIC-1.5.43-release.apk</code></pre>
+<p>Hasilnya harus sama dengan nilai pada tabel di atas. Bila berbeda, berkas rusak atau bukan dari sumber resmi - jangan dipasang.</p>
+<h2 id="cara-2-memasang-dari-google-play">Cara 2: memasang dari Google Play</h2>
+<ol><li>Buka Play Store dan cari <strong>ALTOMAGIC - Gitar Multi-FX</strong>.</li><li>Periksa nama pengembang: <strong>ALTOMEDIA</strong>.</li><li>Tekan <strong>Instal</strong>.</li><li>Setelah selesai, buka aplikasi dari tombol <strong>Buka</strong>.</li></ol>
+<p>Play Store menangani pembaruan otomatis. Bila Anda memasang dari APK, pembaruan datang dari kanal OTA di dalam aplikasi.</p>
+<h2 id="pesan-yang-sering-muncul">Pesan yang sering muncul</h2>
+<table><thead><tr><th>Pesan</th><th>Arti</th><th>Tindakan</th></tr></thead><tbody><tr><td>"Aplikasi tidak terpasang"</td><td>versi lebih baru sudah terpasang, atau tanda tangan berbeda</td><td>hapus versi lama lebih dahulu</td></tr><tr><td>"Diblokir oleh Play Protect"</td><td>berkas di luar Play Store</td><td>periksa hash; bila cocok, pilih "Instal tetap"</td></tr><tr><td>"Tidak cukup ruang penyimpanan"</td><td>ruang kosong kurang dari 20 MB</td><td>kosongkan penyimpanan</td></tr><tr><td>"Aplikasi tidak kompatibel"</td><td>Android di bawah 8.0</td><td>perangkat tidak didukung</td></tr><tr><td>"Izin mikrofon ditolak"</td><td>izin tidak diberikan</td><td>buka Pengaturan &gt; Aplikasi &gt; ALTOMAGIC &gt; Izin</td></tr></tbody></table>
+<h2 id="memasang-di-perangkat-kedua">Memasang di perangkat kedua</h2>
+<p>Preset tidak disinkronkan otomatis. Untuk memindahkan preset:</p>
+<ol><li>Di perangkat lama, ekspor preset dari menu pengaturan.</li><li>Pindahkan berkas ekspor (format <code>altopatch</code>) ke perangkat baru.</li><li>Impor melalui menu yang sama.</li></ol>
+<h2 id="menghapus-pemasangan">Menghapus pemasangan</h2>
+<p>Menghapus aplikasi juga menghapus preset yang tersimpan di dalamnya. Ekspor lebih dahulu bila ingin menyimpannya. Rincian ada di <a href="../halaman/data-deletion-policy.html">kebijakan penghapusan data</a>.</p>
+<h2 id="setelah-memasang">Setelah memasang</h2>
+<ol><li>Nyalakan POWER dan berikan izin mikrofon.</li><li>Colok gitar.</li><li>Mainkan satu nada dan pastikan meter bergerak.</li><li>Pilih satu preset dan coba nyalakan beberapa pedal.</li></ol>
+<p>Bila langkah 3 gagal, lihat <a href="09-troubleshooting.html">troubleshooting: tidak ada suara</a>.</p>
+<h2 id="catatan-keamanan">Catatan keamanan</h2>
+<ul><li>Hanya pasang APK dari sumber yang Anda percayai. Paket rilis ini menyertakan hash agar Anda dapat memeriksanya.</li><li>Jangan memasang APK yang dikirim melalui pesan pribadi tanpa verifikasi hash.</li><li>ALTOMAGIC tidak meminta kata sandi, nomor kartu, atau data pribadi apa pun saat pemasangan.</li></ul>
+</div></main>
+<footer><div class="wrap">
+<span>&copy; 2026 ALTOMEDIA &middot; Karawang, Jawa Barat, Indonesia</span>
+<span>
+<a href="../halaman/privacy-policy.html">Kebijakan Privasi</a> &middot;
+<a href="../halaman/terms.html">Syarat</a> &middot;
+<a href="../halaman/disclaimer.html">Disclaimer</a> &middot;
+<a href="../halaman/about.html">Tentang</a> &middot;
+<a href="../halaman/copyright.html">Hak Cipta</a>
+</span>
+</div></footer>
+</body>
+</html>

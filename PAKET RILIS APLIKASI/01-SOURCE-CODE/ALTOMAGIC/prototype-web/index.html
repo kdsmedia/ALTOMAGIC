@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0b0c0e" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="description" content="ALTOMAGIC — Multi-FX Processor &amp; Professional Guitar Engine" />
+<title>ALTOMAGIC · Multi-FX Processor</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="assets/icon.svg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div id="stage">
+  <div id="app" aria-label="ALTOMAGIC multi-effects processor panel">
+
+    <!-- ══════════ TOP HARDWARE RAIL (jacks) ══════════ -->
+    <div class="rail">
+      <div class="rail-left">
+        <span class="port jack" id="jackInput" title="Input TRRS 3.5mm"><i></i></span>
+        <span class="rail-label">INPUT · TRRS 3.5 mm</span>
+        <span class="led tiny green" id="jackLed"></span>
+        <span class="rail-label dim" id="jackState">NO JACK</span>
+      </div>
+      <div class="rail-center"><span>ALTOMAGIC</span> · CYBER-INDUSTRIAL AUDIO PLATFORM · OTA READY</div>
+      <div class="rail-right">
+        <span class="rail-label">USB OTG</span><span class="port usb"></span>
+        <span class="rail-label">DC 9V</span><span class="port dc"></span>
+        <span class="rail-label" id="railVersion">v1.0.0</span>
+      </div>
+    </div>
+
+    <!-- ══════════ UPPER DECK ══════════ -->
+    <section class="deck deck-top">
+      <div class="band band-a">
+
+        <!-- status LEDs -->
+        <div class="status-cluster">
+          <div class="led-row">
+            <div class="led-cell"><span class="cap">SIGNAL</span><span class="led green" id="ledSignal"></span></div>
+            <div class="led-cell"><span class="cap">PEAK</span><span class="led amber" id="ledPeak"></span></div>
+            <div class="led-cell"><span class="cap">CLIP</span><span class="led red" id="ledClip"></span></div>
+            <div class="led-cell"><span class="cap">BYPASS</span><span class="led red" id="ledBypass"></span></div>
+          </div>
+          <div class="amber-rule"></div>
+          <div class="cluster-meta">
+            <div class="meta-line"><span>DSP CORE</span><b>WDF · 4× OS</b></div>
+            <div class="meta-line"><span>ENGINE</span><b id="metaEngine">STANDBY</b></div>
+            <div class="meta-line"><span>LATENCY</span><b id="metaLatency">— ms</b></div>
+            <div class="meta-line"><span>RATE / BUF</span><b id="metaRate">— kHz / —</b></div>
+          </div>
+        </div>
+
+        <!-- LCD + navigation -->
+        <div class="lcd-unit">
+          <div class="lcd-bezel">
+            <div class="screen" id="lcdScreen">
+              <div class="lcd-row top">
+                <span id="lcdBank">BANK 01</span>
+                <span id="lcdSlot">01-A</span>
+                <span id="lcdTempo">120.0 BPM</span>
+              </div>
+              <div class="lcd-name" id="lcdName">MIDNIGHT STACK</div>
+              <div class="lcd-chain" id="lcdChain"></div>
+              <div class="lcd-row bottom">
+                <span id="lcdHint">CHAIN · GATE ▸ COMP ▸ WAH ▸ DRIVE ▸ AMP ▸ MOD ▸ DLY ▸ REV ▸ MIX</span>
+                <span id="lcdPage">PAGE 1/4</span>
+              </div>
+              <div class="scan"></div>
+            </div>
+          </div>
+          <div class="nav">
+            <button class="hwbtn" data-act="menu">MENU</button>
+            <button class="hwbtn" data-act="edit">EDIT</button>
+            <button class="hwbtn" data-act="exit">EXIT</button>
+            <button class="hwbtn" data-act="preset">PRESET</button>
+            <button class="hwbtn" data-act="pageDown">‹ PAGE</button>
+            <button class="hwbtn" data-act="pageUp">PAGE ›</button>
+            <button class="hwbtn" data-act="save">SAVE</button>
+            <div class="encoder-wrap">
+              <span class="cap">ENCODER</span>
+              <div class="encoder" id="navEncoder" data-role="encoder" title="Rotate to edit focused parameter · press to save"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- brand + level meter -->
+        <div class="brand-block">
+          <div class="brand-text">
+            <div class="wordmark">ALTOMAGIC</div>
+            <div class="tagline">MULTI-FX PROCESSOR · PROFESSIONAL GUITAR ENGINE</div>
+          </div>
+          <div class="meter-wrap">
+            <div class="meter-head"><span>IN / OUT LEVEL</span><span id="meterDb">−∞ dB</span></div>
+            <div class="meter" id="meter"></div>
+            <div class="meter-foot"><span>−48</span><span>−24</span><span>−12</span><span>−6</span><span>0</span></div>
+          </div>
+          <div class="brand-right">
+            <div class="peak-cell"><span class="cap">PEAK</span><span class="led amber" id="ledPeakTop"></span></div>
+            <div class="ctrls-cell">
+              <span class="cap">CTRLS</span>
+              <div class="encoder small" id="masterEncoder" data-role="encoder" title="Master volume"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- effect modules -->
+      <div class="band band-b" id="moduleRow"></div>
+    </section>
+
+    <!-- ══════════ FOOTSWITCH DECK ══════════ -->
+    <section class="deck deck-foot">
+      <div class="foot-divider"><span class="frost"></span><span class="amber"></span></div>
+      <div class="foot-row" id="footTop"></div>
+      <div class="foot-row" id="footBottom"></div>
+    </section>
+
+    <div class="glare" aria-hidden="true"></div>
+    <span class="screw tl" aria-hidden="true"></span>
+    <span class="screw tr" aria-hidden="true"></span>
+    <span class="screw bl" aria-hidden="true"></span>
+    <span class="screw br" aria-hidden="true"></span>
+    <div class="value-bubble" id="valueBubble" hidden></div>
+  </div>
+</div>
+
+<!-- ══════════ SPLASH / POWER ON ══════════ -->
+<div class="overlay splash" id="splash">
+  <div class="splash-inner">
+    <img class="splash-icon" src="assets/icon.svg" alt="" />
+    <h1>ALTOMAGIC</h1>
+    <p class="splash-sub">MULTI-FX PROCESSOR · PROFESSIONAL GUITAR ENGINE</p>
+    <button class="power" id="powerBtn">
+      <span class="power-ring"></span>
+      <span class="power-text">POWER ON</span>
+    </button>
+    <p class="splash-note">Sambungkan gitar ke jack TRRS 3.5 mm (Mic In) atau USB OTG audio interface,
+      lalu tekan POWER ON. Izin mikrofon diperlukan untuk rantai DSP langsung.</p>
+    <div class="splash-meta">
+      <span id="splashVersion">v1.0.0</span>
+      <span>Android 8.0+ · Landscape</span>
+      <span id="splashOta">OTA: CHECKING…</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ROTATE DEVICE ══════════ -->
+<div class="overlay rotate" id="rotate">
+  <div class="rotate-inner">
+    <div class="rotate-icon"><span></span></div>
+    <h2>PUTAR PERANGKAT</h2>
+    <p>ALTOMAGIC dirancang untuk orientasi lanskap penuh.</p>
+  </div>
+</div>
+
+<!-- ══════════ TUNER ══════════ -->
+<div class="overlay tuner" id="tunerOverlay" hidden>
+  <div class="tuner-panel">
+    <div class="tuner-head">
+      <span>TUNER · CHROMATIC</span>
+      <span class="tuner-mute">AUTO-MUTE ACTIVE</span>
+      <button class="icon-btn" data-close="tunerOverlay">✕</button>
+    </div>
+    <div class="tuner-body">
+      <div class="tuner-dial">
+        <div class="tuner-note" id="tunerNote">—</div>
+        <div class="tuner-oct" id="tunerOct">—</div>
+      </div>
+      <div class="tuner-strings" id="tunerStrings"></div>
+      <div class="tuner-gauge">
+        <div class="tuner-ticks" id="tunerTicks"></div>
+        <div class="tuner-needle" id="tunerNeedle"></div>
+        <div class="tuner-center"></div>
+      </div>
+      <div class="tuner-cents" id="tunerCents">0 cent</div>
+      <div class="tuner-freq" id="tunerFreq">— Hz</div>
+    </div>
+    <div class="tuner-foot">
+      <button class="ghost-btn" id="tunerRefDown">A4 −</button>
+      <span id="tunerRef">A4 = 440 Hz</span>
+      <button class="ghost-btn" id="tunerRefUp">A4 +</button>
+      <span class="tuner-hint">PETIK SENAR · IN-GAME TUNER MENGGUNAKAN DETEKSI PITCH AUTOKORELASI</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ PRESET MANAGER ══════════ -->
+<div class="overlay manager" id="presetOverlay" hidden>
+  <div class="manager-panel">
+    <header class="manager-head">
+      <div class="mh-title">
+        <img src="assets/icon.svg" alt="" />
+        <div>
+          <h2>PRESET MANAGER</h2>
+          <p>99 BANK × 6 PRESET · 594 SLOT CEPAT</p>
+        </div>
+      </div>
+      <div class="mh-tools">
+        <input type="search" id="presetSearch" placeholder="SEARCH PRESET / TAG…" autocomplete="off" />
+        <button class="ghost-btn" id="presetImportBtn">IMPORT .ALTOPATCH</button>
+        <button class="ghost-btn" id="presetExportAllBtn">EXPORT ALL</button>
+        <button class="icon-btn" data-close="presetOverlay">✕</button>
+      </div>
+    </header>
+    <nav class="manager-tabs" id="presetTabs"></nav>
+    <div class="manager-body">
+      <div class="bank-rail" id="bankRail"></div>
+      <div class="preset-grid" id="presetGrid"></div>
+    </div>
+    <footer class="manager-foot">
+      <span id="presetFootInfo">BANK 01 · 6 SLOT</span>
+      <span>QUICK AUDITION: KLIK KARTU UNTUK PREVIEW · DOUBLE-KLIK UNTUK LOAD</span>
+    </footer>
+  </div>
+</div>
+
+<!-- ══════════ SETTINGS ══════════ -->
+<div class="overlay settings" id="settingsOverlay" hidden>
+  <div class="settings-panel">
+    <header class="settings-head">
+      <h2>SYSTEM SETTINGS</h2>
+      <button class="icon-btn" data-close="settingsOverlay">✕</button>
+    </header>
+    <div class="settings-body" id="settingsBody"></div>
+  </div>
+</div>
+
+<!-- ══════════ CALIBRATION WIZARD ══════════ -->
+<div class="overlay calib" id="calibOverlay" hidden>
+  <div class="calib-panel">
+    <header class="calib-head">
+      <h2>TRRS AUTO-CALIBRATION</h2>
+      <button class="icon-btn" data-close="calibOverlay">✕</button>
+    </header>
+    <div class="calib-steps" id="calibSteps"></div>
+    <div class="calib-meter">
+      <div class="calib-bar"><i id="calibBar"></i></div>
+      <div class="calib-readout" id="calibReadout">IDLE</div>
+    </div>
+    <div class="calib-actions">
+      <button class="primary-btn" id="calibStart">START CALIBRATION</button>
+      <button class="ghost-btn" data-close="calibOverlay">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ OTA UPDATE ══════════ -->
+<div class="overlay ota" id="otaOverlay" hidden>
+  <div class="ota-panel">
+    <header class="ota-head">
+      <span class="ota-badge">OTA</span>
+      <h2 id="otaTitle">UPDATE TERSEDIA</h2>
+    </header>
+    <div class="ota-body">
+      <div class="ota-version"><span id="otaFrom">v1.0.0</span><span class="arrow">→</span><span id="otaTo">v1.1.0</span></div>
+      <ul class="ota-notes" id="otaNotes"></ul>
+      <div class="ota-progress"><i id="otaBar"></i></div>
+      <div class="ota-status" id="otaStatus">MENUNGGU</div>
+    </div>
+    <footer class="ota-actions" id="otaActions"></footer>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

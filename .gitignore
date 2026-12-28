@@ -24,3 +24,8 @@ node_modules/
 !ALTOMEDIA/*.apk
 !ALTOMEDIA/*.aab
 .kotlin/
+
+# release package: binaries and archives are regenerated, not tracked
+PAKET RILIS APLIKASI/02-BUILD/*.apk
+PAKET RILIS APLIKASI/02-BUILD/*.aab
+PAKET RILIS APLIKASI/11-BACKUP-ARSIP/*.zip

@@ -1,0 +1,66 @@
+
+# Version History ALTOMAGIC
+
+Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
+
+## Tabel versi
+
+| Versi | Version code | Tanggal | Fokus utama |
+|---|---|---|---|
+| 1.5.43 | 64 | 28 Des 2026 | audit menyeluruh, gate, level pedal, kalibrasi preset |
+| 1.5.42 | 63 | 27 Des 2026 | perbaikan level pedal |
+| 1.5.41 | 62 | 27 Des 2026 | stabilitas audio dan pengaturan |
+| 1.5.40 | 61 | 27 Des 2026 | dialog dan tata letak |
+| 1.5.39 | 60 | 27 Des 2026 | pengaturan latar belakang |
+| 1.5.36 | 57 | 26 Des 2026 | keterbacaan teks panel |
+| 1.5.35 | 56 | 26 Des 2026 | bingkai neon pada semua tombol |
+| 1.5.34 | 55 | 26 Des 2026 | ukuran tombol POWER |
+| 1.5.33 | 54 | 26 Des 2026 | tombol POWER bulat |
+| 1.5.32 | 53 | 26 Des 2026 | bingkai layar dan tombol logam |
+| 1.5.31 | 52 | 26 Des 2026 | LED POWER RGB |
+| 1.5.30 | 51 | 26 Des 2026 | tombol EDIT dihapus |
+| 1.5.29 | 50 | 26 Des 2026 | tombol POWER di panel |
+| 1.5.28 | 49 | 26 Des 2026 | tombol PAGE dihapus |
+| 1.5.27 | 48 | 26 Des 2026 | palet amber untuk layar |
+| 1.5.26 | 47 | 26 Des 2026 | modul layar dan ukuran tombol seragam |
+| 1.5.25 | 46 | 26 Des 2026 | wordmark ALTOMAGIC tunggal |
+| 1.5.24 | 45 | 25 Des 2026 | master section: meter, gate, chip versi |
+| 1.5.23 | 44 | 25 Des 2026 | spektrum 48 pita dan dua fader |
+| 1.5.22 | 43 | 25 Des 2026 | perbaikan rekursi popup tipe |
+| 1.5.21 | 42 | 25 Des 2026 | mixer dinamis dihapus |
+| 1.5.20 | 41 | 25 Des 2026 | perbaikan crash delay line |
+| 1.5.19 | 40 | 25 Des 2026 | siklus hidup mikrofon di latar belakang |
+| 1.5.18 | 39 | 25 Des 2026 | jejak sesi tahan proses mati |
+| 1.5.17 | 38 | 25 Des 2026 | stabilitas buffer native |
+| 1.5.16 | 37 | 25 Des 2026 | penanganan dialog dan galat lunak |
+| 1.5.15 | 36 | 25 Des 2026 | panel digambar di CPU dengan cache |
+| 1.5.14 | 35 | 25 Des 2026 | laporan galat Java |
+| 1.5.13 | 34 | 25 Des 2026 | nama pedal terbaca, LED hijau |
+| 1.5.12 | 33 | 25 Des 2026 | posisi stompbox |
+| 1.5.11 | 32 | 25 Des 2026 | tombol pedal berbentuk cakram |
+| 1.5.10 | 31 | 25 Des 2026 | pedalboard 20 tombol |
+| 1.5.9 | 30 | 25 Des 2026 | mixer pedal aktif |
+| 1.5.8 | 29 | 25 Des 2026 | papan sebagai sakelar pedal |
+| 1.5.7 | 28 | 25 Des 2026 | tata letak 20 blok |
+| 1.5.6 | 27 | 25 Des 2026 | tujuh pedal tambahan (27 modul) |
+| 1.5.4 | 25 | 25 Des 2026 | gate di kanan, volume pada tombol |
+| 1.5.3 | 24 | 25 Des 2026 | preset dan pedal tidak aktif bersamaan |
+| 1.5.2 | 23 | 25 Des 2026 | preamp dan kabinet diperbaiki |
+| 1.5.1 | 22 | 25 Des 2026 | perbaikan crash saat POWER |
+| 1.4.1 | 21 | 24 Des 2026 | tombol UPDATE selalu tampil |
+| 1.4.0 | 20 | 24 Des 2026 | 30 modul, 200 preset, anti-derau |
+| 1.3.6 | 19 | 24 Des 2026 | tombol panel dan preset |
+| 1.3.5 | 18 | 24 Des 2026 | gate strip dan demo string |
+| 1.3.1 | 17 | 24 Des 2026 | perbaikan suara dan OTA |
+| 1.3.0 | 16 | 24 Des 2026 | halaman SETING lengkap |
+| 1.2.6 | 15 | 24 Des 2026 | pemilih pedal |
+| 1.2.5 | 14 | 24 Des 2026 | tata letak panel |
+| 1.2.4 | 13 | 24 Des 2026 | ikon dan logo |
+| 1.2.1 | 12 | 24 Des 2026 | transport preset |
+| 1.0 | 1 | Des 2026 | rilis pertama |
+
+## Catatan
+
+- Tabel di atas memuat versi yang tercatat pada riwayat pengembangan. Rincian perubahan besar ada di `changelog.md`.
+- Version code selalu naik; tidak pernah dipakai ulang.
+- Setiap rilis baru wajib menambah version code minimal 1.

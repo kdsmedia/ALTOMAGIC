@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Themed-icon silhouette: the ALTOMAGIC "A" mark with its waveform shoulders. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,20 L79,88 H65.5 L54,54 L42.5,88 H29 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M39,60 H69 V67 H39 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M22,52 H26 V68 H22 Z M29,46 H33 V74 H29 Z M84,52 H88 V68 H84 Z M77,46 H81 V74 H77 Z" />
+</vector>

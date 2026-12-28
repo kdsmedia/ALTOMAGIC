@@ -1,0 +1,26 @@
+# Android / Gradle
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+captures/
+*.apk
+*.aab
+*.keystore
+!debug.keystore
+*.jks
+!ALTOMEDIA/ALTOMAGIC-keystore.jks
+keystore.properties
+!keystore.properties
+
+# tooling
+node_modules/
+.DS_Store
+
+# release artifacts live in ALTOMEDIA/ on purpose
+!ALTOMEDIA/*.apk
+!ALTOMEDIA/*.aab
+.kotlin/

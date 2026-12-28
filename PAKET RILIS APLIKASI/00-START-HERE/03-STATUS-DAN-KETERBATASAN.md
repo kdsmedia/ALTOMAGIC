@@ -1,0 +1,55 @@
+
+# Status dan Keterbatasan
+
+Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tujuannya agar tidak ada klaim berlebih.
+
+## 1. Yang sudah selesai dan terverifikasi
+
+| Butir | Bukti |
+|---|---|
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.43-release.apk`, 8.266.551 byte |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.43-release.aab`, 7.062.022 byte |
+| Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
+| Versi di dalam paket benar | `aapt2 badging` -> 64 / 1.5.43 |
+| Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |
+| 165 tes unit lulus | `06-TESTING/log/hasil-tes-unit.txt` |
+| Lint 0 error | `06-TESTING/log/lint-release.txt` |
+| DSP host lulus | `06-TESTING/log/harness-dsp.txt` |
+| 200 preset terkalibrasi | `06-TESTING/log/harness-preset.txt` |
+| Kontrak JNI 22/22 | `06-TESTING/log/kontrak-jni.txt` |
+| Aset Play Store lengkap | `03-PLAY-STORE-ASSETS/DAFTAR-ASET.md` |
+| Dokumen legal 9 judul x 4 format | `04-LEGAL` |
+| Dokumentasi teknis 11 dokumen | `05-DOKUMENTASI-TEKNIS` |
+| Tutorial publikasi PDF 16 halaman | `08-TUTORIAL-PUBLIKASI` |
+| 10 artikel + 12 halaman HTML | `09-WEBSITE-BLOG` |
+| Tautan internal situs 0 rusak | pemeriksaan otomatis |
+| JSON-LD valid di semua halaman | pemeriksaan otomatis |
+| Arsip backup + hash | `11-BACKUP-ARSIP/MANIFEST-BACKUP.md` |
+
+## 2. Yang belum dapat dilakukan di lingkungan ini
+
+| Butir | Alasan | Tindakan yang diperlukan |
+|---|---|---|
+| Instalasi APK pada Android nyata | kontainer tanpa perangkat dan tanpa emulator berakselerasi (tanpa KVM) | pasang APK di ponsel pemilik, jalankan daftar uji di `06-TESTING` bagian 8 |
+| Uji dengar dan latensi nyata | membutuhkan perangkat keras audio | uji dengan colokan TRRS dan adaptor USB |
+| Unggah ke Play Console | membutuhkan akun developer dan email terverifikasi | ikuti tutorial `08-TUTORIAL-PUBLIKASI` |
+| Email kontak publik | Google memverifikasi alamat milik pemilik | isi pada Play Console dan ganti alamat contoh di halaman kontak |
+| Play App Signing | hanya dapat diaktifkan saat unggah pertama | buat kunci unggah baru, ikut serta |
+| Screenshot Play Console asli | tidak ada akses ke akun | tutorial memakai diagram berlabel; UI Google dapat berubah |
+
+## 3. Keterbatasan aplikasi yang jujur
+
+- Tiga pedal (vibrato, rotary, acoustic) ada di rantai DSP tetapi belum memiliki tombol di papan.
+- Tidak ada pemuatan IR kabinet eksternal.
+- Tidak ada perekaman audio di dalam aplikasi.
+- Latensi bergantung pada ponsel; tidak ada jaminan angka tertentu.
+- Kunci penandatanganan lama pernah berada di repositori publik sehingga harus dianggap tidak rahasia; Play App Signing wajib untuk rilis publik.
+
+## 4. Hal yang sengaja tidak disertakan
+
+| Item | Alasan |
+|---|---|
+| `*.jks`, `keystore.properties` | rahasia; dibahas di `02-BUILD/DOKUMENTASI-SIGNING.md` |
+| `ALTOMEDIA/*.apk` duplikat di folder source | duplikasi; berkas resmi ada di `02-BUILD` |
+| `.git/`, `build/`, `.cxx/`, `.gradle/` | hasil build dan riwayat, dapat dibuat ulang |
+| Token atau kredensial apa pun | kebijakan keamanan |
