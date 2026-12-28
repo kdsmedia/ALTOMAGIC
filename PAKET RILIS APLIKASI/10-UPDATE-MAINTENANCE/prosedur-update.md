@@ -64,7 +64,7 @@ sha256sum /tmp/apk   # harus sama dengan sha256 pada manifes
 3. Perbaiki kode sampai tes lulus.
 4. Periksa apakah ada efek samping pada level preset; jalankan `presetcheck`.
 5. Catat di `changelog.md` bagian "Diperbaiki".
-6. Rilis sebagai patch (misalnya 1.5.43 -> 1.5.44).
+6. Rilis sebagai patch (misalnya 1.5.44 -> 1.5.44).
 
 ## 3. Prosedur penanganan crash
 

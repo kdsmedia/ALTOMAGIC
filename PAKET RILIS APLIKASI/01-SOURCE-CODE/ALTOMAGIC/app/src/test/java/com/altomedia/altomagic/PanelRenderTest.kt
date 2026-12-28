@@ -543,6 +543,45 @@ class PanelRenderTest {
     }
 
     @Test
+    fun panelLetterboxesInPortraitWhereAndroid16IgnoresTheOrientationLock() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        val w = 1080
+        val h = 1920
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, w, h)
+        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        FileOutputStream(File("/tmp/panel-portrait.png")).use {
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+        }
+
+        // 1080 wide keeps the 16:9 panel at 607.5 tall, so 656 rows above and below are bars.
+        fun ink(y0: Int, y1: Int): Int {
+            var n = 0
+            for (y in y0 until y1 step 2) {
+                for (x in 0 until w step 2) {
+                    val c = bitmap.getPixel(x, y)
+                    val lum = 0.299f * android.graphics.Color.red(c) +
+                        0.587f * android.graphics.Color.green(c) +
+                        0.114f * android.graphics.Color.blue(c)
+                    if (lum > 90f) n++
+                }
+            }
+            return n
+        }
+
+        assertEquals("bar di atas panel harus kosong", 0, ink(0, 640))
+        assertEquals("bar di bawah panel harus kosong", 0, ink(1290, 1920))
+        assertTrue("panel harus tergambar di tengah", ink(700, 1200) > 5_000)
+    }
+
+    @Test
     fun moduleConsoleRenders() {
         val repo = PresetRepository(context)
         val preset = repo.preset(1, 0).copy()

@@ -10,9 +10,9 @@ Dokumen ini mencatat bagaimana berkas rilis pada paket ini dibangun, sehingga ha
 | Sistem | Linux x86_64 (kontainer) |
 | JDK | 21 (OpenJDK) |
 | Gradle | 8.9 (via `./gradlew`) |
-| Android Gradle Plugin | 8.7.3 |
-| Android SDK Platform | 34 |
-| Build Tools | 34.0.0 |
+| Android Gradle Plugin | 8.10.1 |
+| Android SDK Platform | 36 |
+| Build Tools | 36.0.0 |
 | NDK | 27.0.12077973 |
 | CMake | 3.22.1 |
 
@@ -35,8 +35,8 @@ Hasil:
 
 | Berkas | Ukuran | SHA-256 |
 |---|---|---|
-| `ALTOMAGIC-1.5.43-release.apk` | 8.266.551 byte | `6abed2edec77047db99ee3c64b10a5a295dcb52d90b432bbe379b99ccb782786` |
-| `ALTOMAGIC-1.5.43-release.aab` | 7.062.022 byte | `34d549e1e383a5eed7dd713314259cefa95a49ff351dba30b01fb115cedd3ca9` |
+| `ALTOMAGIC-1.5.44-release.apk` | 8.265.815 byte | `4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b` |
+| `ALTOMAGIC-1.5.44-release.aab` | 7.057.405 byte | `b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f` |
 
 ## 3. Penandatanganan saat build
 

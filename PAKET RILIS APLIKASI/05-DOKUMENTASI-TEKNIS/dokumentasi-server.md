@@ -27,13 +27,13 @@ Semua host ada dalam daftar putih `OtaManifest.ALLOWED_HOSTS`; manifes yang menu
 
 ```json
 {
-  "version_name": "1.5.43",
-  "version_code": 64,
+  "version_name": "1.5.44",
+  "version_code": 65,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "6abed2edec77047db99ee3c64b10a5a295dcb52d90b432bbe379b99ccb782786",
-  "size_bytes": 8266551,
+  "sha256": "4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b",
+  "size_bytes": 8265815,
   "changelog": ["..."],
   "packs": [
     {"id": "preset-metal-lead-vol1", "title": "...", "type": "presets",

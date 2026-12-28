@@ -7,27 +7,27 @@
 |---|---|
 | Package name / applicationId | `com.altomedia.altomagic` |
 | Namespace Kotlin | `com.altomedia.altomagic` |
-| Version name | 1.5.43 |
-| Version code | 64 |
-| compileSdk | 34 |
-| targetSdk | 34 (Android 14) |
+| Version name | 1.5.44 |
+| Version code | 65 |
+| compileSdk | 36 |
+| targetSdk | 36 (Android 16) |
 | minSdk | 26 (Android 8.0 Oreo) |
-| ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64` |
-| Ukuran APK rilis | 8.266.551 byte |
-| Ukuran AAB rilis | 7.062.022 byte |
-| SHA-256 APK | `6abed2edec77047db99ee3c64b10a5a295dcb52d90b432bbe379b99ccb782786` |
-| SHA-256 AAB | `34d549e1e383a5eed7dd713314259cefa95a49ff351dba30b01fb115cedd3ca9` |
+| ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
+| Ukuran APK rilis | 8.265.815 byte |
+| Ukuran AAB rilis | 7.057.405 byte |
+| SHA-256 APK | `4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b` |
+| SHA-256 AAB | `b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f` |
 | Sertifikat penandatangan | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 
 ## 2. Toolchain
 
 | Komponen | Versi | Catatan |
 |---|---|---|
-| JDK | 21 | Gradle 8.9 membutuhkan JDK 17+ |
-| Gradle | 8.9 | diunduh oleh `./gradlew` |
-| Android Gradle Plugin | 8.7.3 | NDK default AGP |
-| Android SDK Platform | 34 | |
-| Build Tools | 34.0.0 | |
+| JDK | 21 | Gradle 8.11.1 membutuhkan JDK 17+ |
+| Gradle | 8.11.1 | diunduh oleh `./gradlew` |
+| Android Gradle Plugin | 8.10.1 | NDK default AGP |
+| Android SDK Platform | 36 | |
+| Build Tools | 36.0.0 | |
 | NDK | 27.0.12077973 | |
 | CMake | 3.22.1 | |
 | Oboe | 1.8.1 | dari Maven (prefab) |
@@ -40,7 +40,21 @@
 | `androidx.appcompat` / `androidx.core-ktx` | aktivitas dan utilitas |
 | `com.google.android.play:app-update:2.1.0` | pembaruan fleksibel Play Core |
 | `com.google.oboe:oboe:1.8.1` | aliran audio latensi rendah (prefab, native) |
-| `org.robolectric` (test) | render test tanpa emulator |
+| `org.robolectric:4.16.1` (test) | render test tanpa emulator; versi ini yang mengenal targetSdk 36 |
+
+## 3a. Kesesuaian Android 16 (targetSdk 36)
+
+Target SDK naik dari 34 ke 36 karena Google Play menolak unggahan baru yang menargetkan API di bawah 36. Yang berubah di kode dan build:
+
+| Perubahan platform | Tindakan di proyek | Berkas |
+|---|---|---|
+| Syarat halaman memori 16 KB | `-Wl,-z,max-page-size=16384` untuk ketiga ABI; diverifikasi `zipalign -c -P 16` dan `llvm-readelf` (LOAD align `0x4000`) | `app/src/main/cpp/CMakeLists.txt` |
+| Edge-to-edge wajib (API 35+) | `WindowCompat.setDecorFitsSystemWindows(window, false)` lalu sembunyikan bilah sistem dengan `WindowInsetsControllerCompat`; `systemUiVisibility` tidak dipakai lagi | `MainActivity.kt` |
+| Predictive back | `android:enableOnBackInvokedCallback="true"`; tidak ada `onBackPressed` | `AndroidManifest.xml` |
+| Kunci orientasi diabaikan pada layar besar | panel selalu digambar dalam ruang 1920x1080 dan diperkecil dengan `min(w/1920, h/1080)`, jadi potret hanya menambah pita kosong | `PanelView.kt` |
+| Perilaku tema tanpa bilah sistem | warna bilah ditetapkan transparan agar panel tetap gelap sampai tepi | `themes.xml`, `MainActivity.kt` |
+
+Catatan penting: **16 KB page size tidak mengubah DSP**. Ukuran buffer audio, `FloatRing`, dan blok 128 sample tetap seperti sebelumnya; yang berubah hanya kelipatan alamat di berkas ELF. Beban CPU terukur tetap 5,8 % (`tools/dspcheck.cpp`).
 
 ## 4. Perintah build
 
@@ -90,13 +104,13 @@ Kunci dan kata sandi **tidak** disertakan dalam paket ini. Lihat `02-BUILD/DOKUM
 
 ```bash
 # versi di dalam APK
-$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging ALTOMAGIC-1.5.43-release.apk | head -2
+$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging ALTOMAGIC-1.5.44-release.apk | head -2
 
 # tanda tangan
-$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.43-release.apk
+$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.44-release.apk
 
 # sidik jari berkas
-sha256sum ALTOMAGIC-1.5.43-release.apk ALTOMAGIC-1.5.43-release.aab
+sha256sum ALTOMAGIC-1.5.44-release.apk ALTOMAGIC-1.5.44-release.aab
 ```
 
 Hasil verifikasi untuk paket ini tercatat di `02-BUILD/VERIFIKASI-BUILD.md`.

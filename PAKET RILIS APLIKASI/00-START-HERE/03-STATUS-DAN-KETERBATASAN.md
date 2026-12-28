@@ -7,12 +7,14 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 | Butir | Bukti |
 |---|---|
-| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.43-release.apk`, 8.266.551 byte |
-| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.43-release.aab`, 7.062.022 byte |
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.44-release.apk`, 8.265.815 byte |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.44-release.aab`, 7.057.405 byte |
 | Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
-| Versi di dalam paket benar | `aapt2 badging` -> 64 / 1.5.43 |
+| Versi di dalam paket benar | `aapt2 badging` -> versionCode 65 / 1.5.44 |
+| Menargetkan Android 16 | `aapt2 badging` -> `targetSdkVersion 36`, `compileSdk 36` |
+| Pustaka native 16 KB | `zipalign -c -P 16` sah, `llvm-readelf` LOAD align `0x4000` di ketiga ABI |
 | Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |
-| 165 tes unit lulus | `06-TESTING/log/hasil-tes-unit.txt` |
+| 166 tes unit lulus | `06-TESTING/log/hasil-tes-unit.txt` |
 | Lint 0 error | `06-TESTING/log/lint-release.txt` |
 | DSP host lulus | `06-TESTING/log/harness-dsp.txt` |
 | 200 preset terkalibrasi | `06-TESTING/log/harness-preset.txt` |
@@ -20,7 +22,7 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 | Aset Play Store lengkap | `03-PLAY-STORE-ASSETS/DAFTAR-ASET.md` |
 | Dokumen legal 9 judul x 4 format | `04-LEGAL` |
 | Dokumentasi teknis 11 dokumen | `05-DOKUMENTASI-TEKNIS` |
-| Tutorial publikasi PDF 16 halaman | `08-TUTORIAL-PUBLIKASI` |
+| Tutorial publikasi PDF 13 halaman | `08-TUTORIAL-PUBLIKASI` |
 | 10 artikel + 12 halaman HTML | `09-WEBSITE-BLOG` |
 | Tautan internal situs 0 rusak | pemeriksaan otomatis |
 | JSON-LD valid di semua halaman | pemeriksaan otomatis |

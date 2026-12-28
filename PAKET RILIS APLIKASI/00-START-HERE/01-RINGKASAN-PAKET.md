@@ -1,7 +1,7 @@
 
 # Ringkasan Paket Rilis ALTOMAGIC
 
-Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosikan, dan merawat aplikasi **ALTOMAGIC** versi **1.5.43** (version code **64**).
+Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosikan, dan merawat aplikasi **ALTOMAGIC** versi **1.5.44** (version code **64**).
 
 ## Apa yang ada di dalam
 
@@ -26,11 +26,11 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 |---|---|
 | Nama | ALTOMAGIC - Gitar Multi-FX |
 | Package | `com.altomedia.altomagic` |
-| Versi | 1.5.43 (64) |
+| Versi | 1.5.44 (65) |
 | Minimum Android | 26 (Android 8.0 Oreo) |
-| Target Android | 34 (Android 14) |
-| Ukuran APK | 8.266.551 byte |
-| Ukuran AAB | 7.062.022 byte |
+| Target Android | 36 (Android 16) |
+| Ukuran APK | 8.265.815 byte |
+| Ukuran AAB | 7.057.405 byte |
 | Izin | 9 izin, semuanya dijelaskan |
 | Iklan | tidak ada |
 | Akun | tidak diperlukan |
@@ -39,7 +39,7 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 ## Cara memakai paket ini
 
 1. **Ingin merilis ke Play Store?** Baca `08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.pdf`, lalu salin nilai dari `07-PLAY-CONSOLE`.
-2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.43-release.apk`.
+2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.44-release.apk`.
 3. **Ingin mengembangkan?** Buka `01-SOURCE-CODE/ALTOMAGIC` dan ikuti `CARA-BUILD-SOURCE.md`.
 4. **Ingin mempublikasikan situs?** Unggah isi `09-WEBSITE-BLOG` (index.html di akar).
 5. **Ingin memasang kebijakan privasi di Play Console?** Publikasikan `09-WEBSITE-BLOG/halaman/privacy-policy.html` lalu tempel URL-nya.

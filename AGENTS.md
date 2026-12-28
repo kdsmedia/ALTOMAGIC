@@ -1,8 +1,8 @@
 # AGENTS.md — repository knowledge
 
 ## What this repo is
-`ALTOMAGIC` is a **native Android app** (`com.altomedia.altomagic`, minSdk 26, fixed
-landscape 16:9) that implements `Brief.txt`: a TRRS 3.5 mm headset-jack guitar multi-FX
+`ALTOMAGIC` is a **native Android app** (`com.altomedia.altomagic`, minSdk 26, targetSdk 36,
+landscape 16:9 requested - Android 16 ignores the lock on large screens) that implements `Brief.txt`: a TRRS 3.5 mm headset-jack guitar multi-FX
 processor with a hardware-style panel drawn on a canvas.
 
 * `app/` — the Android app (Kotlin UI + C++/NDK DSP).
@@ -291,6 +291,59 @@ quiet, and playing produced "kretek-kretek".
 * A second pass on the four pedals that were still 1-2.5 dB down (chorus 1.6 -> 2.0,
   flanger 1.42 -> 1.7, harmonist 1.5 -> 1.85, ring mod 1.7 -> 2.1), shipped as 1.5.42.
 * versionCode 63 was 1.5.42; 1.5.43 (versionCode 64) is the full-audit build below.
+
+### 1.5.44 — targetSdk 36 / Android 16 (2026-12-28)
+
+Google Play now requires targetSdk 36 for new uploads, so the build moved up a level:
+compileSdk and targetSdk 34 -> 36, build-tools 36.0.0, AGP 8.10.1, Gradle 8.11.1,
+versionCode 65, versionName 1.5.44.
+
+* **16 KB page size**: `app/src/main/cpp/CMakeLists.txt` links every target with
+  `-Wl,-z,max-page-size=16384`. Verify with `zipalign -c -P 16 4 <apk>` (silent on success,
+  exit 0) and `llvm-readelf -lW lib/<abi>/libaltomagic.so` (every LOAD must say `0x4000`).
+  armeabi-v7a is 4 KB on purpose - devices with 16 KB pages are 64-bit only.
+* **Edge-to-edge**: `MainActivity` no longer calls `systemUiVisibility`. It calls
+  `WindowCompat.setDecorFitsSystemWindows(window, false)` and hides the bars through
+  `WindowInsetsControllerCompat`; Android 15+ enforces edge-to-edge for targetSdk 35+.
+* **Predictive back**: `android:enableOnBackInvokedCallback="true"` in the manifest. There
+  is no `onBackPressed` override, so nothing else was needed.
+* **Orientation**: Android 16 ignores `screenOrientation` on large screens (>= 600 dp).
+  `PanelView` already draws in a fixed 1920x1080 design space scaled by
+  `min(w/1920, h/1080)`, so portrait only adds letterbox bands; `PanelRenderTest`
+  now pins that (`panelLetterboxesInPortraitWhereAndroid16IgnoresTheOrientationLock`).
+* **Robolectric**: 4.14.1 and 4.15.1 refuse a targetSdk 36 manifest
+  (`Package targetSdkVersion=36 > maxSdkVersion=35`) and the failure looks like a test
+  configuration error, not a dependency problem. **4.16.1** is the first version that
+  runs it.
+* Shell trap: this sandbox has no `$HOME/gradle-8.9`; `./gradlew` downloads Gradle 8.11.1
+  itself. `rsync` is not installed - copy trees with Python or `cp -a`.
+* Release stamped 8,265,815 bytes / `4331d3af...d456b` (APK) and 7,057,405 bytes /
+  `b145a829...ffd57f` (AAB); 166 tests pass, lint 0 errors / 103 style warnings.
+  `ALTOMEDIA/version.json`, `ota/manifest.json` and the bundled asset all say 1.5.44 / 65.
+  The bundled asset keeps `sha256: ""` and a `size_bytes` from the first staged build -
+  the number describes the file it travels inside, so it can never match exactly.
+
+### Release package tooling (PAKET RILIS APLIKASI)
+
+The package is generated, not hand-edited. Three scripts live in `tools/`:
+
+* `docrender.py <md> --subtitle TEXT [--cover] [--pdf] [--docx]` - markdown to PDF
+  (reportlab) and DOCX (python-docx). Needs `/usr/bin/python3` with `python3-reportlab`,
+  `python3-docx`, `python3-pil` from apt; the pip in `$PATH` is broken (no pip module and
+  a segfaulting `ensurepip`). Two trailing spaces in a line become a hard break.
+* `render_package_docs.py` - re-renders every package `.md` that already has a PDF/DOCX,
+  using the per-folder subtitle table.
+* `audit_package.py [--write]` - counts files/empty files/placeholders/broken local HTML
+  links, tests the zips, and with `--write` regenerates `00-DAFTAR-ISI.md` and the number
+  table of `02-LAPORAN-AKHIR-PAKET.md`. The placeholder regex uses `\b...\b` so
+  `mipmap-xxxhdpi` is not a hit.
+* `build_archives.py` - rebuilds the three `11-BACKUP-ARSIP/*.zip` and refreshes their
+  hashes in `MANIFEST-BACKUP.md` and `PANDUAN-PEMULIHAN.md`.
+
+Order that keeps the numbers honest: edit md -> `render_package_docs.py` ->
+`audit_package.py --write` -> re-render `02-LAPORAN-AKHIR-PAKET` -> `build_archives.py` ->
+`audit_package.py` (read only). The index inside the docs zip can trail the zip's own size
+by a few KB; that is expected, the archives are snapshots.
 
 ### 1.5.43 — full audit (2026-12-28)
 

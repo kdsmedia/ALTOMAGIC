@@ -86,7 +86,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 </nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.43</p>
+<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.44</p>
 <h1 id="troubleshooting-altomagic-suara-krek-latensi-dan-izin-mikrofon">Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon</h1>
 <details class="card toc"><summary><strong>Isi artikel</strong> (14 bagian)</summary><div class="toc-list">
 <a href="#1-tidak-ada-suara-sama-sekali">1. Tidak ada suara sama sekali</a>
@@ -113,7 +113,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <h2 id="2-suara-terdengar-krek-atau-berkedip">2. Suara terdengar "krek" atau berkedip</h2>
 <p><strong>Gejala:</strong> nada panjang terpotong-potong halus, terutama saat memudar.</p>
 <p><strong>Penyebab dan solusi:</strong></p>
-<ul><li><strong>Noise gate terlalu agresif.</strong> Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.43 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.</li><li><strong>Buffer terlalu kecil.</strong> Ubah mode buffer ke AMAN.</li><li><strong>Gain masukan terlalu tinggi</strong> sehingga limiter bekerja terus-menerus. Turunkan INPUT.</li></ul>
+<ul><li><strong>Noise gate terlalu agresif.</strong> Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.44 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.</li><li><strong>Buffer terlalu kecil.</strong> Ubah mode buffer ke AMAN.</li><li><strong>Gain masukan terlalu tinggi</strong> sehingga limiter bekerja terus-menerus. Turunkan INPUT.</li></ul>
 <h2 id="3-latensi-terasa-lambat">3. Latensi terasa lambat</h2>
 <p><strong>Gejala:</strong> nada keluar terlambat, sulit bermain cepat.</p>
 <p><strong>Solusi berurutan:</strong></p>
@@ -141,7 +141,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <h2 id="kapan-harus-melapor">Kapan harus melapor</h2>
 <p>Laporkan bila:</p>
 <ul><li>masalah terjadi pada versi terbaru dan dapat diulang,</li><li>ada pesan galat,</li><li>atau suara berubah tanpa sebab yang jelas.</li></ul>
-<p>Sertakan: model ponsel, versi Android, versi aplikasi (1.5.43), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.</p>
+<p>Sertakan: model ponsel, versi Android, versi aplikasi (1.5.44), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.</p>
 <h2 id="ringkasan-cepat">Ringkasan cepat</h2>
 <table><thead><tr><th>Masalah</th><th>Coba pertama</th></tr></thead><tbody><tr><td>Tidak ada suara</td><td>izin mikrofon, POWER, colokan TRRS</td></tr><tr><td>Krek/berkedip</td><td>threshold gate, buffer, INPUT gain</td></tr><tr><td>Latensi</td><td>buffer LOW, adaptor USB</td></tr><tr><td>Putus-putus</td><td>buffer AMAN, kabel USB lain</td></tr><tr><td>Menutup sendiri</td><td>kirim laporan galat</td></tr><tr><td>Pembaruan gagal</td><td>ulangi, izin instalasi</td></tr></tbody></table>
 </div></main>

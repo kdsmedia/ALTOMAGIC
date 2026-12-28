@@ -1,7 +1,7 @@
 
 # Panduan Build dari Source Code
 
-Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.43 dari nol pada mesin Linux.
+Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.44 dari nol pada mesin Linux.
 
 ## 1. Prasyarat
 
@@ -11,7 +11,7 @@ Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.43 dari nol pada mesin Linu
 | unzip, curl | terbaru | `apt-get install -y unzip curl` |
 | Android cmdline-tools | terbaru | unduh dari situs Android Developer |
 | Platform Android | 34 | `sdkmanager "platforms;android-34"` |
-| Build Tools | 34.0.0 | `sdkmanager "build-tools;34.0.0"` |
+| Build Tools | 36.0.0 | `sdkmanager "build-tools;34.0.0"` |
 | NDK | 27.0.12077973 | `sdkmanager "ndk;27.0.12077973"` |
 | CMake | 3.22.1 | `sdkmanager "cmake;3.22.1"` |
 
@@ -48,7 +48,7 @@ rm -rf app/.cxx app/build
 ## 4. Menjalankan pengujian
 
 ```bash
-./gradlew :app:testDebugUnitTest          # 165 tes unit + render
+./gradlew :app:testDebugUnitTest          # 166 tes unit + render
 ./gradlew :app:lintRelease                # lint, target 0 error
 ```
 

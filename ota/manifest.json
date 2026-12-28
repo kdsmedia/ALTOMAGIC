@@ -1,35 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.40",
+  "latest": "1.5.44",
   "mode": "flexible",
-  "version_name": "1.5.43",
-  "version_code": 64,
+  "version_name": "1.5.44",
+  "version_code": 65,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "6abed2edec77047db99ee3c64b10a5a295dcb52d90b432bbe379b99ccb782786",
-  "title": "ALTOMAGIC 1.5.40 — tiga blok di atas, LCD tanpa blok di dalamnya",
-  "description": "Baris atas kini hanya tiga blok: kiri, tengah (LCD + tombol kanan-kirinya), kanan. Tampilan dalam LCD dirombak tanpa kotak, memakai lampu, ikon, garis rambut, dan meter level tipis.",
+  "sha256": "4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b",
+  "title": "ALTOMAGIC 1.5.44 - targetSdk 36 (Android 16), siap Google Play",
+  "description": "Aplikasi sekarang menargetkan Android 16 (targetSdk 36) sesuai syarat Google Play, memakai edge-to-edge resmi Android 15/16, pustaka native 16 KB page size, dan AGP 8.10.1 + Gradle 8.11.1.",
   "notes": [
-    "Baris atas sekarang tiga blok: blok kiri (SPECTRUM), blok tengah yang memuat LCD beserta tombol di kiri dan kanannya, dan blok kanan (brand + master).",
-    "Tidak ada lagi blok/kotak di dalam LCD. Blok COMP dan GLOBAL yang dulu kotak berwarna diganti lampu kecil, teks, dan pembatas garis tipis.",
-    "LCD baru: nama preset besar, BPM dengan ikon metronom yang bergerak mengikuti tempo, baris status dengan lampu hijau untuk ON, baris routing, chain dengan ikon rantai, ikon halaman, dan meter OUTPUT berupa garis tipis dengan angka dB.",
-    "Warna huruf LCD: kuning amber untuk label, putih hangat untuk judul/nilai, mint untuk status ON, merah untuk peringatan.",
-    "Kode fitur yang tidak ada dibersihkan: 41 fungsi/properti mati dan 4 teks yang tidak terpakai dihapus, jadi tidak ada kode yang menyesatkan.",
-    "165 tes lolos, 0 gagal. Tes baru memastikan tidak ada blok berwarna besar di dalam LCD dan meter level benar-benar menyala saat ada sinyal."
+    "targetSdk naik 34 ke 36 (Android 16) dan compileSdk ikut 36, memakai build-tools 36.0.0. Tanpa ini Google Play menolak unggahan baru sejak aturan targetSdk berlaku.",
+    "Seluruh pustaka native (libaltomagic.so untuk arm64-v8a, armeabi-v7a, x86_64) dibangun dengan max-page-size 16384, jadi lolos syarat 16 KB page size Google Play. zipalign -c -P 16 menyatakan APK sah.",
+    "Tampilan layar penuh dipindah dari flag systemUiVisibility yang usang ke WindowInsetsControllerCompat, sehingga perilaku immersive tetap sama di Android 15/16 yang mewajibkan edge-to-edge.",
+    "Android 16 mengabaikan kunci orientasi di layar besar, jadi panel sekarang diuji juga dalam posisi tegak: panel 16:9 tetap di tengah dengan bilah kosong di atas dan bawah, tidak ada kontrol yang terpotong.",
+    "Tombol kembali memakai kontrak predictive back (enableOnBackInvokedCallback), jadi animasi kembali Android 16 berjalan normal.",
+    "Perkakas build: AGP 8.10.1, Gradle 8.11.1, JDK 21, NDK 27.0.12077973, Robolectric 4.16.1. 166 tes lolos, lint 0 error."
   ],
   "changelog": [
-    "Gate (NG-9) akhirnya memakai histeresis ambang buka/tutup yang selama ini hanya tertulis di komentar: gerbang tidak lagi berkedip saat nada memudar, jadi tidak ada lagi bunyi \"cetek-cetek\" di ekor nada. Seluruh 200 preset dikalibrasi ulang ke -16 dBFS dengan puncak maksimal 0,71.",
-    "Setelah diukur ulang, CHORUS, FLANGER, HARM dan ZENM (ring mod) dinaikkan lagi 2 dB sehingga keempatnya tidak lagi tertinggal di bawah pedal lain.",
-    "Level tiap pedal disetel ulang di mesin DSP: WAH, SHELL, CAB, CHORUS, FLANGER, TREM, ZENM, SPRING, ROTARY, VIB, HARM, DELAY, TAPE, REV dan PITCH sekarang keluar minimal sebesar sinyal masuk, tidak lagi lebih kecil dari pedal lain.",
-    "TONE pada CHORUS dan PITCH dulu hanya menggeser filter 1000-1300 Hz, jadi keduanya selalu terdengar gelap dan pelan. Sekarang CHORUS 1,5-12,5 kHz dan PITCH 2-12 kHz.",
-    "PITCH (octaver) dirombak: pembagi frekuensi diberi sinyal yang sudah dibatasi 1,2 kHz dan output kotaknya dihaluskan 1,8 kHz, jadi sub-oktaf tetap tepat satu oktaf, tidak lagi berdengung tajam, dan tidak lagi tertinggal sebagai drone.",
-    "Krek-krek saat gitar dimainkan diperbaiki di tiga tempat: level preset diturunkan ke -16 dBFS RMS dengan batas puncak -3 dBFS (sebelumnya semua preset memuncak 0,919 sehingga limiter bekerja terus), input diberi pengaman sebelum filter pertama supaya mikrofon HP yang panas tidak memotong sinyal, dan penyejajaran ulang buffer audio memakai ramp cosinus 256 sample.",
-    "Keluarga preset EXPERIMENTAL/SPECIAL FX dikecilkan gain-nya (booster 9 dB menjadi 2 dB) karena preamp 12AX7-nya jenuh, dan itu yang terdengar kasar.",
-    "Puncak tertinggi seluruh 200 preset sekarang 0,78 dan tidak ada satu pun yang menyentuh limiter.",
-    "dspcheck: THD, aliasing di bawah 1%, hum -75 dBFS, DC nol, 29/29 modul aman, CPU 5,9%."
+    "targetSdk naik 34 ke 36 (Android 16) dan compileSdk ikut 36, memakai build-tools 36.0.0. Tanpa ini Google Play menolak unggahan baru sejak aturan targetSdk berlaku.",
+    "Seluruh pustaka native (libaltomagic.so untuk arm64-v8a, armeabi-v7a, x86_64) dibangun dengan max-page-size 16384, jadi lolos syarat 16 KB page size Google Play. zipalign -c -P 16 menyatakan APK sah.",
+    "Tampilan layar penuh dipindah dari flag systemUiVisibility yang usang ke WindowInsetsControllerCompat, sehingga perilaku immersive tetap sama di Android 15/16 yang mewajibkan edge-to-edge.",
+    "Android 16 mengabaikan kunci orientasi di layar besar, jadi panel sekarang diuji juga dalam posisi tegak: panel 16:9 tetap di tengah dengan bilah kosong di atas dan bawah, tidak ada kontrol yang terpotong.",
+    "Tombol kembali memakai kontrak predictive back (enableOnBackInvokedCallback), jadi animasi kembali Android 16 berjalan normal.",
+    "Perkakas build: AGP 8.10.1, Gradle 8.11.1, JDK 21, NDK 27.0.12077973, Robolectric 4.16.1. 166 tes lolos, lint 0 error."
   ],
   "packs": [
     {
@@ -43,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8266551,
-  "release_date": "2026-12-27"
+  "size_bytes": 8265815,
+  "release_date": "2026-12-28"
 }

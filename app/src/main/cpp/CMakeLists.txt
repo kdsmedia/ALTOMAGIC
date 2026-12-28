@@ -19,6 +19,11 @@ if (ANDROID_ABI STREQUAL "armeabi-v7a")
     target_compile_options(altomagic PRIVATE -mfpu=neon -mfloat-abi=softfp)
 endif ()
 
+# Play requires 16 KB page support for 64-bit native libraries; NDK r27 still needs the flag.
+target_link_options(altomagic PRIVATE
+        "-Wl,-z,max-page-size=16384"
+        "-Wl,-z,common-page-size=16384")
+
 target_link_libraries(altomagic PRIVATE
         oboe::oboe
         android

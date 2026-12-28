@@ -11,15 +11,18 @@
 | Android 11 | 30 | didukung | izin pemasangan paket per aplikasi |
 | Android 12 / 12L | 31/32 | didukung | |
 | Android 13 | 33 | didukung | izin notifikasi diminta saat runtime |
-| Android 14 | 34 | target | jenis layanan latar depan `mediaPlayback` |
-| Android 15+ | 35+ | belum diuji | dijalankan dalam mode kompatibilitas |
+| Android 14 | 34 | didukung | jenis layanan latar depan `mediaPlayback` |
+| Android 15 | 35 | didukung | layar penuh edge-to-edge diwajibkan sistem |
+| Android 16 | 36 | target | kunci orientasi diabaikan pada layar besar; panel tetap 16:9 di tengah |
+| Android 17+ | 37+ | belum diuji | dijalankan dalam mode kompatibilitas |
 
 ## 2. Layar
 
 - Rasio acuan **16:9 lanskap**; panel digambar dalam ruang desain 1920x1080 dan diperkecil dengan `min(w/1920, h/1080)`.
 - Layar lebih lebar (misalnya 20:9) tetap menghasilkan panel 16:9 dengan pita gelap di sisi; tidak ada elemen yang terpotong.
 - Layar lebih sempit atau berponi (notch) tetap aman karena panel tidak pernah diasumsikan seukuran layar.
-- Orientasi dikunci lanskap; aplikasi tidak mendukung mode potret.
+- Orientasi diminta lanskap (`sensorLandscape`), tetapi **Android 16 mengabaikan kunci itu pada layar besar** (lebar >= 600 dp: tablet, ponsel lipat terbuka, mode multi-jendela). Karena itu panel diuji juga dalam potret: gambar 16:9 tetap di tengah, pita kosong di atas dan bawah, tidak ada kontrol yang terpotong (`PanelRenderTest.panelLetterboxesInPortraitWhereAndroid16IgnoresTheOrientationLock`).
+- Mulai Android 15 aplikasi menggambar edge-to-edge (sistem memaksanya untuk targetSdk 35+). Panel memang dirancang memakai seluruh layar; bilah sistem disembunyikan lewat `WindowInsetsControllerCompat` dan muncul sementara saat digeser dari tepi.
 
 ## 3. Perangkat keras audio
 

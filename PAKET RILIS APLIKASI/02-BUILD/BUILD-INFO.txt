@@ -3,32 +3,42 @@ ALTOMAGIC - INFORMASI BUILD
 
 Nama aplikasi      : ALTOMAGIC - Gitar Multi-FX
 Package name       : com.altomedia.altomagic
-Version name       : 1.5.43
-Version code       : 64
+Version name       : 1.5.44
+Version code       : 65
 Tanggal build      : 28 Desember 2026
-compileSdk         : 34
-targetSdk          : 34 (Android 14)
+compileSdk         : 36 (Android 16)
+targetSdk          : 36 (Android 16)
 minSdk             : 26 (Android 8.0 Oreo)
 ABI                : arm64-v8a, armeabi-v7a, x86_64
 
 BERKAS
 ------
-ALTOMAGIC-1.5.43-release.apk
-  ukuran  : 8.266.551 byte
-  sha256  : 6abed2edec77047db99ee3c64b10a5a295dcb52d90b432bbe379b99ccb782786
+ALTOMAGIC-1.5.44-release.apk
+  ukuran  : 8265815 byte
+  sha256  : 4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b
   tanda tangan : v2, sertifikat ALTOMEDIA
+  halaman : 16 KB (zipalign -c -P 16 sah, LOAD align 0x4000)
 
-ALTOMAGIC-1.5.43-release.aab
-  ukuran  : 7.062.022 byte
-  sha256  : 34d549e1e383a5eed7dd713314259cefa95a49ff351dba30b01fb115cedd3ca9
+ALTOMAGIC-1.5.44-release.aab
+  ukuran  : 7057405 byte
+  sha256  : b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f
   tanda tangan : JAR signing, sertifikat ALTOMEDIA
+
+PERKAKAS
+--------
+JDK              : 21
+Gradle           : 8.11.1
+Android Gradle Plugin : 8.10.1
+Build Tools      : 36.0.0
+NDK              : 27.0.12077973
+CMake            : 3.22.1
 
 SERTIFIKAT
 ----------
-DN      : CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
-SHA-256 : a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
-SHA-1   : 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
-Algoritma: RSA 2048
+Sertifikat DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
+Sertifikat SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
+Sertifikat SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
+Sertifikat MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
 
 CATATAN
 -------

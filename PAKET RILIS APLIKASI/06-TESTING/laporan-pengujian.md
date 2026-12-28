@@ -1,9 +1,9 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.43 (versionCode 64) - package `com.altomedia.altomagic`
-Tanggal pengujian: 28 Desember 2026
-Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 34, NDK 27.0.12077973, Gradle 8.9
+Aplikasi: ALTOMAGIC 1.5.44 (versionCode 65) - package `com.altomedia.altomagic`  
+Tanggal pengujian: 28 Desember 2026  
+Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
 
@@ -11,13 +11,16 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 34, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 165 tes, 26 kelas | **165 lulus, 0 gagal, 0 dilewati** |
-| Lint rilis | seluruh modul | **0 error**, 71 peringatan (semua disengaja) |
+| Tes unit + render | 166 tes, 26 kelas | **166 lulus, 0 gagal, 0 dilewati** |
+| Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 22 fungsi native | **22 = 22, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 26 pedal diukur | **semua dalam -2,5 .. +7,6 dB** |
 | Level 200 preset | RMS dan puncak | **-17,4 .. -16,0 dBFS, puncak maks 0,712** |
 | Verifikasi APK | `aapt2`, `apksigner` | **tanda tangan sah, versi benar** |
+| targetSdk Android 16 | `aapt2 dump badging` | **targetSdkVersion 36, compileSdk 36** |
+| Halaman native 16 KB | `zipalign -c -P 16`, `llvm-readelf` | **sah; ketiga ABI align 0x4000** |
+| Kontrak JNI | 22 fungsi native | **22 = 22** |
 
 ## 2. Bukti mentah
 
@@ -84,7 +87,7 @@ Tes berikut menjalankan panel sungguhan di Robolectric dengan mode grafis native
 
 ### 5.2 modulelevel (level tiap pedal)
 
-Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinyalakan, RMS dan puncak dicatat. Semua pedal yang diminta pemilik kini berada pada atau di atas unity, kecuali empat pedal modulasi yang secara alami kehilangan RMS karena comb filter (-1,1 sampai -1,5 dB) dan itu sudah dikompensasi semaksimal mungkin tanpa membuat puncaknya melonjak.
+Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinyalakan, RMS dan puncak dicatat terhadap baseline -32,2 dBFS. Hasil terbaru: pedal non-gain berada dalam **-2,5 .. +3,3 dB** (empat modulasi kehilangan 1,1-1,5 dB karena comb filter, sisanya dinormalisasi), sedangkan pedal gain menaikkan level sesuai fungsinya - BOOSTER +7,6, DRIVE +10,3, PREAMP +12,3, DIST +16,4, FUZZ +18,5 dB. Kolom lengkap ada di `log/harness-dsp.txt`.
 
 ### 5.3 presetcheck (200 preset)
 
@@ -114,12 +117,22 @@ Rentang RMS **-17,4 sampai -16,0 dBFS**, puncak maksimum **0,712**, sehingga lim
 2. **Uji coba lapangan wajib** sebelum publikasi luas: minimal satu ponsel Android 12+ dengan colokan TRRS dan satu adaptor USB-C audio.
 3. Laporan ini tidak mengklaim aplikasi bebas cacat; ia mencatat apa yang diuji dan apa yang belum.
 
+## 7a. Migrasi ke Android 16 (targetSdk 36)
+
+| Perubahan | Penanganan | Bukti |
+|---|---|---|
+| Play mewajibkan targetSdk 36 | compileSdk dan targetSdk naik ke 36, build-tools 36.0.0 | `aapt2 dump badging`: `targetSdkVersion:'36'` |
+| Syarat 16 KB page size | `-Wl,-z,max-page-size=16384` pada ketiga ABI | `llvm-readelf -l`: LOAD align `0x4000`; `zipalign -c -P 16` sah |
+| Edge-to-edge wajib (API 35+) | immersive dipindah ke `WindowInsetsControllerCompat` + `setDecorFitsSystemWindows(false)` | `ActivitySmokeTest` (unit) dan pemeriksaan manual kode |
+| Kunci orientasi diabaikan di layar besar | panel 16:9 tetap di tengah, diuji dalam potret 1080x1920 | `PanelRenderTest.panelLetterboxesInPortraitWhereAndroid16IgnoresTheOrientationLock` |
+| Predictive back | `android:enableOnBackInvokedCallback="true"`, tidak ada `onBackPressed` | manifest + `ActivitySmokeTest` |
+
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.43 / 64)
+- [x] Versi dan versionCode benar (1.5.44 / 65)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
-- [x] 165 tes lulus
+- [x] 166 tes lulus
 - [x] Lint 0 error
 - [x] Aset toko lengkap (ikon 512, feature graphic, 8 tangkapan layar)
 - [x] Kebijakan privasi tersedia

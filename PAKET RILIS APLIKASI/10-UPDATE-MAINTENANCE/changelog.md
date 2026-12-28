@@ -3,7 +3,15 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
-## [1.5.43] - 2026-12-28
+## [1.5.44] - 2026-12-28
+
+### Android 16 (targetSdk 36)
+- `compileSdk` dan `targetSdk` naik dari 34 ke 36; build memakai build-tools 36.0.0, AGP 8.10.1, Gradle 8.11.1. Tanpa ini Google Play menolak unggahan baru.
+- Ketiga pustaka native dibangun dengan `-Wl,-z,max-page-size=16384`, jadi lolos syarat 16 KB page size (`zipalign -c -P 16` sah, LOAD align `0x4000`).
+- Tampilan layar penuh dipindah dari `systemUiVisibility` (usang) ke `WindowInsetsControllerCompat` + `setDecorFitsSystemWindows(false)`, sesuai edge-to-edge wajib Android 15/16.
+- `android:enableOnBackInvokedCallback="true"` untuk predictive back.
+- Panel diuji dalam potret karena Android 16 mengabaikan kunci orientasi pada layar besar; panel 16:9 tetap di tengah.
+- Robolectric 4.16.1 (satu-satunya versi yang mendukung targetSdk 36 di JVM).
 
 ### Diperbaiki
 - **Noise gate**: variabel `closeThr` dideklarasikan tetapi tidak dipakai, sehingga histeresis tidak bekerja dan gate berkedip saat nada memudar. Kini gate menutup hanya setelah envelope turun ke 55 % ambang buka.
@@ -21,8 +29,8 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 - Dokumentasi: paket rilis lengkap (legal, teknis, tutorial, artikel, backup).
 
 ### Pengujian
-- 165 tes unit lulus, 0 gagal.
-- Lint rilis: 0 error, 71 peringatan (disengaja).
+- 166 tes unit lulus, 0 gagal, 0 dilewati (26 kelas).
+- Lint rilis: 0 error, 103 peringatan (gaya dan locale, bukan cacat).
 - DSP host: hum -75,4 dBFS, DC 0, sisa ekor 0, 29/29 modul terbatas, CPU 5,8 %.
 
 ## [1.5.42] - 2026-12-27

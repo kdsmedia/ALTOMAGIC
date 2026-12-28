@@ -2,11 +2,23 @@
 
 Folder ini berisi panduan publikasi ALTOMAGIC ke Google Play Store dalam bahasa Indonesia.
 
+## Cara memperbarui tutorial
+
+Tutorial ditulis sebagai Markdown, jadi angka versi dan ukuran cukup diubah di satu tempat:
+
+```
+# dari akar proyek ALTOMAGIC
+python3 tools/docrender.py 08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.md \
+  --subtitle "Panduan langkah demi langkah berbahasa Indonesia untuk aplikasi ALTOMAGIC 1.5.44 (versionCode 65)" \
+  --cover --pdf
+```
+
 ## Berkas
 
 | Berkas | Isi |
 |---|---|
-| `panduan-publikasi-google-play.pdf` | Tutorial lengkap 16 halaman, 24 bab, dengan 9 gambar berlabel |
+| `panduan-publikasi-google-play.pdf` | Tutorial lengkap 13 halaman, 24 bab, dengan 8 gambar berlabel |
+| `panduan-publikasi-google-play.md` | sumber Markdown tutorial (ubah di sini, lalu render ulang) |
 | `CHECKLIST-PUBLIKASI.md` | daftar periksa satu halaman, dapat dicetak |
 | `gambar/01-buat-aplikasi.png` | formulir pembuatan aplikasi baru |
 | `gambar/02-dasbor.png` | peta menu Play Console |
@@ -38,5 +50,5 @@ Semua teks dan jawaban ada di `07-PLAY-CONSOLE`:
 
 ## Catatan
 
-- Tutorial memakai versi aplikasi 1.5.43 sebagai contoh.
+- Tutorial memakai versi aplikasi 1.5.44 sebagai contoh.
 - Bagian yang wajib diisi pemilik ditandai di `00-START-HERE/03-STATUS-DAN-KETERBATASAN.md`.

@@ -39,7 +39,7 @@ Dokumen ini melengkapi `04-LEGAL/security.md` dengan sudut pandang teknis: model
 g++ -O2 -std=c++17 -I app/src/main/cpp tools/dspcheck.cpp -o /tmp/dspcheck && /tmp/dspcheck
 
 # izin yang benar-benar diminta
-$ANDROID_HOME/build-tools/34.0.0/aapt2 dump permissions ALTOMAGIC-1.5.43-release.apk
+$ANDROID_HOME/build-tools/34.0.0/aapt2 dump permissions ALTOMAGIC-1.5.44-release.apk
 ```
 
 ## 5. Yang sengaja tidak dilakukan

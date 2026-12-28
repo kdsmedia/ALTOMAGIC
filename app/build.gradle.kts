@@ -20,14 +20,16 @@ val buildStamp = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date())
 
 android {
     namespace = "com.altomedia.altomagic"
-    compileSdk = 34
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
+    ndkVersion = "27.0.12077973"
 
     defaultConfig {
         applicationId = "com.altomedia.altomagic"
         minSdk = 26
-        targetSdk = 34
-        versionCode = 64
-        versionName = "1.5.43"
+        targetSdk = 36
+        versionCode = 65
+        versionName = "1.5.44"
 
         buildConfigField("String", "BUILD_TIME", "\"$buildStamp\"")
         buildConfigField("String", "APP_VENDOR", "\"ALTOMEDIA\"")
@@ -115,6 +117,6 @@ dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
 
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.16.1")
     testImplementation("androidx.test:core:1.6.1")
 }
