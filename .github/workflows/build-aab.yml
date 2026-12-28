@@ -11,6 +11,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Hapus update mandiri (syarat Play)
+        run: |
+          python3 - <<'PY'
+          import re
+          def sub(path, pattern, repl):
+              s = open(path).read()
+              s, n = re.subn(pattern, repl, s, count=1)
+              assert n == 1, f"pola tidak ditemukan di {path}: {pattern}"
+              open(path, "w").write(s)
+          sub("app/build.gradle.kts", r"versionCode = \d+", "versionCode = 66")
+          sub("app/src/main/AndroidManifest.xml", r"[ \t]*<uses-permission android:name=\"android.permission.REQUEST_INSTALL_PACKAGES\" />\n", "")
+          base = "app/src/main/java/com/altomedia/altomagic/ota/"
+          sub(base + "UpdateManager.kt", r"(fun check\(onResult: \(UpdateInfo\?\) -> Unit\) \{\n)", r"\1        if (true) {\n            onResult(null)\n            return\n        }\n")
+          sub(base + "UpdateManager.kt", r"(fun internalUpdate\(remote: Boolean\): UpdateInfo\? \{\n)", r"\1        if (true) return null\n")
+          sub(base + "ApkUpdater.kt", r"(fun install\(context: Context, file: File\): Boolean \{\n)", r"\1        if (true) return false\n")
+          PY
       - name: Pasang Android SDK
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
