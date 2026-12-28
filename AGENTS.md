@@ -1542,8 +1542,11 @@ drag-and-drop reorder and per-pedal presets are not implemented yet.
 The user does not want work left only in the sandbox.
 
 * The PAT lives in `~/.git-credentials` (mode 600, `https://kdsmedia:<token>@github.com`).
-  It is deliberately kept for the whole session: do not delete or rotate it, and never
-  print it, paste it into a commit, or copy it out of that file.
+  The owner supplied a `kdsmedia` token (admin on the repo) on 2026-12-28; it is
+  deliberately kept for the whole session: do not delete or rotate it, never print it,
+  never paste it into a commit or a sheet, and never copy it out of that file. A sandbox
+  reset wipes it - ask the owner for the token again rather than pushing with the
+  read-only `altomediaindonesia` App token.
 * `git push origin main` works as-is because the **global** URL-scoped helper is `store`
   (`credential.https://github.com.helper = store`, `...username = kdsmedia`). The sandbox
   also installs `credential.https://github.com.helper = !~/.openhands/git-credential-helper
