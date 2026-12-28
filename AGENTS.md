@@ -290,8 +290,42 @@ quiet, and playing produced "kretek-kretek".
   and `OtaTest` comparing 1.5.4x against the old pair and failing.
 * A second pass on the four pedals that were still 1-2.5 dB down (chorus 1.6 -> 2.0,
   flanger 1.42 -> 1.7, harmonist 1.5 -> 1.85, ring mod 1.7 -> 2.1), shipped as 1.5.42.
-* versionCode 63, 1.5.42, 8,266,521 bytes, sha256
-  `4565d1605fe34a920045fc78f7bd7932c8a8e19a1ea8ce595f212dc36bd0a0d8`.
+* versionCode 63 was 1.5.42; 1.5.43 (versionCode 64) is the full-audit build below.
+
+### 1.5.43 — full audit (2026-12-28)
+
+The audit found three real defects, all fixed:
+
+1. **`Gate::process` declared `closeThr` and never used it** - the hysteresis its own
+   comment promised did not exist, so a decaying note chattered the gate at the open
+   threshold (one more source of the "kretek" the owner heard). The gate now refreshes
+   its hold while the envelope is above `closeThr = 0.55 * openThr` and only closes
+   below it, so the tail decays without a chop. `-Wall -Wextra` is clean afterwards.
+2. **`UpdateManager` Play Core listener was never unhooked** and the `when` had no
+   branch for `CANCELED`, so cancelling the Play update left the OTA sheet on its
+   spinner for ever. `finishInstall(ok)` now unregisters the listener (kept in
+   `installListener`), treats CANCELED as failure, and the `startUpdateFlow` task gets
+   a failure listener. `else -> Unit` keeps the switch lint-clean.
+3. **The trim table was calibrated against the old gate**, so after the hysteresis
+   change the library measured -24.1..-15.0 dBFS. It was re-measured and re-stamped:
+   **rms -17.4..-16.0 dBFS (1.4 dB window), peak max 0.712**, `presetcheck` 0 silent /
+   0 clipping / 0 ringing / 0 runaway / 0 noisy.
+
+Audit evidence, all green: clean build from an empty `.cxx`/`build` (the sandbox home
+was wiped mid-session, so the JDK, cmdline-tools, platform 34, build-tools 34.0.0,
+NDK 27.0.12077973 and CMake 3.22.1 were reinstalled first - a stale prefab path in
+`.cxx` makes `:app:clean` itself fail with "ninja: error: rebuilding 'build.ninja'",
+delete `app/.cxx app/build` and rebuild); 165 unit tests; `lintRelease` **0 errors, 71
+warnings** (all pre-existing: fixed-orientation panel, `DrawAllocation` in `onDraw`,
+Indonesian literals in `SetTextI18n`, app-scoped `Trail` singleton, two unused colours,
+newer library versions); JNI contract - 22 `external fun` and 22
+`Java_..._NativeEngine_*` symbols in the shipped `arm64-v8a` library, none missing;
+`dspcheck` all checks passed (hum -75.4 dBFS under a -24.5 dBFS note, DC 0, residual
+exactly 0, 29/29 modules bounded, 5.8 % CPU); `modulelevel` every pedal inside
+-2.5..+7.6 dB of unity; APK signed with the ALTOMEDIA certificate, versionCode 64.
+
+* versionCode 64, 1.5.43, 8,266,551 bytes, sha256
+  `6abed2edec77047db99ee3c64b10a5a295dcb52d90b432bbe379b99ccb782786`.
 
 ## 1.5.40 release: three blocks on top, and a glass with no blocks in it (2026-12-27)
 

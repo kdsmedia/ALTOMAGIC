@@ -58,7 +58,10 @@ class Gate {
         open_ = true;
         hold_ = holdSamples;
       } else if (open_) {
-        if (--hold_ <= 0) open_ = false;
+        // Hysteresis: closing needs the envelope to fall to 55 % of the open
+        // threshold, so a decaying note cannot chatter the gate at the boundary.
+        if (env_ > closeThr) hold_ = holdSamples;
+        else if (--hold_ <= 0) open_ = false;
       }
       const float target = open_ ? 1.0f : floorGain;
       const float coef = target > gain_ ? openCoef : closeCoef;

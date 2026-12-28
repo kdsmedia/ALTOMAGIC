@@ -1,17 +1,18 @@
 {
   "channel": "stable",
-  "latest": "1.5.42",
+  "latest": "1.5.43",
   "mode": "flexible",
-  "version_name": "1.5.42",
-  "version_code": 63,
+  "version_name": "1.5.43",
+  "version_code": 64,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.42 — volume tiap pedal disetel ulang, audio bersih",
-  "description": "Semua pedal yang tadinya kecil (wah, shell, cab, eq, delay, rev, tape, trem, zenm, phaser, flanger, chorus, harm, borve, pitch) sekarang keluar minimal sebesar sinyal masuk. PITCH tidak lagi kotor, dan level preset diturunkan supaya limiter tidak lagi bekerja terus-menerus — itu penyebab suara krek-krek.",
+  "title": "ALTOMAGIC 1.5.43 — gate tidak berkedip, level preset rata",
+  "description": "Noise gate memakai histeresis ambang sehingga tidak berkedip saat nada memudar; seluruh preset dikalibrasi ulang ke -16 dBFS dengan puncak di bawah -3 dBFS.",
   "notes": [
+    "Gate (NG-9) akhirnya memakai histeresis ambang buka/tutup yang selama ini hanya tertulis di komentar: gerbang tidak lagi berkedip saat nada memudar, jadi tidak ada lagi bunyi \"cetek-cetek\" di ekor nada. Seluruh 200 preset dikalibrasi ulang ke -16 dBFS dengan puncak maksimal 0,71.",
     "Setelah diukur ulang, CHORUS, FLANGER, HARM dan ZENM (ring mod) dinaikkan lagi 2 dB sehingga keempatnya tidak lagi tertinggal di bawah pedal lain.",
     "Level tiap pedal disetel ulang di mesin DSP: WAH, SHELL, CAB, CHORUS, FLANGER, TREM, ZENM, SPRING, ROTARY, VIB, HARM, DELAY, TAPE, REV dan PITCH sekarang keluar minimal sebesar sinyal masuk, tidak lagi lebih kecil dari pedal lain.",
     "TONE pada CHORUS dan PITCH dulu hanya menggeser filter 1000-1300 Hz, jadi keduanya selalu terdengar gelap dan pelan. Sekarang CHORUS 1,5-12,5 kHz dan PITCH 2-12 kHz.",
@@ -43,5 +44,5 @@
   ],
   "release_date": "2026-12-27",
   "sha256": "",
-  "size_bytes": 8266521
+  "size_bytes": 8266551
 }

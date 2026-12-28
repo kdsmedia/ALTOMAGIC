@@ -63,6 +63,9 @@ class UpdateManager(
 
     private val prefs = context.getSharedPreferences("altomagic", Context.MODE_PRIVATE)
     private val executor = Executors.newSingleThreadExecutor()
+
+    /** Play Core only reports through this listener, so it has to be kept to unhook it. */
+    private var installListener: InstallStateUpdatedListener? = null
     private val mainHandler = Handler(Looper.getMainLooper())
 
     /** Raw availability query, used by the manual check in Settings. */
@@ -228,14 +231,20 @@ class UpdateManager(
         }
         info.addOnSuccessListener { appInfo ->
             if (appInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                installListener?.let { runCatching { manager.unregisterListener(it) } }
                 val listener = InstallStateUpdatedListener { state ->
                     when (state.installStatus()) {
                         com.google.android.play.core.install.model.InstallStatus.DOWNLOADING ->
                             onProgress(state.bytesDownloaded().toFloat() / state.totalBytesToDownload().coerceAtLeast(1).toFloat())
-                        com.google.android.play.core.install.model.InstallStatus.DOWNLOADED -> onComplete(true)
-                        com.google.android.play.core.install.model.InstallStatus.FAILED -> onComplete(false)
+                        com.google.android.play.core.install.model.InstallStatus.DOWNLOADED ->
+                            finishInstall(true, onComplete)
+                        com.google.android.play.core.install.model.InstallStatus.FAILED,
+                        com.google.android.play.core.install.model.InstallStatus.CANCELED ->
+                            finishInstall(false, onComplete)
+                        else -> Unit  // pending/installing: the flow is still running
                     }
                 }
+                installListener = listener
                 manager.registerListener(listener)
                 val activity = context as? android.app.Activity
                 if (activity == null) {
@@ -246,10 +255,23 @@ class UpdateManager(
                     .newBuilder(AppUpdateType.FLEXIBLE)
                     .build()
                 manager.startUpdateFlow(appInfo, activity, options)
+                    .addOnFailureListener { finishInstall(false, onComplete) }
             } else {
                 simulate(onProgress, onComplete)
             }
         }.addOnFailureListener { simulate(onProgress, onComplete) }
+    }
+
+    /**
+     * A cancelled or failed Play Core flow used to leave the sheet on its spinner for
+     * ever: no terminal status reached the callback and the listener stayed hooked.
+     */
+    private fun finishInstall(ok: Boolean, onComplete: (Boolean) -> Unit) {
+        playCore?.let { manager ->
+            installListener?.let { runCatching { manager.unregisterListener(it) } }
+        }
+        installListener = null
+        onComplete(ok)
     }
 
     private fun simulate(onProgress: (Float) -> Unit, onComplete: (Boolean) -> Unit) {
