@@ -1,12 +1,12 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.45 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.46 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.45: latensi pulang-pergi, batas buffer 120 ms, pilihan SPEAKER yang berfungsi, dan cara memperbarui.
+Pengumuman resmi rilis ALTOMAGIC 1.5.46: panel lebih ringan, alokasi per frame turun 38%, timer SETING diperbaiki, dan cara memperbarui.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
+Diterbitkan 29 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.46
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.45 (version code 66). Rilis ini menjawab satu keluhan yang paling sering datang dari pemain: suara gitar terdengar tertinggal beberapa detik setelah senar dipetik. Penyebabnya dua, dan keduanya sudah ditutup.
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.46 (version code 67). Rilis ini tidak mengubah suara sama sekali: yang dikerjakan adalah pekerjaan yang dibuang panel setiap frame, memori yang dipakai ulang saat berpindah pedal, dan satu timer yang tidak pernah berhenti setelah halaman SETING ditutup.
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -14,76 +14,86 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.45
-Version code | 66
+Versi | 1.5.46
+Version code | 67
 Target Android | 16 (API 36)
 Tanggal | 29 Desember 2026
-Ukuran APK | 8.282.146 byte
-SHA-256 APK | 94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf
-Ukuran AAB | 7.064.003 byte
+Ukuran APK | 8.282.297 byte
+SHA-256 APK | 36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af
+Ukuran AAB | 7.066.324 byte
 Minimum Android | 8.0 (API 26)
 
 Yang berubah
 
-Dua penyebab suara tertinggal
+Lampu indikator tidak lagi membuat gradien baru
 
-ALTOMAGIC memakai dua stream audio terpisah: satu merekam dari jack TRRS, satu memutar ke speaker atau headset. Keduanya punya jam sendiri, sehingga rekaman ditampung dulu di sebuah ring buffer sebelum diproses.
+Panel menggambar dua puluh sampai dua puluh tujuh lampu indikator, dan setiap lampu membuat dua gradien radial baru. Itu 40 objek gambar baru setiap frame, sekitar 1.200 per detik. Kini lampu dirender sekali per ukuran layar ke bitmap kecil, lalu setiap frame hanya menyalin bitmap itu. Hasilnya sama: warna, halo, dan cincin lampu tidak berubah.
 
-- Buffer input bisa menumpuk. Batas lamanya masih sebesar isi ring, yaitu 341 ms, dan pengendali drift boleh menahan buffer di sana. Bila ponsel lambat atau jam input meleset, gitar benar-benar terdengar sepertiga detik kemudian. Kini batasnya keras 120 ms: bila terlampaui, penunjuk baca ditarik ke sampel terbaru dengan fade halus, jadi audio tidak pernah lebih tua dari itu.
-- Pilihan OUTPUT: SPEAKER tidak pernah dipakai. Di versi lama, pilihan itu hanya menyimpan satu nilai di memori tanpa pernah menyentuh stream audio. Akibatnya ponsel yang tersambung Bluetooth speaker tetap mengirim gitar lewat A2DP, dan jalur itu menambah 0,2-2 detik. Kini rute diterjemahkan menjadi id perangkat dan diberikan ke Oboe saat stream dibuka, sehingga SPEAKER benar-benar memindahkan suara ke speaker ponsel.
+Latar panel dipakai ulang
 
-Angka latensi yang jujur
+Lapisan latar (chassis, bingkai layar, semua tombol, wordmark) digambar ke satu bitmap 1920x1080. Sebelumnya setiap ganti pedal, ganti preset, atau menekan ON/OFF mengalokasikan bitmap baru berukuran 8,3 MB. Sekarang bitmap yang sama dipakai ulang dan hanya digambar ulang bila ukuran layar benar-benar berubah.
 
-Sebelumnya SETING hanya menampilkan latensi sisi output. Sekarang mesin menjumlahkan input + buffer + output dan menampilkannya sebagai RT n ms di SETING, di lembar Tentang, dan pada pesan saat menyambung. Angka itu yang mendekati apa yang didengar pemain.
+Halo tombol POWER
 
-Peringatan rute
+Cincin cahaya di sekitar tombol POWER kini satu bitmap putih yang diwarnai ulang setiap frame, bukan rangkaian bentuk dan gradien yang disusun dari nol tiga puluh kali per detik.
 
-- SETING kini menyebut perangkat yang benar-benar dipakai: Speaker, Headset kabel, Bluetooth A2DP, USB audio.
-- Bila keluaran Bluetooth, muncul baris kuning: "Bluetooth menambah 0,2-2 detik. Pilih SPEAKER atau colok headset kabel TRRS".
-- Untuk latensi terendah: headset kabel TRRS dan buffer LOW.
+Animasi mengikuti waktu, bukan jumlah frame
+
+- 30 fps saat gitar berbunyi, karena meter dan spektrum perlu bergerak halus.
+- 15 fps saat panel diam, cukup untuk denyut lampu POWER.
+- Saat STANDBY, hanya kotak tombol POWER yang digambar ulang, bukan seluruh panel.
+
+Timer SETING berhenti saat dialog ditutup
+
+Halaman SETING memperbarui status setiap 400 ms. Timer itu dulu terus hidup walau dialog sudah ditutup, sehingga seluruh tampilan dialog tertahan di memori dan status mesin dibaca tanpa henti. Sekarang timer berhenti begitu dialog tidak lagi terpasang di layar.
 
 Yang tidak berubah
 
-- 200 preset, 27 pedal, dan seluruh parameter DSP tetap sama. Tidak ada perubahan bunyi.
-- Format preset, favorit, dan setelan audio tidak berubah, jadi tidak ada yang perlu dimigrasi.
+- Tidak ada perubahan bunyi: seluruh DSP, 27 pedal, dan 200 preset tetap sama.
+- Tidak ada perubahan tampilan yang disengaja. Tes membandingkan gambar lampu dari jalur cepat dengan jalur kode langsung supaya perbedaan sekecil apa pun tertangkap.
+- Format preset, favorit, dan setelan audio tidak berubah.
+
+Angka pengukuran yang bisa diperiksa
+
+Diukur dengan tes otomatis di lingkungan pengembang (bukan di ponsel): alokasi turun dari 26.416 ke 16.355 byte per frame (-38,1%), dan lapisan latar tidak lagi mengalokasikan bitmap saat berpindah preset. Waktu gambar raster software hanya bergerak dalam kisaran noise (3,70 menjadi 3,5-4,1 ms), jadi angka itu tidak diklaim sebagai percepatan. Rincian lengkap ada di dokumen optimasi-performa.md pada paket rilis.
 
 Cara memperbarui
 
-Pengguna Play Store
+Pengguna Play Store: pembaruan tersedia otomatis. Bila belum muncul, buka Play Store > aplikasi Anda > Perbarui.
 
-Pembaruan tersedia otomatis. Bila belum muncul, buka Play Store > aplikasi Anda > Perbarui.
-
-Pengguna APK
-
-- Buka ALTOMAGIC.
-- MENU > CEK UPDATE.
-- Tekan UNDUH & PASANG.
-- Bila diminta, izinkan pemasangan dari ALTOMAGIC.
+Pengguna APK:
+1. Buka ALTOMAGIC.
+2. MENU > CEK UPDATE.
+3. Tekan UNDUH & PASANG.
+4. Bila diminta, izinkan pemasangan dari ALTOMAGIC.
 
 Preset dan pengaturan tidak terhapus oleh pembaruan.
 
 Verifikasi berkas
 
-sha256sum ALTOMAGIC-1.5.45-release.apk # harus menghasilkan: # 94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf
+sha256sum ALTOMAGIC-1.5.46-release.apk
+# harus menghasilkan:
+# 36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af
 
 Catatan kompatibilitas
 
 - Preset dari versi lama tetap dapat dimuat.
 - Format paket preset tidak berubah.
-- Version code 66 lebih tinggi dari semua rilis sebelumnya, sehingga Play menerima unggahan.
-- Aplikasi kini menargetkan Android 16 (targetSdk 36) sesuai syarat Google Play, dengan pustaka native 16 KB page size dan layar penuh edge-to-edge resmi Android 15/16.
+- Version code 67 lebih tinggi dari semua rilis sebelumnya, sehingga Play menerima unggahan.
+- Aplikasi menargetkan Android 16 (targetSdk 36) dengan pustaka native 16 KB page size.
 
 Ucapan terima kasih
 
-Terima kasih kepada pemain yang melaporkan gitar yang terdengar tertinggal beberapa detik. Laporan itu menunjuk langsung ke dua cacat yang selama ini tersembunyi: batas buffer yang terlalu longgar dan pilihan rute yang tidak pernah dieksekusi.
+Terima kasih kepada pemilik aplikasi yang meminta audit performa yang benar-benar menyentuh kode aplikasi ini, bukan daftar saran umum. Audit itu menemukan satu kebocoran timer yang tidak terlihat dari layar.
 
 Tautan terkait
 
-- Riwayat versi lengkap
-- Panduan setiap pedal
-- Troubleshooting
-- Kebijakan privasi
+- Riwayat versi lengkap: 08-riwayat-versi.html
+- Panduan setiap pedal: 06-panduan-setiap-pedal.html
+- Troubleshooting: 09-troubleshooting.html
+- Kebijakan privasi: ../halaman/privacy-policy.html
 
 Kontak media
 
-ALTOMEDIA - Karawang, Jawa Barat, Indonesia Halaman kontak: contact.html
+ALTOMEDIA - Karawang, Jawa Barat, Indonesia
+Halaman kontak: ../halaman/contact.html

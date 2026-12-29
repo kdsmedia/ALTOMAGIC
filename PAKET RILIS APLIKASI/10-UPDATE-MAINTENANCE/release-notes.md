@@ -1,56 +1,60 @@
-# Release Notes 1.5.45
+# Release Notes 1.5.46
 
 Catatan rilis untuk pengguna (juga dipakai pada Play Console "Apa yang baru" dan manifes OTA).
 
 ## Untuk pengguna
 
 ```
-1.5.45
-- Suara tidak lagi tertinggal. Bila dulu gitar terdengar beberapa detik
-  setelah senar dipetik, penyebabnya dua: buffer input yang bisa menumpuk
-  sampai 341 ms, dan pilihan OUTPUT: SPEAKER yang ternyata tidak pernah
-  dipakai sehingga audio tetap lewat Bluetooth.
-- Buffer input kini dibatasi 120 ms, dan angka latensi pulang-pergi
-  (input + buffer + output) tampil di SETING.
-- Pilihan OUTPUT: SPEAKER sekarang benar-benar memindahkan suara ke speaker
-  ponsel, jadi Anda bisa keluar dari jalur Bluetooth tanpa mencabut apa pun.
-- SETING menyebut perangkat yang benar-benar dipakai (Speaker, Headset
-  kabel, Bluetooth A2DP, USB audio) dan memberi peringatan bila keluaran
-  Bluetooth: jalur itu menambah 0,2-2 detik.
-- Untuk latensi terendah: pakai headset kabel TRRS dan buffer LOW.
-- 171 tes lulus, 0 gagal.
+1.5.46
+- Panel sekarang lebih ringan. Lampu indikator tiap pedal dan halo tombol
+  POWER digambar sekali lalu dipakai ulang, jadi tidak ada lagi ratusan
+  objek gambar baru setiap detik.
+- Ganti pedal atau preset tidak lagi memakan memori 8,3 MB setiap kali.
+  Lapisan latar panel memakai satu gambar yang sama.
+- Animasi mengikuti waktu: 30 fps saat gitar berbunyi, 15 fps saat panel
+  diam, dan saat alat dalam keadaan STANDBY hanya tombol POWER yang
+  digambar ulang, bukan seluruh panel.
+- Halaman SETING tidak lagi menyisakan timer yang terus hidup setelah
+  dialog ditutup, sehingga memori dan baterai lebih hemat.
+- Ekspor preset membangun pustaka satu kali, bukan dua kali.
+- 178 tes dijalankan, 178 lulus, termasuk tes unduhan langsung.
 ```
 
 ## Untuk penguji
 
 | Item | Hasil |
 |---|---|
-| Tes unit | 171 dijalankan, 171 lulus |
-| Lint | 0 error |
-| DSP host | semua lolos (tidak ada perubahan DSP) |
+| Tes unit | 178 dijalankan, 178 lulus, 0 gagal (termasuk `OtaDownloadLiveTest`) |
+| Tes performa baru | `PanelPerfTest` 5 tes lulus |
+| Alokasi per frame | 26.416 -> 16.355 byte (-38,1%) |
+| Bitmap lapisan latar | 0 alokasi baru pada 8 kali rebuild (sebelumnya 8 x 8,3 MB) |
+| DSP host | tidak berubah, tidak dijalankan ulang karena `cpp/` tidak disentuh |
 | Preset | 200 preset tidak berubah |
 | targetSdk | 36 (Android 16) |
 | Halaman native | 16 KB pada ketiga ABI (`zipalign -c -P 16` sah) |
-| Ukuran APK | 8.282.146 byte |
-| Ukuran AAB | 7.064.003 byte |
-| SHA-256 APK | `94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf` |
-| SHA-256 AAB | `be348cadf1517d60ca6719edd8436326b5130c692a6cacc46805d8cfe6e6f161` |
+| Ukuran APK | 8.282.297 byte |
+| Ukuran AAB | 7.066.324 byte |
+| SHA-256 APK | `36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af` |
+| SHA-256 AAB | `b63d3d04ba71eb5ddd65a7e1c3b5389946215280d28d7e7c07e43b579dea9cca` |
 | Sertifikat | CN=ALTOMEDIA, SHA-256 `a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830` |
 
 ## Yang berubah di dalam kode
 
-- `cpp/AudioEngine.cpp`: `kMaxRingMs = 120.0` sebagai batas keras occupancy;
-  `roundTripMs()` = latensi input + ring + latensi output, disampel tiap 64 callback.
-- `cpp/AudioEngine.cpp`: `setDeviceIds()` dan `AudioStreamBuilder::setDeviceId()` pada kedua
-  stream; log start menyebut `outDev`/`inDev` dan ukuran buffer.
-- `cpp/jni_bridge.cpp`: `nativeSetDevices`, array meter 13 nilai.
-- `java/.../audio/AudioRoute.kt` (baru): label dan peringatan perangkat.
-- `java/.../audio/AudioEngine.kt`: resolusi rute ke id perangkat, `roundTripMs`,
-  nama perangkat dari id stream yang terbuka.
-- `java/.../ui/SettingsSheet.kt`, `InfoSheets.kt`, `MainActivity.kt`: tampilan `RT` dan
-  peringatan rute.
+- `ui/PanelView.kt`: `ledOn`/`ledOff` dirender sekali per geometri oleh `buildLedArt`;
+  `drawLed` menyalin bitmap, `drawLedInto` tetap sebagai cadangan. `powerHalo` adalah
+  bitmap putih yang diwarnai dengan `PorterDuffColorFilter`. `renderStatic()` memakai
+  ulang `staticLayer` dan `buildSwitchArt()` berhenti lebih awal. Animator memakai faktor
+  `step` berbasis `SystemClock`, `FRAME_MS = 33`, `IDLE_FRAME_MS = 66`, dan
+  `invalidatePowerKey()` untuk STANDBY.
+- `ui/SettingsSheet.kt`: `refresh` berhenti di `onViewDetachedFromWindow` dan hanya
+  memposting ulang bila `card.isAttachedToWindow`.
+- `MainActivity.kt`: `writePatchFile` memakai satu `repo.all()`.
+- `app/src/test/.../PanelPerfTest.kt` (baru): lima tes performa dengan ambang yang
+  dijelaskan di `05-DOKUMENTASI-TEKNIS/optimasi-performa.md`.
 
 ## Migrasi
 
 Tidak ada perubahan format preset, tidak ada perubahan parameter DSP, dan tidak ada
-perubahan izin. Preset pengguna, favorit, dan setelan audio tetap seperti sebelumnya.
+perubahan izin. Tidak ada perubahan tampilan yang disengaja: warna, ukuran, dan posisi
+semua elemen panel sama seperti 1.5.45, dan tes membandingkan cahaya LED jalur cache
+dengan jalur kode langsung supaya perbedaan sekecil apa pun tertangkap.

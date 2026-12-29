@@ -9,6 +9,8 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
@@ -248,6 +250,19 @@ class PanelView @JvmOverloads constructor(
     private var offX = 0f
     private var offY = 0f
     private var staticLayer: Bitmap? = null
+    private var staticAllocations = 0
+
+    // The deck LEDs and the POWER halo never move, only their colour does, so the light
+    // itself is rendered once per geometry and blitted after that. Before this they built
+    // 40 RadialGradients a frame, which is what a slow phone feels as a stutter.
+    private var ledOn: Bitmap? = null
+    private var ledOff: Bitmap? = null
+    private var ledHalf = 0f
+    private var powerHalo: Bitmap? = null
+    private var powerHaloRadius = 0f
+    private var powerHaloHalf = 0f
+    private var powerHaloTint = 0
+    private val powerHaloPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var switchOn: Bitmap? = null
     private var switchOff: Bitmap? = null
     private var glowArt: Bitmap? = null
@@ -294,6 +309,7 @@ class PanelView @JvmOverloads constructor(
     }
     private var lastTapKnob: KnobHit? = null
     private var lastTapAt = 0L
+    private var lastFrameAt = 0L
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -305,18 +321,53 @@ class PanelView @JvmOverloads constructor(
     private val animator = object : Runnable {
         override fun run() {
             // The panel is the only thing ticking while the board is on screen, so it is
-            // also what refreshes the meters and the spectrum.
+            // also what refreshes the meters and the spectrum. Everything below is timed
+            // from the clock, not from the frame count, so a slower tick on an idle panel
+            // moves the same amount per second.
+            val now = SystemClock.uptimeMillis()
+            val step = if (lastFrameAt == 0L) {
+                1f
+            } else {
+                ((now - lastFrameAt).toFloat() / FRAME_MS).coerceIn(0.25f, 3f)
+            }
+            lastFrameAt = now
             AudioEngine.poll()
             spectrumLive = AudioEngine.running
             faders.forEach { fader ->
                 val target = preset.value("global", fader.param).coerceIn(fader.min, fader.max)
-                fader.shown = if (fader.shown < 0f) target else fader.shown + (target - fader.shown) * 0.35f
+                fader.shown = if (fader.shown < 0f) {
+                    target
+                } else {
+                    fader.shown + (target - fader.shown) * min(1f, 0.35f * step)
+                }
                 if (abs(target - fader.shown) < 0.4f) fader.shown = target
             }
-            livePulse = (livePulse + 0.09f) % TWO_PI
-            invalidate()
-            postDelayed(this, 33)
+            livePulse = (livePulse + 0.09f * step) % TWO_PI
+            if (powered) {
+                invalidate()
+            } else {
+                // Standby is a still picture plus the lit switch: repainting the whole
+                // panel thirty times a second for one LED is what drained the battery.
+                invalidatePowerKey()
+            }
+            postDelayed(this, if (powered && AudioEngine.running) FRAME_MS else IDLE_FRAME_MS)
         }
+    }
+
+    /** Repaints only the POWER switch and its halo. */
+    private fun invalidatePowerKey() {
+        val key = navs.firstOrNull { it.action == "power" }
+        if (key == null) {
+            invalidate()
+            return
+        }
+        val pad = powerHaloHalf + 6f
+        invalidate(
+            (offX + (key.rect.left - pad) * scale).toInt(),
+            (offY + (key.rect.top - pad) * scale).toInt(),
+            (offX + (key.rect.right + pad) * scale).toInt(),
+            (offY + (key.rect.bottom + pad) * scale).toInt(),
+        )
     }
 
     init {
@@ -326,6 +377,7 @@ class PanelView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        lastFrameAt = 0L
         post(animator)
     }
 
@@ -553,8 +605,37 @@ class PanelView @JvmOverloads constructor(
 
     // ------------------------------------------------------------- static layer
 
+    /** How many 1920x1080 bitmaps the static layer has allocated; the perf test reads it. */
+    internal fun staticBitmapAllocations(): Int = staticAllocations
+
+    /**
+     * Drops the cached LED and halo art so the next frame paints them from code again. The
+     * perf test renders both paths and compares them, which is what proves the cache did
+     * not change a pixel.
+     */
+    internal fun dropCachedLightArt() {
+        ledOn = null
+        ledOff = null
+        powerHalo = null
+        powerHaloTint = 0
+        powerHaloPaint.colorFilter = null
+    }
+
     private fun renderStatic() {
-        val bitmap = Bitmap.createBitmap(designW.toInt(), DESIGN_H.toInt(), Bitmap.Config.ARGB_8888)
+        // The chassis pass paints every pixel of the design space, so a reused bitmap needs
+        // no clear - and it saves the 8 MB allocation a preset or pedal change used to make.
+        val width = designW.toInt().coerceAtLeast(1)
+        val height = DESIGN_H.toInt().coerceAtLeast(1)
+        val cached = staticLayer
+        val bitmap = if (cached != null && !cached.isRecycled &&
+            cached.width == width && cached.height == height
+        ) {
+            cached
+        } else {
+            staticAllocations++
+            cached?.recycle()
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        }
         val c = Canvas(bitmap)
         drawChassis(c)
         drawStrip(c)
@@ -1062,21 +1143,32 @@ class PanelView @JvmOverloads constructor(
         val radius = powerRadius(key.rect)
         val ring = radius - 4.5f
 
-        // The halo spills onto the panel *around* the button, never across the dome: an
-        // even-odd annulus keeps the machined face clean while the light still reads.
-        fill.alpha = 255
-        fill.shader = RadialGradient(
-            cx, cy, radius * 1.38f,
-            intArrayOf(Palette.withAlpha(tint, (150 * pulse).toInt()), Palette.withAlpha(tint, 0)),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        val halo = Path()
-        halo.addCircle(cx, cy, radius * 1.38f, Path.Direction.CW)
-        halo.addCircle(cx, cy, radius + 0.5f, Path.Direction.CW)
-        halo.fillType = Path.FillType.EVEN_ODD
-        c.drawPath(halo, fill)
-        fill.shader = null
+        // The halo spills onto the panel *around* the button, never across the dome. It is
+        // a white annulus rendered once per geometry and tinted here, so a 30 fps LED costs
+        // one blit instead of a new Path and a new RadialGradient every frame.
+        val halo = powerHalo
+        if (halo != null && !halo.isRecycled && abs(radius - powerHaloRadius) < 0.5f) {
+            if (tint != powerHaloTint) {
+                powerHaloTint = tint
+                powerHaloPaint.colorFilter = PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)
+            }
+            powerHaloPaint.alpha = (pulse * 255f).toInt().coerceIn(0, 255)
+            c.drawBitmap(halo, cx - powerHaloHalf, cy - powerHaloHalf, powerHaloPaint)
+        } else {
+            fill.alpha = 255
+            fill.shader = RadialGradient(
+                cx, cy, radius * 1.38f,
+                intArrayOf(Palette.withAlpha(tint, (150 * pulse).toInt()), Palette.withAlpha(tint, 0)),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            val ring = Path()
+            ring.addCircle(cx, cy, radius * 1.38f, Path.Direction.CW)
+            ring.addCircle(cx, cy, radius + 0.5f, Path.Direction.CW)
+            ring.fillType = Path.FillType.EVEN_ODD
+            c.drawPath(ring, fill)
+            fill.shader = null
+        }
 
         stroke.color = Palette.withAlpha(tint, (255 * pulse).toInt().coerceIn(0, 255))
         stroke.strokeWidth = 3.4f
@@ -2083,6 +2175,21 @@ class PanelView @JvmOverloads constructor(
     private fun drawLed(c: Canvas, f: RectF, r: Float, on: Boolean) {
         val lx = f.left + f.width() * 0.22f
         val ly = f.top + f.height() - 32f
+        val art = if (on) ledOn else ledOff
+        if (art != null && !art.isRecycled && abs(r - artR) < 0.5f) {
+            c.drawBitmap(art, lx - ledHalf, ly - ledHalf, null)
+            return
+        }
+        drawLedInto(c, lx, ly, r, on)
+    }
+
+    /** The LED itself: a halo, a lit core and its rim, at ([lx], [ly]). */
+    private fun drawLedInto(c: Canvas, lx: Float, ly: Float, r: Float, on: Boolean) {
+        // A translucent colour left on the shared paint dims every shader after it - the
+        // trap that hid the amber GLOBAL block twice. The LED art is built into a bitmap,
+        // so it has to start from full alpha or the whole board reads dark.
+        fill.alpha = 255
+        stroke.alpha = 255
         if (on) {
             fill.shader = RadialGradient(
                 lx, ly, r * 0.72f,
@@ -2230,6 +2337,7 @@ class PanelView @JvmOverloads constructor(
         val first = slots.firstOrNull() ?: return
         val r = first.bodyRect.width() / 2f
         if (r <= 2f) return
+        if (abs(r - artR) < 0.5f && switchOn != null && ledOn != null) return
         artR = r
         artPad = r * 0.20f
         val centre = r + artPad
@@ -2251,6 +2359,50 @@ class PanelView @JvmOverloads constructor(
                 Shader.TileMode.CLAMP,
             )
             gc.drawCircle(glowHalf, glowHalf, glowHalf, fill)
+            fill.shader = null
+        }
+        buildLedArt(r)
+        buildPowerHaloArt()
+    }
+
+    /** One LED, both states, rendered once: halo, lit core and its rim. */
+    private fun buildLedArt(r: Float) {
+        ledHalf = max(r * 0.72f, 9.5f) + 1.5f
+        val size = (ledHalf * 2f).toInt().coerceAtLeast(8)
+        ledOn?.recycle()
+        ledOff?.recycle()
+        ledOn = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+            drawLedInto(Canvas(it), ledHalf, ledHalf, r, true)
+        }
+        ledOff = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+            drawLedInto(Canvas(it), ledHalf, ledHalf, r, false)
+        }
+    }
+
+    /** The POWER halo: a white annulus the live layer tints and pulses, never a new Path. */
+    private fun buildPowerHaloArt() {
+        val key = navs.firstOrNull { it.action == "power" } ?: return
+        val radius = powerRadius(key.rect)
+        if (radius <= 2f) return
+        powerHaloRadius = radius
+        powerHaloHalf = radius * 1.38f
+        val size = (powerHaloHalf * 2f).toInt().coerceAtLeast(8)
+        powerHalo?.recycle()
+        powerHalo = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bmp ->
+            val gc = Canvas(bmp)
+            val centre = powerHaloHalf
+            fill.alpha = 255
+            fill.shader = RadialGradient(
+                centre, centre, centre,
+                intArrayOf(0x96FFFFFF.toInt(), 0x00FFFFFF),
+                null,
+                Shader.TileMode.CLAMP,
+            )
+            val ring = Path()
+            ring.addCircle(centre, centre, centre, Path.Direction.CW)
+            ring.addCircle(centre, centre, radius + 0.5f, Path.Direction.CW)
+            ring.fillType = Path.FillType.EVEN_ODD
+            gc.drawPath(ring, fill)
             fill.shader = null
         }
     }
@@ -2932,6 +3084,9 @@ class PanelView @JvmOverloads constructor(
         val CTRL_LABELS = listOf("LEAD BOOST", "DLY FREEZE", "MOD SWELL", "AMP CH")
         /** Press length that turns a footswitch tap into "open the pedal mixer". */
         const val FOOT_HOLD_MS = 500L
+        /** 30 fps while audio runs; 15 fps is enough for a pulsing LED. */
+        private const val FRAME_MS = 33L
+        private const val IDLE_FRAME_MS = 66L
         private const val REPEAT_DELAY_MS = 420L
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(

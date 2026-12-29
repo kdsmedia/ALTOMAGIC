@@ -1,32 +1,34 @@
 {
   "channel": "stable",
-  "latest": "1.5.45",
+  "latest": "1.5.46",
   "mode": "flexible",
-  "version_name": "1.5.45",
-  "version_code": 66,
+  "version_name": "1.5.46",
+  "version_code": 67,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf",
-  "title": "ALTOMAGIC 1.5.45 - suara tidak lagi tertinggal (latensi & rute keluaran)",
-  "description": "Latensi pulang-pergi kini diukur dan ditampilkan, buffer input dibatasi 120 ms, dan pilihan output SPEAKER benar-benar memindahkan audio ke speaker ponsel, sehingga keluaran Bluetooth tidak lagi membuat gitar terdengar terlambat.",
+  "sha256": "36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af",
+  "title": "ALTOMAGIC 1.5.46 - panel lebih ringan: alokasi per frame turun 39%",
+  "description": "Panel dan halaman SETING tidak lagi membuang kerja tiap frame: lampu indikator dan halo POWER digambar sekali lalu dipakai ulang, lapisan latar tidak mengalokasikan bitmap baru 8,3 MB setiap ganti pedal, timer SETING berhenti saat dialog ditutup, dan panel hanya 15 fps saat diam serta hanya menggambar tombol POWER saat STANDBY.",
   "notes": [
-    "Latensi pulang-pergi (input + buffer + output) kini diukur di mesin audio dan ditampilkan di SETING serta lembar Tentang, bukan hanya sisi output.",
-    "Buffer input dibatasi 120 ms. Sebelumnya ring buffer boleh menumpuk sampai 341 ms; kini bila melewati batas, penunjuk baca ditarik ke sampel terbaru dengan fade, jadi suara tidak pernah tertinggal.",
-    "Pilihan OUTPUT: SPEAKER di SETING kini benar-benar membuka stream audio ke speaker ponsel (Oboe setDeviceId). Sebelumnya pilihan itu hanya tersimpan dan tidak dipakai, sehingga audio tetap lewat Bluetooth yang menambah 0,2-2 detik.",
-    "SETING menampilkan perangkat input dan output yang benar-benar dipakai, lengkap dengan jenisnya (Speaker, Headset kabel, Bluetooth A2DP, USB audio).",
-    "Bila keluaran Bluetooth, muncul peringatan kuning di SETING dan pada toast saat menyambung: Bluetooth menambah 0,2-2 detik, pilih SPEAKER atau pakai headset kabel TRRS.",
-    "Buffer LOW/AMAN tetap berfungsi: target ring 2 burst, dan angka RT di SETING menunjukkan hasilnya pada perangkat Anda."
+    "Lampu indikator 20 pedal: gradien radial dibuat sekali per ukuran layar lalu di-blit. Sebelumnya panel membuat 40 gradien radial baru setiap frame.",
+    "Halo tombol POWER memakai satu bitmap putih yang diwarnai ulang per frame (PorterDuff SRC_IN), bukan Path + RadialGradient baru 30 kali per detik.",
+    "Lapisan latar (chassis, bingkai, tombol, wordmark) memakai ulang satu bitmap 1920x1080. Sebelumnya setiap ganti pedal, preset, atau state ON/OFF mengalokasikan bitmap baru 8,3 MB.",
+    "Animasi panel dihitung dari waktu, bukan jumlah frame: 30 fps saat audio berjalan, 15 fps saat diam, dan dalam STANDBY hanya area tombol POWER yang digambar ulang.",
+    "Timer 400 ms di halaman SETING berhenti saat dialog ditutup. Sebelumnya timer itu terus hidup, menahan seluruh tampilan dialog di memori dan membaca status mesin tanpa henti.",
+    "Ekspor preset membangun pustaka 200 preset satu kali saja; kode lama membangunnya dua kali hanya untuk menghitung jumlah patch.",
+    "Hasil ukur di sandbox (Robolectric, bukan angka perangkat): alokasi turun dari 26.416 ke 16.355 byte per frame (-39%), p95 waktu gambar software turun dari 4,33 ke 3,80 ms. Rincian dan batas pengukuran ada di 05-DOKUMENTASI-TEKNIS/optimasi-performa.md."
   ],
   "changelog": [
-    "Latensi pulang-pergi (input + buffer + output) kini diukur di mesin audio dan ditampilkan di SETING serta lembar Tentang, bukan hanya sisi output.",
-    "Buffer input dibatasi 120 ms. Sebelumnya ring buffer boleh menumpuk sampai 341 ms; kini bila melewati batas, penunjuk baca ditarik ke sampel terbaru dengan fade, jadi suara tidak pernah tertinggal.",
-    "Pilihan OUTPUT: SPEAKER di SETING kini benar-benar membuka stream audio ke speaker ponsel (Oboe setDeviceId). Sebelumnya pilihan itu hanya tersimpan dan tidak dipakai, sehingga audio tetap lewat Bluetooth yang menambah 0,2-2 detik.",
-    "SETING menampilkan perangkat input dan output yang benar-benar dipakai, lengkap dengan jenisnya (Speaker, Headset kabel, Bluetooth A2DP, USB audio).",
-    "Bila keluaran Bluetooth, muncul peringatan kuning di SETING dan pada toast saat menyambung: Bluetooth menambah 0,2-2 detik, pilih SPEAKER atau pakai headset kabel TRRS.",
-    "Buffer LOW/AMAN tetap berfungsi: target ring 2 burst, dan angka RT di SETING menunjukkan hasilnya pada perangkat Anda."
+    "Lampu indikator 20 pedal: gradien radial dibuat sekali per ukuran layar lalu di-blit. Sebelumnya panel membuat 40 gradien radial baru setiap frame.",
+    "Halo tombol POWER memakai satu bitmap putih yang diwarnai ulang per frame (PorterDuff SRC_IN), bukan Path + RadialGradient baru 30 kali per detik.",
+    "Lapisan latar (chassis, bingkai, tombol, wordmark) memakai ulang satu bitmap 1920x1080. Sebelumnya setiap ganti pedal, preset, atau state ON/OFF mengalokasikan bitmap baru 8,3 MB.",
+    "Animasi panel dihitung dari waktu, bukan jumlah frame: 30 fps saat audio berjalan, 15 fps saat diam, dan dalam STANDBY hanya area tombol POWER yang digambar ulang.",
+    "Timer 400 ms di halaman SETING berhenti saat dialog ditutup. Sebelumnya timer itu terus hidup, menahan seluruh tampilan dialog di memori dan membaca status mesin tanpa henti.",
+    "Ekspor preset membangun pustaka 200 preset satu kali saja; kode lama membangunnya dua kali hanya untuk menghitung jumlah patch.",
+    "Hasil ukur di sandbox (Robolectric, bukan angka perangkat): alokasi turun dari 26.416 ke 16.355 byte per frame (-39%), p95 waktu gambar software turun dari 4,33 ke 3,80 ms. Rincian dan batas pengukuran ada di 05-DOKUMENTASI-TEKNIS/optimasi-performa.md."
   ],
   "packs": [
     {
@@ -40,6 +42,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8282146,
+  "size_bytes": 8282297,
   "release_date": "2026-12-29"
 }

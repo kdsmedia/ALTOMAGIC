@@ -1,7 +1,7 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.45 (versionCode 66) - package `com.altomedia.altomagic`  
+Aplikasi: ALTOMAGIC 1.5.46 (versionCode 67) - package `com.altomedia.altomagic`  
 Tanggal pengujian: 29 Desember 2026  
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
@@ -11,7 +11,7 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 171 tes, 28 kelas | **171 lulus, 0 gagal** |
+| Tes unit + render | 178 tes, 29 kelas | **178 lulus, 0 gagal** |
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 23 fungsi native | **23 = 23, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
@@ -132,9 +132,9 @@ Rentang RMS **-17,4 sampai -16,0 dBFS**, puncak maksimum **0,712**, sehingga lim
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.45 / 65)
+- [x] Versi dan versionCode benar (1.5.46 / 65)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
-- [x] 171 tes dijalankan, 171 lulus
+- [x] 178 tes dijalankan, 178 lulus
 - [x] Lint 0 error
 - [x] Aset toko lengkap (ikon 512, feature graphic, 8 tangkapan layar)
 - [x] Kebijakan privasi tersedia

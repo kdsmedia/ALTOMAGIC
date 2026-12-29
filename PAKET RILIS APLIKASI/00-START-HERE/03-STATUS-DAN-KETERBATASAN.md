@@ -7,15 +7,16 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 | Butir | Bukti |
 |---|---|
-| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.45-release.apk`, 8.282.146 byte |
-| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.45-release.aab`, 7.064.003 byte |
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.46-release.apk`, 8.282.297 byte |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.46-release.aab`, 7.066.324 byte |
 | Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
-| Versi di dalam paket benar | `aapt2 badging` -> versionCode 66 / 1.5.45 |
+| Versi di dalam paket benar | `aapt2 badging` -> versionCode 67 / 1.5.46 |
 | Menargetkan Android 16 | `aapt2 badging` -> `targetSdkVersion 36`, `compileSdk 36` |
 | Pustaka native 16 KB | `zipalign -c -P 16` sah, `llvm-readelf` LOAD align `0x4000` di ketiga ABI |
 | Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |
-| 171 tes unit lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
+| 178 tes unit dijalankan, 178 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
 | Lint 0 error | `06-TESTING/log/lint-release.txt` |
+| Perf terukur: alokasi 26.416 -> 16.355 byte/frame, lapisan latar 0 alokasi baru | `05-DOKUMENTASI-TEKNIS/optimasi-performa.md`, `PanelPerfTest` |
 | DSP host lulus | `06-TESTING/log/harness-dsp.txt` |
 | 200 preset terkalibrasi | `06-TESTING/log/harness-preset.txt` |
 | Kontrak JNI 23/23 | `06-TESTING/log/kontrak-jni.txt` |
@@ -34,12 +35,13 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 |---|---|---|
 | Instalasi APK pada Android nyata | kontainer tanpa perangkat dan tanpa emulator berakselerasi (tanpa KVM) | pasang APK di ponsel pemilik, jalankan daftar uji di `06-TESTING` bagian 8 |
 | Uji dengar dan latensi nyata | membutuhkan perangkat keras audio | uji dengan colokan TRRS dan adaptor USB |
+| Profil performa di perangkat (GPU, GC, baterai) | tidak ada ponsel/emulator berakselerasi di kontainer | jalankan `adb shell dumpsys gfxinfo com.altomedia.altomagic` dan `dumpsys meminfo` di ponsel pemilik |
 | Unggah ke Play Console | membutuhkan akun developer dan email terverifikasi | ikuti tutorial `08-TUTORIAL-PUBLIKASI` |
 | Email kontak publik | Google memverifikasi alamat milik pemilik | isi pada Play Console dan ganti alamat contoh di halaman kontak |
 | Play App Signing | hanya dapat diaktifkan saat unggah pertama | buat kunci unggah baru, ikut serta |
 | Screenshot Play Console asli | tidak ada akses ke akun | tutorial memakai diagram berlabel; UI Google dapat berubah |
 | Dua tes unduhan langsung (`OtaDownloadLiveTest`) | sandbox JDK kadang gagal handshake TLS dengan jsDelivr (`Unknown authType: GENERIC`); pada jalannya yang terakhir keduanya lulus | bila merah, ulangi sekali sebelum menyimpulkan ada cacat |
-| Membuat halaman GitHub Release | token yang tersedia read-only untuk konten (HTTP 403) | saluran OTA utama tetap sah: `ALTOMEDIA/version.json` dan APK di `main` sudah terverifikasi hash-nya; buat Release v1.5.45 manual bila aset cadangan ingin aktif |
+| Membuat halaman GitHub Release | token yang tersedia read-only untuk konten (HTTP 403) | saluran OTA utama tetap sah: `ALTOMEDIA/version.json` dan APK di `main` sudah terverifikasi hash-nya; buat Release v1.5.46 manual bila aset cadangan ingin aktif |
 
 ## 3. Keterbatasan aplikasi yang jujur
 

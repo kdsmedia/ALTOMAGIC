@@ -564,6 +564,45 @@ four consoles per pedal; the combined preset (200 slots) is untouched.
   parameter gaps listed under 1.5.6 (comp KNEE closed in 1.5.38; wah POSITION, delay
   PING-PONG/SYNC, octaver CENTS/TRACKING and cab IR loading still open).
 
+## 1.5.46 release: the panel stopped allocating 40 gradients a frame (2026-12-29)
+
+Owner request: an audit of the real code for performance, not a checklist.
+
+* **`drawLed` built two `RadialGradient`s per pedal, every frame.** Twenty pedals is 40
+  shaders and ~1.200 objects a second, all garbage. `buildLedArt()` now renders the lit and
+  unlit lamp (halo, core, ring) once per geometry into `ledOn`/`ledOff`; `drawLed` blits
+  them and `drawLedInto` stays as the fallback when the slot radius disagrees with the
+  cached art. Anything that changes the lamp must also set `fill.alpha = 255` - the shared
+  `Paint` otherwise keeps the 0x33 alpha a shadow colour left behind and the whole board
+  reads dark (this bit the change; the LED equivalence test caught 162 vs 249 green px).
+* **The POWER halo** is one white bitmap per radius (`powerHalo`) tinted per frame with
+  `PorterDuffColorFilter(tint, SRC_IN)` instead of a `Path` + gradient built 30 times a
+  second.
+* **`renderStatic` reuses its 1920x1080 bitmap** unless the view size changed, and
+  `buildSwitchArt` returns early when the switch radius is unchanged. Before, every preset
+  change, pedal change or ON/OFF switch allocated a fresh 8,3 MB bitmap.
+* **The animator counts time, not frames**: `lastFrameAt`, `FRAME_MS = 33` while the
+  engine runs, `IDLE_FRAME_MS = 66` when it does not, and `invalidatePowerKey()` during
+  STANDBY so a 1920x1080 panel is not repainted for one LED.
+* **`SettingsSheet`'s 400 ms loop** re-posted itself forever after the dialog closed, which
+  kept the whole sheet hierarchy alive and polled the engine 2,5 times a second. It now
+  stops in `onViewDetachedFromWindow` and only re-posts while `isAttachedToWindow`.
+* **`writePatchFile`** built the 200-preset library twice (once for the data, once for the
+  count); it builds it once.
+* Measured by `PanelPerfTest` (reflective `com.sun.management.ThreadMXBean`,
+  `getThreadAllocatedBytes`, 120 frames): **26.416 -> 16.355 byte/frame (-38%)**, static
+  layer allocations 8 -> 0 over eight rebuilds. The software-raster frame times in the same
+  test (3,70 -> 3,5-4,1 ms) are noise, **not** a speed claim - do not quote them as one.
+  Full audit in `PAKET RILIS APLIKASI/05-DOKUMENTASI-TEKNIS/optimasi-performa.md`.
+* **The release tooling now owns the package numbers.** `publish_release.py` also maintains
+  `PAKET RILIS APLIKASI/02-BUILD` (copies, deletes the previous version, writes
+  `BUILD-INFO.txt`) and `build_archives.py` reads `versionCode`/`versionName` from
+  `app/build.gradle.kts` instead of the copies that had already drifted to 1.5.45/65. Both
+  take `RELEASE_DATE=YYYY-MM-DD` because the sandbox clock is rolled back between sessions
+  - the git history is the only trustworthy date record.
+* Still open: no device profiling (no KVM, no phone). `dumpsys gfxinfo`/`meminfo` on the
+  owner's phone is the next measurement, and the DSP was deliberately left untouched.
+
 ## 1.5.45 release: the guitar no longer answers late (2026-12-29)
 
 Owner report: "Aplikasi delay dan tertinggal beberapa detik dengan kocokan gitar".

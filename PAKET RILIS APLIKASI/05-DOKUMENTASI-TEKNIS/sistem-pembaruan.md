@@ -20,7 +20,7 @@
 
 Bila aplikasi dipasang dari Play Store, `UpdateManager` dapat memakai Play Core `AppUpdateManager` dengan alur fleksibel. Bila Play Core tidak tersedia atau tidak menjawab dalam 2,5 detik, jalur manifes dipakai.
 
-Sejak 1.5.45, listener Play Core dilepas setelah status akhir, dan status `CANCELED` diperlakukan sebagai gagal sehingga lembar tidak menggantung.
+Sejak 1.5.46, listener Play Core dilepas setelah status akhir, dan status `CANCELED` diperlakukan sebagai gagal sehingga lembar tidak menggantung.
 
 ## 4. Keselamatan pembaruan
 

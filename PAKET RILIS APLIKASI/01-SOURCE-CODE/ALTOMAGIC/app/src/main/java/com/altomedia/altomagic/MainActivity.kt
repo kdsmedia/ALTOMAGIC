@@ -880,9 +880,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     private fun writePatchFile(uri: Uri) {
+        var exported = 0
         runCatching {
+            // One pass over the library: the old code rebuilt all 200 presets a second
+            // time just to count them.
+            val library = repo.all()
+            exported = library.size
             val presets = JSONArray()
-            repo.all().forEach { presets.put(it.toJson()) }
+            library.forEach { presets.put(it.toJson()) }
             val root = JSONObject().apply {
                 put("format", "altopatch")
                 put("version", 1)
@@ -892,7 +897,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 stream.write(root.toString(2).toByteArray())
             }
         }.onSuccess {
-            toast("PRESET DIEKSPOR · ${repo.all().size} PATCH")
+            toast("PRESET DIEKSPOR · $exported PATCH")
         }.onFailure {
             toast("EKSPOR GAGAL · ${it.message}")
         }

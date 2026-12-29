@@ -229,9 +229,21 @@ class SettingsSheet(
                     val warning = if (live) AudioEngine.outputWarning else null
                     routeWarning.text = warning.orEmpty()
                     routeWarning.visibility = if (warning == null) View.GONE else View.VISIBLE
-                    card.postDelayed(this, 400L)
+                    // The dialog detaches this card when it closes; a loop that kept
+                    // posting would hold the whole view tree and read the engine forever.
+                    if (card.isAttachedToWindow) card.postDelayed(this, 400L)
                 }
             }
+            card.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) {
+                    v.removeCallbacks(refresh)
+                    v.post(refresh)
+                }
+
+                override fun onViewDetachedFromWindow(v: View) {
+                    v.removeCallbacks(refresh)
+                }
+            })
             card.post(refresh)
             return card
         }

@@ -1,39 +1,36 @@
-HASIL TES UNIT ALTOMAGIC 1.5.45 (versionCode 66)
+HASIL TES UNIT ALTOMAGIC 1.5.46 (versionCode 67)
 Perintah: ./gradlew :app:testDebugUnitTest
 Lingkungan: JDK 21, Robolectric 4.16.1, targetSdk 36
 
 kelas uji                             tes   gagal dilewati    detik
-ActivitySmokeTest                      11       0        0     4.84
-ApkDownloadTest                         6       0        0     4.53
-ApkUpdaterTest                          5       0        0     0.25
-AudioRouteTest                          3       0        0     0.00
-AudioSettingsTest                       4       0        0     0.15
-BrandingTest                            6       0        0     0.45
-ChainOrderTest                          5       0        0     0.11
-CrashLogTest                            2       0        0     0.04
-CrashProbeTest                          2       0        0     2.89
-DialogProbeTest                         5       0        0     2.54
-LatencyReadoutTest                      2       0        0     0.00
-LayoutTest                             20       0        0     1.03
-ModulePresetTest                        4       0        0     0.09
-ModuleSheetFitTest                      3       0        0     1.13
-ModulesTest                             9       0        0     0.16
-NativeContractTest                      5       0        0     0.01
-OtaDownloadLiveTest                     4       2        0     4.02
-OtaManifestTest                         8       0        0     0.18
-OtaSheetFitTest                         4       0        0     0.68
-OtaTest                                 9       0        0     0.82
-PackInstallerTest                       5       0        0     0.28
-PanelRenderTest                        22       0        0     5.57
-PresetBankTest                          8       0        0     0.12
-PresetDumpTest                          1       0        0     0.02
-SettingsSheetLayoutTest                 4       0        0     4.98
-SheetsSmokeTest                         8       0        0     1.76
-UpdateManagerTest                       5       0        0     0.30
-ViewSizeAuditTest                       1       0        0     0.04
+ActivitySmokeTest                    11       0        0     5.20
+ApkDownloadTest                       6       0        0     4.54
+ApkUpdaterTest                        5       0        0     0.75
+AudioRouteTest                        3       0        0     0.00
+AudioSettingsTest                     4       0        0     0.14
+BrandingTest                          6       0        0     0.50
+ChainOrderTest                        5       0        0     0.11
+CrashLogTest                          2       0        0     0.04
+CrashProbeTest                        2       0        0     2.34
+DialogProbeTest                       5       0        0     4.11
+LatencyReadoutTest                    2       0        0     0.00
+LayoutTest                           20       0        0     1.13
+ModulePresetTest                      4       0        0     0.12
+ModuleSheetFitTest                    3       0        0     1.22
+ModulesTest                           9       0        0     0.16
+NativeContractTest                    5       0        0     0.01
+OtaDownloadLiveTest                   4       0        0     4.58
+OtaManifestTest                       8       0        0     0.17
+OtaSheetFitTest                       4       0        0     0.50
+OtaTest                               9       0        0     0.80
+PackInstallerTest                     5       0        0     0.27
+PanelPerfTest                         7       0        0     2.57
+PanelRenderTest                      22       0        0     5.48
+PresetBankTest                        8       0        0     0.16
+PresetDumpTest                        1       0        0     0.03
+SettingsSheetLayoutTest               4       0        0     1.28
+SheetsSmokeTest                       8       0        0     1.70
+UpdateManagerTest                     5       0        0     0.29
+ViewSizeAuditTest                     1       0        0     0.02
 
-TOTAL                                 171       2
-
-catatan: 2 kegagalan berasal dari OtaDownloadLiveTest yang mengunduh dari mirror
-jsDelivr sungguhan; sandbox JDK ini gagal handshake TLS ('Unknown authType:
-GENERIC'). Bukan cacat kode - seluruh 169 tes lain lulus.
+TOTAL                                    178       0        0    38.23

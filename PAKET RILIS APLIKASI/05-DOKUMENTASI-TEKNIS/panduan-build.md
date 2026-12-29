@@ -1,7 +1,7 @@
 
 # Panduan Build dari Source Code
 
-Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.45 dari nol pada mesin Linux.
+Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.46 dari nol pada mesin Linux.
 
 ## 1. Prasyarat
 

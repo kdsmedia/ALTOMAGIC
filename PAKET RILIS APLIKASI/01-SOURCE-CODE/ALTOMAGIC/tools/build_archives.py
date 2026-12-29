@@ -14,8 +14,36 @@ import zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PAKET RILIS APLIKASI")
 BACKUP = os.path.join(ROOT, "11-BACKUP-ARSIP")
-VERSION = "1.5.45"
-CODE = 65
+
+
+def gradle_version() -> tuple[str, int]:
+    """The archives are named after the app, so read the real version instead of
+    keeping a copy that drifts (it had drifted: 1.5.45/65 against a 1.5.46/67 build)."""
+    text = open(os.path.join(os.path.dirname(ROOT), "app/build.gradle.kts")).read()
+    name = re.search(r'versionName\s*=\s*"([^"]+)"', text).group(1)
+    code = int(re.search(r"versionCode\s*=\s*(\d+)", text).group(1))
+    return name, code
+
+
+VERSION, CODE = gradle_version()
+
+# The container clock is not stable between sessions, so the release date comes from the
+# caller (RELEASE_DATE=YYYY-MM-DD) and falls back to today only when it is unset.
+RELEASE_DATE = os.environ.get("RELEASE_DATE", "")
+_MONTHS_ID = {1: "Januari", 2: "Februari", 3: "Maret", 4: "April", 5: "Mei", 6: "Juni",
+              7: "Juli", 8: "Agustus", 9: "September", 10: "Oktober", 11: "November",
+              12: "Desember"}
+
+
+def release_date_id() -> str:
+    if RELEASE_DATE:
+        year, month, day = (int(part) for part in RELEASE_DATE.split("-"))
+        return f"{day} {_MONTHS_ID[month]} {year}"
+    import datetime
+    day = datetime.date.today()
+    return f"{day.day} {_MONTHS_ID[day.month]} {day.year}"
+
+
 CONFIG_PATHS = [
     "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",
     "gradle", "app/build.gradle.kts", "app/proguard-rules.pro",
@@ -53,7 +81,21 @@ def build(name, paths):
     return out, counter[0]
 
 
+def drop_stale_archives() -> list[str]:
+    """An archive is a backup of one build: keeping a second version only hides which
+    file to restore from."""
+    removed = []
+    for name in sorted(os.listdir(BACKUP)):
+        if re.fullmatch(r"ALTOMAGIC-(source|aset-dokumen|konfigurasi)-[0-9.]+\.zip", name) \
+                and not name.endswith("-%s.zip" % VERSION):
+            os.remove(os.path.join(BACKUP, name))
+            removed.append(name)
+    return removed
+
+
 def main():
+    for name in drop_stale_archives():
+        print("removed stale", name)
     source_dir = os.path.join(ROOT, "01-SOURCE-CODE", "ALTOMAGIC")
     jobs = {
         "source": [source_dir],
@@ -74,7 +116,7 @@ def main():
             for n in ("source", "aset-dokumen", "konfigurasi")]
     manifest = """# Manifest Arsip Backup
 
-Arsip dibuat 28 Desember 2026 dari proyek ALTOMAGIC versi %s (version code %d, targetSdk 36).
+Arsip dibuat %s dari proyek ALTOMAGIC versi %s (version code %d, targetSdk 36).
 
 | Arsip | Ukuran | SHA-256 | Isi |
 |---|---|---|---|
@@ -91,7 +133,7 @@ Arsip dibuat 28 Desember 2026 dari proyek ALTOMAGIC versi %s (version code %d, t
 - Folder `.git`, `app/build`, `app/.cxx`, `.gradle`.
 
 Kunci wajib dicadangkan terpisah dan terenkripsi. Lihat `PANDUAN-PEMULIHAN.md`.
-""" % (VERSION, CODE, "\n".join(rows),
+""" % (release_date_id(), VERSION, CODE, "\n".join(rows),
        "\n".join("- `%s`: %d berkas, `testzip` bersih" % (info[n][0], info[n][3])
                  for n in ("source", "aset-dokumen", "konfigurasi")))
     open(os.path.join(BACKUP, "MANIFEST-BACKUP.md"), "w").write(manifest)

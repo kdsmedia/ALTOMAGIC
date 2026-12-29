@@ -33,6 +33,7 @@ AAB = os.path.join(ROOT, "ALTOMEDIA/ALTOMAGIC-release.aab")
 VERSION_JSON = os.path.join(ROOT, "ALTOMEDIA/version.json")
 OTA_JSON = os.path.join(ROOT, "ota/manifest.json")
 BUNDLED = os.path.join(ROOT, "app/src/main/assets/ota_manifest.json")
+BUILD_DIR = os.path.join(ROOT, "PAKET RILIS APLIKASI/02-BUILD")
 BASE_URL = "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/"
 
 
@@ -46,6 +47,122 @@ def gradle_version() -> tuple[str, int]:
 def digest(path: str) -> tuple[str, int]:
     data = open(path, "rb").read()
     return hashlib.sha256(data).hexdigest(), len(data)
+
+
+# The toolchain and the signing certificate change only when the project does, so they
+# live here rather than being parsed out of a previous file.
+BUILD_INFO = """ALTOMAGIC - INFORMASI BUILD
+===========================
+
+Nama aplikasi      : ALTOMAGIC - Gitar Multi-FX
+Package name       : com.altomedia.altomagic
+Version name       : {name}
+Version code       : {code}
+Tanggal build      : {date}
+compileSdk         : 36 (Android 16)
+targetSdk          : 36 (Android 16)
+minSdk             : 26 (Android 8.0 Oreo)
+ABI                : arm64-v8a, armeabi-v7a, x86_64
+
+BERKAS
+------
+ALTOMAGIC-{name}-release.apk
+  ukuran  : {apk_size} byte
+  sha256  : {apk_sha}
+  tanda tangan : v2, sertifikat ALTOMEDIA
+  halaman : 16 KB (zipalign -c -P 16 sah, LOAD align 0x4000)
+
+ALTOMAGIC-{name}-release.aab
+  ukuran  : {aab_size} byte
+  sha256  : {aab_sha}
+  tanda tangan : JAR signing, sertifikat ALTOMEDIA
+  salinan di repo : ALTOMEDIA/ALTOMAGIC-release.aab (berkas yang diunggah ke Play Console)
+
+PERKAKAS
+--------
+JDK              : 21
+Gradle           : 8.11.1
+Android Gradle Plugin : 8.10.1
+Build Tools      : 36.0.0
+NDK              : 27.0.12077973
+CMake            : 3.22.1
+
+SERTIFIKAT
+----------
+Sertifikat DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
+Sertifikat SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
+Sertifikat SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
+Sertifikat MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
+
+CATATAN
+-------
+Kunci penandatanganan dan kata sandinya TIDAK disertakan dalam paket ini.
+Lihat DOKUMENTASI-SIGNING.md untuk pengelolaannya.
+"""
+
+
+MONTHS_ID = {"January": "Januari", "February": "Februari", "March": "Maret", "April": "April",
+             "May": "Mei", "June": "Juni", "July": "Juli", "August": "Agustus",
+             "September": "September", "October": "Oktober", "November": "November",
+             "December": "Desember"}
+
+
+def today_id() -> str:
+    day = datetime.date.today()
+    return f"{day.day} {MONTHS_ID[day.strftime('%B')]} {day.year}"
+
+
+# The sandbox clock is rolled back between sessions, so the release date comes from the
+# caller (RELEASE_DATE=YYYY-MM-DD); today is only a fallback.
+RELEASE_DATE = os.environ.get("RELEASE_DATE", "")
+
+
+def release_date() -> str:
+    return RELEASE_DATE or datetime.date.today().isoformat()
+
+
+def _date_id(iso: str) -> str:
+    day = datetime.date.fromisoformat(iso)
+    return f"{day.day} {MONTHS_ID[day.strftime('%B')]} {day.year}"
+
+
+def publish_build_folder(name: str, code: int, apk_sha: str, apk_size: int,
+                         aab_sha: str, aab_size: int) -> None:
+    """Keeps PAKET RILIS APLIKASI/02-BUILD on the current version, old files removed."""
+    os.makedirs(BUILD_DIR, exist_ok=True)
+    apk_dst = os.path.join(BUILD_DIR, f"ALTOMAGIC-{name}-release.apk")
+    aab_dst = os.path.join(BUILD_DIR, f"ALTOMAGIC-{name}-release.aab")
+    for old in os.listdir(BUILD_DIR):
+        path = os.path.join(BUILD_DIR, old)
+        if re.fullmatch(r"ALTOMAGIC-[0-9.]+-release\.(apk|aab)", old) and path not in (apk_dst, aab_dst):
+            os.remove(path)
+    shutil.copyfile(APK, apk_dst)
+    shutil.copyfile(AAB, aab_dst)
+    os.chmod(apk_dst, 0o644)
+    os.chmod(aab_dst, 0o644)
+    with open(os.path.join(BUILD_DIR, "BUILD-INFO.txt"), "w") as f:
+        f.write(BUILD_INFO.format(
+            name=name, code=code, date=_date_id(release_date()),
+            apk_sha=apk_sha, apk_size=f"{apk_size:,}", aab_sha=aab_sha, aab_size=f"{aab_size:,}",
+        ))
+
+
+def check_build_folder(name: str, apk_sha: str, aab_sha: str, problems: list) -> None:
+    apk_dst = os.path.join(BUILD_DIR, f"ALTOMAGIC-{name}-release.apk")
+    aab_dst = os.path.join(BUILD_DIR, f"ALTOMAGIC-{name}-release.aab")
+    info = os.path.join(BUILD_DIR, "BUILD-INFO.txt")
+    for path, want, label in ((apk_dst, apk_sha, "APK"), (aab_dst, aab_sha, "AAB")):
+        if not os.path.exists(path):
+            problems.append(f"02-BUILD: {os.path.basename(path)} is missing (run publish_release.py)")
+        elif digest(path)[0] != want:
+            problems.append(f"02-BUILD: {label} does not match ALTOMEDIA/")
+    if not os.path.exists(info) or f"Version name       : {name}" not in open(info).read():
+        problems.append(f"02-BUILD: BUILD-INFO.txt does not name {name}")
+    stale = [f for f in os.listdir(BUILD_DIR)
+             if re.fullmatch(r"ALTOMAGIC-[0-9.]+-release\.(apk|aab)", f)
+             and name not in f] if os.path.isdir(BUILD_DIR) else []
+    if stale:
+        problems.append(f"02-BUILD: old release files left behind: {stale}")
 
 
 def load(path: str) -> dict:
@@ -83,7 +200,7 @@ def main() -> int:
              "sha256": apk_sha, "size_bytes": apk_size,
              "apk_url": BASE_URL + "altomagic.apk", "url": BASE_URL + "altomagic.apk",
              "apk": BASE_URL + "altomagic.apk"}
-    today = datetime.date.today().isoformat()
+    today = release_date()
 
     for path in (VERSION_JSON, OTA_JSON):
         data = load(path)
@@ -101,6 +218,10 @@ def main() -> int:
         for k, v in quick.items():
             if load(path).get(k) != v:
                 problems.append(f"{os.path.basename(path)}: {k} is {before[k]!r}, expected {v!r}")
+
+    if not check:
+        publish_build_folder(name, code, apk_sha, apk_size, aab_sha, aab_size)
+    check_build_folder(name, apk_sha, aab_sha, problems)
 
     bundled = load(BUNDLED)
     for key, want in (("latest", name), ("version_code", code)):

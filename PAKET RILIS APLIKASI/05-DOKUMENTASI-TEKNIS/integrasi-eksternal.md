@@ -31,13 +31,13 @@ Host di luar daftar putih (`OtaManifest.ALLOWED_HOSTS`) diabaikan, termasuk bila
 
 ```json
 {
-  "version_name": "1.5.45",
+  "version_name": "1.5.46",
   "version_code": 66,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf",
-  "size_bytes": 8282146,
+  "sha256": "36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af",
+  "size_bytes": 8282297,
   "changelog": "Perbaikan gate, level pedal, kalibrasi preset",
   "packs": [
     {

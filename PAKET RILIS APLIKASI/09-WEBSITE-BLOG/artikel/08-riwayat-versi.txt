@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.45: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.46: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.
 
-Diterbitkan 29 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
+Diterbitkan 29 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.46
 
-Catatan perubahan dari versi awal sampai 1.5.45, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.46, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,12 +14,32 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.46 | 67 | performa panel: alokasi per frame -38%, timer SETING, animasi berbasis waktu
 1.5.45 | 66 | latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER berfungsi
 1.5.44 | 65 | targetSdk 36 (Android 16), audit menyeluruh, level pedal, kalibrasi preset
 1.5.42 | 63 | perbaikan level pedal yang terlalu pelan
 1.5.41 | 62 | stabilitas pemutaran dan pengaturan
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.46 - performa panel dan kebocoran timer
+
+Diubah
+
+- Lampu indikator pedal tidak lagi membuat gradien radial per frame. Dua gradien x 20 lampu membuat 40 objek gambar baru setiap frame (sekitar 1.200 per detik); kini lampu dirender sekali per geometri ke bitmap dan setiap frame hanya menyalin bitmap itu.
+- Halo tombol POWER menjadi bitmap putih yang diwarnai ulang per frame dengan PorterDuffColorFilter, bukan Path + RadialGradient baru 30 kali per detik.
+- Lapisan latar 1920x1080 dipakai ulang. Sebelumnya setiap ganti pedal, preset, atau state ON/OFF mengalokasikan bitmap baru 8,3 MB.
+- Animasi dihitung dari waktu: 30 fps saat audio berjalan, 15 fps saat panel diam, dan saat STANDBY hanya kotak tombol POWER yang digambar ulang.
+
+Diperbaiki
+
+- Timer 400 ms di halaman SETING tidak pernah berhenti setelah dialog ditutup, sehingga tampilan dialog tertahan di memori dan status mesin dibaca tanpa henti.
+- Ekspor preset membangun pustaka 200 preset dua kali; sekarang satu kali.
+
+Kualitas
+
+- 178 tes dijalankan: 178 lulus, 0 gagal.
+- Alokasi per frame terukur: 26.416 -> 16.355 byte (-38,1%) lewat PanelPerfTest.
 
 Versi 1.5.45 - latensi dan rute keluaran
 

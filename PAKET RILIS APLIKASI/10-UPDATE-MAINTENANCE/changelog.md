@@ -3,6 +3,44 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.46] - 2026-12-29
+
+### Diubah (performa)
+- **Panel tidak lagi membuat 40 gradien radial per frame.** `drawLed` dipanggil untuk
+  setiap pedal dan membuat dua `RadialGradient` per panggilan. Kini LED (halo, inti, dan
+  cincinnya) dirender sekali per geometri ke bitmap dan setiap frame hanya menyalin
+  bitmap itu. Jalur kode langsung tetap ada sebagai cadangan bila ukuran belum cocok.
+- **Halo tombol POWER memakai satu bitmap putih** yang diwarnai ulang per frame dengan
+  `PorterDuffColorFilter(tint, SRC_IN)`, bukan `Path()` + `RadialGradient` baru 30 kali
+  per detik.
+- **Lapisan latar memakai ulang satu bitmap 1920x1080.** Sebelumnya setiap ganti pedal,
+  preset, atau state ON/OFF mengalokasikan bitmap baru 8,3 MB; sekarang hanya bila ukuran
+  layar berubah. `buildSwitchArt()` juga berhenti lebih awal bila radius saklar sama.
+- **Animasi berbasis waktu, bukan jumlah frame.** 30 fps saat audio berjalan, 15 fps saat
+  panel diam. Dalam STANDBY hanya kotak tombol POWER yang digambar ulang, bukan seluruh
+  panel 1920x1080.
+
+### Diperbaiki
+- **Timer 400 ms di halaman SETING tidak pernah berhenti.** Loop itu memposting dirinya
+  terus walau dialog sudah ditutup, sehingga seluruh tampilan dialog tertahan di memori
+  dan status mesin dibaca tanpa henti. Kini loop berhenti saat kartu lepas dari jendela.
+- **Ekspor preset membangun pustaka dua kali.** `repo.all()` dipanggil sekali untuk data
+  dan sekali lagi hanya untuk menghitung jumlah patch; sekarang satu kali.
+
+### Ditambahkan
+- `PanelPerfTest`: lima tes performa yang mengukur byte yang dialokasikan per frame
+  (`getThreadAllocatedBytes` lewat refleksi), jumlah bitmap lapisan latar, ekuivalensi
+  cahaya LED antara jalur cache dan jalur kode, jumlah pedal yang benar-benar digambar,
+  dan anggaran `MainActivity.onCreate`.
+- `05-DOKUMENTASI-TEKNIS/optimasi-performa.md`: audit lengkap, temuan, hasil ukur, dan
+  batas pengukuran.
+
+### Hasil ukur (sandbox, Robolectric)
+- Alokasi: **26.416 -> 16.355 byte per frame (-38,1%)**.
+- Bitmap lapisan latar: **8 alokasi 8,3 MB -> 0** pada delapan kali rebuild.
+- 178 tes dijalankan, 178 lulus; termasuk dua tes unduhan langsung (`OtaDownloadLiveTest`)
+  yang pada build 1.5.45 gagal karena jabat tangan TLS jsDelivr di JDK sandbox.
+
 ## [1.5.45] - 2026-12-29
 
 ### Diperbaiki

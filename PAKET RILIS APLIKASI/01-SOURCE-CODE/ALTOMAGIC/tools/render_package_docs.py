@@ -13,17 +13,17 @@ import docrender  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PAKET RILIS APLIKASI")
 
 SUBTITLES = {
-    "00-START-HERE": "Ringkasan paket rilis ALTOMAGIC 1.5.45",
-    "01-SOURCE-CODE": "Source code ALTOMAGIC 1.5.45",
-    "02-BUILD": "Panduan build dan verifikasi ALTOMAGIC 1.5.45",
-    "04-LEGAL": "Dokumen legal ALTOMAGIC 1.5.45",
-    "05-DOKUMENTASI-TEKNIS": "Dokumentasi teknis ALTOMAGIC 1.5.45",
-    "06-TESTING": "Laporan pengujian ALTOMAGIC 1.5.45",
-    "07-PLAY-CONSOLE": "Play Console ALTOMAGIC 1.5.45",
+    "00-START-HERE": "Ringkasan paket rilis ALTOMAGIC 1.5.46",
+    "01-SOURCE-CODE": "Source code ALTOMAGIC 1.5.46",
+    "02-BUILD": "Panduan build dan verifikasi ALTOMAGIC 1.5.46",
+    "04-LEGAL": "Dokumen legal ALTOMAGIC 1.5.46",
+    "05-DOKUMENTASI-TEKNIS": "Dokumentasi teknis ALTOMAGIC 1.5.46",
+    "06-TESTING": "Laporan pengujian ALTOMAGIC 1.5.46",
+    "07-PLAY-CONSOLE": "Play Console ALTOMAGIC 1.5.46",
     "08-TUTORIAL-PUBLIKASI": ("Panduan langkah demi langkah berbahasa Indonesia untuk "
-                              "aplikasi ALTOMAGIC 1.5.45 (versionCode 66)"),
-    "10-UPDATE-MAINTENANCE": "Pemeliharaan dan pembaruan ALTOMAGIC 1.5.45",
-    "11-BACKUP-ARSIP": "Arsip backup ALTOMAGIC 1.5.45",
+                              "aplikasi ALTOMAGIC 1.5.46 (versionCode 67)"),
+    "10-UPDATE-MAINTENANCE": "Pemeliharaan dan pembaruan ALTOMAGIC 1.5.46",
+    "11-BACKUP-ARSIP": "Arsip backup ALTOMAGIC 1.5.46",
 }
 COVER = {"08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.md"}
 SKIP_DIRS = {"01-SOURCE-CODE"}
@@ -35,7 +35,7 @@ def main():
         path = os.path.join(ROOT, folder)
         if not os.path.isdir(path) or folder in SKIP_DIRS:
             continue
-        subtitle = SUBTITLES.get(folder, "ALTOMAGIC 1.5.45 - ALTOMEDIA")
+        subtitle = SUBTITLES.get(folder, "ALTOMAGIC 1.5.46 - ALTOMEDIA")
         for name in sorted(os.listdir(path)):
             if not name.endswith(".md"):
                 continue
