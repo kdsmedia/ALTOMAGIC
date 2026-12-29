@@ -24,7 +24,10 @@ KEEP = {"ALTOMEDIA/README.md", "keystore.properties.example"}
 
 
 def tracked() -> list[str]:
-    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, capture_output=True).stdout
+    # --others --exclude-standard matters: a file written after `git add` is still part of
+    # the release, and a mirror built from `git ls-files` alone shipped one file short.
+    out = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+                         cwd=ROOT, capture_output=True).stdout
     return [p for p in out.decode().split("\0") if p]
 
 
