@@ -17,7 +17,7 @@ Panduan operasional untuk merilis versi baru, memperbaiki bug, dan merawat proye
 Sunting `app/build.gradle.kts`:
 
 ```kotlin
-versionCode = 65
+versionCode = 66
 versionName = "1.5.45"
 ```
 
@@ -30,31 +30,58 @@ export ANDROID_HOME=$HOME/android-sdk
 ./gradlew clean :app:testDebugUnitTest :app:lintRelease :app:assembleRelease :app:bundleRelease
 ```
 
-### Langkah 4 - verifikasi
+### Langkah 4 - publikasikan artefak dan kanal OTA
+
+**Setiap build wajib menghasilkan dua artefak (APK dan AAB) dan memperbarui OTA.**
+Satu perintah menangani keduanya:
 
 ```bash
-sha256sum app/build/outputs/apk/release/app-release.apk
-$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging app/build/outputs/apk/release/app-release.apk | head -2
-$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+python3 tools/publish_release.py           # salin artefak + tulis semua manifes
+python3 tools/publish_release.py --check   # hanya memeriksa, keluar 1 bila ada yang tidak cocok
 ```
 
-### Langkah 5 - publikasikan
+Yang dikerjakan skrip:
 
-1. Salin APK ke `ALTOMEDIA/altomagic.apk` dan `ALTOMEDIA/ALTOMAGIC-release.apk`.
-2. Perbarui `sha256`, `size_bytes`, `version_name`, `version_code`, `changelog` pada:
-   - `ALTOMEDIA/version.json`
-   - `ota/manifest.json`
-   - `app/src/main/assets/ota_manifest.json` (tanpa `sha256`)
-3. Commit dan push ke `main`.
-4. Tunggu cermin menyusul (GitHub sekitar 1 menit, jsDelivr sampai 5 menit).
-5. Unggah AAB ke Play Console dan luncurkan.
+1. Menyalin `app/build/outputs/apk/release/app-release.apk` ke `ALTOMEDIA/altomagic.apk`
+   **dan** `ALTOMEDIA/ALTOMAGIC-release.apk` (keduanya byte-identik).
+2. Menyalin `app/build/outputs/bundle/release/app-release.aab` ke
+   `ALTOMEDIA/ALTOMAGIC-release.aab` (berkas yang diunggah ke Play Console).
+3. Menulis `version_name`, `version_code`, `latest`, `sha256`, `size_bytes`, `apk_url`,
+   `url`, `apk`, dan `release_date` ke `ALTOMEDIA/version.json` serta `ota/manifest.json`.
+4. Memeriksa `app/src/main/assets/ota_manifest.json`: versi harus sama dan `sha256` harus
+   tetap kosong (berkas itu ikut di dalam APK). Bila berbeda, skrip menyuruh build ulang.
+5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
-### Langkah 6 - verifikasi publikasi
+Catatan penting: `title` pada kedua manifes harus memuat nomor versi
+("ALTOMAGIC 1.5.45 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+
+### Langkah 5 - verifikasi artefak
+
+```bash
+$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMEDIA/altomagic.apk | head -2
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMEDIA/altomagic.apk
+$ANDROID_HOME/build-tools/36.0.0/zipalign -c -P 16 4 ALTOMEDIA/altomagic.apk
+```
+
+### Langkah 6 - kirim
+
+1. Commit dan push ke `main` - push inilah yang menerbitkan OTA, karena aplikasi membaca
+   `ALTOMEDIA/version.json` dan APK dari cabang `main`.
+2. Tunggu cermin menyusul (GitHub sekitar 1 menit, jsDelivr sampai 5 menit).
+3. Unggah `ALTOMEDIA/ALTOMAGIC-release.aab` ke Play Console dan luncurkan.
+
+### Langkah 7 - verifikasi publikasi
 
 ```bash
 curl -sL https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/version.json | head -20
 curl -sL -o /tmp/apk https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk
 sha256sum /tmp/apk   # harus sama dengan sha256 pada manifes
+```
+
+Verifikasi otomatis kanal yang sama (tanpa jaringan):
+
+```bash
+python3 tools/publish_release.py --check
 ```
 
 ## 2. Prosedur perbaikan bug

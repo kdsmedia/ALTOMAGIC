@@ -165,6 +165,15 @@ Inspect those after any layout change.
   `git push origin main` in the same turn — never leave a release sitting only locally.
   Pushing is also what publishes the OTA channel, because `ota/manifest.json` and
   `ALTOMEDIA/ALTOMAGIC-release.apk` are read from `main`.
+* **Every build produces an APK *and* an AAB, and the OTA channel is stamped in the same
+  turn** (owner's standing order, 2026-12-29). A build that is not copied to
+  `ALTOMEDIA/` with a matching `sha256` in `ALTOMEDIA/version.json` and `ota/manifest.json`
+  leaves the app offering the previous release, or offering nothing. One command does it:
+  `./gradlew :app:assembleRelease :app:bundleRelease && python3 tools/publish_release.py`,
+  and `python3 tools/publish_release.py --check` must exit 0 before the push. The tool
+  copies both artifacts, stamps both manifests, refuses a bundled
+  `assets/ota_manifest.json` that disagrees or carries a hash, and verifies every
+  `packs[].sha256` against the file.
 * If a push is refused, retry with the refreshed credential
   (`git remote set-url origin https://${GITHUB_TOKEN}@github.com/kdsmedia/ALTOMAGIC.git`)
   and report the exact error only if that also fails.
@@ -609,6 +618,12 @@ stamp `sha256`/`size_bytes` into `ALTOMEDIA/version.json` and `ota/manifest.json
 only, because those two live outside the APK. Copying the artifacts into
 `PAKET RILIS APLIKASI/02-BUILD/` and deleting the previous version's zips/APK/AAB in
 `11-BACKUP-ARSIP/` is part of the release, not an afterthought.
+
+`tools/publish_release.py` is the release step: it copies the APK (twice, same bytes) and
+the AAB into `ALTOMEDIA/`, then writes version/sha256/size into `ALTOMEDIA/version.json`
+and `ota/manifest.json`. `--check` reports any channel that disagrees, including a bundled
+snapshot from another version and a pack whose hash no longer matches. The manifests'
+`title` must contain the version number; the tool fails the release when it does not.
 
 `PAKET RILIS APLIKASI/01-SOURCE-CODE/ALTOMAGIC` is a second copy of this repository and
 it went stale twice in one session, which means the "source" zip shipped an older app than
