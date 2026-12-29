@@ -1575,9 +1575,13 @@ does not allow (non-HTTPS, host outside `OtaManifest.ALLOWED_HOSTS`) is ignored.
 Publishing a release:
 
 1. Bump `versionCode`/`versionName` in `app/build.gradle.kts`.
-2. `gradle :app:assembleRelease`, then copy `app/build/outputs/apk/release/app-release.apk`
-   to `ALTOMEDIA/altomagic.apk` (the file `version.json` points at) and to
-   `ALTOMEDIA/ALTOMAGIC-release.apk` (legacy name).
+2. `gradle :app:assembleRelease` (and `:app:bundleRelease` for the Play upload), then copy
+   `app/build/outputs/apk/release/app-release.apk` to `ALTOMEDIA/altomagic.apk` (the file
+   `version.json` points at) and to `ALTOMEDIA/ALTOMAGIC-release.apk` (legacy name), and
+   `app/build/outputs/bundle/release/app-release.aab` to `ALTOMEDIA/ALTOMAGIC-release.aab`.
+   `.gitignore` blocks `PAKET RILIS APLIKASI/02-BUILD/*.aab`, so the tracked copy of the
+   bundle is the `ALTOMEDIA/` one (`!ALTOMEDIA/*.aab` re-includes it); the package copy is
+   the same bytes and is regenerated, not tracked.
 3. `sha256sum ALTOMEDIA/altomagic.apk` and write that hash into **both**
    `ALTOMEDIA/version.json` and `ota/manifest.json`.
 4. Commit and push, then check the mirrors: `api.github.com` and `raw.githubusercontent.com`

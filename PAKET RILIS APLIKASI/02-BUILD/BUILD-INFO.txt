@@ -23,6 +23,7 @@ ALTOMAGIC-1.5.44-release.aab
   ukuran  : 7057405 byte
   sha256  : b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f
   tanda tangan : JAR signing, sertifikat ALTOMEDIA
+  salinan di repo : ALTOMEDIA/ALTOMAGIC-release.aab (berkas yang diunggah ke Play Console)
 
 PERKAKAS
 --------
