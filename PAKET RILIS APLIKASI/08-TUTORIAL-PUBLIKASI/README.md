@@ -9,7 +9,7 @@ Tutorial ditulis sebagai Markdown, jadi angka versi dan ukuran cukup diubah di s
 ```
 # dari akar proyek ALTOMAGIC
 python3 tools/docrender.py 08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.md \
-  --subtitle "Panduan langkah demi langkah berbahasa Indonesia untuk aplikasi ALTOMAGIC 1.5.44 (versionCode 65)" \
+  --subtitle "Panduan langkah demi langkah berbahasa Indonesia untuk aplikasi ALTOMAGIC 1.5.45 (versionCode 66)" \
   --cover --pdf
 ```
 
@@ -50,5 +50,5 @@ Semua teks dan jawaban ada di `07-PLAY-CONSOLE`:
 
 ## Catatan
 
-- Tutorial memakai versi aplikasi 1.5.44 sebagai contoh.
+- Tutorial memakai versi aplikasi 1.5.45 sebagai contoh.
 - Bagian yang wajib diisi pemilik ditandai di `00-START-HERE/03-STATUS-DAN-KETERBATASAN.md`.

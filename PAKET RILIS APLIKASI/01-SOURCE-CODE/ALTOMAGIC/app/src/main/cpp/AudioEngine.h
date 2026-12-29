@@ -64,6 +64,8 @@ class AudioEngine {
 
   int32_t start(int32_t sampleRate, int32_t framesPerBurst, bool wantInput);
   void stop();
+  /** Physical endpoints to open on (Java AudioDeviceInfo ids); 0 = system default. */
+  void setDeviceIds(int32_t inDevice, int32_t outDevice);
 
   ParamStore params;
   Chain chain;
@@ -71,9 +73,14 @@ class AudioEngine {
   SpectrumAnalyzer spectrum;
 
   float latencyMs() const { return latencyMs_.load(); }
+  /** What the player actually hears: capture + ring + playback, in milliseconds. */
+  float roundTripMs() const { return roundTripMs_.load(); }
   int32_t sampleRate() const { return sampleRate_.load(); }
   int32_t xruns() const { return xruns_.load(); }
   bool hasInput() const { return hasInput_.load(); }
+  /** Ids of the streams that are actually open, 0 while closed. */
+  int32_t inputDeviceId() const;
+  int32_t outputDeviceId() const;
   bool running() const { return running_.load(); }
 
   void onInputAudio(const float* data, int32_t numFrames);
@@ -164,9 +171,18 @@ class AudioEngine {
   std::atomic<bool> running_{false};
   std::atomic<bool> hasInput_{false};
   std::atomic<float> latencyMs_{0.0f};
+  std::atomic<float> roundTripMs_{0.0f};
+  /** Ring occupancy in milliseconds, written by the output callback. */
+  std::atomic<float> ringMs_{0.0f};
+  std::atomic<float> inputLatencyMs_{0.0f};
+  std::atomic<int32_t> inputBufferFrames_{0};
+  std::atomic<int32_t> wantInDevice_{0};
+  std::atomic<int32_t> wantOutDevice_{0};
+  std::atomic<int32_t> outputBufferFrames_{0};
   std::atomic<int32_t> sampleRate_{48000};
   std::atomic<int32_t> xruns_{0};
   int32_t lastXruns_ = 0;
+  int latencyTicks_ = 0;
   bool growingBuffer_ = false;
 };
 

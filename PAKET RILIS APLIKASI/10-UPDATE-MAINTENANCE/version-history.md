@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.45 | 66 | 29 Des 2026 | latensi pulang-pergi, batas ring 120 ms, rute SPEAKER berfungsi |
 | 1.5.44 | 65 | 28 Des 2026 | targetSdk 36 (Android 16), 16 KB page size, gate, level pedal, kalibrasi preset |
 | 1.5.42 | 63 | 27 Des 2026 | perbaikan level pedal |
 | 1.5.41 | 62 | 27 Des 2026 | stabilitas audio dan pengaturan |

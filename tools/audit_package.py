@@ -71,7 +71,7 @@ def per_folder(files):
 
 def write_index(result):
     lines = ["# Daftar Isi Paket Rilis ALTOMAGIC", "",
-             "Aplikasi: **ALTOMAGIC** versi **1.5.44** (version code **65**, targetSdk 36)", "",
+             "Aplikasi: **ALTOMAGIC** versi **1.5.45** (version code **65**, targetSdk 36)", "",
              "Dibuat: 28 Desember 2026 oleh ALTOMEDIA.", "",
              "Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam KB.", ""]
     current = None

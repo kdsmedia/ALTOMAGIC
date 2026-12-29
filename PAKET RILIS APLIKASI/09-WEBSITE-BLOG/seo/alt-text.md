@@ -15,7 +15,7 @@ Semua gambar di situs memakai alt text deskriptif. Daftar ini menjadi acuan bila
 | `aset/07-faq.png` | FAQ ALTOMAGIC | artikel terkait |
 | `aset/08-riwayat-versi.png` | Riwayat versi ALTOMAGIC | artikel terkait |
 | `aset/09-troubleshooting.png` | Troubleshooting ALTOMAGIC | artikel terkait |
-| `aset/10-pengumuman-rilis.png` | Pengumuman rilis ALTOMAGIC 1.5.44 | artikel terkait |
+| `aset/10-pengumuman-rilis.png` | Pengumuman rilis ALTOMAGIC 1.5.45 | artikel terkait |
 | `aset/ss-01-panel-utama.png` | Tangkapan layar ALTOMAGIC: panel utama | artikel 01, 04, halaman about |
 | `aset/ss-02-pedalboard-semua-aktif.png` | Tangkapan layar ALTOMAGIC: pedalboard semua aktif | artikel 01, 04, halaman about |
 | `aset/ss-03-pedalboard-semua-bypass.png` | Tangkapan layar ALTOMAGIC: pedalboard semua bypass | artikel 01, 04, halaman about |

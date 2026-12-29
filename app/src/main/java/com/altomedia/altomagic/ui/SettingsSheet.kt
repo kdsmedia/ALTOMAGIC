@@ -10,6 +10,7 @@ import android.widget.TextView
 import com.altomedia.altomagic.BuildConfig
 import com.altomedia.altomagic.audio.AudioEngine
 import com.altomedia.altomagic.audio.AudioSettings
+import com.altomedia.altomagic.audio.LatencyReadout
 import kotlin.math.roundToInt
 
 /**
@@ -183,6 +184,11 @@ class SettingsSheet(
 
             val engineLine = UiKit.text(ctx, "", 11f, UiKit.MUTED)
             card.addView(engineLine)
+            val routeWarning = UiKit.text(ctx, "", 11f, UiKit.AMBER).apply {
+                visibility = View.GONE
+                setPadding(0, UiKit.dp(ctx, 6f), 0, 0)
+            }
+            card.addView(routeWarning)
             card.addView(
                 UiKit.text(ctx, "CEK ULANG PERANGKAT ↻", 12f, UiKit.AMBER, bold = true).apply {
                     letterSpacing = 0.08f
@@ -207,13 +213,22 @@ class SettingsSheet(
                     button.text = if (live) "PUTUSKAN" else "HUBUNGKAN"
                     inputValue.text = if (AudioEngine.hasInput) AudioEngine.inputName else "–"
                     outputValue.text = if (live) AudioEngine.outputName else "–"
-                    // XRUN tells us whether a crackle is a dropout or a tone problem.
-                    engineLine.text = "%.1f kHz · buffer %s · %d ms · XRUN %d".format(
-                        AudioEngine.sampleRate / 1000f,
+                    engineLine.text = LatencyReadout.line(
+                        AudioEngine.sampleRate,
                         settings.buffer.label,
-                        AudioEngine.latencyMs.roundToInt(),
+                        AudioEngine.roundTripMs,
                         AudioEngine.xruns,
                     )
+                    engineLine.setTextColor(
+                        when (LatencyReadout.level(live, AudioEngine.roundTripMs)) {
+                            LatencyReadout.Level.OFFLINE -> UiKit.MUTED
+                            LatencyReadout.Level.HIGH -> UiKit.AMBER
+                            LatencyReadout.Level.GOOD -> UiKit.CYAN
+                        },
+                    )
+                    val warning = if (live) AudioEngine.outputWarning else null
+                    routeWarning.text = warning.orEmpty()
+                    routeWarning.visibility = if (warning == null) View.GONE else View.VISIBLE
                     card.postDelayed(this, 400L)
                 }
             }

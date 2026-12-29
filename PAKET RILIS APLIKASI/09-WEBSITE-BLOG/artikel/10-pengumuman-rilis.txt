@@ -1,12 +1,12 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.44 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.45 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan cara memperbarui.
+Pengumuman resmi rilis ALTOMAGIC 1.5.45: latensi pulang-pergi, batas buffer 120 ms, pilihan SPEAKER yang berfungsi, dan cara memperbarui.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.44 (version code 65). Rilis ini adalah hasil audit menyeluruh atas seluruh aplikasi: mesin audio, panel, penyimpanan preset, dan sistem pembaruan.
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.45 (version code 66). Rilis ini menjawab satu keluhan yang paling sering datang dari pemain: suara gitar terdengar tertinggal beberapa detik setelah senar dipetik. Penyebabnya dua, dan keduanya sudah ditutup.
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -14,41 +14,38 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.44
-Version code | 65
+Versi | 1.5.45
+Version code | 66
 Target Android | 16 (API 36)
-Tanggal | 28 Desember 2026
-Ukuran APK | 8.265.815 byte
-SHA-256 APK | 4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b
-Ukuran AAB | 7.057.405 byte
+Tanggal | 29 Desember 2026
+Ukuran APK | 8.265.741 byte
+SHA-256 APK | 08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47
+Ukuran AAB | 7.063.345 byte
 Minimum Android | 8.0 (API 26)
 
 Yang berubah
 
-Perbaikan yang terdengar
+Dua penyebab suara tertinggal
 
-- Noise gate: ambang tutup kini bekerja. Sebelumnya gerbang menutup tepat di ambang buka sehingga nada yang memudar terpotong berulang. Setelah perbaikan, ekor nada memudar mulus.
-- Empat pedal (chorus, flanger, harmonist, ring modulator) dinaikkan levelnya. Sebelumnya keempatnya terasa lebih pelan dibanding pedal lain.
-- Chorus dan pitch shifter mendapat rentang TONE yang lebih lebar, sehingga tidak lagi terdengar gelap.
+ALTOMAGIC memakai dua stream audio terpisah: satu merekam dari jack TRRS, satu memutar ke speaker atau headset. Keduanya punya jam sendiri, sehingga rekaman ditampung dulu di sebuah ring buffer sebelum diproses.
 
-Perbaikan yang tidak terdengar tetapi penting
+- Buffer input bisa menumpuk. Batas lamanya masih sebesar isi ring, yaitu 341 ms, dan pengendali drift boleh menahan buffer di sana. Bila ponsel lambat atau jam input meleset, gitar benar-benar terdengar sepertiga detik kemudian. Kini batasnya keras 120 ms: bila terlampaui, penunjuk baca ditarik ke sampel terbaru dengan fade halus, jadi audio tidak pernah lebih tua dari itu.
+- Pilihan OUTPUT: SPEAKER tidak pernah dipakai. Di versi lama, pilihan itu hanya menyimpan satu nilai di memori tanpa pernah menyentuh stream audio. Akibatnya ponsel yang tersambung Bluetooth speaker tetap mengirim gitar lewat A2DP, dan jalur itu menambah 0,2-2 detik. Kini rute diterjemahkan menjadi id perangkat dan diberikan ke Oboe saat stream dibuka, sehingga SPEAKER benar-benar memindahkan suara ke speaker ponsel.
 
-- Pembaruan Play Core tidak lagi meninggalkan listener aktif dan tidak menggantung ketika pembaruan dibatalkan.
-- Kegagalan alur pembaruan kini dilaporkan ke pengguna, bukan diabaikan.
+Angka latensi yang jujur
 
-Kalibrasi library
+Sebelumnya SETING hanya menampilkan latensi sisi output. Sekarang mesin menjumlahkan input + buffer + output dan menampilkannya sebagai RT n ms di SETING, di lembar Tentang, dan pada pesan saat menyambung. Angka itu yang mendekati apa yang didengar pemain.
 
-Seluruh 200 preset diukur ulang. Hasilnya:
+Peringatan rute
 
-Ukuran | Sebelum | Sesudah
------- | ------- | -------
-Rentang RMS | 9,1 dB | 1,4 dB
-RMS terendah | -24,1 dBFS | -17,4 dBFS
-RMS tertinggi | -15,0 dBFS | -16,0 dBFS
-Puncak maksimum | 0,792 | 0,712
-Preset bermasalah | 0 | 0
+- SETING kini menyebut perangkat yang benar-benar dipakai: Speaker, Headset kabel, Bluetooth A2DP, USB audio.
+- Bila keluaran Bluetooth, muncul baris kuning: "Bluetooth menambah 0,2-2 detik. Pilih SPEAKER atau colok headset kabel TRRS".
+- Untuk latensi terendah: headset kabel TRRS dan buffer LOW.
 
-Artinya: berpindah preset kini nyaris tidak mengubah kenyaringan, dan limiter tidak bekerja terus-menerus.
+Yang tidak berubah
+
+- 200 preset, 27 pedal, dan seluruh parameter DSP tetap sama. Tidak ada perubahan bunyi.
+- Format preset, favorit, dan setelan audio tidak berubah, jadi tidak ada yang perlu dimigrasi.
 
 Cara memperbarui
 
@@ -67,18 +64,18 @@ Preset dan pengaturan tidak terhapus oleh pembaruan.
 
 Verifikasi berkas
 
-sha256sum ALTOMAGIC-1.5.44-release.apk # harus menghasilkan: # 4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b
+sha256sum ALTOMAGIC-1.5.45-release.apk # harus menghasilkan: # 08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47
 
 Catatan kompatibilitas
 
 - Preset dari versi lama tetap dapat dimuat.
 - Format paket preset tidak berubah.
-- Version code 65 lebih tinggi dari semua rilis sebelumnya, sehingga Play menerima unggahan.
+- Version code 66 lebih tinggi dari semua rilis sebelumnya, sehingga Play menerima unggahan.
 - Aplikasi kini menargetkan Android 16 (targetSdk 36) sesuai syarat Google Play, dengan pustaka native 16 KB page size dan layar penuh edge-to-edge resmi Android 15/16.
 
 Ucapan terima kasih
 
-Terima kasih kepada para penguji yang melaporkan suara kretek, level pedal yang tidak rata, dan masalah pembaruan. Laporan seperti itu yang membuat rilis ini ada.
+Terima kasih kepada pemain yang melaporkan gitar yang terdengar tertinggal beberapa detik. Laporan itu menunjuk langsung ke dua cacat yang selama ini tersembunyi: batas buffer yang terlalu longgar dan pilihan rute yang tidak pernah dieksekusi.
 
 Tautan terkait
 

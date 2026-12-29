@@ -3,6 +3,47 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.45] - 2026-12-29
+
+### Diperbaiki
+- **Suara tertinggal beberapa detik saat gitar dikocok.** Dua penyebab ditutup.
+  (1) Ring buffer input tidak lagi boleh menumpuk: batas keras 120 ms (`kMaxRingMs`), dan
+  bila occupancy melewatinya penunjuk baca ditarik ke sampel terbaru dengan fade
+  raised-cosine, jadi audio tidak pernah lebih tua dari itu (sebelumnya batasnya sebesar
+  ring, 341 ms, dan drift controller bisa menahannya di sana).
+  (2) Pilihan OUTPUT **SPEAKER** di SETING dulu hanya menyimpan boolean `speakerOut` dan
+  tidak pernah dipakai, sehingga ponsel yang tersambung Bluetooth tetap mengirim gitar
+  lewat A2DP (0,2-2 detik). Kini rute diresolusi ke id `AudioDeviceInfo` dan diteruskan ke
+  Oboe (`AudioStreamBuilder::setDeviceId`), jadi SPEAKER benar-benar membuka stream di
+  speaker ponsel dan rute HEADSET memilih jack kabel.
+- **Angka latensi hanya sisi output.** `calculateLatencyMillis()` pada stream output saja
+  tidak mewakili yang didengar pemain. Mesin kini menjumlahkan input + ring + output
+  (`roundTripMs`), disampel sekitar dua kali per detik dari callback audio.
+- **Nama perangkat salah di SETING.** Kode lama menampilkan sink pertama dari
+  `getDevices()`, sering earpiece, walaupun suara keluar lewat Bluetooth. Kini id stream
+  yang benar-benar terbuka (`getDeviceId()`) dipetakan balik ke `AudioDeviceInfo`, jadi
+  nama dan jenisnya (Speaker, Headset kabel, Bluetooth A2DP, USB audio) sesuai kenyataan.
+
+### Ditambahkan
+- Peringatan rute: bila keluaran Bluetooth (A2DP, SCO, hearing aid), SETING menampilkan
+  baris kuning "Bluetooth menambah 0,2-2 detik. Pilih SPEAKER atau colok headset kabel
+  TRRS", dan toast saat menyambung memuat peringatan yang sama.
+- `audio/AudioRoute.kt`: label dan peringatan perangkat tanpa panggilan Android, dikunci
+  oleh `AudioRouteTest` (3 tes).
+- JNI `nativeSetDevices(handle, inDeviceId, outDeviceId)`; indeks meter 10-12 kini berisi
+  `roundTripMs`, id input, dan id output. `NativeContractTest` menjaga kontraknya.
+- Log `AltomagicEngine` menyebut buffer dan perangkat:
+  `out=.. in=.. frames, outDev=.. inDev=.., outLat=.. inLat=..`.
+
+### Diubah
+- `SettingsSheet` menampilkan `RT n ms` (bukan lagi latensi output saja), baris peringatan
+  rute, dan `Lembar Tentang` memakai angka pulang-pergi.
+- Toast sambung: `INPUT AKTIF · n ms` memakai `roundTripMs`.
+
+### Pengujian
+- 171 tes dijalankan: 169 lulus (termasuk `AudioRouteTest` dan `LatencyReadoutTest`), 2 tes unduhan langsung gagal karena handshake TLS jsDelivr di sandbox JDK - bukan cacat kode.
+- APK rilis ditandatangani sertifikat ALTOMEDIA, `zipalign -c -P 16` sah, targetSdk 36.
+
 ## [1.5.44] - 2026-12-28
 
 ### Android 16 (targetSdk 36)

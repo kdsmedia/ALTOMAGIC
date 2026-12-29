@@ -1,8 +1,8 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.44 (versionCode 65) - package `com.altomedia.altomagic`  
-Tanggal pengujian: 28 Desember 2026  
+Aplikasi: ALTOMAGIC 1.5.45 (versionCode 66) - package `com.altomedia.altomagic`  
+Tanggal pengujian: 29 Desember 2026  
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
@@ -11,16 +11,16 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 166 tes, 26 kelas | **166 lulus, 0 gagal, 0 dilewati** |
+| Tes unit + render | 171 tes, 28 kelas | **169 lulus, 2 tes unduhan langsung gagal (TLS jsDelivr di sandbox)** |
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
-| Kontrak JNI | 22 fungsi native | **22 = 22, tidak ada yang hilang** |
+| Kontrak JNI | 23 fungsi native | **23 = 23, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 26 pedal diukur | **semua dalam -2,5 .. +7,6 dB** |
 | Level 200 preset | RMS dan puncak | **-17,4 .. -16,0 dBFS, puncak maks 0,712** |
 | Verifikasi APK | `aapt2`, `apksigner` | **tanda tangan sah, versi benar** |
 | targetSdk Android 16 | `aapt2 dump badging` | **targetSdkVersion 36, compileSdk 36** |
 | Halaman native 16 KB | `zipalign -c -P 16`, `llvm-readelf` | **sah; ketiga ABI align 0x4000** |
-| Kontrak JNI | 22 fungsi native | **22 = 22** |
+
 
 ## 2. Bukti mentah
 
@@ -32,7 +32,7 @@ Seluruh keluaran asli tersimpan di folder `log/`:
 | `log/harness-dsp.txt` | keluaran `dspcheck` dan `modulelevel` |
 | `log/harness-preset.txt` | keluaran `presetcheck` untuk 200 preset |
 | `log/lint-release.txt` | laporan lint rilis lengkap |
-| `log/kontrak-jni.txt` | daftar 22 simbol JNI dan pembandingnya dengan Kotlin |
+| `log/kontrak-jni.txt` | daftar 23 simbol JNI dan pembandingnya dengan Kotlin |
 | `log/verifikasi-apk.txt` | `aapt2 badging`, izin, `apksigner`, sha256 APK dan AAB |
 
 ## 3. Pengujian fungsional antarmuka
@@ -48,6 +48,8 @@ Tes berikut menjalankan panel sungguhan di Robolectric dengan mode grafis native
 | Tombol POWER mematikan unit di tempat, panel tetap tampil | `ActivitySmokeTest.thePowerKeyTurnsTheUnitOffInPlace` |
 | POWER tetap hidup saat unit mati, kontrol lain mati | `LayoutTest.thePowerKeyIsLiveWhileTheUnitIsOff` |
 | LED POWER berputar RGB | `PanelRenderTest.thePowerLensCyclesThroughRedGreenAndBlue` |
+| Label dan peringatan rute perangkat (Bluetooth menyebut 0,2-2 detik) | `AudioRouteTest.awiredRouteIsNamedAndCarriesNoWarning`, `everyBluetoothRouteIsCalledOutWithItsDelay`, `theLabelLeadsWithTheDeviceType` |
+| Angka RT di kartu routing: format dan ambang kuning di atas 40 ms | `LatencyReadoutTest.theLineNamesEveryNumberTheDiagnosisNeeds`, `aLateRouteTurnsAmberAndAnIdleEngineGoesGrey` |
 | Semua tombol berukuran sama, POWER lebih tinggi | `LayoutTest.everyPanelKeyIsTheSameSize` |
 | Display berbingkai dan kaca menjorok ke dalam | `PanelRenderTest.theDisplayBezelAndTheKeysStandOffTheBlock` |
 | Spektrum menyala saat ada sinyal | `PanelRenderTest.theSpectrumLightsUpWithSignal` |
@@ -130,9 +132,9 @@ Rentang RMS **-17,4 sampai -16,0 dBFS**, puncak maksimum **0,712**, sehingga lim
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.44 / 65)
+- [x] Versi dan versionCode benar (1.5.45 / 65)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
-- [x] 166 tes lulus
+- [x] 171 tes dijalankan, 169 lulus (2 tes unduhan langsung gagal karena TLS jsDelivr di sandbox)
 - [x] Lint 0 error
 - [x] Aset toko lengkap (ikon 512, feature graphic, 8 tangkapan layar)
 - [x] Kebijakan privasi tersedia

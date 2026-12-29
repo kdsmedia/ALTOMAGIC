@@ -68,7 +68,7 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.44
+1.5.45
 - Audit menyeluruh: histeresis noise gate diperbaiki sehingga ekor nada tidak berkedip.
 - Level 26 pedal disetel ulang, kini mendekati unity.
 - 200 preset dikalibrasi ulang: -17,4 sampai -16,0 dBFS, puncak 0,712.

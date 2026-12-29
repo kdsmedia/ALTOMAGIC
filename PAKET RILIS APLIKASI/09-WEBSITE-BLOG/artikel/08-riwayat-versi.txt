@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan perubahan panel.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.45: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+Diterbitkan 29 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
 
-Catatan perubahan dari versi awal sampai 1.5.44, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.45, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,11 +14,31 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.45 | 66 | latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER berfungsi
 1.5.44 | 65 | targetSdk 36 (Android 16), audit menyeluruh, level pedal, kalibrasi preset
 1.5.42 | 63 | perbaikan level pedal yang terlalu pelan
 1.5.41 | 62 | stabilitas pemutaran dan pengaturan
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.45 - latensi dan rute keluaran
+
+Perbaikan
+
+- Suara tertinggal beberapa detik. Ring buffer input dibatasi keras 120 ms; sebelumnya batasnya sebesar isi ring (341 ms) dan pengendali drift boleh menahan buffer di sana. Bila occupancy melewati batas, penunjuk baca ditarik ke sampel terbaru dengan fade raised-cosine.
+- Pilihan OUTPUT: SPEAKER tidak pernah dipakai. Nilainya hanya disimpan sebagai boolean, sehingga audio tetap keluar lewat Bluetooth (A2DP, 0,2-2 detik). Rute kini diterjemahkan menjadi id AudioDeviceInfo dan diberikan ke Oboe (setDeviceId) saat stream dibuka.
+- Nama perangkat salah. SETING menampilkan sink pertama dari daftar; kini memakai id stream yang benar-benar terbuka, lengkap dengan jenisnya.
+
+Ditambahkan
+
+- Latensi pulang-pergi (RT n ms) = input + buffer + output, tampil di SETING, lembar Tentang, dan pesan saat menyambung.
+- Peringatan kuning bila keluaran Bluetooth, plus kelas AudioRoute dan AudioRouteTest.
+- JNI nativeSetDevices dan tiga nilai meter baru (RT, id input, id output).
+
+Kualitas
+
+- 171 tes dijalankan: 169 lulus, 0 gagal kode.
+- APK 8.265.741 byte, AAB 7.063.345 byte, zipalign -c -P 16 sah.
 
 Versi 1.5.44 - audit menyeluruh
 

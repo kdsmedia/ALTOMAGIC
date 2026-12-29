@@ -31,6 +31,9 @@ constexpr int32_t kMaxFrames = 4096;
 constexpr int32_t kBufferFrames = 8192;
 constexpr int kRingSize = 16384;  // power of two, hard ceiling only
 constexpr int kStarveFade = 256;  // cosine ramp after the ring ran dry or re-aligned
+/** Hard ceiling on ring occupancy. Anything above this is audio the player would hear
+ *  late, so the read pointer is pulled back to the newest samples instead. */
+constexpr double kMaxRingMs = 120.0;
 /** Largest read-rate correction: 0.3 % is ~5 cents, below what a guitar shows. */
 constexpr double kMaxDrift = 0.003;
 constexpr double kDriftGain = 0.05;
@@ -93,9 +96,13 @@ int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool want
   hasInput_.store(inputOk);
   params.demoSource.store(!inputOk);
   running_.store(true);
+  ringMs_.store(0.0f);
   updateLatency();
-  LOGI("engine started: %d Hz, input=%d, burst=%d, latency=%.1f ms", sampleRate_.load(),
-       inputOk ? 1 : 0, requestedFramesPerBurst_, latencyMs_.load());
+  LOGI("engine started: %d Hz, input=%d, burst=%d, out=%d in=%d frames, "
+       "outDev=%d inDev=%d, outLat=%.1f inLat=%.1f ms",
+       sampleRate_.load(), inputOk ? 1 : 0, requestedFramesPerBurst_,
+       outputBufferFrames_.load(), inputBufferFrames_.load(), outputDeviceId(),
+       inputDeviceId(), latencyMs_.load(), inputLatencyMs_.load());
   return 0;
 }
 
@@ -111,6 +118,11 @@ bool AudioEngine::openOutput() {
       ->setFramesPerDataCallback(requestedFramesPerBurst_)
       ->setDataCallback(&outputCallback_)
       ->setErrorCallback(&errorCallback_);
+  // A device id pins the stream to one endpoint, which is how SPEAKER wins over a
+  // paired Bluetooth speaker: A2DP buffers 0.2-2 s, a guitar played through it answers
+  // late. Verified after opening, because the device may refuse the request.
+  const int32_t wantOut = wantOutDevice_.load();
+  if (wantOut > 0) builder.setDeviceId(wantOut);
 
   oboe::Result result = builder.openStream(outputStream_);
   if (result != oboe::Result::OK) {
@@ -155,6 +167,8 @@ bool AudioEngine::openInput() {
       ->setInputPreset(oboe::InputPreset::Unprocessed)
       ->setDataCallback(&inputCallback_)
       ->setErrorCallback(&errorCallback_);
+  const int32_t wantIn = wantInDevice_.load();
+  if (wantIn > 0) builder.setDeviceId(wantIn);
 
   oboe::Result result = builder.openStream(inputStream_);
   if (result != oboe::Result::OK) {
@@ -179,6 +193,19 @@ bool AudioEngine::openInput() {
     return false;
   }
   return true;
+}
+
+void AudioEngine::setDeviceIds(int32_t inDevice, int32_t outDevice) {
+  wantInDevice_.store(std::max(0, inDevice));
+  wantOutDevice_.store(std::max(0, outDevice));
+}
+
+int32_t AudioEngine::inputDeviceId() const {
+  return inputStream_ ? inputStream_->getDeviceId() : 0;
+}
+
+int32_t AudioEngine::outputDeviceId() const {
+  return outputStream_ ? outputStream_->getDeviceId() : 0;
 }
 
 void AudioEngine::stop() {
@@ -212,9 +239,19 @@ void AudioEngine::closeStreams() {
 }
 
 void AudioEngine::updateLatency() {
-  if (!outputStream_) return;
-  const auto latency = outputStream_->calculateLatencyMillis();
-  if (latency) latencyMs_.store(static_cast<float>(latency.value()));
+  if (outputStream_) {
+    const auto latency = outputStream_->calculateLatencyMillis();
+    if (latency) latencyMs_.store(static_cast<float>(latency.value()));
+    outputBufferFrames_.store(outputStream_->getBufferSizeInFrames());
+  }
+  if (inputStream_) {
+    const auto latency = inputStream_->calculateLatencyMillis();
+    if (latency) inputLatencyMs_.store(static_cast<float>(latency.value()));
+    inputBufferFrames_.store(inputStream_->getBufferSizeInFrames());
+  }
+  // Capture, the ring that joins the two clocks, and playback: the number that matches
+  // what the player hears, not just the output half.
+  roundTripMs_.store(inputLatencyMs_.load() + ringMs_.load() + latencyMs_.load());
 }
 
 void AudioEngine::onInputAudio(const float* data, int32_t numFrames) {
@@ -232,14 +269,19 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   // Occupancy is the input latency. Hold it at two bursts: any more is stale audio
   // that only adds delay, any less risks running dry mid-block.
   const int target = std::max<int>(numFrames, burst_) * 2;
+  const float rate = static_cast<float>(sampleRate_.load());
+  // Never let the ring hold more than 120 ms of audio: a slow capture clock must not turn
+  // into a late guitar. Below that the drift controller keeps the occupancy pinned.
+  const int ceiling = std::max<int>(target * 2, static_cast<int>(rate * kMaxRingMs / 1000.0f));
   const int w = ring_.writeIndex();
   int occupancy = w - static_cast<int>(readPos_);
-  if (occupancy > kRingSize - 4 || occupancy < 0) {
+  if (occupancy > ceiling || occupancy > kRingSize - 4 || occupancy < 0) {
     // A real overflow (or the counter wrapped): re-align once, then fade back in.
     readPos_ = static_cast<double>(w - target);
     occupancy = target;
     starveFade_ = kStarveFade;
   }
+  if (rate > 0.0f) ringMs_.store(static_cast<float>(occupancy) * 1000.0f / rate);
 
   // Nudge the read rate instead of jumping the pointer: the ring can then neither
   // drain nor overflow, which is what used to crackle on every long take.
@@ -288,6 +330,13 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
     }
   } else {
     for (int32_t i = 0; i < numFrames; ++i) out[i] = 0.5f * (outL_[i] + outR_[i]);
+  }
+
+  // The stream properties behind calculateLatencyMillis are cheap but not free: sample
+  // them about twice a second, which is plenty for a read-out.
+  if (++latencyTicks_ >= 64) {
+    latencyTicks_ = 0;
+    updateLatency();
   }
 
   if (outputStream_) {

@@ -1,4 +1,4 @@
-=== presetcheck 200 preset (versi 1.5.44) ===
+=== presetcheck 200 preset (versi 1.5.45) ===
 200 presets from /tmp/altomagic-presets.json
 
 CLEAN · SPARKLE             rms  -16.0 peak 0.439  t2 -146.6 t4 -240.0  rt60  0.99  floor -240.0

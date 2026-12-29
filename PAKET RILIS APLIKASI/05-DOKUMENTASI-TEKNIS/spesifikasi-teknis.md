@@ -7,15 +7,15 @@
 |---|---|
 | Package name / applicationId | `com.altomedia.altomagic` |
 | Namespace Kotlin | `com.altomedia.altomagic` |
-| Version name | 1.5.44 |
+| Version name | 1.5.45 |
 | Version code | 65 |
 | compileSdk | 36 |
 | targetSdk | 36 (Android 16) |
 | minSdk | 26 (Android 8.0 Oreo) |
 | ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| Ukuran APK rilis | 8.265.815 byte |
-| Ukuran AAB rilis | 7.057.405 byte |
-| SHA-256 APK | `4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b` |
+| Ukuran APK rilis | 8.265.741 byte |
+| Ukuran AAB rilis | 7.063.345 byte |
+| SHA-256 APK | `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47` |
 | SHA-256 AAB | `b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f` |
 | Sertifikat penandatangan | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 
@@ -53,6 +53,24 @@ Target SDK naik dari 34 ke 36 karena Google Play menolak unggahan baru yang mena
 | Predictive back | `android:enableOnBackInvokedCallback="true"`; tidak ada `onBackPressed` | `AndroidManifest.xml` |
 | Kunci orientasi diabaikan pada layar besar | panel selalu digambar dalam ruang 1920x1080 dan diperkecil dengan `min(w/1920, h/1080)`, jadi potret hanya menambah pita kosong | `PanelView.kt` |
 | Perilaku tema tanpa bilah sistem | warna bilah ditetapkan transparan agar panel tetap gelap sampai tepi | `themes.xml`, `MainActivity.kt` |
+
+## Latensi audio (1.5.45)
+
+Dua stream Oboe (masukan mono, keluaran stereo) berjalan dengan jam sendiri, jadi
+rekaman ditampung di `FloatRing` sebelum diproses. Aturannya sekarang:
+
+| Parameter | Nilai | Catatan |
+|---|---|---|
+| Batas occupancy ring | 120 ms (`kMaxRingMs`) | batas keras; sebelumnya sebesar ring (341 ms) |
+| Target ring | 2 burst | `AudioEngine` menahan occupancy di sini selama jam stabil |
+| Fade resync | 256 sample | raised-cosine, dipakai saat occupancy diturunkan paksa |
+| Latensi pulang-pergi | input + ring + output | disampel tiap 64 callback, dibaca JNI sebagai `RT` |
+| Pilihan endpoint | `setDeviceId` saat stream dibuka | SPEAKER memilih `TYPE_BUILTIN_SPEAKER`, HEADSET memilih jack kabel |
+
+Bila occupancy melewati 120 ms, penunjuk baca ditarik ke sampel terbaru dengan fade,
+sehingga audio tidak pernah lebih tua dari batas itu, dengan konsekuensi satu lompatan
+halus pada saat itu. Angka `RT` yang tampil di SETING adalah nilai yang dipakai untuk
+mendiagnosis keluhan "suara tertinggal".
 
 Catatan penting: **16 KB page size tidak mengubah DSP**. Ukuran buffer audio, `FloatRing`, dan blok 128 sample tetap seperti sebelumnya; yang berubah hanya kelipatan alamat di berkas ELF. Beban CPU terukur tetap 5,8 % (`tools/dspcheck.cpp`).
 
@@ -104,13 +122,13 @@ Kunci dan kata sandi **tidak** disertakan dalam paket ini. Lihat `02-BUILD/DOKUM
 
 ```bash
 # versi di dalam APK
-$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging ALTOMAGIC-1.5.44-release.apk | head -2
+$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging ALTOMAGIC-1.5.45-release.apk | head -2
 
 # tanda tangan
-$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.44-release.apk
+$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.45-release.apk
 
 # sidik jari berkas
-sha256sum ALTOMAGIC-1.5.44-release.apk ALTOMAGIC-1.5.44-release.aab
+sha256sum ALTOMAGIC-1.5.45-release.apk ALTOMAGIC-1.5.45-release.aab
 ```
 
 Hasil verifikasi untuk paket ini tercatat di `02-BUILD/VERIFIKASI-BUILD.md`.

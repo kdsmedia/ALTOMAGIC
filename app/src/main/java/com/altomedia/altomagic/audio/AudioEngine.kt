@@ -1,7 +1,9 @@
 package com.altomedia.altomagic.audio
 
 import android.content.Context
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.altomedia.altomagic.model.Modules
@@ -24,7 +26,7 @@ object AudioEngine {
     private val handler = Handler(Looper.getMainLooper())
 
     private var handle = 0L
-    private val meterScratch = FloatArray(10)
+    private val meterScratch = FloatArray(13)
 
     var running = false
         private set
@@ -33,6 +35,9 @@ object AudioEngine {
     var sampleRate = 48000
         private set
     var latencyMs = 0f
+        private set
+    /** Capture + ring + playback: what the player hears, not just the output half. */
+    var roundTripMs = 0f
         private set
     var xruns = 0
         private set
@@ -68,6 +73,22 @@ object AudioEngine {
         private set
     var outputName: String = "–"
         private set
+    /** `AudioDeviceInfo` types of the live route, for [AudioRoute] labels and warnings. */
+    var outputType = 0
+        private set
+    var inputType = 0
+        private set
+    /** Set when the output route delays the signal (Bluetooth); null when it is wired. */
+    var outputWarning: String? = null
+        private set
+
+    private var appContext: Context? = null
+    /** Endpoints asked for when the streams open; 0 lets the platform decide. */
+    private var inDeviceId = 0
+    private var outDeviceId = 0
+    /** Endpoint ids the streams are open on right now, as reported by the engine. */
+    private var liveInputId = 0
+    private var liveOutputId = 0
 
     fun start(
         context: Context,
@@ -77,9 +98,12 @@ object AudioEngine {
         if (handle == 0L) handle = NativeEngine.nativeCreate()
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val nativeRate = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)?.toIntOrNull() ?: 48000
+        appContext = context.applicationContext
         val deviceBurst = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull() ?: 192
         val rate = settings?.sampleRate?.takeIf { it > 0 } ?: nativeRate
         val burst = settings?.bufferFrames(deviceBurst) ?: deviceBurst
+        resolveDevices(context, settings)
+        NativeEngine.nativeSetDevices(handle, inDeviceId, outDeviceId)
         val result = NativeEngine.nativeStart(handle, rate, burst, wantInput)
         running = result == 0
         if (running) {
@@ -98,18 +122,71 @@ object AudioEngine {
         return running
     }
 
-    /** Names of the input/output endpoints currently in use, for the settings page. */
+    /**
+     * Names of the input/output endpoints currently in use, for the settings page.
+     *
+     * The ids come back from the engine, so the page prints the device the sound is
+     * really going out of - `getDevices()` alone lists every endpoint the phone has,
+     * and the old code printed the first sink (often the earpiece) while the guitar was
+     * running over Bluetooth.
+     */
     fun refreshDevices(context: Context) {
         val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        inputName = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
-            .firstOrNull { it.isSource }?.productName?.toString() ?: "–"
-        outputName = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .firstOrNull { it.isSink }?.productName?.toString() ?: "–"
+        val outputs = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val inputs = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+        val output = outputs.firstOrNull { it.id == liveOutputId }
+            ?: outputs.firstOrNull { it.id == outDeviceId && outDeviceId > 0 }
+            ?: outputs.firstOrNull { it.isSink }
+        val input = inputs.firstOrNull { it.id == liveInputId }
+            ?: inputs.firstOrNull { it.id == inDeviceId && inDeviceId > 0 }
+            ?: inputs.firstOrNull { it.isSource }
+        outputType = output?.type ?: 0
+        inputType = input?.type ?: 0
+        outputName = output?.let { AudioRoute.describe(it.type, it.productName?.toString()) } ?: "–"
+        inputName = input?.let { AudioRoute.describe(it.type, it.productName?.toString()) } ?: "–"
+        // The warning follows the device in use: 0.2-2 s of A2DP buffering is the usual
+        // reason a strummed chord comes back late.
+        outputWarning = output?.let { AudioRoute.warning(it.type) }
     }
 
     /** SPEAKER forces the loudspeaker, HEADSET/AUTO follow whatever is plugged in. */
     fun setOutputRoute(speaker: Boolean) {
+        if (speakerOut == speaker) return
         speakerOut = speaker
+        // A device id only binds when a stream opens, so the change lands on the next
+        // engine start; the routing page restarts the engine right after calling this.
+        appContext?.let {
+            resolveDevices(it, null)
+            refreshDevices(it)
+        }
+    }
+
+    /**
+     * Chooses the physical endpoints from the routing settings.
+     *
+     * The id is handed to Oboe, which opens the stream on that endpoint; that is the
+     * only way SPEAKER can beat a paired Bluetooth speaker, because A2DP buffers
+     * 0.2-2 s and the player hears the guitar answering late. Zero means "let the
+     * platform decide", which is what AUTO asks for.
+     */
+    private fun resolveDevices(context: Context, settings: AudioSettings?) {
+        val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val outputs = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        val inputs = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
+        val wired = listOf(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
+        val outputRoute = settings?.outputRoute
+        outDeviceId = when {
+            speakerOut || outputRoute == AudioSettings.Route.SPEAKER ->
+                outputs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.id ?: 0
+            outputRoute == AudioSettings.Route.HEADSET ->
+                outputs.firstOrNull { it.type in wired }?.id ?: 0
+            else -> 0
+        }
+        inDeviceId = when (settings?.inputRoute) {
+            AudioSettings.Route.HEADSET, AudioSettings.Route.MIC_HP ->
+                inputs.firstOrNull { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET }?.id ?: 0
+            else -> 0
+        }
     }
 
     fun stop() {
@@ -137,6 +214,9 @@ object AudioEngine {
         pitchHz = meterScratch[4]
         pitchConfidence = meterScratch[5]
         latencyMs = meterScratch[6]
+        roundTripMs = max(meterScratch[10], latencyMs)
+        liveInputId = meterScratch[11].toInt()
+        liveOutputId = meterScratch[12].toInt()
         sampleRate = meterScratch[7].toInt().takeIf { it > 0 } ?: sampleRate
         xruns = meterScratch[8].toInt()
         hasInput = meterScratch[9] > 0.5f

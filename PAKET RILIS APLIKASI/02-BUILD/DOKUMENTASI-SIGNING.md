@@ -28,7 +28,7 @@ keyPassword=ISI_SENDIRI
 
 ## 3. Status keamanan kunci saat ini
 
-Kunci yang dipakai untuk build 1.5.44 pernah berada di dalam repositori publik pada masa pengembangan, atas permintaan pemilik proyek. Konsekuensinya:
+Kunci yang dipakai untuk build 1.5.45 pernah berada di dalam repositori publik pada masa pengembangan, atas permintaan pemilik proyek. Konsekuensinya:
 
 - Kunci itu **harus dianggap tidak rahasia**.
 - Untuk distribusi Play Store, **wajib** memakai **Play App Signing** dengan **kunci unggah baru**.
@@ -78,7 +78,7 @@ keytool -list -v -keystore ALTOMAGIC-upload-2026.jks -alias altomedia-upload
 ## 8. Verifikasi tanda tangan
 
 ```bash
-$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs --verbose ALTOMAGIC-1.5.44-release.apk
+$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs --verbose ALTOMAGIC-1.5.45-release.apk
 ```
 
 Keluaran yang diharapkan:

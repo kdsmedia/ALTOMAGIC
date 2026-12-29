@@ -1,32 +1,32 @@
 {
   "channel": "stable",
-  "latest": "1.5.44",
+  "latest": "1.5.45",
   "mode": "flexible",
-  "version_name": "1.5.44",
-  "version_code": 65,
+  "version_name": "1.5.45",
+  "version_code": 66,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b",
-  "title": "ALTOMAGIC 1.5.44 - targetSdk 36 (Android 16), siap Google Play",
-  "description": "Aplikasi sekarang menargetkan Android 16 (targetSdk 36) sesuai syarat Google Play, memakai edge-to-edge resmi Android 15/16, pustaka native 16 KB page size, dan AGP 8.10.1 + Gradle 8.11.1.",
+  "sha256": "08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47",
+  "title": "ALTOMAGIC 1.5.45 - suara tidak lagi tertinggal (latensi & rute keluaran)",
+  "description": "Latensi pulang-pergi kini diukur dan ditampilkan, buffer input dibatasi 120 ms, dan pilihan output SPEAKER benar-benar memindahkan audio ke speaker ponsel, sehingga keluaran Bluetooth tidak lagi membuat gitar terdengar terlambat.",
   "notes": [
-    "targetSdk naik 34 ke 36 (Android 16) dan compileSdk ikut 36, memakai build-tools 36.0.0. Tanpa ini Google Play menolak unggahan baru sejak aturan targetSdk berlaku.",
-    "Seluruh pustaka native (libaltomagic.so untuk arm64-v8a, armeabi-v7a, x86_64) dibangun dengan max-page-size 16384, jadi lolos syarat 16 KB page size Google Play. zipalign -c -P 16 menyatakan APK sah.",
-    "Tampilan layar penuh dipindah dari flag systemUiVisibility yang usang ke WindowInsetsControllerCompat, sehingga perilaku immersive tetap sama di Android 15/16 yang mewajibkan edge-to-edge.",
-    "Android 16 mengabaikan kunci orientasi di layar besar, jadi panel sekarang diuji juga dalam posisi tegak: panel 16:9 tetap di tengah dengan bilah kosong di atas dan bawah, tidak ada kontrol yang terpotong.",
-    "Tombol kembali memakai kontrak predictive back (enableOnBackInvokedCallback), jadi animasi kembali Android 16 berjalan normal.",
-    "Perkakas build: AGP 8.10.1, Gradle 8.11.1, JDK 21, NDK 27.0.12077973, Robolectric 4.16.1. 166 tes lolos, lint 0 error."
+    "Latensi pulang-pergi (input + buffer + output) kini diukur di mesin audio dan ditampilkan di SETING serta lembar Tentang, bukan hanya sisi output.",
+    "Buffer input dibatasi 120 ms. Sebelumnya ring buffer boleh menumpuk sampai 341 ms; kini bila melewati batas, penunjuk baca ditarik ke sampel terbaru dengan fade, jadi suara tidak pernah tertinggal.",
+    "Pilihan OUTPUT: SPEAKER di SETING kini benar-benar membuka stream audio ke speaker ponsel (Oboe setDeviceId). Sebelumnya pilihan itu hanya tersimpan dan tidak dipakai, sehingga audio tetap lewat Bluetooth yang menambah 0,2-2 detik.",
+    "SETING menampilkan perangkat input dan output yang benar-benar dipakai, lengkap dengan jenisnya (Speaker, Headset kabel, Bluetooth A2DP, USB audio).",
+    "Bila keluaran Bluetooth, muncul peringatan kuning di SETING dan pada toast saat menyambung: Bluetooth menambah 0,2-2 detik, pilih SPEAKER atau pakai headset kabel TRRS.",
+    "Buffer LOW/AMAN tetap berfungsi: target ring 2 burst, dan angka RT di SETING menunjukkan hasilnya pada perangkat Anda."
   ],
   "changelog": [
-    "targetSdk naik 34 ke 36 (Android 16) dan compileSdk ikut 36, memakai build-tools 36.0.0. Tanpa ini Google Play menolak unggahan baru sejak aturan targetSdk berlaku.",
-    "Seluruh pustaka native (libaltomagic.so untuk arm64-v8a, armeabi-v7a, x86_64) dibangun dengan max-page-size 16384, jadi lolos syarat 16 KB page size Google Play. zipalign -c -P 16 menyatakan APK sah.",
-    "Tampilan layar penuh dipindah dari flag systemUiVisibility yang usang ke WindowInsetsControllerCompat, sehingga perilaku immersive tetap sama di Android 15/16 yang mewajibkan edge-to-edge.",
-    "Android 16 mengabaikan kunci orientasi di layar besar, jadi panel sekarang diuji juga dalam posisi tegak: panel 16:9 tetap di tengah dengan bilah kosong di atas dan bawah, tidak ada kontrol yang terpotong.",
-    "Tombol kembali memakai kontrak predictive back (enableOnBackInvokedCallback), jadi animasi kembali Android 16 berjalan normal.",
-    "Perkakas build: AGP 8.10.1, Gradle 8.11.1, JDK 21, NDK 27.0.12077973, Robolectric 4.16.1. 166 tes lolos, lint 0 error."
+    "Latensi pulang-pergi (input + buffer + output) kini diukur di mesin audio dan ditampilkan di SETING serta lembar Tentang, bukan hanya sisi output.",
+    "Buffer input dibatasi 120 ms. Sebelumnya ring buffer boleh menumpuk sampai 341 ms; kini bila melewati batas, penunjuk baca ditarik ke sampel terbaru dengan fade, jadi suara tidak pernah tertinggal.",
+    "Pilihan OUTPUT: SPEAKER di SETING kini benar-benar membuka stream audio ke speaker ponsel (Oboe setDeviceId). Sebelumnya pilihan itu hanya tersimpan dan tidak dipakai, sehingga audio tetap lewat Bluetooth yang menambah 0,2-2 detik.",
+    "SETING menampilkan perangkat input dan output yang benar-benar dipakai, lengkap dengan jenisnya (Speaker, Headset kabel, Bluetooth A2DP, USB audio).",
+    "Bila keluaran Bluetooth, muncul peringatan kuning di SETING dan pada toast saat menyambung: Bluetooth menambah 0,2-2 detik, pilih SPEAKER atau pakai headset kabel TRRS.",
+    "Buffer LOW/AMAN tetap berfungsi: target ring 2 burst, dan angka RT di SETING menunjukkan hasilnya pada perangkat Anda."
   ],
   "packs": [
     {
@@ -40,6 +40,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8265815,
-  "release_date": "2026-12-28"
+  "size_bytes": 8265741,
+  "release_date": "2026-12-29"
 }

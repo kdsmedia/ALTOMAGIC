@@ -1,54 +1,31 @@
-KONTRAK JNI ALTOMAGIC 1.5.44
+KONTRAK JNI ALTOMAGIC 1.5.45
 
-external fun di NativeEngine.kt : 22
-simbol Java_..._NativeEngine_ di libaltomagic.so : 22
+external fun di NativeEngine.kt : 23
+simbol Java_..._NativeEngine_ di libaltomagic.so : 23
 hilang : tidak ada
 berlebih: tidak ada
 
---- Kotlin ---
-nativeCreate
-nativeDestroy
-nativeGetMeters
-nativeGetSpectrum
-nativePluck
-nativeSetChainOrder
-nativeSetCrashPath
-nativeSetCrosstalk
-nativeSetDemoSource
-nativeSetEnabled
-nativeSetHum
-nativeSetLimiter
-nativeSetMute
-nativeSetParam
-nativeSetPresetTrim
-nativeSetRumble
-nativeSetTempo
-nativeSetTuner
-nativeSetType
-nativeSoftReset
-nativeStart
-nativeStop
-
---- .so ---
-nativeCreate
-nativeDestroy
-nativeGetMeters
-nativeGetSpectrum
-nativePluck
-nativeSetChainOrder
-nativeSetCrashPath
-nativeSetCrosstalk
-nativeSetDemoSource
-nativeSetEnabled
-nativeSetHum
-nativeSetLimiter
-nativeSetMute
-nativeSetParam
-nativeSetPresetTrim
-nativeSetRumble
-nativeSetTempo
-nativeSetTuner
-nativeSetType
-nativeSoftReset
-nativeStart
-nativeStop
+daftar simbol:
+  nativeCreate
+  nativeDestroy
+  nativeGetMeters
+  nativeGetSpectrum
+  nativePluck
+  nativeSetChainOrder
+  nativeSetCrashPath
+  nativeSetCrosstalk
+  nativeSetDemoSource
+  nativeSetDevices
+  nativeSetEnabled
+  nativeSetHum
+  nativeSetLimiter
+  nativeSetMute
+  nativeSetParam
+  nativeSetPresetTrim
+  nativeSetRumble
+  nativeSetTempo
+  nativeSetTuner
+  nativeSetType
+  nativeSoftReset
+  nativeStart
+  nativeStop

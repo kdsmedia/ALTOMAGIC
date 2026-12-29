@@ -4,7 +4,7 @@ Panduan Setiap Pedal ALTOMAGIC: dari COMP sampai DELAY
 Ringkasan untuk kolom deskripsi/meta:
 Penjelasan setiap pedal ALTOMAGIC: fungsi, daftar potensio beserta rentangnya, dan setelan awal untuk compressor sampai reverb.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
 
 Halaman ini menjelaskan setiap pedal yang ada di ALTOMAGIC: apa fungsinya, potensio apa yang tersedia, dan setelan awal yang masuk akal. Gunakan tabel di setiap bagian sebagai titik tolak, bukan harga mati - telinga Anda yang menentukan.
 

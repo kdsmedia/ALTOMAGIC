@@ -172,14 +172,22 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativePlu
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetMeters(
     JNIEnv* env, jobject, jlong handle, jfloatArray out) {
   AudioEngine* e = engine(handle);
-  if (e == nullptr || out == nullptr || env->GetArrayLength(out) < 10) return;
-  const float values[10] = {
+  if (e == nullptr || out == nullptr || env->GetArrayLength(out) < 13) return;
+  const float values[13] = {
       e->chain.inputPeak(),  e->chain.outputPeak(), e->chain.gainReductionDb(),
       e->chain.gateOpen() ? 1.0f : 0.0f, e->chain.pitchHz(), e->chain.pitchConfidence(),
       e->latencyMs(), static_cast<float>(e->sampleRate()), static_cast<float>(e->xruns()),
-      e->hasInput() ? 1.0f : 0.0f,
+      e->hasInput() ? 1.0f : 0.0f, e->roundTripMs(),
+      static_cast<float>(e->inputDeviceId()), static_cast<float>(e->outputDeviceId()),
   };
-  env->SetFloatArrayRegion(out, 0, 10, values);
+  env->SetFloatArrayRegion(out, 0, 13, values);
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetDevices(
+    JNIEnv*, jobject, jlong handle, jint inDevice, jint outDevice) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->setDeviceIds(inDevice, outDevice);
 }
 
 JNIEXPORT jint JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetSpectrum(

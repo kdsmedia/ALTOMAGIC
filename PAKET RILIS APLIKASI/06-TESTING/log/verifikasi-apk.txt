@@ -1,7 +1,8 @@
-=== VERIFIKASI APK 1.5.44 (versionCode 65) ===
+VERIFIKASI APK ALTOMAGIC 1.5.45 (versionCode 66)
+Tanggal: 29 Desember 2026
 
---- aapt2 dump badging ---
-package: name='com.altomedia.altomagic' versionCode='65' versionName='1.5.44' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+== aapt2 dump badging ==
+package: name='com.altomedia.altomagic' versionCode='66' versionName='1.5.45' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
@@ -9,126 +10,25 @@ uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
 uses-permission: name='android.permission.INTERNET'
 uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
 uses-permission: name='android.permission.VIBRATE'
-uses-permission: name='android.permission.FOREGROUND_SERVICE'
-uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
-uses-permission: name='android.permission.POST_NOTIFICATIONS'
-uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
-uses-permission: name='com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-application-label:'ALTOMAGIC'
-application-label-af:'ALTOMAGIC'
-application-label-am:'ALTOMAGIC'
-application-label-ar:'ALTOMAGIC'
-application-label-as:'ALTOMAGIC'
-application-label-az:'ALTOMAGIC'
-application-label-be:'ALTOMAGIC'
-application-label-bg:'ALTOMAGIC'
-application-label-bn:'ALTOMAGIC'
-application-label-bs:'ALTOMAGIC'
-application-label-ca:'ALTOMAGIC'
-application-label-cs:'ALTOMAGIC'
-application-label-da:'ALTOMAGIC'
-application-label-de:'ALTOMAGIC'
-application-label-el:'ALTOMAGIC'
-application-label-en-AU:'ALTOMAGIC'
-application-label-en-CA:'ALTOMAGIC'
-application-label-en-GB:'ALTOMAGIC'
-application-label-en-IN:'ALTOMAGIC'
-application-label-en-XC:'ALTOMAGIC'
-application-label-es:'ALTOMAGIC'
-application-label-es-US:'ALTOMAGIC'
-application-label-et:'ALTOMAGIC'
-application-label-eu:'ALTOMAGIC'
-application-label-fa:'ALTOMAGIC'
-application-label-fi:'ALTOMAGIC'
-application-label-fr:'ALTOMAGIC'
-application-label-fr-CA:'ALTOMAGIC'
-application-label-gl:'ALTOMAGIC'
-application-label-gu:'ALTOMAGIC'
-application-label-hi:'ALTOMAGIC'
-application-label-hr:'ALTOMAGIC'
-application-label-hu:'ALTOMAGIC'
-application-label-hy:'ALTOMAGIC'
-application-label-in:'ALTOMAGIC'
-application-label-is:'ALTOMAGIC'
-application-label-it:'ALTOMAGIC'
-application-label-iw:'ALTOMAGIC'
-application-label-ja:'ALTOMAGIC'
-application-label-ka:'ALTOMAGIC'
-application-label-kk:'ALTOMAGIC'
-application-label-km:'ALTOMAGIC'
-application-label-kn:'ALTOMAGIC'
-application-label-ko:'ALTOMAGIC'
-application-label-ky:'ALTOMAGIC'
-application-label-lo:'ALTOMAGIC'
-application-label-lt:'ALTOMAGIC'
-application-label-lv:'ALTOMAGIC'
-application-label-mk:'ALTOMAGIC'
-application-label-ml:'ALTOMAGIC'
-application-label-mn:'ALTOMAGIC'
-application-label-mr:'ALTOMAGIC'
-application-label-ms:'ALTOMAGIC'
-application-label-my:'ALTOMAGIC'
-application-label-nb:'ALTOMAGIC'
-application-label-ne:'ALTOMAGIC'
-application-label-nl:'ALTOMAGIC'
-application-label-or:'ALTOMAGIC'
-application-label-pa:'ALTOMAGIC'
-application-label-pl:'ALTOMAGIC'
-application-label-pt:'ALTOMAGIC'
-application-label-pt-BR:'ALTOMAGIC'
-application-label-pt-PT:'ALTOMAGIC'
-application-label-ro:'ALTOMAGIC'
-application-label-ru:'ALTOMAGIC'
-application-label-si:'ALTOMAGIC'
-application-label-sk:'ALTOMAGIC'
-application-label-sl:'ALTOMAGIC'
-application-label-sq:'ALTOMAGIC'
-application-label-sr:'ALTOMAGIC'
-application-label-sr-Latn:'ALTOMAGIC'
-application-label-sv:'ALTOMAGIC'
-application-label-sw:'ALTOMAGIC'
-application-label-ta:'ALTOMAGIC'
-application-label-te:'ALTOMAGIC'
-application-label-th:'ALTOMAGIC'
-application-label-tl:'ALTOMAGIC'
-application-label-tr:'ALTOMAGIC'
-application-label-uk:'ALTOMAGIC'
-application-label-ur:'ALTOMAGIC'
-application-label-uz:'ALTOMAGIC'
-application-label-vi:'ALTOMAGIC'
-application-label-zh-CN:'ALTOMAGIC'
-application-label-zh-HK:'ALTOMAGIC'
-application-label-zh-TW:'ALTOMAGIC'
-application-label-zu:'ALTOMAGIC'
-application-icon-120:'res/IG.xml'
-application-icon-160:'res/IG.xml'
-application-icon-240:'res/IG.xml'
-application-icon-320:'res/IG.xml'
-application-icon-480:'res/IG.xml'
-application-icon-640:'res/IG.xml'
-application-icon-65534:'res/IG.xml'
-application-icon-65535:'res/IG.xml'
-application: label='ALTOMAGIC' icon='res/IG.xml'
-launchable-activity: name='com.altomedia.altomagic.MainActivity'  label='' icon=''
-feature-group: label=''
-  uses-feature-not-required: name='android.hardware.audio.low_latency'
-  uses-feature-not-required: name='android.hardware.audio.pro'
-  uses-feature-not-required: name='android.hardware.microphone'
-  uses-feature: name='android.hardware.faketouch'
-  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
-  uses-feature: name='android.hardware.screen.landscape'
-  uses-implied-feature: name='android.hardware.screen.landscape' reason='one or more activities have specified a landscape orientation'
-main
-other-activities
-other-receivers
-other-services
-supports-screens: 'small' 'normal' 'large' 'xlarge'
-supports-any-density: 'true'
-locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'
-densities: '120' '160' '240' '320' '480' '640' '65534' '65535'
-native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
 
---- izin ---
+== apksigner verify --print-certs ==
+Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
+Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
+Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
+Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
+
+== zipalign -c -P 16 ==
+Verification successful
+
+== sha256 ==
+08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47  ALTOMEDIA/altomagic.apk
+a81be275c558e6c1f7c1552d072a01aabf3735e2c91a4b031ffabe8d79a582cf  ALTOMEDIA/ALTOMAGIC-release.aab
+
+== ukuran ==
+ALTOMEDIA/altomagic.apk 8265741 byte
+ALTOMEDIA/ALTOMAGIC-release.aab 7063345 byte
+
+== izin ==
 package: com.altomedia.altomagic
 uses-permission: name='android.permission.RECORD_AUDIO'
 uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
@@ -141,31 +41,3 @@ uses-permission: name='android.permission.POST_NOTIFICATIONS'
 uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
 permission: com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 uses-permission: name='com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
-
---- apksigner verify --print-certs ---
-Verifies
-Verified using v1 scheme (JAR signing): false
-Verified using v2 scheme (APK Signature Scheme v2): true
-Verified using v3 scheme (APK Signature Scheme v3): false
-Verified using v3.1 scheme (APK Signature Scheme v3.1): false
-Verified using v4 scheme (APK Signature Scheme v4): false
-Verified for SourceStamp: false
-Number of signers: 1
-Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
-Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
-Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
-Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
-Signer #1 key algorithm: RSA
-Signer #1 key size (bits): 2048
-Signer #1 public key SHA-256 digest: 06c93ad5dd7614945e21a7a5b858a5e4ac1a80144d58efbeac9c8ad3e10e5af0
-Signer #1 public key SHA-1 digest: aca78c76de4a3cdbea80f766414a5b74c61dad89
-Signer #1 public key MD5 digest: a40eb1d6c1a567c600ff08ba66480a53
-
---- zipalign -c -P 16 (16 KB page size) ---
-
-
---- sha256 ---
-4331d3af3b142e1f670cc2f6d0ce5cd745374151cb858adac32328bcd73d456b  ALTOMEDIA/altomagic.apk
-
---- ukuran ---
-ALTOMEDIA/altomagic.apk 8265815 byte

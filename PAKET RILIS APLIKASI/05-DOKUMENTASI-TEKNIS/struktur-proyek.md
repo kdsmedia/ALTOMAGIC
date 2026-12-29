@@ -29,7 +29,7 @@ ALTOMAGIC/
 │   │   │       └── Common.h               biquad, one-pole, clamp, denormal
 │   │   ├── java/com/altomedia/altomagic/
 │   │   │   ├── MainActivity.kt            aktivitas tunggal, seluruh alur UI
-│   │   │   ├── audio/                     AudioEngine.kt, NativeEngine.kt, AudioService.kt
+│   │   │   ├── audio/                     AudioEngine.kt, NativeEngine.kt, AudioRoute.kt, AudioSettings.kt, AudioService.kt
 │   │   │   ├── model/                     Modules.kt, Preset.kt, CuratedPresets.kt,
 │   │   │   │                              PresetLevels.kt, PresetRepository.kt
 │   │   │   ├── ota/                       UpdateManager, ApkUpdater, PackInstaller

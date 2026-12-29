@@ -4,7 +4,7 @@ Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon
 Ringkasan untuk kolom deskripsi/meta:
 Solusi masalah ALTOMAGIC: tidak ada suara, suara krek, latensi tinggi, aplikasi menutup, dan pembaruan gagal.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
 
 Daftar masalah yang paling sering dilaporkan beserta penyebab dan solusinya. Urutannya dari yang paling sering terjadi.
 
@@ -29,23 +29,26 @@ Gejala: nada panjang terpotong-potong halus, terutama saat memudar.
 
 Penyebab dan solusi:
 
-- Noise gate terlalu agresif. Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.44 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.
+- Noise gate terlalu agresif. Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.45 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.
 - Buffer terlalu kecil. Ubah mode buffer ke AMAN.
 - Gain masukan terlalu tinggi sehingga limiter bekerja terus-menerus. Turunkan INPUT.
 
-3. Latensi terasa lambat
+3. Latensi terasa lambat atau suara tertinggal beberapa detik
 
-Gejala: nada keluar terlambat, sulit bermain cepat.
+Gejala: nada keluar terlambat, atau gitar terdengar beberapa detik setelah senar dipetik.
+
+Baca angkanya lebih dulu. SETING > Routing & latensi menampilkan RT n ms, yaitu jumlah latensi input, buffer, dan output. Bila angka RT kecil (di bawah 40 ms) tetapi telinga mendengar jauh lebih lambat, penyebabnya jalur perangkat, bukan aplikasi.
 
 Solusi berurutan:
 
-- SETING > Routing & latensi > buffer LOW.
-- Tutup aplikasi lain yang memakai audio.
+- Lihat baris OUTPUT. Bila tertulis Bluetooth, itu penyebabnya: jalur A2DP menambah 0,2-2 detik. Pilih OUTPUT SPEAKER atau colok headset kabel TRRS.
+- SETING > Routing & latensi > buffer LOW (target buffer turun ke satu-dua burst).
+- Pastikan tidak ada aplikasi lain yang memakai mikrofon; aplikasi perekam atau panggilan menahan buffer input lebih lama.
 - Nonaktifkan penghemat baterai untuk ALTOMAGIC.
 - Gunakan adaptor USB audio (sering lebih rendah latensinya).
 - Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.
 
-Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
+Sejak versi 1.5.45 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
 
 4. Suara terputus-putus atau pecah
 
@@ -114,7 +117,7 @@ Laporkan bila:
 - ada pesan galat,
 - atau suara berubah tanpa sebab yang jelas.
 
-Sertakan: model ponsel, versi Android, versi aplikasi (1.5.44), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
+Sertakan: model ponsel, versi Android, versi aplikasi (1.5.45), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
 
 Ringkasan cepat
 

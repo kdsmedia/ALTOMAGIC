@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Riwayat Versi dan Pembaruan ALTOMAGIC</title>
-<meta name="description" content="Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan perubahan panel.">
+<meta name="description" content="Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.45: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.">
 <meta name="keywords" content="riwayat versi altomagic, changelog aplikasi gitar, update altomagic, version code">
 <meta name="author" content="ALTOMEDIA">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -13,18 +13,18 @@
 <meta property="og:site_name" content="ALTOMAGIC">
 <meta property="og:locale" content="id_ID">
 <meta property="og:title" content="Riwayat Versi dan Pembaruan ALTOMAGIC">
-<meta property="og:description" content="Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan perubahan panel.">
+<meta property="og:description" content="Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.45: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.">
 <meta property="og:image" content="https://kdsmedia.github.io/ALTOMAGIC/aset/08-riwayat-versi.png">
 <meta property="og:image:alt" content="Riwayat Versi dan Pembaruan ALTOMAGIC">
 <meta property="og:url" content="https://kdsmedia.github.io/ALTOMAGIC/artikel/08-riwayat-versi.html">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Riwayat Versi dan Pembaruan ALTOMAGIC">
-<meta name="twitter:description" content="Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan perubahan panel.">
+<meta name="twitter:description" content="Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.45: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.">
 <meta name="twitter:image" content="https://kdsmedia.github.io/ALTOMAGIC/aset/08-riwayat-versi.png">
 <meta name="theme-color" content="#050c15">
 <link rel="icon" href="../aset/ikon-512.png" sizes="512x512">
 <link rel="apple-touch-icon" href="../aset/ikon-512.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Riwayat Versi dan Pembaruan ALTOMAGIC","description":"Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.44: perbaikan gate, level pedal, kalibrasi 200 preset, dan perubahan panel.","inLanguage":"id-ID","image":"https://kdsmedia.github.io/ALTOMAGIC/aset/08-riwayat-versi.png","url":"https://kdsmedia.github.io/ALTOMAGIC/artikel/08-riwayat-versi.html","datePublished":"2026-12-27","dateModified":"2026-12-28","author":{"@type":"Organization","name":"ALTOMEDIA"},"publisher":{"@type":"Organization","name":"ALTOMEDIA"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kdsmedia.github.io/ALTOMAGIC/artikel/08-riwayat-versi.html"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Riwayat Versi dan Pembaruan ALTOMAGIC","description":"Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.45: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.","inLanguage":"id-ID","image":"https://kdsmedia.github.io/ALTOMAGIC/aset/08-riwayat-versi.png","url":"https://kdsmedia.github.io/ALTOMAGIC/artikel/08-riwayat-versi.html","datePublished":"2026-12-27","dateModified":"2026-12-29","author":{"@type":"Organization","name":"ALTOMEDIA"},"publisher":{"@type":"Organization","name":"ALTOMEDIA"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://kdsmedia.github.io/ALTOMAGIC/artikel/08-riwayat-versi.html"}}</script>
 <style>
 :root{--bg:#050c15;--panel:#0b1622;--line:#1e4a66;--ink:#e8f4ff;--dim:#9fb6cc;--cyan:#35d6ff;--amber:#f0a93b;--mag:#ff5adc}
 *{box-sizing:border-box}
@@ -86,10 +86,11 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 </nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.44</p>
+<p class="meta">Diterbitkan 29 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.45</p>
 <h1 id="riwayat-versi-dan-pembaruan-altomagic">Riwayat Versi dan Pembaruan ALTOMAGIC</h1>
-<details class="card toc"><summary><strong>Isi artikel</strong> (22 bagian)</summary><div class="toc-list">
+<details class="card toc"><summary><strong>Isi artikel</strong> (23 bagian)</summary><div class="toc-list">
 <a href="#ringkasan-rilis-terakhir">Ringkasan rilis terakhir</a>
+<a href="#versi-1-5-45-latensi">Versi 1.5.45 - latensi dan rute</a>
 <a href="#versi-1-5-43-audit-menyeluruh">Versi 1.5.44 - audit menyeluruh</a>
 <a href="#versi-1-5-42-level-pedal">Versi 1.5.42 - level pedal</a>
 <a href="#versi-1-5-36-keterbacaan-panel">Versi 1.5.36 - keterbacaan panel</a>
@@ -112,10 +113,17 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <a href="#kompatibilitas-preset">Kompatibilitas preset</a>
 <a href="#rencana-berikutnya">Rencana berikutnya</a>
 </div></details>
-<p>Catatan perubahan dari versi awal sampai 1.5.44, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.</p>
+<p>Catatan perubahan dari versi awal sampai 1.5.45, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.</p>
 <figure><img src="../aset/08-riwayat-versi.png" alt="Riwayat versi ALTOMAGIC" loading="lazy" width="1200" height="630"><figcaption>Riwayat versi ALTOMAGIC</figcaption></figure>
 <h2 id="ringkasan-rilis-terakhir">Ringkasan rilis terakhir</h2>
-<table><thead><tr><th>Versi</th><th>Version code</th><th>Fokus</th></tr></thead><tbody><tr><td>1.5.44</td><td>65</td><td>targetSdk 36 (Android 16), audit menyeluruh, level pedal, kalibrasi preset</td></tr><tr><td>1.5.42</td><td>63</td><td>perbaikan level pedal yang terlalu pelan</td></tr><tr><td>1.5.41</td><td>62</td><td>stabilitas pemutaran dan pengaturan</td></tr><tr><td>1.5.40</td><td>61</td><td>perbaikan dialog dan tata letak</td></tr><tr><td>1.5.36</td><td>57</td><td>ukuran teks tombol dan nama pedal</td></tr></tbody></table>
+<table><thead><tr><th>Versi</th><th>Version code</th><th>Fokus</th></tr></thead><tbody><tr><td>1.5.45</td><td>66</td><td>latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER berfungsi</td></tr><tr><td>1.5.44</td><td>65</td><td>targetSdk 36 (Android 16), audit menyeluruh, level pedal, kalibrasi preset</td></tr><tr><td>1.5.42</td><td>63</td><td>perbaikan level pedal yang terlalu pelan</td></tr><tr><td>1.5.41</td><td>62</td><td>stabilitas pemutaran dan pengaturan</td></tr><tr><td>1.5.40</td><td>61</td><td>perbaikan dialog dan tata letak</td></tr><tr><td>1.5.36</td><td>57</td><td>ukuran teks tombol dan nama pedal</td></tr></tbody></table>
+<h2 id="versi-1-5-45-latensi">Versi 1.5.45 - latensi dan rute keluaran</h2>
+<p><strong>Perbaikan</strong></p>
+<ul><li><strong>Suara tertinggal beberapa detik.</strong> Ring buffer input dibatasi keras 120 ms; sebelumnya batasnya sebesar isi ring (341 ms) dan pengendali drift boleh menahan buffer di sana. Bila occupancy melewati batas, penunjuk baca ditarik ke sampel terbaru dengan fade raised-cosine.</li><li><strong>Pilihan OUTPUT: SPEAKER tidak pernah dipakai.</strong> Nilainya hanya disimpan sebagai boolean, sehingga audio tetap keluar lewat Bluetooth (A2DP, 0,2-2 detik). Rute kini diterjemahkan menjadi id <code>AudioDeviceInfo</code> dan diberikan ke Oboe (<code>setDeviceId</code>) saat stream dibuka.</li><li><strong>Nama perangkat salah.</strong> SETING menampilkan sink pertama dari daftar; kini memakai id stream yang benar-benar terbuka, lengkap dengan jenisnya.</li></ul>
+<p><strong>Ditambahkan</strong></p>
+<ul><li>Latensi pulang-pergi (<code>RT n ms</code>) = input + buffer + output, tampil di SETING, lembar Tentang, dan pesan saat menyambung.</li><li>Peringatan kuning bila keluaran Bluetooth, plus kelas <code>AudioRoute</code> dan <code>AudioRouteTest</code>.</li><li>JNI <code>nativeSetDevices</code> dan tiga nilai meter baru (RT, id input, id output).</li></ul>
+<p><strong>Kualitas</strong></p>
+<ul><li>171 tes dijalankan: 169 lulus, 0 gagal kode.</li><li>APK 8.265.741 byte, AAB 7.063.345 byte, <code>zipalign -c -P 16</code> sah.</li></ul>
 <h2 id="versi-1-5-43-audit-menyeluruh">Versi 1.5.44 - audit menyeluruh</h2>
 <p><strong>Perbaikan</strong></p>
 <ul><li><strong>Noise gate</strong>: variabel ambang tutup kini benar-benar dipakai, sehingga gate tidak berkedip saat nada memudar. Ini penyebab bunyi "kretek" halus pada nada panjang.</li><li><strong>Play Core</strong>: listener pembaruan dilepas setelah selesai dan status batal diperlakukan sebagai gagal, sehingga lembar pembaruan tidak menggantung.</li><li><strong>Empat pedal</strong> (chorus, flanger, harmonist, ring modulator) dinaikkan levelnya agar mendekati unity.</li><li><strong>Pemetaan TONE</strong> pada chorus dan pitch shifter diperlebar agar tidak gelap dan pelan.</li></ul>

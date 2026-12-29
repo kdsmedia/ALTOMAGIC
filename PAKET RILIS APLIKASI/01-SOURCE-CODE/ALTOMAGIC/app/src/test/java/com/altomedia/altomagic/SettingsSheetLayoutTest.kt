@@ -87,6 +87,7 @@ class SettingsSheetLayoutTest {
         assertTrue("sheet is too small: ${sheet.height} of $available", sheet.height >= available * 0.85)
     }
 
+
     @Test
     fun nothingIsClippedHorizontally() {
         val sheet = (sheet() as ViewGroup).getChildAt(0)

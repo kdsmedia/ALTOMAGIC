@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PAKET RILIS APLIKASI")
 BACKUP = os.path.join(ROOT, "11-BACKUP-ARSIP")
-VERSION = "1.5.44"
+VERSION = "1.5.45"
 CODE = 65
 CONFIG_PATHS = [
     "build.gradle.kts", "settings.gradle.kts", "gradle.properties", "gradlew", "gradlew.bat",

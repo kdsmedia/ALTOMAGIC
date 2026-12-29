@@ -152,10 +152,10 @@ private class AboutBuilder(private val ctx: Context, private val onClose: () -> 
             info(
                 "Status engine",
                 if (AudioEngine.running) {
-                    "%.1f kHz · %d ms · %s".format(
+                    "%.1f kHz · %d ms pulang-pergi · %s".format(
                         AudioEngine.sampleRate / 1000f,
-                        Math.round(AudioEngine.latencyMs),
-                        if (AudioEngine.hasInput) "TRRS input" else "demo mode",
+                        Math.round(AudioEngine.roundTripMs),
+                        if (AudioEngine.hasInput) AudioEngine.outputName else "demo mode",
                     )
                 } else {
                     "standby"

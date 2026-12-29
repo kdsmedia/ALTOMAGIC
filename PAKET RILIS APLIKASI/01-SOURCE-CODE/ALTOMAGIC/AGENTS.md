@@ -555,6 +555,57 @@ four consoles per pedal; the combined preset (200 slots) is untouched.
   parameter gaps listed under 1.5.6 (comp KNEE closed in 1.5.38; wah POSITION, delay
   PING-PONG/SYNC, octaver CENTS/TRACKING and cab IR loading still open).
 
+## 1.5.45 release: the guitar no longer answers late (2026-12-29)
+
+Owner report: "Aplikasi delay dan tertinggal beberapa detik dengan kocokan gitar".
+
+* **Ring occupancy got a hard ceiling.** `AudioEngine::onOutputAudio` keeps the read
+  pointer at `2 * burst` while the two clocks drift, but the only guard was the ring
+  itself (341 ms), so a slow capture clock - or a phone that stalls the input callback -
+  left the guitar a third of a second late. `kMaxRingMs = 120.0` now caps occupancy;
+  past it the read pointer jumps to the newest samples and the existing raised-cosine
+  `starveFade_` hides the splice. Note the ceiling is `max(2 * target, 120 ms)`, so a
+  huge burst still wins.
+* **OUTPUT: SPEAKER was never applied.** `speakerOut` was a boolean in `AudioEngine.kt`
+  that `AudioSettings.applyTo` wrote and nothing read, so a phone paired to a Bluetooth
+  speaker kept sending the guitar over A2DP (0.2-2 s). Oboe takes the Java
+  `AudioDeviceInfo.getId()` directly (`AudioStreamBuilder::setDeviceId`), so the route is
+  resolved in Kotlin (`AudioEngine.resolveDevices`) and pushed with
+  `nativeSetDevices(handle, in, out)` **before** `nativeStart`; ids only bind when a
+  stream opens, and `MainActivity.onRouting` already restarts the engine.
+* `AudioProductStrategy` / `setPreferredDeviceForStrategy` are SystemApi - the first
+  attempt at this fix did not compile. Do not reach for them.
+* **The read-out was the output half only.** `calculateLatencyMillis()` on the output
+  stream misses capture. `AudioEngine::updateLatency` now publishes
+  input + ring + output as `roundTripMs_` (sampled every 64 callbacks), and the meters
+  array grew to 13 floats: `[10]` round-trip ms, `[11]` input device id, `[12]` output
+  device id. The settings card prints `RT n ms`, amber above 40 ms.
+* **Device names come from the live stream.** `refreshDevices` used to print the first
+  sink (often the earpiece) while the sound left over Bluetooth; it now matches
+  `liveOutputId`/`liveInputId` from the engine against `getDevices()`.
+* New pure helpers, both JVM-tested because a device is not needed to pin them:
+  `audio/AudioRoute.kt` (label + Bluetooth warning) and `audio/LatencyReadout.kt`
+  (the card's line and its 40 ms amber threshold). The view-level test that tried to
+  read the line had to go: the card's refresh Runnable is a `View.post`, which never
+  runs on an unattached view, so it asserted against an empty TextView.
+* Guards: `AudioRouteTest` (3), `LatencyReadoutTest` (2), and `NativeContractTest`
+  now sees 23 externals - `nativeSetDevices` must keep its bridge function.
+* 171 tests ran: 169 pass, the two `OtaDownloadLiveTest` cases fail on this sandbox JDK
+  with `SSLHandshakeException: Unknown authType: GENERIC` from jsDelivr - the same
+  environment problem noted above, not a code fault.
+* versionCode 66, versionName 1.5.45. APK 8,265,741 bytes, sha256
+  `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47`; AAB 7,063,345
+  bytes, sha256 `a81be275c558e6c1f7c1552d072a01aabf3735e2c91a4b031ffabe8d79a582cf`.
+
+### Publishing order that converges (learned the hard way)
+The bundled `assets/ota_manifest.json` travels inside the APK, so patching it after a
+build ships a snapshot that still names the previous version - the OTA tests catch that
+immediately. The order is: patch the bundled copy first, build, copy the APK/AAB, then
+stamp `sha256`/`size_bytes` into `ALTOMEDIA/version.json` and `ota/manifest.json`
+only, because those two live outside the APK. Copying the artifacts into
+`PAKET RILIS APLIKASI/02-BUILD/` and deleting the previous version's zips/APK/AAB in
+`11-BACKUP-ARSIP/` is part of the release, not an afterthought.
+
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 
 Owner report: "Ukuran teks di dalam tobol tidak terlihat karena terlalu kecil, perbesar
@@ -1542,8 +1593,11 @@ drag-and-drop reorder and per-pedal presets are not implemented yet.
 The user does not want work left only in the sandbox.
 
 * The PAT lives in `~/.git-credentials` (mode 600, `https://kdsmedia:<token>@github.com`).
-  It is deliberately kept for the whole session: do not delete or rotate it, and never
-  print it, paste it into a commit, or copy it out of that file.
+  The owner supplied a `kdsmedia` token (admin on the repo) on 2026-12-28; it is
+  deliberately kept for the whole session: do not delete or rotate it, never print it,
+  never paste it into a commit or a sheet, and never copy it out of that file. A sandbox
+  reset wipes it - ask the owner for the token again rather than pushing with the
+  read-only `altomediaindonesia` App token.
 * `git push origin main` works as-is because the **global** URL-scoped helper is `store`
   (`credential.https://github.com.helper = store`, `...username = kdsmedia`). The sandbox
   also installs `credential.https://github.com.helper = !~/.openhands/git-credential-helper
@@ -1572,9 +1626,13 @@ does not allow (non-HTTPS, host outside `OtaManifest.ALLOWED_HOSTS`) is ignored.
 Publishing a release:
 
 1. Bump `versionCode`/`versionName` in `app/build.gradle.kts`.
-2. `gradle :app:assembleRelease`, then copy `app/build/outputs/apk/release/app-release.apk`
-   to `ALTOMEDIA/altomagic.apk` (the file `version.json` points at) and to
-   `ALTOMEDIA/ALTOMAGIC-release.apk` (legacy name).
+2. `gradle :app:assembleRelease` (and `:app:bundleRelease` for the Play upload), then copy
+   `app/build/outputs/apk/release/app-release.apk` to `ALTOMEDIA/altomagic.apk` (the file
+   `version.json` points at) and to `ALTOMEDIA/ALTOMAGIC-release.apk` (legacy name), and
+   `app/build/outputs/bundle/release/app-release.aab` to `ALTOMEDIA/ALTOMAGIC-release.aab`.
+   `.gitignore` blocks `PAKET RILIS APLIKASI/02-BUILD/*.aab`, so the tracked copy of the
+   bundle is the `ALTOMEDIA/` one (`!ALTOMEDIA/*.aab` re-includes it); the package copy is
+   the same bytes and is regenerated, not tracked.
 3. `sha256sum ALTOMEDIA/altomagic.apk` and write that hash into **both**
    `ALTOMEDIA/version.json` and `ota/manifest.json`.
 4. Commit and push, then check the mirrors: `api.github.com` and `raw.githubusercontent.com`

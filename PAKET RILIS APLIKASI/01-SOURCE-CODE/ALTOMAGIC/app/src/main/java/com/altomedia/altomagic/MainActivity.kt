@@ -313,14 +313,18 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         AudioEngine.applyPreset(preset)
         if (prefs.getBoolean("backgroundAudio", false)) AudioService.start(this)
         if (quiet) return
+        val route = AudioEngine.outputWarning
         toast(
-            if (AudioEngine.hasInput) {
-                "INPUT AKTIF · %.1f kHz · %d ms".format(
-                    AudioEngine.sampleRate / 1000f,
-                    AudioEngine.latencyMs.roundToInt(),
+            when {
+                !AudioEngine.hasInput -> "DEMO MODE · TAP LCD UNTUK PLUCK GITAR SINTETIS"
+                route != null -> "INPUT AKTIF · %d ms · %s".format(
+                    AudioEngine.roundTripMs.roundToInt(),
+                    route,
                 )
-            } else {
-                "DEMO MODE · TAP LCD UNTUK PLUCK GITAR SINTETIS"
+                else -> "INPUT AKTIF · %.1f kHz · %d ms".format(
+                    AudioEngine.sampleRate / 1000f,
+                    AudioEngine.roundTripMs.roundToInt(),
+                )
             },
         )
     }

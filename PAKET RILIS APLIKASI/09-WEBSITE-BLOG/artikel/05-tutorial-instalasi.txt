@@ -4,7 +4,7 @@ Tutorial Instalasi ALTOMAGIC (APK dan Google Play)
 Ringkasan untuk kolom deskripsi/meta:
 Cara memasang ALTOMAGIC dari APK atau Google Play, memverifikasi hash berkas, dan mengatasi pesan pemasangan yang sering muncul.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.44
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.45
 
 Ada dua cara memasang ALTOMAGIC: dari Google Play Store setelah aplikasi tayang, atau dari berkas APK yang disediakan pemilik aplikasi. Artikel ini menjelaskan keduanya, termasuk cara memeriksa berkas dan mengatasi pesan yang sering muncul.
 
@@ -14,8 +14,8 @@ Ringkasan berkas yang tersedia
 
 Berkas | Untuk siapa | Ukuran | SHA-256 (16 karakter pertama)
 ------ | ----------- | ------ | -----------------------------
-ALTOMAGIC-1.5.44-release.apk | pemasangan manual | 8.265.815 byte | 6abed2edec77047d
-ALTOMAGIC-1.5.44-release.aab | unggah ke Play Console | 7.057.405 byte | 34d549e1e383a5ee
+ALTOMAGIC-1.5.45-release.apk | pemasangan manual | 8.265.741 byte | 6abed2edec77047d
+ALTOMAGIC-1.5.45-release.aab | unggah ke Play Console | 7.063.345 byte | 34d549e1e383a5ee
 
 APK dan AAB dibangun dari kode yang sama. AAB hanya untuk Play Store, tidak dapat dipasang langsung di ponsel.
 

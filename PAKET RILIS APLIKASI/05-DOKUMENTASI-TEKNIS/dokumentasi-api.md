@@ -9,6 +9,7 @@ Seluruh komunikasi antara Kotlin dan C++ melewati kelas `audio/NativeEngine.kt`.
 |---|---|---|
 | `nativeCreate` | - | membuat instance `AudioEngine`, mengembalikan handle |
 | `nativeDestroy` | `handle` | membebaskan instance |
+| `nativeSetDevices` | `handle`, `inDeviceId`, `outDeviceId` | memilih endpoint fisik (id `AudioDeviceInfo`); 0 = bawaan sistem. Dipakai `AudioStreamBuilder::setDeviceId` saat stream dibuka |
 | `nativeStart` | `handle, sampleRate, framesPerBurst, wantInput` | membuka stream Oboe (masukan mono, keluaran stereo) |
 | `nativeStop` | `handle` | menutup stream dan menghentikan callback |
 | `nativeSoftReset` | `handle` | fade-out 6 ms, tahan 20 ms, fade-in 10 ms; ekor dibersihkan |
@@ -41,7 +42,7 @@ Seluruh komunikasi antara Kotlin dan C++ melewati kelas `audio/NativeEngine.kt`.
 
 | Fungsi | Parameter | Keterangan |
 |---|---|---|
-| `nativeGetMeters` | `handle, out: FloatArray` | level IN, OUT, peak, reduksi gate |
+| `nativeGetMeters` | `handle, out: FloatArray` | 13 nilai: level IN, OUT, peak, reduksi gate, pitch, keyakinan, latensi output, sample rate, xrun, ada-input, **latensi pulang-pergi**, **id perangkat input**, **id perangkat output** |
 | `nativeGetSpectrum` | `handle, out: FloatArray` | 48 pita + 48 peak cap |
 | `nativeSetCrashPath` | `path: String` | lokasi berkas laporan crash native (dipanggil sekali saat mulai) |
 
