@@ -18,9 +18,9 @@ Versi | 1.5.45
 Version code | 66
 Target Android | 16 (API 36)
 Tanggal | 29 Desember 2026
-Ukuran APK | 8.265.741 byte
-SHA-256 APK | 08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47
-Ukuran AAB | 7.063.345 byte
+Ukuran APK | 8.282.146 byte
+SHA-256 APK | 94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf
+Ukuran AAB | 7.064.003 byte
 Minimum Android | 8.0 (API 26)
 
 Yang berubah
@@ -64,7 +64,7 @@ Preset dan pengaturan tidak terhapus oleh pembaruan.
 
 Verifikasi berkas
 
-sha256sum ALTOMAGIC-1.5.45-release.apk # harus menghasilkan: # 08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47
+sha256sum ALTOMAGIC-1.5.45-release.apk # harus menghasilkan: # 94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf
 
 Catatan kompatibilitas
 

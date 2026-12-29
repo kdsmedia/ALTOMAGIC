@@ -61,12 +61,12 @@ Signer #1 public key MD5 digest: a40eb1d6c1a567c600ff08ba66480a53
 
 ```
 $ sha256sum ALTOMAGIC-1.5.45-release.apk ALTOMAGIC-1.5.45-release.aab
-08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47  ALTOMAGIC-1.5.45-release.apk
+94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf  ALTOMAGIC-1.5.45-release.apk
 b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f  ALTOMAGIC-1.5.45-release.aab
 
 $ stat -c '%n %s byte' ALTOMAGIC-1.5.45-release.apk ALTOMAGIC-1.5.45-release.aab
-ALTOMAGIC-1.5.45-release.apk 8265741 byte
-ALTOMAGIC-1.5.45-release.aab 7063345 byte
+ALTOMAGIC-1.5.45-release.apk 8282146 byte
+ALTOMAGIC-1.5.45-release.aab 7064003 byte
 ```
 
 ## 5. Struktur AAB
@@ -115,8 +115,8 @@ x86_64       LOAD align 0x4000
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.5.45 | 65 | `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47` |
-| `ota/manifest.json` | 1.5.45 | 65 | `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47` |
+| `ALTOMEDIA/version.json` | 1.5.45 | 65 | `94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf` |
+| `ota/manifest.json` | 1.5.45 | 65 | `94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf` |
 | `app/src/main/assets/ota_manifest.json` | 1.5.45 | 65 | kosong (memang harus kosong) |
 
 ## 9. Kesimpulan

@@ -93,6 +93,7 @@ int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool want
   readPos_ = 0.0;
   readRate_ = 1.0;
   starveFade_ = kStarveFade;
+  ceilingLogged_ = false;
   hasInput_.store(inputOk);
   params.demoSource.store(!inputOk);
   running_.store(true);
@@ -277,9 +278,15 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   int occupancy = w - static_cast<int>(readPos_);
   if (occupancy > ceiling || occupancy > kRingSize - 4 || occupancy < 0) {
     // A real overflow (or the counter wrapped): re-align once, then fade back in.
+    const int stale = occupancy;
     readPos_ = static_cast<double>(w - target);
     occupancy = target;
     starveFade_ = kStarveFade;
+    if (!ceilingLogged_) {
+      ceilingLogged_ = true;
+      LOGW("input ring was %d samples behind (ceiling %d, burst %d): dropped to %d",
+           stale, ceiling, burst_, target);
+    }
   }
   if (rate > 0.0f) ringMs_.store(static_cast<float>(occupancy) * 1000.0f / rate);
 

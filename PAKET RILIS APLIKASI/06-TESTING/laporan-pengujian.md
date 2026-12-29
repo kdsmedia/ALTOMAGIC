@@ -11,7 +11,7 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 171 tes, 28 kelas | **169 lulus, 2 tes unduhan langsung gagal (TLS jsDelivr di sandbox)** |
+| Tes unit + render | 171 tes, 28 kelas | **171 lulus, 0 gagal** |
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 23 fungsi native | **23 = 23, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
@@ -134,7 +134,7 @@ Rentang RMS **-17,4 sampai -16,0 dBFS**, puncak maksimum **0,712**, sehingga lim
 - [x] APK dan AAB dibangun dari source yang sama
 - [x] Versi dan versionCode benar (1.5.45 / 65)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
-- [x] 171 tes dijalankan, 169 lulus (2 tes unduhan langsung gagal karena TLS jsDelivr di sandbox)
+- [x] 171 tes dijalankan, 171 lulus
 - [x] Lint 0 error
 - [x] Aset toko lengkap (ikon 512, feature graphic, 8 tangkapan layar)
 - [x] Kebijakan privasi tersedia

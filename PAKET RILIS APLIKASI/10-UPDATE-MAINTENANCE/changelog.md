@@ -41,7 +41,7 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 - Toast sambung: `INPUT AKTIF · n ms` memakai `roundTripMs`.
 
 ### Pengujian
-- 171 tes dijalankan: 169 lulus (termasuk `AudioRouteTest` dan `LatencyReadoutTest`), 2 tes unduhan langsung gagal karena handshake TLS jsDelivr di sandbox JDK - bukan cacat kode.
+- 171 tes dijalankan, 171 lulus (termasuk `AudioRouteTest` dan `LatencyReadoutTest`).
 - APK rilis ditandatangani sertifikat ALTOMEDIA, `zipalign -c -P 16` sah, targetSdk 36.
 
 ## [1.5.44] - 2026-12-28

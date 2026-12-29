@@ -18,23 +18,23 @@ Catatan rilis untuk pengguna (juga dipakai pada Play Console "Apa yang baru" dan
   kabel, Bluetooth A2DP, USB audio) dan memberi peringatan bila keluaran
   Bluetooth: jalur itu menambah 0,2-2 detik.
 - Untuk latensi terendah: pakai headset kabel TRRS dan buffer LOW.
-- 169 tes lulus, 0 gagal kode.
+- 171 tes lulus, 0 gagal.
 ```
 
 ## Untuk penguji
 
 | Item | Hasil |
 |---|---|
-| Tes unit | 171 dijalankan, 169 lulus; 2 tes unduhan langsung gagal karena TLS jsDelivr di sandbox (bukan kode) |
+| Tes unit | 171 dijalankan, 171 lulus |
 | Lint | 0 error |
 | DSP host | semua lolos (tidak ada perubahan DSP) |
 | Preset | 200 preset tidak berubah |
 | targetSdk | 36 (Android 16) |
 | Halaman native | 16 KB pada ketiga ABI (`zipalign -c -P 16` sah) |
-| Ukuran APK | 8.265.741 byte |
-| Ukuran AAB | 7.063.345 byte |
-| SHA-256 APK | `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47` |
-| SHA-256 AAB | `a81be275c558e6c1f7c1552d072a01aabf3735e2c91a4b031ffabe8d79a582cf` |
+| Ukuran APK | 8.282.146 byte |
+| Ukuran AAB | 7.064.003 byte |
+| SHA-256 APK | `94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf` |
+| SHA-256 AAB | `be348cadf1517d60ca6719edd8436326b5130c692a6cacc46805d8cfe6e6f161` |
 | Sertifikat | CN=ALTOMEDIA, SHA-256 `a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830` |
 
 ## Yang berubah di dalam kode

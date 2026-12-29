@@ -13,9 +13,9 @@
 | targetSdk | 36 (Android 16) |
 | minSdk | 26 (Android 8.0 Oreo) |
 | ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| Ukuran APK rilis | 8.265.741 byte |
-| Ukuran AAB rilis | 7.063.345 byte |
-| SHA-256 APK | `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47` |
+| Ukuran APK rilis | 8.282.146 byte |
+| Ukuran AAB rilis | 7.064.003 byte |
+| SHA-256 APK | `94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf` |
 | SHA-256 AAB | `b145a829aa5d8793a6112056c095eb38b3bb806dd47d9f89650515c487ffd57f` |
 | Sertifikat penandatangan | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 

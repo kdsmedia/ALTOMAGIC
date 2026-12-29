@@ -29,8 +29,8 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 | Versi | 1.5.45 (65) |
 | Minimum Android | 26 (Android 8.0 Oreo) |
 | Target Android | 36 (Android 16) |
-| Ukuran APK | 8.265.741 byte |
-| Ukuran AAB | 7.063.345 byte |
+| Ukuran APK | 8.282.146 byte |
+| Ukuran AAB | 7.064.003 byte |
 | Izin | 9 izin, semuanya dijelaskan |
 | Iklan | tidak ada |
 | Akun | tidak diperlukan |

@@ -590,12 +590,16 @@ Owner report: "Aplikasi delay dan tertinggal beberapa detik dengan kocokan gitar
   runs on an unattached view, so it asserted against an empty TextView.
 * Guards: `AudioRouteTest` (3), `LatencyReadoutTest` (2), and `NativeContractTest`
   now sees 23 externals - `nativeSetDevices` must keep its bridge function.
-* 171 tests ran: 169 pass, the two `OtaDownloadLiveTest` cases fail on this sandbox JDK
-  with `SSLHandshakeException: Unknown authType: GENERIC` from jsDelivr - the same
-  environment problem noted above, not a code fault.
-* versionCode 66, versionName 1.5.45. APK 8,265,741 bytes, sha256
-  `08512172565cc9d1f1e657eae4a08e937e4bb02f7d93a1576788f883de7bfa47`; AAB 7,063,345
-  bytes, sha256 `a81be275c558e6c1f7c1552d072a01aabf3735e2c91a4b031ffabe8d79a582cf`.
+* 171 tests, 171 pass. `OtaDownloadLiveTest` reaches the real jsDelivr mirror, so on
+  this sandbox JDK it sometimes dies in the TLS handshake (`SSLHandshakeException:
+  Unknown authType: GENERIC`, twice in a row one evening, green the next run). A red
+  live test is not a red build until that handshake is ruled out.
+* One `LOGW` per engine start when the ring ceiling trips
+  (`input ring was N samples behind (ceiling C, burst B)`), because a field report of
+  "still late" needs to say whether capture or the route is at fault.
+* versionCode 66, versionName 1.5.45. APK 8,282,146 bytes, sha256
+  `94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf`; AAB 7,064,003
+  bytes, sha256 `be348cadf1517d60ca6719edd8436326b5130c692a6cacc46805d8cfe6e6f161`.
 
 ### Publishing order that converges (learned the hard way)
 The bundled `assets/ota_manifest.json` travels inside the APK, so patching it after a
@@ -605,6 +609,12 @@ stamp `sha256`/`size_bytes` into `ALTOMEDIA/version.json` and `ota/manifest.json
 only, because those two live outside the APK. Copying the artifacts into
 `PAKET RILIS APLIKASI/02-BUILD/` and deleting the previous version's zips/APK/AAB in
 `11-BACKUP-ARSIP/` is part of the release, not an afterthought.
+
+`PAKET RILIS APLIKASI/01-SOURCE-CODE/ALTOMAGIC` is a second copy of this repository and
+it went stale twice in one session, which means the "source" zip shipped an older app than
+the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes the ones
+that no longer exist; `--check` exits 1 when the mirror differs. Run it before
+`tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 

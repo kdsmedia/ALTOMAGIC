@@ -183,6 +183,8 @@ class AudioEngine {
   std::atomic<int32_t> xruns_{0};
   int32_t lastXruns_ = 0;
   int latencyTicks_ = 0;
+  /** One warning per start when the ring ceiling has to drop audio; a field trace. */
+  bool ceilingLogged_ = false;
   bool growingBuffer_ = false;
 };
 
