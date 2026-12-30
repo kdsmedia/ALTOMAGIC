@@ -1,6 +1,6 @@
 # Konversi Preset AmpliTube ke ALTOMAGIC
 
-Dokumen ini menjelaskan bagaimana dua belas patch bawaan ALTOMAGIC 1.5.47 dibuat, apa yang
+Dokumen ini menjelaskan bagaimana dua belas patch bawaan ALTOMAGIC 1.5.48 dibuat, apa yang
 dipetakan, apa yang sengaja dibuang, dan bagaimana mengulang prosesnya bila pustaka perlu
 dibangun ulang.
 
@@ -13,7 +13,7 @@ dibangun ulang.
 | Keluaran | tabel `Patch(...)` di `app/src/main/java/com/altomedia/altomagic/model/CuratedPresets.kt` |
 | Jumlah patch | 12 |
 | Bank | 2 (01-A sampai 02-B); 02-C sampai 02-J kosong untuk pemain |
-| Level | setiap patch -16,0 dBFS RMS, puncak 0,394 .. 0,490 |
+| Level | setiap patch -16,0 dBFS RMS, puncak 0,368 .. 0,615 |
 
 Berkas referensi **tidak** disertakan dalam paket dan tidak dikirim di dalam APK. Yang
 dipakai hanyalah nilai potensio: model amplifier, kanal aktif, dan setting pedal. Semua
@@ -94,8 +94,8 @@ Aturannya dua lapis:
    TEXAS (Twin dan VibroVerb) datang 1,0 .. 1,8 dB terlalu panas, jadi level preamp-nya
    diturunkan lewat `LEVEL_TRIM_DB` di dalam konverter, bukan dengan melebarkan batas trim.
 
-Hasil akhir 1.5.47: **-16,1 sampai -16,0 dBFS** (rentang 0,1 dB) dan puncak
-0,394 .. 0,490, jauh di bawah knee limiter 0,80. `presetcheck` melaporkan 0 senyap, 0 clip,
+Hasil akhir 1.5.48: **-16,0 dBFS** (satu level) dan puncak
+0,368 .. 0,615, jauh di bawah knee limiter 0,80. `presetcheck` melaporkan 0 senyap, 0 clip,
 0 berdering, 0 runaway, 0 berisik.
 
 ## 6. Mengulang konversi

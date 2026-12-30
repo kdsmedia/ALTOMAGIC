@@ -4,7 +4,7 @@ Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon
 Ringkasan untuk kolom deskripsi/meta:
 Solusi masalah ALTOMAGIC: tidak ada suara, suara krek, latensi tinggi, aplikasi menutup, dan pembaruan gagal.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
 
 Daftar masalah yang paling sering dilaporkan beserta penyebab dan solusinya. Urutannya dari yang paling sering terjadi.
 
@@ -48,7 +48,7 @@ Solusi berurutan:
 - Gunakan adaptor USB audio (sering lebih rendah latensinya).
 - Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.
 
-Sejak versi 1.5.47 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
+Sejak versi 1.5.48 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
 
 4. Suara terputus-putus atau pecah
 
@@ -117,7 +117,7 @@ Laporkan bila:
 - ada pesan galat,
 - atau suara berubah tanpa sebab yang jelas.
 
-Sertakan: model ponsel, versi Android, versi aplikasi (1.5.47), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
+Sertakan: model ponsel, versi Android, versi aplikasi (1.5.48), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
 
 Ringkasan cepat
 

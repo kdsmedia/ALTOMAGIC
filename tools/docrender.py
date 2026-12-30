@@ -40,10 +40,20 @@ def esc(text):
 def inline(text):
     """Markdown inline markup -> reportlab mini-html."""
     out = esc(text)
-    out = re.sub(r"`([^`]+)`", r'<font face="Courier" size="8.6">\1</font>', out)
+    # Code spans are lifted out before emphasis: a literal `*` inside backticks would
+    # otherwise pair up with a star later in the line and leave an unclosed <i>.
+    spans = []
+
+    def keep(m):
+        spans.append(m.group(1))
+        return "\x00%d\x00" % (len(spans) - 1)
+
+    out = re.sub(r"`([^`]+)`", keep, out)
     out = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", out)
     out = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<i>\1</i>", out)
     out = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1", out)
+    out = re.sub(r"\x00(\d+)\x00",
+                 lambda m: '<font face="Courier" size="8.6">%s</font>' % spans[int(m.group(1))], out)
     return out.replace("@@BR@@", "<br/>")
 
 

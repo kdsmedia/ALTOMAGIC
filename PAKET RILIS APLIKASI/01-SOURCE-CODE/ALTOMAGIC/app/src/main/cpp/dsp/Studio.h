@@ -12,6 +12,7 @@
 
 #include "Common.h"
 #include "Oversample.h"
+#include "Triode.h"
 #include "TimeFx.h"
 
 namespace am {
@@ -21,10 +22,11 @@ namespace am {
 // stack between them, supply sag on the second stage, an output transformer and
 // the negative-feedback presence/resonance pair.
 //
-// The old model was one tanh with three shelves after it, so the "amp" had no
-// voicing of its own: no coupling-cap bass tightening, no transformer rolloff and
-// no compression from the supply. That flat, buzzy character is what made the
-// distorted patches sound like a pedal instead of an amp. Every stage is 4x
+// The stages are not shapers. Each one is a triode solved from its anode circuit
+// (see Triode.h), so the two halves of a note clip at different levels and the
+// cathode bias moves with the signal. That is where the even harmonics and the
+// compression of a real amp come from; a symmetric curve cannot produce either,
+// which is why the earlier tanh model sounded like a pedal. Every stage is 4x
 // oversampled, so the extra harmonics do not fold back as fizz.
 class Preamp {
  public:
@@ -34,6 +36,11 @@ class Preamp {
     sr_ = sr;
     os1_.prepare(sr);
     os2_.prepare(sr);
+    // The valves run inside the 4x loop, so their integration step must be the
+    // oversampled one: at the base step the cathode network would run four times
+    // too fast and pump the bias on every note.
+    stage1_.prepare(sr * 4.0f, circuit(0));
+    stage2_.prepare(sr * 4.0f, circuit(1));
     reset();
     updateTone(50.0f, 50.0f, 50.0f);
   }
@@ -41,6 +48,8 @@ class Preamp {
   void reset() {
     os1_.reset();
     os2_.reset();
+    stage1_.reset();
+    stage2_.reset();
     hpIn_.reset();
     bright_.reset();
     coup1_.reset();
@@ -48,11 +57,11 @@ class Preamp {
     bass_.reset();
     mid_.reset();
     treble_.reset();
-    coup2_.reset();
     ot_.reset();
     reso_.reset();
     presence_.reset();
-    dcX_ = dcY_ = env_ = 0.0f;
+    dcX_ = dcY_ = 0.0f;
+    lastType_ = -1;
   }
 
   void updateTone(float bass, float middle, float treble) {
@@ -63,23 +72,30 @@ class Preamp {
 
   void process(float* b, int n, int type, float gainNorm, float levelNorm) {
     const int t = type < 0 ? 0 : (type > 2 ? 2 : type);
-    static const float kGain1[3] = {2.2f, 1.4f, 5.0f};
-    static const float kGain2[3] = {2.0f, 1.2f, 2.2f};
-    static const float kLevel[3] = {0.86f, 1.12f, 0.95f};
     const float g = clampf(gainNorm, 0.0f, 1.0f);
-    const float g1 = kGain1[t] * (0.45f + g * 2.1f);
-    const float g2 = kGain2[t] * (0.40f + g * 1.9f);
     const float level = kLevel[t] * (0.45f + clampf(levelNorm, 0.0f, 1.0f) * 1.15f);
-    const float bias = t == kVintage ? 0.10f : (t == kHot ? 0.03f : 0.0f);
-    const float biasOffset = stage1(bias);
-    const float sag = 0.20f + g * 0.45f;
-    const float envCoef = std::exp(-1.0f / (0.010f * sr_));
+
+    if (t != lastType_) {
+      stage1_.setCircuit(circuit(t));
+      // A type change while the chain runs keeps the state: the cathode capacitor
+      // walks to the new bias over a few tens of milliseconds and the module
+      // cross-fade covers it. The first use after a reset is different - the stage
+      // is at rest, and starting it on the wrong bias would thump.
+      if (lastType_ < 0) stage1_.reset();
+      lastType_ = t;
+    }
+
+    // The gain pot drives the first grid, exactly like the volume control of a real
+    // front end: past about a volt the grid conducts and the stage compresses.
+    const float drive = kDriveVolts[t] * (0.12f + g * 1.9f);
+    const float drive2 = kDriveVolts[t] * (0.10f + g * 0.42f);
+    stage1_.setSag(0.10f + g * 0.55f);
+    stage2_.setSag(0.05f + g * 0.35f);
 
     hpIn_.setHighpass(sr_, 45.0f, 0.70f);
     bright_.setHighShelf(sr_, 2200.0f, 1.2f + (1.0f - g) * 1.6f);
     coup1_.setCutoff(sr_, 120.0f);
     miller_.setCutoff(sr_, 9000.0f);
-    coup2_.setCutoff(sr_, 90.0f);
     ot_.setCutoff(sr_, 6000.0f);
     reso_.setPeaking(sr_, 110.0f, 0.90f, 1.5f);
     presence_.setPeaking(sr_, 3600.0f, 1.00f, 1.5f + g * 1.5f);
@@ -88,7 +104,7 @@ class Preamp {
       float x = hpIn_.process(b[i]);
       x = bright_.process(x);
 
-      float y = os1_.process(x * g1, [&](float u) { return stage1(u + bias) - biasOffset; });
+      float y = os1_.process(x * drive, [&](float u) { return stage1_.process(u); });
       y = coup1_.hp(y);
       y = miller_.lp(y);
 
@@ -96,36 +112,59 @@ class Preamp {
       y = mid_.process(y);
       y = treble_.process(y);
 
-      // The supply cannot follow a transient: the second stage clips against a rail
-      // that droops with the envelope, which is the amp's own compression.
-      y = os2_.process(y * g2, [&](float u) {
-        env_ = std::fabs(u) + envCoef * (env_ - std::fabs(u));
-        const float supply = 1.0f - sag * clampf(env_ * 2.2f, 0.0f, 1.0f);
-        return std::tanh(u * supply);
-      });
-      y = coup2_.hp(y);
+      y = os2_.process(y * drive2, [&](float u) { return stage2_.process(u); });
       y = ot_.lp(y);
       y = reso_.process(y);
       y = presence_.process(y);
 
       dcY_ = flushDenorm(y - dcX_ + 0.9995f * dcY_);
       dcX_ = y;
-      b[i] = dcY_ * level;
+      b[i] = dcY_ * level * kOutTrim[t];
     }
   }
 
  private:
-  /** 12AX7 stage: the grid conducts before the cathode saturates, so the two
-   *  halves of the waveform do not clip at the same level. */
-  static inline float stage1(float u) {
-    return u >= 0.0f ? std::tanh(u) : std::tanh(u * 1.25f) * 0.88f;
+  static TriodeStage::Circuit circuit(int t) {
+    TriodeStage::Circuit c;
+    switch (t) {
+      case kClean:
+        // More supply and a colder bias: the stage stays linear until the guitar
+        // itself is loud, which is what a clean channel is.
+        c.vb = 330.0f;
+        c.rk = 2700.0f;
+        c.ra = 100.0e3f;
+        c.outVolts = 30.0f;
+        break;
+      case kHot:
+        // A hot-rodded front end: colder cathode resistor, hotter grid drive.
+        c.vb = 300.0f;
+        c.rk = 820.0f;
+        c.ra = 100.0e3f;
+        c.outVolts = 22.0f;
+        break;
+      default:
+        break;
+    }
+    return c;
   }
 
+  static constexpr float kDriveVolts[3] = {6.0f, 3.2f, 9.0f};
+  // Master trim: the two valves together carry about 60 dB, which is what a real
+  // front end does, but the block hands the next pedal the level the library was
+  // measured at. These constants keep the AP-5 where the 1.5.47 library expects it
+  // (about +13 dB at the default GAIN and a -26 dBFS input), so replacing the tanh
+  // model did not move every preset. `preampSagPass` in tools/dspcheck.cpp pins the
+  // compression curve; the preset harness pins the level.
+  static constexpr float kOutTrim[3] = {0.153f, 0.323f, 0.0621f};
+  static constexpr float kLevel[3] = {0.86f, 1.12f, 0.95f};
+
   float sr_ = 48000.0f;
-  float dcX_ = 0.0f, dcY_ = 0.0f, env_ = 0.0f;
+  int lastType_ = -1;
+  float dcX_ = 0.0f, dcY_ = 0.0f;
+  TriodeStage stage1_, stage2_;
   Oversample4 os1_, os2_;
   Biquad hpIn_, bright_, bass_, mid_, treble_, reso_, presence_;
-  OnePole coup1_, miller_, coup2_, ot_;
+  OnePole coup1_, miller_, ot_;
 };
 
 // -------------------------------------------------------------- PS-2 harmonizer

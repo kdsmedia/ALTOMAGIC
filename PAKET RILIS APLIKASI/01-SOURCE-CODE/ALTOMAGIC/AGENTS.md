@@ -670,6 +670,42 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.48 release: the preamp is two real 12AX7 valves (2026-12-30)
+
+versionCode 69, versionName 1.5.48, APK 8,299,487 bytes sha256
+`ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b`, AAB 7,091,767 bytes
+sha256 `eef5fc11ebc3f065f4748bb183ba227e2e95900dabcf6f49004acc800bb26787`. 179 tests pass.
+
+* **`dsp/Triode.h` is new**: `TriodeStage` solves the Koren triode equation
+  `Ia = g(Vgk) * (Vak/h + Vgk)^3` against the anode load with three warm-started Newton
+  steps, plus the cathode RC (1.5k/22uF), grid conduction above +0.6 V and a supply droop
+  envelope (4 ms attack, 90 ms release). `Preamp` runs two of them inside its existing 4x
+  oversampler, so the stage must be prepared at `sr * 4` - at the base rate the cathode
+  integrator runs four times too fast and pumps the bias on every note (that showed up as
+  33 % distortion on a -40 dBFS sine).
+* **Even harmonics are the point.** A symmetric `tanh` can only make H3, which is why the
+  old block read as a pedal. Measured (220 Hz, GAIN 0.7): VINTAGE H2 -27.3 -> -15.2 dB as
+  the input grows while H3 stays -25.8; CLEAN -34.0 -> -21.1 / H3 -41.5; HOT is already
+  saturated at small input (-19.0) and squares up to H3 -11.9 when driven. `dspcheck`'s
+  `preampHarmonicsPass` pins all three behaviours.
+* **The bias is parked analytically.** `TriodeStage::reset()` runs `parkOnBias()` - a
+  40-step bisection on Vk - instead of grinding the RC. Grinding 20k samples left a -2.1 dBFS
+  startup thump after every preset load; the bisection puts the start below -98 dBFS.
+  `Preamp::process` also calls `stage1_.reset()` on the first use after a reset
+  (`lastType_ < 0`), because the valve type is not known at prepare time.
+* **Three circuits, not three labels**: VINTAGE 250 V / 1.5k / outVolts 25, CLEAN 330 V /
+  2.7k / 30, HOT 300 V / 820 / 22. `kDriveVolts[3] = {6.0, 3.2, 9.0}`, `kLevel[3] =
+  {0.86, 1.12, 0.95}`, `kOutTrim[3] = {0.153, 0.323, 0.0621}`. `kOutTrim` is what keeps the
+  library where it was; measure it with `tools/modulelevel.cpp` (PREAMP now +11.8 dB) and
+  `tools/presetcheck.cpp`, never by ear.
+* **The library was re-trimmed**: all twelve patches -16.0 dBFS RMS, peak 0.368..0.615.
+  The TEXAS family needs -9.4..-10.1 dB because the tube compresses instead of clipping;
+  a wide negative trim is safe, a wide positive one is not.
+* Cost 6.1 % -> 8.1 % of one desktop core, aliasing 0.7..0.8 %, `dspcheck` green.
+* New doc: `PAKET RILIS APLIKASI/05-DOKUMENTASI-TEKNIS/preamp-tabung-12ax7.md` (+PDF/DOCX)
+  explains the model, the three circuits, the calibration and what is still open (no power
+  amp, no NFB loop, simplified grid conduction, no valve noise).
+
 ## 1.5.47 release: twelve amplifier patches replace the generated library (2026-12-27)
 
 versionCode 68, versionName 1.5.47, APK 8,282,926 bytes sha256

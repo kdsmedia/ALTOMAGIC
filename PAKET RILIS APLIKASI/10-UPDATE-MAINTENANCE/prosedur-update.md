@@ -53,7 +53,7 @@ Yang dikerjakan skrip:
 5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
 Catatan penting: `title` pada kedua manifes harus memuat nomor versi
-("ALTOMAGIC 1.5.47 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+("ALTOMAGIC 1.5.48 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
 
 ### Langkah 5 - verifikasi artefak
 

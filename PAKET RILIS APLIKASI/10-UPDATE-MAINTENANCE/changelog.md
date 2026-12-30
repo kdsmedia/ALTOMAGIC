@@ -3,6 +3,34 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.48] - 2026-12-30
+
+### Diubah (preamp)
+- **AP-5 memakai model triode 12AX7 fisik.** `dsp/Triode.h` baru berisi `TriodeStage`:
+  persamaan Koren `Ia = g(Vgk) * (Vak/h + Vgk)^3` diselesaikan dengan tiga langkah Newton
+  terhadap beban anoda pada setiap sampel, ditambah RC katoda 1,5 kohm / 22 uF, konduksi
+  grid di atas +0,6 V, dan suplai yang mengempis (serangan 4 ms, pulih 90 ms).
+- Tiga tipe preamp memakai rangkaian berbeda: VINTAGE 250 V / 1,5 kohm, CLEAN 330 V /
+  2,7 kohm, HOT 300 V / 820 ohm.
+- Harmonisa genap kini dominan pada drive sedang (VINTAGE H2 -21,2 dB, H3 -33,8 dB).
+  Kurva `tanh` lama menghasilkan H3 dominan, yang membuat blok terdengar seperti pedal.
+- Tahap triode disiapkan pada sample rate oversampling (192 kHz), bukan 48 kHz; pada
+  langkah dasar RC katoda berjalan empat kali terlalu cepat dan memompa bias.
+- Titik bias dicari analitik dengan bisection 40 langkah setiap reset, sehingga muat
+  preset tidak menimbulkan thump (transien start turun dari -2,1 dBFS ke bawah -98 dBFS).
+
+### Diubah (level)
+- Seluruh 12 patch diukur ulang lewat rantai DSP asli: -16,0 dBFS RMS (rentang 0,1 dB),
+  puncak 0,368-0,615. Keluarga TEXAS memakai trim -9,4 sampai -10,1 dB karena preamp
+  tabung mengompres, bukan menggunting.
+- `tools/dspcheck.cpp` menambah pemeriksaan harmonisa preamp: H2 harus tumbuh minimal
+  8 dB dari sinyal kecil ke besar (VINTAGE/CLEAN), H2 minimal 2 dB di atas H3 pada drive
+  sedang, dan sirkuit HOT harus menaikkan H3 minimal 8 dB saat didorong keras.
+
+### Ditambah (dokumentasi)
+- `05-DOKUMENTASI-TEKNIS/preamp-tabung-12ax7.md` (PDF dan DOCX): model rangkaian, tiga
+  tipe, kalibrasi level, hasil ukur, dan batas yang masih terbuka.
+
 ## [1.5.47] - 2026-12-27
 
 ### Diubah (pustaka preset)

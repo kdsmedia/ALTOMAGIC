@@ -10,7 +10,7 @@ ALTOMAGIC adalah aplikasi Android native yang mengubah ponsel menjadi **prosesor
 | Nama aplikasi | ALTOMAGIC |
 | Nama panjang | ALTOMAGIC - Gitar Multi-FX |
 | Package / applicationId | `com.altomedia.altomagic` |
-| Versi | 1.5.47 (versionCode 68) |
+| Versi | 1.5.48 (versionCode 69) |
 | Pengembang | ALTOMEDIA, Karawang, Jawa Barat, Indonesia |
 | Kategori Play Store | Musik & Audio |
 | Orientasi | Lanskap tetap (16:9) |

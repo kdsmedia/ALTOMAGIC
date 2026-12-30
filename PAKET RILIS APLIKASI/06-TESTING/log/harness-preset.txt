@@ -1,19 +1,19 @@
-=== presetcheck 12 patch (versi 1.5.47) ===
-dijalankan 27 Desember 2026, /tmp/presetcheck /tmp/altomagic-presets.json
+=== presetcheck 12 patch (versi 1.5.48) ===
+dijalankan 30 Desember 2026, /tmp/presetcheck /tmp/altomagic-presets.json
 
 12 presets from /tmp/altomagic-presets.json
 
-DELUXE LEAD                  rms  -16.0 peak 0.437  t2  -77.8 t4 -144.0  rt60  1.93  floor -240.0
-BRIT LEAD                    rms  -16.0 peak 0.394  t2  -77.0 t4 -146.8  rt60  1.92  floor -240.0
-BRIT BLUES                   rms  -16.0 peak 0.446  t2  -78.5 t4 -146.8  rt60  1.71  floor -240.0
-RECT LEAD                    rms  -16.0 peak 0.464  t2 -129.1 t4 -240.0  rt60  1.13  floor -240.0
-RECT RHYTHM                  rms  -16.0 peak 0.437  t2 -102.4 t4 -218.9  rt60  1.39  floor -240.0
-5150 LEAD                    rms  -16.0 peak 0.421  t2  -97.0 t4 -186.5  rt60  1.47  floor -240.0
-TEXAS LEAD                   rms  -16.0 peak 0.405  t2  -78.4 t4 -144.6  rt60  1.73  floor -240.0
-TEXAS VOX SCOOP              rms  -16.0 peak 0.466  t2  -75.2 t4 -145.2  rt60  1.90  floor -240.0
-TEXAS VOX                    rms  -16.0 peak 0.466  t2  -75.2 t4 -145.2  rt60  1.90  floor -240.0
-TEXAS BLUES                  rms  -16.1 peak 0.490  t2  -84.9 t4 -173.7  rt60  1.73  floor -240.0
-AMBIENT FUZZ                 rms  -16.1 peak 0.418  t2  -83.7 t4 -167.6  rt60  1.73  floor -240.0
-DELUXE CLEAN                 rms  -16.0 peak 0.460  t2  -72.5 t4 -136.6  rt60  1.97  floor -240.0
+DELUXE LEAD                  rms  -16.0 peak 0.422  t2  -79.3 t4 -144.8  rt60  1.70  floor -178.8
+BRIT LEAD                    rms  -16.0 peak 0.393  t2  -77.3 t4 -147.6  rt60  1.73  floor -175.5
+BRIT BLUES                   rms  -16.0 peak 0.396  t2  -78.5 t4 -146.1  rt60  1.95  floor -180.7
+RECT LEAD                    rms  -16.0 peak 0.615  t2 -127.6 t4 -240.0  rt60  1.13  floor -182.6
+RECT RHYTHM                  rms  -16.0 peak 0.575  t2 -101.4 t4 -217.5  rt60  1.39  floor -179.8
+5150 LEAD                    rms  -16.0 peak 0.472  t2  -96.7 t4 -185.0  rt60  1.47  floor -182.5
+TEXAS LEAD                   rms  -16.0 peak 0.368  t2  -81.1 t4 -148.1  rt60  1.73  floor -135.2
+TEXAS VOX SCOOP              rms  -16.0 peak 0.475  t2  -76.6 t4 -146.1  rt60  1.89  floor -142.5
+TEXAS VOX                    rms  -16.0 peak 0.475  t2  -76.6 t4 -146.1  rt60  1.89  floor -142.5
+TEXAS BLUES                  rms  -16.0 peak 0.532  t2  -84.4 t4 -173.0  rt60  1.74  floor -139.7
+AMBIENT FUZZ                 rms  -16.0 peak 0.432  t2  -83.6 t4 -167.4  rt60  1.73  floor -180.7
+DELUXE CLEAN                 rms  -16.0 peak 0.480  t2  -71.4 t4 -135.8  rt60  1.97  floor -179.5
 
 silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 12)

@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.47: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan pustaka 12 patch amplifier hasil konversi.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.48: preamp tabung 12AX7, pustaka 12 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
+Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
 
-Catatan perubahan dari versi awal sampai 1.5.47, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.48, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,6 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.48 | 69 | preamp tabung 12AX7 fisik, level pustaka diukur ulang
 1.5.47 | 68 | pustaka preset baru: 12 patch amplifier hasil konversi, gate dBFS, DSP wah/drive/phaser
 1.5.46 | 67 | performa panel: alokasi per frame -38%, timer SETING, animasi berbasis waktu
 1.5.45 | 66 | latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER berfungsi
@@ -22,6 +23,21 @@ Versi | Version code | Fokus
 1.5.41 | 62 | stabilitas pemutaran dan pengaturan
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.48 - preamp tabung 12AX7
+
+Diubah
+
+- Blok preamp AP-5 tidak lagi memakai kurva tanh. Dua tahap triode 12AX7 kini dipecahkan dari rangkaian anodanya pada setiap sampel dengan tiga langkah Newton, ditambah RC katoda 1,5 kohm / 22 uF, konduksi grid di atas +0,6 V, dan suplai yang mengempis saat nada keras.
+- Tiga tipe preamp memakai rangkaian berbeda: VINTAGE 250 V dengan resistor katoda 1,5 kohm, CLEAN 330 V dengan 2,7 kohm, dan HOT 300 V dengan 820 ohm.
+- Tahap tabung disiapkan pada sample rate oversampling 192 kHz. Pada langkah dasar, RC katoda berjalan empat kali terlalu cepat dan memompa bias.
+- Titik kerja dicari analitik setiap reset, sehingga muat preset tidak lagi meninggalkan bunyi thump kecil.
+
+Hasil ukur
+
+- Harmonisa genap dominan pada drive sedang: VINTAGE H2 -21,2 dB dan H3 -33,8 dB. Pada kurva tanh lama urutannya terbalik, dan itulah sebabnya blok terdengar seperti pedal.
+- Aliasing preamp 0,7 sampai 0,8 persen; biaya seluruh rantai DSP 8,1 persen satu inti desktop.
+- Seluruh 12 patch diukur ulang: -16,0 dBFS RMS, puncak 0,368 sampai 0,615, tanpa clip, ringing, atau runaway.
 
 Versi 1.5.47 - pustaka preset amplifier
 

@@ -69,7 +69,7 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 
 ```
 1.5.47
-- Pustaka preset diganti: 12 patch amplifier hasil konversi, semuanya -16,1 sampai -16,0 dBFS dengan puncak di bawah 0,49.
+- Pustaka preset diganti: 12 patch amplifier hasil konversi, semuanya -16,0 dBFS dengan puncak di bawah 0,49.
 - Pedal ikut tersimpan di dalam patch, bukan hanya amplifier.
 - Ambang noise gate kini memakai dBFS yang benar, jadi tidak lagi menutup terlalu awal.
 - Wah, drive, dan phaser dipertajam.

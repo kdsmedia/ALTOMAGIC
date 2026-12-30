@@ -4,9 +4,9 @@ Fitur dan Keunggulan ALTOMAGIC
 Ringkasan untuk kolom deskripsi/meta:
 Daftar lengkap fitur ALTOMAGIC: 27 pedal, 155 potensio bersatuan fisik, 12 patch amplifier terkalibrasi, tuner, spektrum, OTA, tanpa iklan.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
 
-Artikel ini merinci apa yang dapat dilakukan ALTOMAGIC, apa yang membedakannya dari aplikasi efek lain, dan batas kemampuannya. Semua angka di bawah diambil dari aplikasi versi 1.5.47.
+Artikel ini merinci apa yang dapat dilakukan ALTOMAGIC, apa yang membedakannya dari aplikasi efek lain, dan batas kemampuannya. Semua angka di bawah diambil dari aplikasi versi 1.5.48.
 
 [SISIPKAN GAMBAR: aset/03-fitur-keunggulan.png - Fitur dan keunggulan ALTOMAGIC]
 
@@ -50,7 +50,7 @@ Keduanya menulis parameter yang sama dan saling mengikuti. Tombol RESET mengemba
 
 4. Preset yang sudah dikalibrasi
 
-Banyak aplikasi mengirim preset dengan level yang berbeda-beda: satu preset keras, berikutnya pelan. ALTOMAGIC mengukur setiap patch lewat rantai DSP-nya sendiri dan menyimpan satu trim per patch. Hasilnya seluruh 12 patch duduk tepat di -16,0 dBFS dengan puncak 0,394 sampai 0,490, jauh di bawah knee limiter. Artinya: berpindah patch tidak memaksa Anda memutar volume.
+Banyak aplikasi mengirim preset dengan level yang berbeda-beda: satu preset keras, berikutnya pelan. ALTOMAGIC mengukur setiap patch lewat rantai DSP-nya sendiri dan menyimpan satu trim per patch. Hasilnya seluruh 12 patch duduk tepat di -16,0 dBFS dengan puncak 0,368 sampai 0,615, jauh di bawah knee limiter. Artinya: berpindah patch tidak memaksa Anda memutar volume.
 
 Patch bawaan bukan sekadar nilai knop acak. Dua belas patch itu dikonversi dari koleksi referensi AmpliTube: model amplifier dan kanal yang aktif dibaca, lalu setiap pedal dan unit rack yang menyala dipetakan ke blok ALTOMAGIC yang mengerjakan hal yang sama. Penjelasan lengkap ada di dokumentasi teknis "Konversi Preset AmpliTube ke ALTOMAGIC".
 

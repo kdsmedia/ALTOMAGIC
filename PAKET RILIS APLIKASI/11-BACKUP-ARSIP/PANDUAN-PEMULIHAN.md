@@ -4,15 +4,15 @@
 
 | Skenario | Arsip yang dipakai |
 |---|---|
-| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.5.47.zip` + `ALTOMAGIC-konfigurasi-1.5.47.zip` |
-| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.5.47.zip` |
+| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.5.48.zip` + `ALTOMAGIC-konfigurasi-1.5.48.zip` |
+| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.5.48.zip` |
 | Ingin membangun ulang APK yang sama | source + konfigurasi + keystore (terpisah) |
-| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.5.47.zip` bagian `09-WEBSITE-BLOG` |
+| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.5.48.zip` bagian `09-WEBSITE-BLOG` |
 
 ## 2. Langkah pemulihan lengkap
 
-1. Ekstrak `ALTOMAGIC-source-1.5.47.zip` sehingga terbentuk folder `ALTOMAGIC/`.
-2. Ekstrak `ALTOMAGIC-konfigurasi-1.5.47.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
+1. Ekstrak `ALTOMAGIC-source-1.5.48.zip` sehingga terbentuk folder `ALTOMAGIC/`.
+2. Ekstrak `ALTOMAGIC-konfigurasi-1.5.48.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
 3. Pasang JDK 21, Android SDK platform 36, build-tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1.
 4. Set `ANDROID_HOME` dan `JAVA_HOME`.
 5. Pulihkan keystore dari cadangan terenkripsi, letakkan di `ALTOMEDIA/ALTOMAGIC-keystore.jks`.
@@ -44,8 +44,8 @@ Lakukan sekali per kuartal. Pemulihan yang belum pernah diuji tidak dapat dianda
 
 ```bash
 sha256sum -c <<'EOF'
-1104f7389c4c6cc92f664e1a598610709e6852deddff278da972cea6acb040d4  ALTOMAGIC-source-1.5.47.zip
-0f09e2c3a2c1da66039c2a3fef61d220b1f31c51a1099710558415107695fb42  ALTOMAGIC-aset-dokumen-1.5.47.zip
-ffd07c2480928259847b5c54c87316cf3cdcc561769d635b8944d7cbfbbbb0a0  ALTOMAGIC-konfigurasi-1.5.47.zip
+7be936428d775dbc144713cfe267dc7b8dd8e6853cc0d204fcd91a71aec0b85f  ALTOMAGIC-source-1.5.48.zip
+36aa326a5334defdf22cbbfbc09b048932023e0dc9d37e9256fcd6a29666bd09  ALTOMAGIC-aset-dokumen-1.5.48.zip
+18e42bda1815eed5647de2b56d83f40e4d910382cdc41b55893cf00501394df5  ALTOMAGIC-konfigurasi-1.5.48.zip
 EOF
 ```

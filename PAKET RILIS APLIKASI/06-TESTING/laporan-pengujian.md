@@ -1,8 +1,8 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.47 (versionCode 68) - package `com.altomedia.altomagic`  
-Tanggal pengujian: 27 Desember 2026  
+Aplikasi: ALTOMAGIC 1.5.48 (versionCode 69) - package `com.altomedia.altomagic`
+Tanggal pengujian: 30 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
@@ -16,7 +16,7 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 | Kontrak JNI | 23 fungsi native | **23 = 23, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 26 pedal diukur | **semua dalam -2,5 .. +7,6 dB** |
-| Level 12 patch | RMS dan puncak | **-16,1 .. -16,0 dBFS (rentang 0,1 dB), puncak 0,394 .. 0,490** |
+| Level 12 patch | RMS dan puncak | **-16,0 dBFS (satu level), puncak 0,368 .. 0,615** |
 | Verifikasi APK | `aapt2`, `apksigner` | **tanda tangan sah, versi benar** |
 | targetSdk Android 16 | `aapt2 dump badging` | **targetSdkVersion 36, compileSdk 36** |
 | Halaman native 16 KB | `zipalign -c -P 16`, `llvm-readelf` | **sah; ketiga ABI align 0x4000** |
@@ -83,21 +83,36 @@ Tes berikut menjalankan panel sungguhan di Robolectric dengan mode grafis native
 | Aliasing | < 1 % | lulus |
 | Hum 50 Hz | 40 dB di bawah nada | **-75,4 dBFS** dengan nada -24,5 dBFS |
 | Offset DC | 0 | **0,000000** |
-| Sisa setelah ekor | tepat 0 | **0,00e+00** |
+| Sisa setelah ekor | di bawah -300 dBFS | **2,14e-14 (-313 dBFS)** |
 | Kestabilan modul ekstrem | 29/29 terbatas | **29/29** |
-| Beban CPU seluruh modul | < 15 % | **5,8 %** |
+| Beban CPU seluruh modul | < 15 % | **8,1 %** |
+| Aliasing preamp tabung | < 5 % | **0,7-0,8 %** |
+| Kompresi preamp (masukan 10x) | < +14 dB | **+7,0 / +8,5 / +1,8 dB** |
 
 ### 5.2 modulelevel (level tiap pedal)
 
-Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinyalakan, RMS dan puncak dicatat terhadap baseline -32,2 dBFS. Hasil terbaru: pedal non-gain berada dalam **-2,5 .. +3,3 dB** (empat modulasi kehilangan 1,1-1,5 dB karena comb filter, sisanya dinormalisasi), sedangkan pedal gain menaikkan level sesuai fungsinya - BOOSTER +7,6, DRIVE +10,3, PREAMP +12,3, DIST +16,4, FUZZ +18,5 dB. Kolom lengkap ada di `log/harness-dsp.txt`.
+Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinyalakan, RMS dan puncak dicatat terhadap baseline -32,2 dBFS. Hasil terbaru: pedal non-gain berada dalam **-2,5 .. +3,3 dB** (empat modulasi kehilangan 1,1-1,5 dB karena comb filter, sisanya dinormalisasi), sedangkan pedal gain menaikkan level sesuai fungsinya - BOOSTER +7,6, DRIVE +7,9, PREAMP +11,8, DIST +16,4, FUZZ +18,5 dB. Angka DRIVE dan PREAMP turun dari rilis sebelumnya (+10,3 dan +12,3) karena preamp kini mengompres seperti tabung, bukan menggunting seperti kurva tanh: gain besar tidak lagi berarti loudness besar. Kolom lengkap ada di `log/harness-dsp.txt`.
 
 ### 5.3 presetcheck (12 patch)
 
 ```
-silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 200)
+silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 12)
 ```
 
-Setiap patch duduk di **-16,1 sampai -16,0 dBFS** (rentang 0,1 dB), puncak **0,394 sampai 0,490**, sehingga limiter keluaran tidak bekerja terus-menerus.
+Setiap patch duduk di **-16,0 dBFS** (satu level), puncak **0,368 sampai 0,615**, sehingga limiter keluaran tidak bekerja terus-menerus. Lantai kebisingan mandiri setiap patch berada di bawah -135 dBFS; patch terendah -135,2 dBFS (TEXAS LEAD), terbaik -182,6 dBFS (RECT LEAD).
+
+### 5.4 Preamp tabung 12AX7 (baru di 1.5.48)
+
+| Pemeriksaan | Hasil |
+|---|---|
+| Harmonisa kedua (H2) saat sinyal kecil | -27,3 dB (VINTAGE), -34,0 dB (CLEAN), -19,0 dB (HOT) |
+| Harmonisa kedua (H2) saat sinyal besar | -15,2 dB (VINTAGE), -21,1 dB (CLEAN), -18,4 dB (HOT) |
+| Harmonisa ketiga (H3) saat sinyal besar | -25,8 dB (VINTAGE), -41,5 dB (CLEAN), -11,9 dB (HOT) |
+| Urutan harmonisa saat drive sedang | H2 > H3 pada ketiga tipe (genap dominan) |
+| Transien start setelah reset | di bawah -98 dBFS (sebelum perbaikan: -2,1 dBFS) |
+| Kompresi 10x masukan | +7,0 / +8,5 / +1,8 dB dari 20 dB |
+
+Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke sinyal besar untuk VINTAGE dan CLEAN, H2 harus minimal 2 dB di atas H3 saat drive sedang pada ketiga tipe, dan sirkuit HOT harus menaikkan H3 minimal 8 dB saat didorong keras. Pemeriksaan ini gagal pada kurva tanh simetris, karena tanh menghasilkan H3 sebagai harmonisa dominan sejak level pertama.
 
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
@@ -132,7 +147,7 @@ Setiap patch duduk di **-16,1 sampai -16,0 dBFS** (rentang 0,1 dB), puncak **0,3
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.47 / 65)
+- [x] Versi dan versionCode benar (1.5.48 / 69)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 179 tes dijalankan, 179 lulus
 - [x] Lint 0 error

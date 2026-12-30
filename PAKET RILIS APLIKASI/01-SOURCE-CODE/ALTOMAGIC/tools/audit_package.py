@@ -119,6 +119,9 @@ def write_summary(result):
     counts = per_folder(result["files"])
     path = os.path.join(ROOT, "00-START-HERE", "02-LAPORAN-AKHIR-PAKET.md")
     text = open(path).read()
+    text = re.sub(r"Tanggal: [^\n]*", "Tanggal: %s" % RELEASE_DATE_ID, text, count=1)
+    text = re.sub(r"Aplikasi: ALTOMAGIC [^\n]*",
+                  "Aplikasi: ALTOMAGIC %s (version code %d)" % (VERSION, CODE), text, count=1)
     table = ["## 2. Jumlah berkas per folder", "", "| Folder | Berkas |", "|---|---|"]
     for folder in sorted(counts):
         table.append("| `%s` | %d |" % (folder, counts[folder]))

@@ -1,12 +1,12 @@
 # Verifikasi Build
 
-Hasil pemeriksaan berkas rilis yang disertakan dalam paket ini. Semua perintah dijalankan pada 27 Desember 2026 dengan build-tools 36.0.0.
+Hasil pemeriksaan berkas rilis yang disertakan dalam paket ini. Semua perintah dijalankan pada 30 Desember 2026 dengan build-tools 36.0.0.
 
 ## 1. Identitas paket
 
 ```
-$ aapt2 dump badging ALTOMAGIC-1.5.47-release.apk
-package: name='com.altomedia.altomagic' versionCode='68' versionName='1.5.47' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+$ aapt2 dump badging ALTOMAGIC-1.5.48-release.apk
+package: name='com.altomedia.altomagic' versionCode='69' versionName='1.5.48' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 application-label:'ALTOMAGIC'
@@ -37,7 +37,7 @@ Tidak ada izin lokasi, penyimpanan, kontak, kamera, atau `QUERY_ALL_PACKAGES`.
 ## 3. Tanda tangan
 
 ```
-$ apksigner verify --print-certs -v ALTOMAGIC-1.5.47-release.apk
+$ apksigner verify --print-certs -v ALTOMAGIC-1.5.48-release.apk
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
@@ -60,13 +60,13 @@ Signer #1 public key MD5 digest: a40eb1d6c1a567c600ff08ba66480a53
 ## 4. Hash dan ukuran
 
 ```
-$ sha256sum ALTOMAGIC-1.5.47-release.apk ALTOMAGIC-1.5.47-release.aab
-be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938  ALTOMAGIC-1.5.47-release.apk
-eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9  ALTOMAGIC-1.5.47-release.aab
+$ sha256sum ALTOMAGIC-1.5.48-release.apk ALTOMAGIC-1.5.48-release.aab
+ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b  ALTOMAGIC-1.5.48-release.apk
+eef5fc11ebc3f065f4748bb183ba227e2e95900dabcf6f49004acc800bb26787  ALTOMAGIC-1.5.48-release.aab
 
-$ stat -c '%n %s byte' ALTOMAGIC-1.5.47-release.apk ALTOMAGIC-1.5.47-release.aab
-ALTOMAGIC-1.5.47-release.apk 8282297 byte
-ALTOMAGIC-1.5.47-release.aab 7066324 byte
+$ stat -c '%n %s byte' ALTOMAGIC-1.5.48-release.apk ALTOMAGIC-1.5.48-release.aab
+ALTOMAGIC-1.5.48-release.apk 8299487 byte
+ALTOMAGIC-1.5.48-release.aab 7091767 byte
 ```
 
 ## 5. Struktur AAB
@@ -90,17 +90,17 @@ base/manifest/AndroidManifest.xml
 
 ## 6. Kontrak JNI di dalam APK
 
-KONTRAK JNI ALTOMAGIC 1.5.47
+KONTRAK JNI ALTOMAGIC 1.5.48
 
-external fun di NativeEngine.kt : 22
-simbol Java_..._NativeEngine_ di libaltomagic.so : 22
+external fun di NativeEngine.kt : 23
+simbol Java_..._NativeEngine_ di libaltomagic.so : 23
 
-22 fungsi `external fun` di Kotlin berpasangan dengan 22 simbol `Java_com_altomedia_altomagic_audio_NativeEngine_*` di `libaltomagic.so`. Tidak ada yang hilang dan tidak ada yang berlebih.
+23 fungsi `external fun` di Kotlin berpasangan dengan 23 simbol `Java_com_altomedia_altomagic_audio_NativeEngine_*` di `libaltomagic.so` (22 di `jni_bridge.cpp`, satu di `CrashHandler.cpp`). Tidak ada yang hilang dan tidak ada yang berlebih.
 
 ## 7. Halaman native 16 KB (syarat Google Play)
 
 ```
-$ zipalign -c -P 16 4 ALTOMAGIC-1.5.47-release.apk
+$ zipalign -c -P 16 4 ALTOMAGIC-1.5.48-release.apk
 exit 0   (zipalign tidak mencetak apa pun bila berkas sah)
 
 $ llvm-readelf -lW lib/<abi>/libaltomagic.so | grep LOAD
@@ -115,9 +115,9 @@ x86_64       LOAD align 0x4000
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.5.47 | 68 | `be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938` |
-| `ota/manifest.json` | 1.5.47 | 68 | `be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938` |
-| `app/src/main/assets/ota_manifest.json` | 1.5.47 | 68 | kosong (memang harus kosong) |
+| `ALTOMEDIA/version.json` | 1.5.48 | 69 | `ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b` |
+| `ota/manifest.json` | 1.5.48 | 69 | `ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b` |
+| `app/src/main/assets/ota_manifest.json` | 1.5.48 | 69 | kosong (memang harus kosong) |
 
 ## 9. Hasil uji dan harness
 
@@ -125,7 +125,7 @@ x86_64       LOAD align 0x4000
 |---|---|---|
 | Tes unit + render | `./gradlew :app:testDebugUnitTest` | 179 tes, 0 gagal |
 | Modul DSP di host | `modcheck` | PASS, 0 kegagalan |
-| 12 patch bawaan | `presetcheck /tmp/altomagic-presets.json` | RMS -16,1 .. -16,0 dBFS, puncak 0,394 .. 0,490, 0 senyap/clip/berdering/runaway |
+| 12 patch bawaan | `presetcheck /tmp/altomagic-presets.json` | RMS -16,0 dBFS, puncak 0,368 .. 0,615, 0 senyap/clip/berdering/runaway |
 
 Keluaran mentahnya ada di `06-TESTING/log/`.
 

@@ -523,6 +523,48 @@ static void preampSagPass() {
   }
 }
 
+// A triode clips the two halves of a wave at different levels, so the second harmonic
+// dominates while the stage is still clean, and the third only takes over once the
+// stage is driven past both rails. That ordering is the tube character the block
+// exists for, so it is measured instead of assumed: a symmetric tanh would show H3
+// from the first dB.
+static void harmonicContent(int type, float amp, double& h2, double& h3) {
+  am::Preamp pre;
+  pre.prepare(48000.0f);
+  const int n = 4096;
+  std::vector<float> b(n), tail;
+  for (int blk = 0; blk < 24; ++blk) {
+    for (int i = 0; i < n; ++i) {
+      const double t = (blk * n + i) / 48000.0;
+      b[i] = amp * static_cast<float>(std::sin(2.0 * M_PI * 220.0 * t));
+    }
+    pre.process(b.data(), n, type, 0.7f, 0.5f);
+    if (blk >= 8) tail.insert(tail.end(), b.begin(), b.end());
+  }
+  const double f1 = goertzelDb(tail, 220.0, (int)tail.size());
+  h2 = goertzelDb(tail, 440.0, (int)tail.size()) - f1;
+  h3 = goertzelDb(tail, 660.0, (int)tail.size()) - f1;
+}
+
+static void preampHarmonicsPass() {
+  std::printf("== preamp harmonics (220 Hz, relative to the fundamental)\n");
+  for (int type = 0; type < 3; ++type) {
+    double q2 = 0, q3 = 0, m2 = 0, m3 = 0, l2 = 0, l3 = 0;
+    harmonicContent(type, 0.02f, q2, q3);
+    harmonicContent(type, 0.05f, m2, m3);
+    harmonicContent(type, 0.15f, l2, l3);
+    std::printf("  type %d  quiet H2 %6.1f H3 %6.1f | mid H2 %6.1f H3 %6.1f | loud H2 %6.1f H3 %6.1f\n",
+                type, q2, q3, m2, m3, l2, l3);
+    check(m2 >= -60.0, "the preamp has no audible tube character");
+    check(m2 >= m3 + 2.0, "the preamp is odd-order dominant at moderate drive");
+    if (type < 2) {
+      check(l2 >= q2 + 8.0, "the second harmonic does not grow with level");
+    } else {
+      check(l3 >= q3 + 8.0, "the hot circuit does not square up when driven");
+    }
+  }
+}
+
 // The speaker has to sound like a speaker: a low bump, no hole in the low mids, a
 // presence lift and a steep top. The 1.5.1 cab lost 7 dB at 430 Hz and only 2 dB by
 // 8 kHz, which is exactly the thin, fizzy "ecek" tone this check now refuses.
@@ -613,6 +655,7 @@ int main() {
   }
 
   preampSagPass();
+  preampHarmonicsPass();
   cabTonePass();
   compKneePass();
 
