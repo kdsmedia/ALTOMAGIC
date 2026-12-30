@@ -80,8 +80,10 @@ enum ParamId : int {
   WahSens, WahAttack, WahDecay, WahFreq, WahReso, WahMix, WahRange, WahQ,
   // swell
   SwellSens, SwellAttack, SwellCurve, SwellLevel, SwellMix,
+  SwellTreble,
   // booster
   BoostGain, BoostTone, BoostLevel, BoostMix,
+  BoostBass, BoostTreble,
   // drive
   DriveGain, DriveBass, DriveMiddle, DriveTreble, DrivePresence, DriveVolume,
   DriveMix,
@@ -90,6 +92,7 @@ enum ParamId : int {
   DistBass, DistMid, DistTreble, DistPresence, DistSustain, DistGate,
   // fuzz
   FuzzGain, FuzzBias, FuzzTone, FuzzLevel, FuzzMix,
+  FuzzBass,
   // preamp
   PreampGain, PreampBass, PreampMiddle, PreampTreble, PreampLevel, PreampMix,
   // cab
@@ -100,8 +103,10 @@ enum ParamId : int {
   EqSub, EqPresence, EqAir,
   // pitch
   PitchOct1, PitchOct2, PitchDry, PitchTone, PitchMix,
+  PitchTreble,
   // harmonist
   HarmShift, HarmMix, HarmFeedback, HarmVoice,
+  HarmBass, HarmTreble,
   // chorus
   ChorusRate, ChorusDepth, ChorusWidth, ChorusTone, ChorusMix,
   ChorusDelay, ChorusDetune, ChorusFeedback,
@@ -119,6 +124,7 @@ enum ParamId : int {
   DelayWidth,
   // tape echo
   TapeTime, TapeFlutter, TapeFeedback, TapeMix,
+  TapeBass, TapeTreble,
   // reverb
   ReverbDecay, ReverbPreDelay, ReverbTone, ReverbMix,
   ReverbLowCut, ReverbWidth,
@@ -158,22 +164,22 @@ constexpr int kParamCount[kModuleCount] = {
     7,  // gate
     8,  // comp
     8,  // wah
-    5,  // swell
-    4,  // booster
+    6,  // swell
+    6,  // booster
     7,  // drive
     11,  // dist
-    5,  // fuzz
+    6,  // fuzz
     6,  // preamp
     11, // cab
     11, // eq
-    5,  // pitch
-    4,  // harmonist
+    6,  // pitch
+    6,  // harmonist
     8,  // chorus
     9,  // flanger
     9,  // phaser
     8,  // tremolo
     6,  // delay
-    4,  // tape echo
+    6,  // tape echo
     6,  // reverb
     4,  // spring
     7,  // ring mod
@@ -271,18 +277,23 @@ struct ParamStore {
         -24.0f, 4.0f, 8.0f, 180.0f, 50.0f, 100.0f, 0.0f, 0.0f,  // comp
         55.0f, 12.0f, 220.0f, 600.0f, 0.0f, 100.0f, 55.0f, 4.5f,  // wah
         55.0f, 120.0f, 40.0f, 60.0f, 100.0f,  // swell
+        0.0f,  // swell: eq
         12.0f, 50.0f, 60.0f, 100.0f,  // booster
+        0.0f, 0.0f,  // booster: eq
         45.0f, 50.0f, 52.0f, 55.0f, 40.0f, 60.0f, 100.0f,  // drive
         60.0f, 55.0f, 45.0f, 55.0f, 100.0f,  // dist
         0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  // dist: bass, mid, treble, presence, sustain, gate
         62.0f, 45.0f, 55.0f, 50.0f, 100.0f,  // fuzz
+        0.0f,  // fuzz: eq
         48.0f, 50.0f, 50.0f, 55.0f, 62.0f, 100.0f,  // preamp
         80.0f, 6500.0f, 45.0f, 40.0f, 35.0f, 55.0f, 100.0f,  // cab
         2.0f, 0.0f, 30.0f, 20.0f,  // cab: size, mic type, mic distance, room
         50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, 50.0f,  // eq
         50.0f, 50.0f, 50.0f,  // eq: sub, presence, air
         55.0f, 0.0f, 70.0f, 50.0f, 40.0f,  // pitch
+        0.0f,  // pitch: eq
         0.0f, 35.0f, 0.0f, 50.0f,  // harmonist
+        0.0f, 0.0f,  // harmonist: eq
         0.8f, 55.0f, 60.0f, 55.0f, 45.0f, 8.0f, 0.0f, 0.0f,  // chorus
         0.25f, 50.0f, 35.0f, 45.0f, 45.0f,  // flanger
         2.0f, 0.0f, 0.0f, 0.0f,  // flanger: delay, reso, width, wave
@@ -293,6 +304,7 @@ struct ParamStore {
         380.0f, 38.0f, 55.0f, 20.0f, 32.0f,  // delay
         0.0f,  // delay: width
         420.0f, 25.0f, 38.0f, 30.0f,  // tape echo
+        0.0f, 0.0f,  // tape echo: eq
         2.6f, 24.0f, 55.0f, 28.0f,  // reverb
         0.0f, 0.0f,  // reverb: low cut, width
         45.0f, 55.0f, 28.0f, 30.0f,  // spring

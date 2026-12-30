@@ -23,6 +23,17 @@
 
 namespace am {
 
+// Two shelves after a pedal. At 0 dB it is skipped, so old presets are untouched.
+struct PedalEq {
+  Biquad low, high;
+  void process(float* b, int n, float sr, float bassDb, float trebleDb) {
+    if (bassDb == 0.0f && trebleDb == 0.0f) return;
+    low.setLowShelf(sr, 180.0f, bassDb);
+    high.setHighShelf(sr, 2800.0f, trebleDb);
+    for (int i = 0; i < n; ++i) b[i] = high.process(low.process(b[i]));
+  }
+};
+
 class PitchDetector {
  public:
   void prepare(float sr) {
@@ -494,12 +505,14 @@ class Chain {
       swell_.process(buf, n, params_->get(SwellSens) / 100.0f, params_->get(SwellAttack),
                      params_->get(SwellCurve) / 100.0f, params_->get(SwellLevel) / 100.0f,
                      params_->get(SwellMix) / 100.0f);
+      swellEq_.process(buf, n, sr_, 0.0f, params_->get(SwellTreble));
           });
           break;
         case kBooster:
           runMono(kBooster, [&](float* buf) {
       booster_.process(buf, n, params_->get(BoostGain), params_->get(BoostTone) / 100.0f,
                        params_->get(BoostLevel) / 100.0f, params_->get(BoostMix) / 100.0f);
+      boosterEq_.process(buf, n, sr_, params_->get(BoostBass), params_->get(BoostTreble));
           });
           break;
         case kPitch:
@@ -507,6 +520,7 @@ class Chain {
       octaver_.process(buf, n, params_->getType(kTypePitch), params_->get(PitchOct1) / 100.0f,
                        params_->get(PitchOct2) / 100.0f, params_->get(PitchDry) / 100.0f,
                        params_->get(PitchTone) / 100.0f, params_->get(PitchMix) / 100.0f);
+      pitchEq_.process(buf, n, sr_, 0.0f, params_->get(PitchTreble));
           });
           break;
         case kHarmonist:
@@ -514,6 +528,7 @@ class Chain {
       harmonist_.process(buf, n, params_->getType(kTypeHarmonist), params_->get(HarmShift),
                          params_->get(HarmMix) / 100.0f, params_->get(HarmFeedback) / 100.0f,
                          params_->get(HarmVoice) / 100.0f);
+      harmonistEq_.process(buf, n, sr_, params_->get(HarmBass), params_->get(HarmTreble));
           });
           break;
         case kDrive:
@@ -541,6 +556,7 @@ class Chain {
       fuzz_.process(buf, n, params_->getType(kTypeFuzz), params_->get(FuzzGain) / 100.0f,
                     params_->get(FuzzBias) / 100.0f, params_->get(FuzzLevel) / 100.0f,
                     params_->get(FuzzMix) / 100.0f);
+      fuzzEq_.process(buf, n, sr_, params_->get(FuzzBass), 0.0f);
           });
           break;
         case kPreamp:
@@ -729,6 +745,10 @@ class Chain {
     tape_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeTape),
                   params_->get(TapeTime), params_->get(TapeFlutter) / 100.0f,
                   params_->get(TapeFeedback) / 100.0f, mixTape_);
+    if (params_->isOn(kTapeEcho)) {
+      tapeEqL_.process(dlyL_.data(), n, sr_, params_->get(TapeBass), params_->get(TapeTreble));
+      tapeEqR_.process(dlyR_.data(), n, sr_, params_->get(TapeBass), params_->get(TapeTreble));
+    }
 
     reverb_.setShape(params_->get(ReverbLowCut) / 100.0f, params_->get(ReverbWidth) / 100.0f);
     reverb_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeReverb),
@@ -957,6 +977,7 @@ class Chain {
   Drive drive_;
   Distortion dist_;
   Fuzz fuzz_;
+  PedalEq swellEq_, boosterEq_, fuzzEq_, pitchEq_, harmonistEq_, tapeEqL_, tapeEqR_;
   Preamp preamp_;
   Cab cab_;
   Eq eq_;
