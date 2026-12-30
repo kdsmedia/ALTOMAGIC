@@ -8,6 +8,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -45,6 +48,7 @@ import com.altomedia.altomagic.ui.LegalText
 import com.altomedia.altomagic.ui.IrState
 import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.OtaSheet
+import com.altomedia.altomagic.ui.HeadsetSheet
 import com.altomedia.altomagic.ui.PanelView
 import com.altomedia.altomagic.ui.PedalPickerSheet
 import com.altomedia.altomagic.ui.SettingsSheet
@@ -84,6 +88,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private var updateManager: UpdateManager? = null
     private var pendingOta: UpdateManager.UpdateInfo? = null
     private var otaSheet: OtaSheet? = null
+    private var headsetSheet: HeadsetSheet? = null
+    /** Last jack state the platform reported; `getDevices` backs it up for USB audio. */
+    private var jackPresent = false
 
     private val exportLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         uri?.let { writePatchFile(it) }
@@ -100,25 +107,59 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private val headsetReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            val plugged = intent?.getIntExtra("state", 0) == 1
-            if (!plugged) {
-                if (AudioEngine.running) AudioEngine.setMute(true)
-                panel.headsetMissing = true
-                panel.invalidate()
-                toast("JACK LEPAS · SPEAKER PONSEL TETAP MATI")
-            } else {
-                // The engine will not run without the jack, so a plug is the moment to
-                // bring it up - not just to unmute a stream that was already open.
-                if (AudioEngine.running) {
-                    AudioEngine.setMute(false)
-                } else if (started || panel.powered) {
-                    launchEngine(wantInput = true)
-                }
-                panel.headsetMissing = false
-                panel.invalidate()
-                toast("JACK TRRS TERDETEKSI · INPUT & OUTPUT HEADSET")
+            val state = intent?.getIntExtra("state", 0) ?: 0
+            // The broadcast only covers the 3,5 mm jack. A USB-C adapter still carries the
+            // signal, so an unplugged phone jack with a live USB endpoint stays powered.
+            if (state == 0 && AudioEngine.headsetPresent(this@MainActivity)) {
+                jackPresent = true
+                return
             }
+            onJackChanged(plugged = state == 1 || AudioEngine.headsetPresent(this@MainActivity))
         }
+    }
+
+    /**
+     * The broadcast is not delivered by every ROM and never covers USB audio, so the device
+     * list is watched as well: the jack decides what the panel may do, and it has to be
+     * right within a frame of the cable moving.
+     */
+    private val audioDevices = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = refreshJack()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = refreshJack()
+    }
+
+    private fun refreshJack() = onJackChanged(plugged = AudioEngine.headsetPresent(this), announce = false)
+
+    /** Test hook: the device callback cannot be fired from a JVM test. */
+    @VisibleForTesting
+    internal fun refreshJackForTest() = refreshJack()
+
+    /**
+     * The jack is the unit's only input and output, so it decides what the panel may do.
+     * Plugging in is permission to switch on - never the switch itself, because a stream
+     * that starts by itself is exactly what the owner asked not to happen. Pulling the
+     * cable while the chain runs drops the unit to standby and leaves the panel in place.
+     */
+    private fun onJackChanged(plugged: Boolean, announce: Boolean = true) {
+        val was = jackPresent
+        jackPresent = plugged
+        if (plugged) {
+            dismissHeadsetPrompt()
+            Trail.line("jack masuk")
+            if (announce && !was) toast("JACK TRRS TERDETEKSI · TEKAN POWER UNTUK MENYALAKAN")
+            return
+        }
+        Trail.line("jack lepas")
+        if (!panel.powered && !started && !AudioEngine.running) {
+            if (announce && was) toast("JACK LEPAS · COLOK KEMBALI UNTUK MENYALAKAN")
+            return
+        }
+        closeTuner()
+        AudioEngine.setTunerActive(false)
+        AudioEngine.stop()
+        started = false
+        panel.powered = false
+        toast("JACK LEPAS · UNIT STANDBY")
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -154,6 +195,10 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         AudioEngine.setCrosstalk(prefs.getBoolean("crosstalk", false))
 
         registerReceiver(headsetReceiver, IntentFilter(Intent.ACTION_HEADSET_PLUG))
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        runCatching { audio.registerAudioDeviceCallback(audioDevices, null) }
+            .onFailure { CrashLog.record(this, "audio devices", it) }
+        jackPresent = AudioEngine.headsetPresent(this)
         updateManager = otaManagerFactory?.invoke(this) ?: UpdateManager(this)
 
         loadPreset(1, 0, quiet = true)
@@ -225,6 +270,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     override fun onStart() {
         super.onStart()
+        refreshJack()
         if (!engineSuspended) return
         engineSuspended = false
         val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
@@ -262,6 +308,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     override fun onDestroy() {
         super.onDestroy()
         runCatching { unregisterReceiver(headsetReceiver) }
+        runCatching {
+            (getSystemService(Context.AUDIO_SERVICE) as AudioManager).unregisterAudioDeviceCallback(audioDevices)
+        }
         if (isFinishing) {
             CrashLog.sessionEnded(this)
             AudioEngine.setTunerActive(false)
@@ -287,6 +336,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private fun startEngine() {
         if (started) return
+        if (!headsetReady()) return
         val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         if (!granted) {
@@ -321,19 +371,14 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         if (!ok) {
             started = false
             if (AudioEngine.failure == "HEADSET") {
-                // The jack is empty: show the panel anyway, with the red strip that says
-                // why it is silent. The splash would hide the one message that matters.
-                panel.powered = false
-                panel.headsetMissing = true
-                panel.visibility = View.VISIBLE
-                splash.visibility = View.GONE
-                toast("COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN")
+                // The jack emptied between the check and the stream open: land in the same
+                // standby state as a POWER press without a headset.
+                showHeadsetPrompt()
             } else {
                 toast("ENGINE GAGAL DIBUKA · COBA LAGI")
             }
             return
         }
-        panel.headsetMissing = false
         panel.powered = true
         panel.presetActive = presetActive
         panel.visibility = View.VISIBLE
@@ -778,10 +823,47 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             toast("POWER OFF · TEKAN POWER UNTUK MENYALAKAN")
             return
         }
+        if (!headsetReady()) return
         val granted = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         Trail.line("power on dari panel")
         launchEngine(wantInput = granted)
+    }
+
+    /**
+     * POWER only switches on with the jack filled. Without it the panel stays on screen in
+     * standby and the prompt explains what is missing, so the press never looks ignored and
+     * no stream is opened on the loudspeaker.
+     */
+    private fun headsetReady(): Boolean {
+        if (jackPresent || AudioEngine.headsetPresent(this)) return true
+        showHeadsetPrompt()
+        return false
+    }
+
+    private fun showHeadsetPrompt(attempt: Int = 0) {
+        panel.powered = false
+        panel.visibility = View.VISIBLE
+        splash.visibility = View.GONE
+        panel.invalidate()
+        if (headsetSheet?.isShowing == true) return
+        if (!canShowDialog()) {
+            if (attempt < FOCUS_RETRIES) {
+                root.postDelayed({ showHeadsetPrompt(attempt + 1) }, FOCUS_RETRY_DELAY_MS)
+            }
+            return
+        }
+        Trail.line("popup headset · jack kosong")
+        headsetSheet = HeadsetSheet(this).also { sheet ->
+            sheet.setOnDismissListener { if (headsetSheet === sheet) headsetSheet = null }
+            showSheet(sheet)
+        }
+    }
+
+    private fun dismissHeadsetPrompt() {
+        val sheet = headsetSheet ?: return
+        headsetSheet = null
+        runCatching { if (sheet.isShowing) sheet.dismiss() }
     }
 
     private fun savePreset() {

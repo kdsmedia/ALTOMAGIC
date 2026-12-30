@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.51: pembersihan dengung, desis, dan kretek, patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.56: pembersihan dengung, desis, dan kretek, patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
+Diterbitkan 31 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.56
 
-Catatan perubahan dari versi awal sampai 1.5.51, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.56, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,6 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.56 | 77 | unit hanya menyala dengan headset: popup HUBUNGKAN HEADSET, popup menutup sendiri saat jack masuk, cabut jack menjatuhkan unit ke standby
 1.5.55 | 76 | keterangan pustaka preset dirapikan: 13 patch dalam dua bank, sebutan 200 preset dihapus
 1.5.51 | 72 | dengung, desis, dan kretek dibersihkan di depan rantai
 1.5.50 | 70 | CLEAN ROOM: posisi default bersih, pustaka 13 patch

@@ -671,6 +671,48 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.56 release: the unit only switches on with a headset (2026-12-31)
+
+Owner spec: without a headset the app must still show the whole panel but refuse to switch
+on, POWER must answer with a `HUBUNGKAN HEADSET` popup, that popup must close itself when
+the plug goes in, and pulling the plug while the unit runs must drop it to standby without
+leaving the app.
+
+* `AudioEngine.headsetPresent(context)` is the check: `getDevices(GET_DEVICES_OUTPUTS)` ->
+  `AudioRoute.pickOutput`, i.e. the same table the engine uses to open a stream, so POWER
+  can never fall through to the loudspeaker. `MainActivity.headsetReady()` gates both entry
+  points (`startEngine` from the splash and `togglePower` from the panel) and on failure
+  calls `showHeadsetPrompt()`, which puts the panel on screen, sets `panel.powered = false`,
+  lights the red `headsetMissing` strip and opens `ui/HeadsetSheet.kt`.
+* `HeadsetSheet` follows the house pattern - `Dialog(Theme_Black_NoTitleBar_Fullscreen)`
+  plus `build(context) { onClose }` - so `HeadsetGuardTest.thePromptRendersInTheAppStyle`
+  can draw it at 1920x1080 and write `/tmp/headset-prompt.png` without a window.
+* `onJackChanged(plugged, announce)` replaced the old receiver body. Plugged: dismiss the
+  prompt, **do not start the engine** - the old code called `launchEngine` on plug and that
+  is exactly what the owner forbade. Unplugged while powered: close the tuner, stop the
+  engine, `panel.powered = false`, panel stays `VISIBLE`, preset untouched. Detection is
+  threefold because no single source is reliable: `ACTION_HEADSET_PLUG` for the 3,5 mm jack,
+  `AudioDeviceCallback` for USB-C adapters (a ROM that never sends the broadcast still works),
+  and `refreshJack()` on `onStart`. A jack report of 0 with a live USB endpoint keeps the unit
+  running, because that endpoint still carries the signal.
+* The `AudioEngine.failure == "HEADSET"` branch in `launchEngine` now calls the same
+  `showHeadsetPrompt()`: that path only fires when the plug leaves between the check and the
+  stream open, and it should look identical to a POWER press.
+* The panel is deliberately untouched: an earlier pass painted a red `headsetMissing` banner
+  across the status strip, and the owner's spec ("Jangan mengubah tampilan utama aplikasi",
+  "Batasi perubahan hanya pada sistem deteksi headset, kontrol POWER, dan popup peringatan")
+  retired it. The prompt is the only new surface. `HeadsetGuardTest.thePanelKeepsItsOwnDrawing`
+  reflects over `PanelView` and fails if any member named `headset` comes back.
+* The prompt is `isCancelable` with outside-touch dismissal, and `showHeadsetPrompt` clears its
+  own field in `setOnDismissListener`, so a hand-closed sheet does not block the next POWER
+  press; pressing POWER again simply opens it again.
+* Guards: `HeadsetGuardTest` (6 tests) - power without a jack stays standby and shows the
+  prompt, plugging closes it without powering on, unplugging while on drops to standby with
+  the panel intact, closing by hand keeps the unit off and POWER re-opens the prompt, a USB-C
+  endpoint counts as the jack, and the sheet paints. 202 tests pass (32 classes).
+* Build of record: versionCode 77, APK 8,380,177 bytes, sha256
+  `539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf`, AAB 7,195,785 bytes.
+
 ## 1.5.55 release: the preset library is described as it is (2026-12-31)
 
 Owner report: "Hapus keterangan 200 preset, karena kita sudah tidak menggunakan 200

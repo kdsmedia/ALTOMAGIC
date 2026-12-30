@@ -181,6 +181,19 @@ object AudioEngine {
         inDeviceId = inputs.firstOrNull { it.type == inType }?.id ?: 0
     }
 
+    /**
+     * True when the jack carries a headset (or a USB audio adapter) right now.
+     *
+     * The panel asks this before it switches on: without the jack the unit has neither
+     * input nor output, so POWER must not try to open a stream on the loudspeaker. It only
+     * reads `getDevices`, so the check costs nothing and cannot disturb a running engine.
+     */
+    fun headsetPresent(context: Context): Boolean {
+        val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        val outputs = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        return AudioRoute.pickOutput(outputs.map { it.type }) != null
+    }
+
     fun stop() {
         if (handle == 0L) return
         NativeEngine.nativeStop(handle)

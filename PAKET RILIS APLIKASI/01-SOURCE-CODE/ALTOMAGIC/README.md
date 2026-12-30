@@ -16,8 +16,10 @@ panel is drawn on a canvas that matches the reference artwork (`tampilan aplikas
   switch with an effect, so an FX switch can no longer be mistaken for a preset.
 * **Preset vs manual** — only one source drives the chain at a time. Tapping any FX
   switch releases the preset first, and loading a preset re-arms it.
-* **POWER** — red switch under MENU; powers the engine down to standby. The splash
-  screen's power switch starts it again.
+* **POWER** — round switch at the top of the right column; powers the engine down to
+  standby. It only switches on with a headset in the jack: pressing it while the jack is
+  empty opens the `HUBUNGKAN HEADSET` prompt, which closes itself when the plug is
+  detected, and pulling the plug while the unit runs drops it back to standby.
 * **Per-pedal MIX** — every pedal plate opens a console popup whose first card is
   `MIX / OUTPUT`; the mix pot blends the pedal with the signal that arrives at that
   pedal (not with the raw guitar).
@@ -173,7 +175,8 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 * Knobs: vertical drag, double tap resets to the default, value bubble while moving.
 * Footswitches: the 20 pedals themselves, ten to a row, each switch toggling its own
   pedal. TUNER, TEMPO, PREV/NEXT and PEDAL sit beside the LCD.
-* POWER is a raised 3D key: green while the chain runs, red in standby. The preset key
+* POWER is a raised round switch: green while the chain runs, red in standby, and inert
+  until the jack reports a headset. The preset key
   under the LCD is green while a preset drives the chain and red in manual mode.
 * The knob deck shows the selected pedal's console plus the pinned global block; PREV /
   NEXT (and the PAGE keys) walk the 20 pedals.

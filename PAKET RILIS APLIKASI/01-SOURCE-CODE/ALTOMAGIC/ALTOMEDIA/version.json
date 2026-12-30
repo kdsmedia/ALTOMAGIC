@@ -1,29 +1,22 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.55",
-  "version_code": 76,
+  "version_name": "1.5.56",
+  "version_code": 77,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "3d1bd67279b2bd4e07127b8f70678133cd2f6faa91cd885eb545adee36f7ab25",
-  "size_bytes": 8380681,
-  "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.5.55 - Keterangan pustaka preset dirapikan",
-  "description": "Sejak 1.5.47 pustaka bawaan berisi tiga belas patch amplifier dalam dua bank, bukan lagi dua ratus slot hasil generate, tetapi sejumlah dokumen, deskripsi toko, dan catatan pembaruan masih menyebut angka lama. Versi ini merapikan keterangan itu di seluruh tempat: layar pembaruan, deskripsi Play Store, situs, laporan pengujian, dan dokumen teknis kini menyebut 13 patch amplifier dalam dua bank, 01-A sampai 02-C, dengan 02-D sampai 02-J kosong untuk patch pemain. Tidak ada perubahan bunyi: DSP, kalibrasi level, dan trim preset sama persis dengan 1.5.54.",
+  "sha256": "539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf",
+  "size_bytes": 8380177,
+  "release_date": "2026-12-31",
+  "title": "ALTOMAGIC 1.5.56 - Unit hanya menyala dengan headset terpasang",
+  "description": "Mulai versi ini unit tidak menyala tanpa headset. Menekan POWER saat jack 3,5 mm kosong membuka popup HUBUNGKAN HEADSET, panel tetap tampil, dan unit tetap standby. Popup menutup sendiri begitu headset TRRS terdeteksi, dan unit baru menyala setelah POWER ditekan lagi. Bila headset dicabut saat unit menyala, unit kembali standby tanpa menutup aplikasi.",
   "changelog": [
-    "Pustaka bawaan disebut 13 patch amplifier dalam dua bank; sebutan '200 preset' dihapus.",
-    "Layar pembaruan, deskripsi toko, situs, laporan pengujian, dan dokumen teknis ikut diselaraskan.",
-    "Tidak ada perubahan bunyi maupun perilaku: DSP dan trim preset sama dengan 1.5.54.",
-    "Ekor setelah nada berhenti 640 ms menjadi 129 ms; sisa keluaran -122 dBFS (dulu -69 dBFS).",
-    "Desis preamp -60 dBFS turun ke -114 dBFS, dan turun 40 dB juga saat tidak ada nada.",
-    "Dengung 50 Hz: -103 menjadi -164 dBFS, dan notch tidak lagi berdering saat tidak ada dengung.",
-    "Gemuruh angin 45 Hz: -71 menjadi -89 dBFS; gitar utuh (220 Hz hanya -0,8 dB dari filter 75 Hz).",
-    "Pelacak lantai derau baru: minimum yang mengendap naik 1 dB/detik, jadi nada tidak menaikkan ambang.",
-    "Deteksi dengung bertahan 5 detik, jadi notch tidak mati saat nada menutupi detektor.",
-    "Kontrol baru di SETING: Redam desis OFF/RINGAN/NORMAL/KUAT dan Filter angin OFF/RENDAH/TINGGI.",
-    "Bacaan lantai derau langsung di kartu Noise & hum control.",
-    "Level seluruh patch bawaan tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada patch yang perlu di-trim ulang."
+    "POWER tidak menyalakan unit selama jack 3,5 mm kosong: popup HUBUNGKAN HEADSET muncul dan unit tetap standby.",
+    "Popup menutup sendiri begitu headset TRRS terdeteksi; unit menunggu tombol POWER, tidak menyala sendiri.",
+    "Headset dicabut saat unit menyala: unit kembali standby, panel tetap tampil, aplikasi tidak menutup.",
+    "Tanpa headset seluruh panel tetap bisa dibuka dan diperiksa; hanya POWER yang menunggu jack.",
+    "Tidak ada perubahan suara: DSP dan trim preset sama dengan 1.5.55."
   ],
   "packs": [
     {
@@ -37,12 +30,13 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.55",
+  "latest": "1.5.56",
   "notes": [
-    "Pustaka bawaan kini disebut apa adanya: 13 patch amplifier dalam dua bank, 01-A sampai 02-C.",
-    "Sebutan '200 preset' sudah dihapus dari layar pembaruan, deskripsi toko, situs, dan dokumen.",
-    "Tujuh slot bank 02 (02-D sampai 02-J) tetap kosong untuk patch pemain.",
-    "Suara tidak berubah: DSP, kalibrasi level, dan trim preset sama dengan 1.5.54."
+    "POWER tidak menyalakan unit selama jack 3,5 mm kosong: popup HUBUNGKAN HEADSET muncul dan unit tetap standby.",
+    "Popup menutup sendiri begitu headset TRRS terdeteksi; unit menunggu tombol POWER, tidak menyala sendiri.",
+    "Headset dicabut saat unit menyala: unit kembali standby, panel tetap tampil, aplikasi tidak menutup.",
+    "Tanpa headset seluruh panel tetap bisa dibuka dan diperiksa; hanya POWER yang menunggu jack.",
+    "Tidak ada perubahan suara: DSP dan trim preset sama dengan 1.5.55."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

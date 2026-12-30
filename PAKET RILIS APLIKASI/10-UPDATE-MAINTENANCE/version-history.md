@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.56 | 77 | 31 Des 2026 | unit hanya menyala dengan headset terpasang: popup HUBUNGKAN HEADSET saat jack kosong, popup menutup sendiri saat jack masuk, cabut jack menjatuhkan unit ke standby |
 | 1.5.55 | 76 | 31 Des 2026 | keterangan pustaka preset dirapikan: 13 patch amplifier dalam dua bank, sebutan 200 preset dihapus dari toko, situs, dan dokumen |
 | 1.5.54 | 75 | 30 Des 2026 | peredam desis per pita frekuensi: desis 16-20 dB turun saat nada berbunyi, nada bergeser < 1 dB, mode LIGHT/NORMAL/STRONG |
 | 1.5.53 | 74 | 30 Des 2026 | dengung, desis, angin dan ekor suara hilang: ekor 640 -> 129 ms, desis -114 dBFS, dengung -164 dBFS, gemuruh 45 Hz -89 dBFS |

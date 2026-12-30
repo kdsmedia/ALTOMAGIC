@@ -3,6 +3,24 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.56] - 2026-12-31
+
+### Ditambahkan
+- **POWER hanya menyalakan unit bila headset terpasang.** Menekan POWER dengan jack 3,5 mm
+  kosong tidak lagi mencoba membuka stream; panel tetap tampil dalam keadaan standby dan
+  popup `HUBUNGKAN HEADSET` menjelaskan apa yang harus dicolok. Pemeriksaannya memakai jalur
+  yang sama dengan mesin (`AudioEngine.headsetPresent` -> `AudioRoute.pickOutput`), sehingga
+  speaker ponsel tidak pernah dibuka.
+- **Popup menutup sendiri saat jack terdeteksi.** `ACTION_HEADSET_PLUG` memperbarui status
+  jack; popup ditutup, dan unit tetap menunggu tombol POWER - menancapkan
+  kabel bukan perintah untuk menyala.
+- **Mencabut headset saat menyala menjatuhkan unit ke standby.** Tuner ditutup, mesin
+  dihentikan, `panel.powered` dimatikan, dan panel tetap di layar; aplikasi tidak menutup.
+
+### Catatan
+- Tanpa headset seluruh panel tetap bisa dibuka dan diperiksa.
+- Tidak ada perubahan bunyi: DSP, kalibrasi level, dan trim preset sama dengan 1.5.55.
+
 ## [1.5.55] - 2026-12-31
 
 ### Diperbaiki

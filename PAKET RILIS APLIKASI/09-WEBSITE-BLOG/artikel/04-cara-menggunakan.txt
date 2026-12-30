@@ -18,13 +18,14 @@ Panduan ini menuntun Anda dari memasang aplikasi sampai menyimpan preset pertama
 
 2. Menyalakan mesin
 
-Tombol POWER berbentuk bulat di kanan atas panel.
+Tombol POWER berbentuk bulat di kanan atas panel. Sejak 1.5.56 unit hanya menyala bila headset sudah terpasang.
 
-- Tekan POWER. Android akan meminta izin mikrofon.
-- Berikan izin agar sinyal gitar terbaca.
+- Colok headset TRRS lebih dulu. Tanpa headset aplikasi tetap terbuka dan seluruh panel terlihat, tetapi unit tetap standby.
+- Menekan POWER saat jack masih kosong memunculkan popup HUBUNGKAN HEADSET; popup itu menutup sendiri begitu jack terdeteksi.
+- Tekan POWER lagi. Android akan meminta izin mikrofon; berikan izin agar sinyal gitar terbaca.
 - LED pada tombol POWER menyala berputar warna, menandakan mesin aktif.
 
-Bila izin ditolak, panel tetap dapat dijelajahi tetapi tidak ada suara. Anda dapat memberikan izin kemudian melalui Pengaturan Android.
+Bila izin ditolak, panel tetap dapat dijelajahi tetapi tidak ada suara. Anda dapat memberikan izin kemudian melalui Pengaturan Android. Bila headset dicabut saat unit menyala, unit kembali standby dan panel tetap di layar; colok kembali lalu tekan POWER.
 
 3. Menyambungkan gitar
 

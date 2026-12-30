@@ -1,12 +1,19 @@
-Verifikasi APK/AAB ALTOMAGIC 1.5.52 (versionCode 73)
+Verifikasi APK/AAB ALTOMAGIC 1.5.56 (versionCode 77)
 
 == aapt2 badging
-package: name='com.altomedia.altomagic' versionCode='73' versionName='1.5.52' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+package: name='com.altomedia.altomagic' versionCode='77' versionName='1.5.56' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
 uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
 uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
+uses-permission: name='android.permission.POST_NOTIFICATIONS'
+uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
+uses-permission: name='com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
 
 == apksigner verify --print-certs
 Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
@@ -15,17 +22,18 @@ Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
 Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
 
 == sha256
-bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf  ALTOMEDIA/altomagic.apk
-bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf  ALTOMEDIA/ALTOMAGIC-release.apk
-fc96bba630783dd15fe678b9d35b1e64da5cd15aa509eeab0a01fec40e9c5658  ALTOMEDIA/ALTOMAGIC-release.aab
+539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf  ALTOMEDIA/altomagic.apk
+539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf  ALTOMEDIA/ALTOMAGIC-release.apk
+9725e0ab13cf0764db4aa5e2e1911c6190998217d286b0a5fe0981fcb6fda472  ALTOMEDIA/ALTOMAGIC-release.aab
 
 == ukuran
-7176255 ALTOMEDIA/ALTOMAGIC-release.aab
-8381427 ALTOMEDIA/ALTOMAGIC-release.apk
-8381427 ALTOMEDIA/altomagic.apk
+7195340 ALTOMEDIA/ALTOMAGIC-release.aab
+8380179 ALTOMEDIA/ALTOMAGIC-release.apk
+8380179 ALTOMEDIA/altomagic.apk
 
 == zipalign 16 KB
 OK: halaman 16 KB sejajar
 
 == manifest
-latest 1.5.52 code 73 sha256 bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf size 8381427
+ota/manifest.json latest 1.5.56 code 77 sha256 539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf size 8380179
+ALTOMEDIA/version.json latest 1.5.56 code 77 sha256 539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf size 8380179

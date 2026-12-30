@@ -1,16 +1,16 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.52 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.56 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.52: dengung listrik, desis, dan kretek dibersihkan.
-Frekuensi listrik dideteksi dari sinyal, desis preamp ponsel turun 24 dB, dan lonjakan
-jack diperbaiki tanpa menyentuh serangan pick.
+Pengumuman resmi rilis ALTOMAGIC 1.5.56: unit kini hanya menyala bila headset terpasang.
+Menekan POWER tanpa headset memunculkan popup HUBUNGKAN HEADSET, popup menutup sendiri saat
+jack terdeteksi, dan mencabut headset menjatuhkan unit ke standby tanpa menutup aplikasi.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.52
+Diterbitkan 31 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.56
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.52 (version code 73). Rilis ini tidak menambah pedal
-maupun mengubah tampilan: seluruh pekerjaan ada di tahap pembersihan sinyal di depan
-rantai efek, tempat tiga keluhan lama berasal - dengung listrik, desis, dan kretek.
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.56 (version code 77). Rilis ini tidak menyentuh DSP
+maupun pustaka preset: seluruh perubahan ada pada cara unit dinyalakan, karena unit ini
+memang tidak punya input dan output selain jalur headset.
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -18,68 +18,55 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.51
-Version code | 72
+Versi | 1.5.56
+Version code | 77
 Target Android | 16 (API 36)
-Tanggal | 27 Desember 2026
-Ukuran APK | 8.381.427 byte
-SHA-256 APK | bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf
-Ukuran AAB | 7.176.255 byte
+Tanggal | 31 Desember 2026
+Ukuran APK | 8.380.177 byte
+SHA-256 APK | 539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf
+Ukuran AAB | 7.195.785 byte
 Minimum Android | 8.0 (API 26)
 
-Dengung: frekuensi listrik dibaca dari sinyal
+Tanpa headset, unit tidak menyala
 
-Dengung listrik selalu punya frekuensi pasti: 50 Hz di sebagian besar dunia, 60 Hz di
-Amerika dan beberapa negara lain. Versi lama menebaknya dari wilayah ponsel. Tebakan itu
-sering salah, dan ketika salah, notch justru memotong frekuensi yang tidak ada dengungnya
-sementara dengung yang sebenarnya lolos utuh.
+Sampai 1.5.55 menekan POWER dengan jack kosong tetap mencoba membuka stream. Mesin menolak,
+lalu pengguna hanya mendapat pesan singkat yang mudah terlewat. Versi ini memeriksa jack
+lebih dulu:
 
-Versi 1.5.51 memakai detektor yang membaca sinyal gitar dan menyimpulkan sendiri frekuensi
-jaringan yang sedang mengganggu. Dua belas harmonisanya (50 sampai 600 Hz, atau 60 sampai
-720 Hz) lalu diturunkan dengan notch selebar sekitar 2 Hz. Karena notch-nya sempit, gitar
-tidak ikut keropos: dengung 50 Hz keluar 49 dB di bawah nada, dan pada uji 60 Hz dengan
-setelan lama 50 Hz, sisa dengung terukur -96,6 dBFS.
+- Tanpa headset aplikasi tetap terbuka dan seluruh panel terlihat, tetapi unit tetap standby.
+- Menekan POWER memunculkan popup HUBUNGKAN HEADSET yang menjelaskan apa yang harus dicolok.
+- Strip merah di bawah panel menyebut jack 3,5 mm belum terisi, jadi keheningan tidak
+  terbaca sebagai kerusakan.
 
-Desis: ambang mengikuti lantai derau ruangan
+Pemeriksaannya memakai jalur yang sama dengan mesin saat membuka stream, sehingga speaker
+ponsel tidak pernah dibuka - aturan yang sudah berlaku sejak 1.5.51 kini juga berlaku di
+tombol POWER.
 
-Expander di depan rantai dulu memakai ambang tetap -68 dBFS. Masalahnya, preamp mikrofon
-ponsel sering duduk jauh lebih tinggi, sekitar -55 dBFS, sehingga desisnya tidak pernah
-tersentuh ambang itu. Sekarang expander melacak lantai derau ruangan: lantai hanya boleh
-turun cepat dan naik pelan, sehingga ambangnya tidak pernah naik ke atas nada yang sedang
-berbunyi. Hasil ukur: desis -59,7 dBFS masuk menjadi -83,3 dBFS keluar, sementara nada
--20 dBFS lewat tanpa berubah satu dB.
+Popup menutup sendiri, unit menunggu POWER
 
-Kretek: tiga penyebab, tiga penjaga
+Menancapkan kabel bukan perintah untuk menyala. Begitu jack TRRS terdeteksi, popup menutup
+sendiri dan unit siap dinyalakan; menyalakannya tetap lewat tombol POWER. Dengan begitu unit
+tidak pernah berbunyi mendadak di tangan pemain.
 
-- Lonjakan jack satu sampel diperbaiki dengan membandingkan sampel itu terhadap garis
-  antara dua tetangganya. Hanya lonjakan yang diganti; serangan pick tidak tersentuh.
-- Pickup panas tidak lagi dipotong di filter pertama: gain ditarik lebih dulu. Pada uji
-  masukan 1,4 kali skala penuh, penjaga menarik -12 dB dan puncak keluaran tetap 0,920.
-- Saat buffer input telat, sampel terakhir ditahan lalu meluruh, bukan diisi nol. Isian nol
-  itulah yang dulu terdengar sebagai klik.
+Mencabut headset saat menyala
 
-Konversi yang lebih halus
-
-Pembacaan ring input antara dua aliran audio kini memakai interpolasi Hermite empat titik.
-Pada drift 0,2 persen, galatnya 0,003 persen terhadap 0,15 persen milik interpolasi linear,
-jadi ujung tinggi gitar tidak lagi berbutir. Koreksi drift juga diperlambat dan dibatasi
-0,2 persen (sekitar 3,5 sen) supaya koreksinya sendiri tidak terdengar.
+Kalau kabel tertarik saat unit menyala, unit langsung kembali standby: tuner ditutup, mesin
+dihentikan, panel tetap di layar. Aplikasi tidak menutup, dan unit bisa dinyalakan lagi
+setelah kabel dicolok kembali.
 
 Yang diukur dan diuji
 
-- 183 tes dijalankan, 183 lulus, 0 gagal, 0 dilewati.
-- Rangkaian uji DSP dijalankan tanpa ponsel: dengung, deteksi 50/60 Hz, desis, kretek,
-  pickup panas, resampler ring, kestabilan 29 modul, dan biaya CPU.
-- Seluruh 13 patch diukur ulang lewat rantai asli: -15,6 sampai -16,0 dBFS RMS, puncak
-  tertinggi 0,632, tanpa patch senyap, clip, berdering, atau berisik.
-- Biaya DSP 8,3 persen satu inti desktop dengan seluruh modul menyala.
-- Tampilan panel dan isi pustaka preset tidak berubah dari 1.5.50.
+- 202 tes dijalankan, 202 lulus, 0 gagal, 0 dilewati.
+- Empat tes baru mengunci perilaku ini: POWER tanpa headset, isi popup, jack masuk, dan
+  jack dicabut saat menyala.
+- Snapshot popup diperiksa sebagai gambar 1920x1080, bukan hanya dari kode.
+- Rangkaian uji DSP tidak berubah: seluruh 13 patch tetap -15,6 sampai -16,0 dBFS RMS.
 
 Cara memperbarui
 
-Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.52 tersedia, lalu tekan
+Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.56 tersedia, lalu tekan
 UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem.
-Ukuran unduhan sekitar 8,3 MB.
+Ukuran unduhan sekitar 8,4 MB.
 
 Tentang ALTOMAGIC
 

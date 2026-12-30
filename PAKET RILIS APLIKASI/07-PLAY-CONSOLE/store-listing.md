@@ -68,14 +68,14 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.55
-- Keterangan pustaka preset dirapikan: 13 patch amplifier dalam dua bank, 01-A sampai 02-C.
-- Sebutan "200 preset" sudah tidak dipakai lagi di mana pun.
-- Tujuh slot bank 02 (02-D sampai 02-J) tetap kosong untuk patch Anda sendiri.
-- Suara tidak berubah: DSP dan trim preset sama dengan 1.5.55.
+1.5.56
+- POWER tidak menyalakan unit selama jack 3,5 mm kosong: muncul popup HUBUNGKAN HEADSET.
+- Popup menutup sendiri begitu headset TRRS terdeteksi; unit menunggu tombol POWER.
+- Headset dicabut saat menyala: unit kembali standby, panel tetap tampil.
+- Tanpa headset panel tetap bisa dibuka; suara tidak berubah dari 1.5.55.
 ```
 
-Panjang: 310 karakter.
+Panjang: 327 karakter.
 
 ## 5. Kategori dan tag
 

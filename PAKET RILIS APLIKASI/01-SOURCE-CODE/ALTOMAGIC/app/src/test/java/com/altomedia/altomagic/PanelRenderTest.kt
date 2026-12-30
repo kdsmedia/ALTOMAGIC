@@ -925,47 +925,6 @@ class PanelRenderTest {
     }
 
     /**
-     * Owner request: "mic hp jangan berfungsi ... input dan output hanya dari jalur
-     * headset saja". With the jack empty the unit is deaf and mute on purpose, so the
-     * strip has to turn red and say so instead of looking like a broken app.
-     */
-    @Test
-    fun anEmptyJackPaintsTheHeadsetBanner() {
-        val repo = PresetRepository(context)
-        val view = PanelView(context)
-        view.preset = repo.preset(1, 0).copy()
-        view.powered = true
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
-            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
-        )
-        view.layout(0, 0, 1920, 1080)
-
-        fun stripRed(): Int {
-            val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
-            view.draw(Canvas(bitmap))
-            FileOutputStream(File("/tmp/panel-headset-${view.headsetMissing}.png")).use {
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-            }
-            var n = 0
-            for (y in 1034 until 1078) {
-                for (x in 8 until 1912) {
-                    val c = bitmap.getPixel(x, y)
-                    val r = android.graphics.Color.red(c)
-                    val g = android.graphics.Color.green(c)
-                    if (r > 120 && r - g > 60) n++
-                }
-            }
-            return n
-        }
-
-        val quiet = stripRed()
-        view.headsetMissing = true
-        val banner = stripRed()
-        assertTrue("the banner must paint red ink (quiet=$quiet, banner=$banner)", banner > quiet + 2000)
-    }
-
-    /**
      * Owner request: "bisakan led pada tombol power menyala kelap-kelip RGB?" The lens
      * sweeps the colour wheel while the unit runs, so red, green and blue all appear.
      */

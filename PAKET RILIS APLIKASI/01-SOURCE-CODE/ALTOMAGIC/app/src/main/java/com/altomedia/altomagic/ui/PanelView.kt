@@ -131,17 +131,6 @@ class PanelView @JvmOverloads constructor(
     var activeScene: Int = -1
     var ctrlOn: BooleanArray = BooleanArray(4)
 
-    /**
-     * True while no headset is plugged in. The unit refuses to run then - the phone's own
-     * speaker and microphone are switched off - so the panel has to say why it is quiet.
-     */
-    var headsetMissing = false
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
     var bankNames: List<String> = emptyList()
         set(value) {
             field = value
@@ -1713,7 +1702,6 @@ class PanelView @JvmOverloads constructor(
             } else {
                 drawStandby(canvas)
             }
-            if (headsetMissing) drawHeadsetBanner(canvas)
         } catch (error: Throwable) {
             // A draw that throws would close the app on the spot; record it once instead.
             if (!drawFailureRecorded) {
@@ -1723,38 +1711,6 @@ class PanelView @JvmOverloads constructor(
         } finally {
             canvas.restoreToCount(depth)
         }
-    }
-
-    /**
-     * A red band over the status strip while the jack is empty. The unit is deaf and mute
-     * by design in that state, so silence has to be explained instead of looking broken.
-     */
-    private fun drawHeadsetBanner(c: Canvas) {
-        val top = 1032f
-        fill.alpha = 255
-        fill.shader = LinearGradient(
-            0f, top, 0f, DESIGN_H,
-            intArrayOf(0xFF3A0B10.toInt(), 0xFF1A0407.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawRect(0f, top, designW, DESIGN_H, fill)
-        fill.shader = null
-        stroke.color = Palette.RED
-        stroke.strokeWidth = 1.4f
-        c.drawLine(14f, top, designW - 14f, top, stroke)
-        fill.color = Palette.RED
-        c.drawCircle(26f, 1056f, 6f, fill)
-        drawText(
-            c,
-            "COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN",
-            designW / 2f,
-            1062f,
-            17f,
-            Palette.RED,
-            Paint.Align.CENTER,
-            spacing = 0.10f,
-        )
     }
 
     /**

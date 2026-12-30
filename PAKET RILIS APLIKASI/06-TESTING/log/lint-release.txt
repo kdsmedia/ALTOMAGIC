@@ -214,7 +214,7 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioService.kt:58: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:1079: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:1132: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
@@ -332,19 +332,19 @@ class KnobView @JvmOverloads constructor(
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/IrStore.kt:91: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:828: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:881: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit().putFloat("a4", a4).apply()
         ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:860: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:913: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit()
                 ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:905: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:958: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit().putBoolean("crosstalk", enabled).apply()
                 ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:909: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:962: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit().putBoolean("backgroundAudio", enabled).apply()
                 ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:927: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:980: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                         prefs.edit().putBoolean("crosstalk", crosstalk).apply()
                         ~~~~~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/ModulePresets.kt:80: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]

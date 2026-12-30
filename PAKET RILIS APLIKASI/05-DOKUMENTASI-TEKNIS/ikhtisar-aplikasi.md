@@ -10,7 +10,7 @@ ALTOMAGIC adalah aplikasi Android native yang mengubah ponsel menjadi **prosesor
 | Nama aplikasi | ALTOMAGIC |
 | Nama panjang | ALTOMAGIC - Gitar Multi-FX |
 | Package / applicationId | `com.altomedia.altomagic` |
-| Versi | 1.5.55 (versionCode 76) |
+| Versi | 1.5.56 (versionCode 77) |
 | Pengembang | ALTOMEDIA, Karawang, Jawa Barat, Indonesia |
 | Kategori Play Store | Musik & Audio |
 | Orientasi | Lanskap tetap (16:9) |
@@ -52,6 +52,25 @@ Urutan bawaan: gate -> lane mono (comp, wah, swell, booster, pitch, harmonist, d
 
 - Efek mono memakai cross-fade bypass; efek waktu stereo memakai bypass wet-only sehingga ekor (trail) tetap berbunyi.
 - Urutan dapat diubah lewat preset (`chain`), tetapi bus stereo dan maximizer dipatok di akhir.
+
+## 4a. Menyalakan unit: jack dulu, baru POWER
+
+Unit ini tidak punya input maupun output selain jalur headset. Sejak 1.5.56 aturan itu
+ditegakkan di depan:
+
+- Tanpa headset aplikasi tetap terbuka dan seluruh panel terlihat, tetapi POWER tidak
+  menyalakan unit. Menekan POWER memunculkan popup `HUBUNGKAN HEADSET` dan unit tetap standby.
+  Panelnya sendiri tidak berubah: popup adalah satu-satunya peringatan, sesuai permintaan
+  pemilik agar tampilan utama tidak disentuh.
+- Pemeriksaannya `AudioEngine.headsetPresent()` -> `AudioRoute.pickOutput()` pada
+  `getDevices(GET_DEVICES_OUTPUTS)`, jalur yang sama dengan yang dipakai mesin saat membuka
+  stream, jadi speaker ponsel tidak pernah dibuka. Statusnya diperbarui real-time oleh
+  `ACTION_HEADSET_PLUG` dan oleh `AudioDeviceCallback` (untuk adaptor USB-C), serta dibaca
+  ulang setiap `onStart`.
+- Begitu jack terdeteksi (`ACTION_HEADSET_PLUG`), popup menutup sendiri dan unit siap
+  dinyalakan; menancapkan kabel bukan perintah untuk menyala.
+- Mencabut headset saat unit menyala menjatuhkan unit ke standby: mesin ditutup, tuner
+  ditutup, panel tetap di layar, aplikasi tidak menutup.
 
 ## 5. Prinsip kualitas audio
 
