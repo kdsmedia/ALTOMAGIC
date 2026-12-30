@@ -1872,20 +1872,22 @@ so `git push origin main` fails with "Invalid username or token. Password authen
 supported". The 1.5.43 release-package commit (`c0063e7`) is therefore local only. Do not delete
 or rewrite the stored credential config; restore a working PAT and push.
 
-## Push blocker (2026-12-30)
+## Push access (2026-12-30)
 
-1.5.47 and 1.5.48 are committed locally but **not on `origin/main`** (remote still sits at
-1.5.46, `47c0841`). Every credential in this sandbox belongs to the GitHub account
-`altomediaindonesia`, which has only `pull` on `kdsmedia/ALTOMAGIC`:
+Push works again. The sandbox's own tokens (`GITHUB_TOKEN`,
+`~/.openhands/git-credentials/*.token`, both answering as `altomediaindonesia`) have
+`pull` only on `kdsmedia/ALTOMAGIC`; the owner supplied a PAT for the `kdsmedia` account,
+which reports `push: true`. It is stored the documented way - `~/.git-credentials`
+(`https://kdsmedia:<token>@github.com`, mode 600) plus the global `store` helper - and must
+stay there for the rest of the session. Never print it, commit it, or copy it into the
+package.
 
-```
-remote: Permission to kdsmedia/ALTOMAGIC.git denied to altomediaindonesia.
-fatal: unable to access 'https://github.com/kdsmedia/ALTOMAGIC.git/': The requested URL returned error: 403
-```
+1.5.47 (`e3a2d98`) and 1.5.48 (`039941d`, `187a35a`) are on `main`; the published channel
+was verified from the mirror: `ALTOMEDIA/version.json` and `ota/manifest.json` both name
+1.5.48 / 69 with sha256 `ad55579f…`, and the `altomagic.apk` served from `main` hashes to
+exactly that value, so the in-app download check passes.
 
-Tried: `store` helper with the PAT (no `~/.git-credentials` after the reset),
-`GITHUB_TOKEN` inline, and `~/.openhands/git-credential-helper github-2` - all three answer
-as `altomediaindonesia`. To publish, the owner must add that account as a collaborator with
-write access (or supply a PAT for an account that has push rights). Until then the OTA
-channel still advertises the 1.5.46 build, because `ALTOMEDIA/version.json` is read from
-`main`.
+If a reset wipes the file, re-create it from the owner's PAT and re-run
+`git config --global --unset-all credential.https://github.com.helper` +
+`--add credential.https://github.com.helper store`; do not fall back to `GITHUB_TOKEN`,
+it cannot push this repository.

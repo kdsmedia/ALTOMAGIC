@@ -4,8 +4,8 @@ Arsip dibuat 30 Desember 2026 dari proyek ALTOMAGIC versi 1.5.48 (version code 6
 
 | Arsip | Ukuran | SHA-256 | Isi |
 |---|---|---|---|
-| `ALTOMAGIC-source-1.5.48.zip` | 2.7 MB | `5dbd8a1e8eca57e2b70bda6446397beb1fbe029e619df19327add44dc237f62e` | source code proyek (tanpa build, .git, keystore, APK/AAB) |
-| `ALTOMAGIC-aset-dokumen-1.5.48.zip` | 11.0 MB | `962aec9e6846669492dc8159756514e96b666299686bf801029534cf90f16ecd` | aset Play Store, dokumen legal, teknis, testing, tutorial, situs, pemeliharaan |
+| `ALTOMAGIC-source-1.5.48.zip` | 2.7 MB | `1cb9eed1305237aafa2d05ef52b1f79697b56ec54a90b5172ebdab3153fa1ea9` | source code proyek (tanpa build, .git, keystore, APK/AAB) |
+| `ALTOMAGIC-aset-dokumen-1.5.48.zip` | 11.0 MB | `6a287939259b3d1486082db4a76ce67460b77fe4895bc248f61bcdac6798a684` | aset Play Store, dokumen legal, teknis, testing, tutorial, situs, pemeliharaan |
 | `ALTOMAGIC-konfigurasi-1.5.48.zip` | 0.1 MB | `18e42bda1815eed5647de2b56d83f40e4d910382cdc41b55893cf00501394df5` | konfigurasi build, gradle wrapper, manifest, CMake, contoh keystore.properties |
 
 ## Pemeriksaan isi arsip
