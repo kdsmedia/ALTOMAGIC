@@ -14,7 +14,7 @@ Artikel ini menjelaskan apa yang sebenarnya ada di dalam ALTOMAGIC, bagaimana ia
 
 Apa itu ALTOMAGIC
 
-ALTOMAGIC mengambil sinyal dari colokan headset 3,5 mm (TRRS) atau adaptor USB audio, memprosesnya melalui rantai efek, lalu mengeluarkannya ke speaker ponsel, headset, atau antarmuka audio. Seluruh pemrosesan berjalan di perangkat. Tidak ada server, tidak ada akun, dan tidak ada audio yang dikirim ke internet.
+ALTOMAGIC mengambil sinyal dari colokan headset 3,5 mm (TRRS) atau adaptor USB audio, memprosesnya melalui rantai efek, lalu mengeluarkannya ke earphone headset (sejak 1.5.50 speaker ponsel tidak dipakai) atau antarmuka audio USB. Seluruh pemrosesan berjalan di perangkat. Tidak ada server, tidak ada akun, dan tidak ada audio yang dikirim ke internet.
 
 Di dalam aplikasi ada tiga lapisan:
 
