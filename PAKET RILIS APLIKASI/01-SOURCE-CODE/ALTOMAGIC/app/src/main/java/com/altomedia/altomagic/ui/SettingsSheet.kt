@@ -19,6 +19,12 @@ import kotlin.math.roundToInt
  * connection status, routing/latency, gain staging with live meters, the noise rack
  * (gate master, hum notch, rumble, limiter), the wiring guide and app info.
  */
+/** OFF / LIGHT / NORMAL / STRONG: the expander depth the player chooses. */
+private val NOISE_MODES = listOf("OFF", "RINGAN", "NORMAL", "KUAT")
+
+/** OFF / LOW / HIGH for the band under the guitar. */
+private val WIND_MODES = listOf("OFF", "RENDAH", "TINGGI")
+
 class SettingsSheet(
     context: Context,
     prefs: SharedPreferences,
@@ -31,6 +37,8 @@ class SettingsSheet(
         fun onRescanDevices()
         fun onHum(mode: AudioSettings.HumMode, depth: Float)
         fun onRumble(enabled: Boolean)
+        fun onNoiseMode(mode: Int)
+        fun onWindMode(mode: Int)
         fun onLimiter(enabled: Boolean)
         fun onRouting(
             input: AudioSettings.Route,
@@ -362,6 +370,35 @@ class SettingsSheet(
                         if (settings.humEnabled()) "%.0f Hz".format(settings.resolvedHumHz()) else "–",
                     ),
                 ) { callback.onHum(settings.humMode, it) },
+            )
+            card.addView(divider(ctx))
+            card.addView(
+                UiKit.segmented(
+                    ctx,
+                    "Redam desis (noise reduction)",
+                    NOISE_MODES,
+                    settings.noiseMode.coerceIn(0, NOISE_MODES.size - 1),
+                ) { index -> callback.onNoiseMode(index) },
+            )
+            card.addView(
+                UiKit.text(
+                    ctx,
+                    "Menahan desis preamp HP sampai 40 dB tanpa menyentuh nada. " +
+                        "Lantai derau terbaca: %.0f dBFS".format(
+                            AudioEngine.noiseFloorDb().takeIf { it < -1f } ?: 0f,
+                        ),
+                    10f,
+                    UiKit.MUTED,
+                ).apply { setPadding(0, UiKit.dp(ctx, 6f), 0, 0) },
+            )
+            card.addView(spacer(ctx))
+            card.addView(
+                UiKit.segmented(
+                    ctx,
+                    "Filter angin & getaran body",
+                    WIND_MODES,
+                    settings.windMode.coerceIn(0, WIND_MODES.size - 1),
+                ) { index -> callback.onWindMode(index) },
             )
             card.addView(divider(ctx))
             card.addView(

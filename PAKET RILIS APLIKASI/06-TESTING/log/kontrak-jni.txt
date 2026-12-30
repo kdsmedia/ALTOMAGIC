@@ -1,31 +1,39 @@
-KONTRAK JNI ALTOMAGIC 1.5.45
+KONTRAK JNI ALTOMAGIC 1.5.53
 
-external fun di NativeEngine.kt : 23
-simbol Java_..._NativeEngine_ di libaltomagic.so : 23
+external fun di NativeEngine.kt : 30
+simbol Java_..._NativeEngine_ di libaltomagic.so : 30
 hilang : tidak ada
 berlebih: tidak ada
 
-daftar simbol:
+Daftar simbol:
+
+  nativeClearCabIr
   nativeCreate
   nativeDestroy
   nativeGetMeters
   nativeGetSpectrum
+  nativeNoiseFloorDb
   nativePluck
+  nativeSetCabIr
+  nativeSetCabIrEnabled
   nativeSetChainOrder
   nativeSetCrashPath
   nativeSetCrosstalk
   nativeSetDemoSource
   nativeSetDevices
   nativeSetEnabled
+  nativeSetHeadsetOnly
   nativeSetHum
   nativeSetLimiter
   nativeSetMute
+  nativeSetNoiseMode
   nativeSetParam
   nativeSetPresetTrim
   nativeSetRumble
   nativeSetTempo
   nativeSetTuner
   nativeSetType
+  nativeSetWindMode
   nativeSoftReset
   nativeStart
   nativeStop

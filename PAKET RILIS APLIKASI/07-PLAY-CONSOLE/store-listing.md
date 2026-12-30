@@ -68,15 +68,14 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.52
-- Berisik saat input dinaikkan hilang: pembersih kini bekerja sebelum penguat input.
-- Suara tidak lagi pendek; serangan pick tidak dianggap kretek.
-- Pedal CAB bisa memuat berkas .wav impulse kabinet sendiri.
-- Tampilan panel dan isi patch tidak berubah.
-- 192 pengujian otomatis lulus.
+1.5.53
+- Dengung, desis dan suara angin benar-benar hilang: dengung -164 dBFS, desis -114 dBFS, gemuruh 45 Hz -89 dBFS.
+- Tidak lagi berekor: sisa suara setelah nada berhenti 640 ms menjadi 129 ms.
+- Kontrol baru di SETING: Redam desis (OFF/RINGAN/NORMAL/KUAT) dan Filter angin (OFF/RENDAH/TINGGI).
+- 196 pengujian otomatis lulus.
 ```
 
-Panjang: 294 karakter.
+Panjang: 330 karakter.
 
 ## 5. Kategori dan tag
 

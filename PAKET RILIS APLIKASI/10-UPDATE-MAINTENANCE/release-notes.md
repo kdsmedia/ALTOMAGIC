@@ -1,78 +1,29 @@
-# Release Notes 1.5.52
+# Release Notes 1.5.53
 
 Catatan rilis untuk pengguna (juga dipakai pada Play Console "Apa yang baru" dan manifes OTA).
 
 ## Untuk pengguna
 
 ```
-1.5.52
-- Berisik saat input dinaikkan sudah hilang. Dulu penguat input berada di
-  depan seluruh pembersih, jadi desis dan gemuruh ponsel ikut dikalikan
-  sebelum sempat dibersihkan: pada +18 dB derau keluar naik 42 dB, bukan 18.
-  Sekarang pembersih bekerja pada level asli mikrofon, dan penguat input
-  menambah gain bersih sesudahnya. Pada +24 dB derau keluar turun 24 dB.
-- Suara tidak lagi terasa pendek. Serangan pick tidak lagi dianggap kretek
-  dan diganti garis lurus, jadi nada berbunyi penuh sejak petikan pertama.
-  Pickup yang terlalu panas juga tidak lagi menekan seluruh patch.
-- IR kabinet: pedal CAB kini bisa memuat berkas .wav hasil capture kabinet
-  Anda sendiri (16/24/32-bit atau float, mono/stereo). Tombol MUAT .WAV ada
-  di konsol CAB; GANTI, MATIKAN/NYALAKAN dan HAPUS tersedia di sana. Impulse
-  dinormalisasi pada 1 kHz, jadi mengganti IR tidak mengubah kenyaringan patch.
-- Tampilan panel dan isi patch tidak berubah.
+1.5.53
+- Ekor setelah nada berhenti 640 ms menjadi 129 ms; sisa keluaran -122 dBFS (dulu -69 dBFS).
+- Desis preamp -60 dBFS turun ke -114 dBFS, dan turun 40 dB juga saat tidak ada nada.
+- Dengung 50 Hz: -103 menjadi -164 dBFS, dan notch tidak lagi berdering saat tidak ada dengung.
+- Gemuruh angin 45 Hz: -71 menjadi -89 dBFS; gitar utuh (220 Hz hanya -0,8 dB dari filter 75 Hz).
+- Pelacak lantai derau baru: minimum yang mengendap naik 1 dB/detik, jadi nada tidak menaikkan ambang.
+- Deteksi dengung bertahan 5 detik, jadi notch tidak mati saat nada menutupi detektor.
+- Kontrol baru di SETING: Redam desis OFF/RINGAN/NORMAL/KUAT dan Filter angin OFF/RENDAH/TINGGI.
+- Bacaan lantai derau langsung di kartu Noise & hum control.
+- Level 200 preset tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada patch yang perlu di-trim ulang.
 ```
 
-## Untuk penguji
+## Ringkasan teknis
 
-| Item | Hasil |
-|---|---|
-| Tes unit | dijalankan penuh, lihat laporan pengujian |
-| Input +18 dB | nada +18,0 dB, derau +18,0 dB, jarak nada-derau 53,7 dB (sebelumnya jatuh ke 11 dB) |
-| Input +24 dB | derau keluar -63,8 dBFS (sebelumnya -39,4 dBFS, 24 dB lebih berisik) |
-| Serangan pick | 0 perbaikan kretek pada 0 dB dan +18 dB |
-| Pickup panas | masukan ter-clip 1,6x: guard -11,9 dB, puncak 0,920, tanpa NaN |
-| Pickup bersih -6 dBFS | guard 0,0 dB (tidak pernah ditekan) |
-| Dengung 50 Hz | -26,0 dBFS masuk, -73,1 dBFS keluar |
-| Desis | -59,7 dBFS masuk, -83,3 dBFS keluar; nada tidak berubah |
-| IR kabinet | 2048 tap, latensi 128 sampel (2,67 ms), galat 0,0001 % lawan FIR langsung, level 1 kHz +0,00 dB |
-| Preset host (`presetcheck`) | 13 patch: -15,6..-16,0 dBFS RMS, 0 senyap/clip/bering/runaway/berisik |
-| Biaya DSP | 8,3 % satu inti desktop, 29/29 modul terbatas |
-| Ukuran APK | lihat `00-START-HERE` |
+Dua belas notch dengung dulu selalu aktif, jadi setiap nada yang berhenti mendadak membuatnya berdering sampai 300 ms, dan expander penekan desis memakai selubung 250 ms sehingga desis preamp ponsel kembali terdengar seperempat detik setelah petikan. Keduanya diganti. Expander sekarang mengukur daya sinyal, melacak lantai derau ruangan dengan pelacak minimum yang mengendap naik 1 dB per detik (jadi nada tidak pernah mengangkat ambang di bawahnya sendiri), menahan 40 ms lalu menutup dalam 8 ms: desis -60 dBFS turun ke -114 dBFS dan ekor setelah nada berhenti 640 ms menjadi 129 ms, sisa keluaran -122 dBFS. Notch dengung hanya menyala saat detektor benar-benar melihat listrik 50/60 Hz dan bertahan 5 detik sesudahnya, dengan Q 16 supaya tidak berdering: dengung 50 Hz turun dari -103 menjadi -164 dBFS tanpa dering saat tidak ada dengung. Band di bawah 150 Hz kini punya expander sendiri yang dipisah komplementer, jadi gemuruh 45 Hz turun dari -71 menjadi -89 dBFS sementara gitar tetap utuh (0,8 dB di 220 Hz, itu pun dari filter 75 Hz yang memang selalu ada). Di SETING ada dua kontrol baru: Redam desis (OFF/RINGAN/NORMAL/KUAT) dan Filter angin (OFF/RENDAH/TINGGI), plus bacaan lantai derau langsung.
 
-## Untuk penguji
+## Berkas rilis
 
-
-## Yang berubah di dalam kode
-
-- `cpp/dsp/Chain.h`: **penguat input dipindah ke belakang tahap pembersihan.** Dulu
-  `in[i] * trim` dikerjakan paling depan, sehingga `ClipGuard`, `ClickGuard`, notch
-  dengung, filter rumble, dan `AdaptiveFloor` semuanya menerima sinyal yang sudah
-  dikalikan. Expander melacak lantai derau dengan batas atas -50 dBFS; pada trim +18 dB
-  lantai yang dilacak mentok di batas itu dan duck 30 dB berhenti bekerja, jadi derau
-  ikut naik 42 dB. Kini pembersihan berjalan pada level ADC, lalu satu perkalian trim
-  menambah gain bersih sebelum gerbang dan rantai efek.
-- `cpp/dsp/Ir.h` (baru): `CabinetIr`, konvolusi FFT overlap-save berpartisi 128 sampel,
-  keluaran satu blok di belakang masukan (latensi 2,67 ms pada 48 kHz), normalisasi
-  energi ke 1 kHz, dan MIX basah/kering.
-- `cpp/dsp/Dirt.h`: `Cab` memakai `CabinetIr` bila ada impulse; tanpa IR ia kembali ke
-  model speaker analog.
-- `cpp/dsp/Chain.h`: `setCabIr()` / `useCabIr()` / `cabHasIr()`.
-- `cpp/AudioEngine.*`: antrean IR (`irMutex_`, `irTaps_`, `irWanted_`, `irDirty_`)
-  dipasang di awal blok audio, jadi berkas besar tidak pernah dialokasikan di tengah
-  callback yang sedang berbunyi.
-- `jni_bridge.cpp`: `nativeSetCabIr`, `nativeClearCabIr`, `nativeSetCabIrEnabled`.
-- `audio/WavFile.kt` (baru): pembaca RIFF/WAVE 8/16/24/32-bit dan float 32/64,
-  WAVE_FORMAT_EXTENSIBLE, mono/stereo turun ke mono, batas 30 detik.
-- `audio/IrStore.kt` (baru): menyimpan impulse terdekode di `filesDir`, menandai nama,
-  laju sampel, dan status aktif; dipasang ulang setiap mesin dinyalakan.
-- `ui/ModuleSheet.kt`: kartu IR KABINET (MUAT/GANTI .WAV, MATIKAN/NYALAKAN, HAPUS).
-- `tools/dspcheck.cpp`: gerbang baru `irPass` (konvolusi lawan FIR langsung, level 1 kHz,
-  ekor, impulse rusak ditolak, puncak tetap di bawah plafon) dan `inputGainPass`
-  (kenaikan nada = kenaikan derau, jarak nada-derau tidak menyusut, serangan pick tidak
-  pernah diperbaiki sebagai kretek).
-
-## Migrasi
-
-Tidak ada perubahan format preset, parameter DSP, izin, atau tata letak. Impulse IR
-disimpan terpisah dari preset, jadi patch lama berbunyi sama. Karena tahap pembersihan
-kini berjalan pada level ADC, patch yang dulu disetel dengan input gain tinggi akan
-terdengar lebih bersih pada setelan yang sama; turunkan gain input bila terlalu keras.
+- `ALTOMEDIA/altomagic.apk` dan `ALTOMEDIA/ALTOMAGIC-release.apk` (identik)
+- `ALTOMEDIA/ALTOMAGIC-release.aab`
+- sha256 APK: `2bf2471980a3d38ad29e175ed34d62cf3438534ca555b322c59aba7c05134211`
+- ukuran: 8,380,720 byte

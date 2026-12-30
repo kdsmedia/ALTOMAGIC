@@ -670,6 +670,47 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.53 release: hum, hiss, wind and the tail after a note (2026-12-30)
+
+Owner report: "nois/grounding/gemuruh/mendengung" still audible, plus a note that decayed
+into a hiss. Four separate faults in the input conditioner, all measured on the host.
+
+* **The tail was the expander, not the gate.** `AdaptiveFloor` averaged the *amplitude* over
+  250 ms and the floor creep was `kUp = 6` dB/s, so the floor climbed 6 dB during every note
+  and took a quarter second to come back down: after a note stopped, the preamp hiss stayed
+  audible for **801 ms** and the residue was -68.7 dBFS. It now averages **power** over a
+  symmetric 15 ms window, primes on peaks (`kPeakPriming = 0.05 s`), holds 40 ms and closes
+  in 8 ms, and the tracker is a **minimum** that creeps up at 1 dB/s (`kCreepUp`, `kCreepDown`
+  40 dB/s) so a note can never raise the floor under itself. Tail: **129 ms**, residue
+  -121.8 dBFS.
+* **Twelve notches always on.** `kHumNotches = 12` biquads at Q 24 rang for ~300 ms after any
+  sudden stop, which is what made a staccato note sound like it had a tail; with no hum they
+  added nothing but ringing (-115 dBFS residue). The bank is now driven by `HumDetector`
+  (`humMix`, smoothed over 150 ms per block) with a 5 s hold after the last mains evidence,
+  two bins 4 dB apart (a guitar note cannot fake it), and Q 16. Hum 50 Hz: **-164 dBFS**;
+  no hum: **-170 dBFS**, i.e. the ringing is gone.
+* **Wind and body rumble.** A complementary low-band split at 150 Hz (`low_`, `windLp_`,
+  `lowFloor_`) feeds its own expander, so the band under the guitar is expanded independently
+  of the note. 45 Hz rumble: -71 -> **-89 dBFS**; guitar loss 82/110/220 Hz is only
+  -3.5/-1.7/-0.8 dB and the first of those is the fixed 75 Hz high-pass that was always there.
+* **Modes are player settings now.** `Params.h` carries `noiseMode` (0 OFF/1 LIGHT/2 NORMAL/
+  3 STRONG) and `windMode` (0 OFF/1 LOW/2 HIGH), pushed by `nativeSetNoiseMode` /
+  `nativeSetWindMode` from `AudioSettings` (both stored, both clamped) and exposed in
+  SETING · Noise & hum control as two segmented rows plus a live `nativeNoiseFloorDb` readout.
+  A mode no screen writes is a setting that does not exist - `theNoiseRackCarriesBothEngineModes`
+  and `NoiseModeSettingsTest` pin the row text, the defaults (2/1) and the clamps.
+* `AdaptiveFloor::reset()` keeps the tracked floor and the current gain, so loading a preset
+  no longer ducks the input for a quarter second.
+* `dspcheck` grew `tailPass`, `windPass`, `quietNotePass` and `humGatePass`; each one fails on
+  the 1.5.52 headers. `clickPass` now measures the **second difference** normalised by the
+  block peak ("kink"), because the old first-difference metric let an amplitude step pass as
+  a click; a one-sample soft-reset fade (deliberate regression) scores 10.1 % and fails,
+  1 % passes.
+* Level: the 200 presets did not move (measured -15.1..-15.9 dBFS before and after), so no
+  trim was re-fitted. Cost 8.2 -> 8.3 % of one core.
+* 196 tests pass. versionCode 74, 8,380,720 bytes, sha256
+  `2bf2471980a3d38ad29e175ed34d62cf3438534ca555b322c59aba7c05134211`.
+
 ## 1.5.52 release: gain input di belakang pembersih, dan IR kabinet (2026-12-27)
 
 Owner report: "Ketika input di naikan selalu berisik dan nois/grounding/gemuruh/mendengung.

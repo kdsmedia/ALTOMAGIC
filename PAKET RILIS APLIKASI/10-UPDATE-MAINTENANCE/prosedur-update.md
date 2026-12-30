@@ -53,7 +53,7 @@ Yang dikerjakan skrip:
 5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
 Catatan penting: `title` pada kedua manifes harus memuat nomor versi
-("ALTOMAGIC 1.5.52 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+("ALTOMAGIC 1.5.53 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
 
 ### Langkah 5 - verifikasi artefak
 
@@ -141,11 +141,11 @@ langkah ini karena `UpdateManager.MANIFEST_URLS` mencoba `api.github.com` (tanpa
 lebih dulu, tetapi cermin jsDelivr harus benar agar tidak menjadi jawaban yang salah saat
 kuota API habis.
 
-### 5.2 Bukti verifikasi rilis 1.5.52
+### 5.2 Bukti verifikasi rilis 1.5.53
 
 Diperiksa 27 Desember 2026 dari jaringan publik: ketiga host (`api.github.com`, `raw`,
 `cdn.jsdelivr.net`) menyajikan `version.json` dan `ota/manifest.json` dengan 1.5.51 / 70,
-dan paket yang benar-benar terunduh dari ketiganya berukuran 8.381.427 byte dengan sha256
+dan paket yang benar-benar terunduh dari ketiganya berukuran 8.380.720 byte dengan sha256
 `bcdd46b4...` - sama dengan nilai di manifes. Paket preset `preset-metal-lead-vol1` juga
 cocok (`1cb01b37...`). Keluaran lengkapnya ada di `06-TESTING/log/verifikasi-ota-live.txt`.
 

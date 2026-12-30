@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan tahap preamp AP-5 di `app/src/main/cpp/dsp/Studio.h` (kelas
 `Preamp`) dan model triode di `app/src/main/cpp/dsp/Triode.h` (kelas `TriodeStage`) yang
-menggantikannya sejak versi 1.5.52. Tujuannya agar siapa pun yang merawat kode ini tahu
+menggantikannya sejak versi 1.5.53. Tujuannya agar siapa pun yang merawat kode ini tahu
 apa yang dihitung, mengapa dihitung begitu, dan batas yang masih terbuka.
 
 ## 1. Ringkasan

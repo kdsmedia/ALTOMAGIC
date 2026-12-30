@@ -206,6 +206,10 @@ struct ParamStore {
   /** 0..1 how much of the notch path replaces the dry signal. */
   std::atomic<float> humDepth{1.0f};
   std::atomic<bool> rumble{true};
+  // 0 OFF, 1 LIGHT, 2 NORMAL, 3 STRONG - the expander depth the player asked for.
+  std::atomic<int> noiseMode{2};
+  // 0 OFF, 1 LOW (the default), 2 HIGH - how hard the band under the guitar is held.
+  std::atomic<int> windMode{1};
   std::atomic<bool> limiter{true};
   /** Level trim of the loaded preset, in dB. Matched by measurement so switching
    *  presets does not jump 12 dB louder or quieter. */

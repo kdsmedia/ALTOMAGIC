@@ -55,6 +55,16 @@ class AudioSettings(private val prefs: SharedPreferences) {
         get() = prefs.getBoolean("rumble", true)
         set(value) = prefs.edit { putBoolean("rumble", value) }
 
+    /** 0 OFF, 1 LIGHT, 2 NORMAL, 3 STRONG. NORMAL is the factory setting. */
+    var noiseMode: Int
+        get() = prefs.getInt("noiseMode", 2).coerceIn(0, 3)
+        set(value) = prefs.edit { putInt("noiseMode", value.coerceIn(0, 3)) }
+
+    /** 0 OFF, 1 LOW, 2 HIGH: the band under the guitar. */
+    var windMode: Int
+        get() = prefs.getInt("windMode", 1).coerceIn(0, 2)
+        set(value) = prefs.edit { putInt("windMode", value.coerceIn(0, 2)) }
+
     var outputLimiter: Boolean
         get() = prefs.getBoolean("limiter", true)
         set(value) = prefs.edit { putBoolean("limiter", value) }
@@ -100,6 +110,8 @@ class AudioSettings(private val prefs: SharedPreferences) {
     fun applyTo(engine: AudioEngine = AudioEngine) {
         engine.setHumNotch(humEnabled(), resolvedHumHz(), notchDepth)
         engine.setRumbleFilter(rumbleFilter)
+        engine.setNoiseMode(noiseMode)
+        engine.setWindMode(windMode)
         engine.setLimiter(outputLimiter)
     }
 

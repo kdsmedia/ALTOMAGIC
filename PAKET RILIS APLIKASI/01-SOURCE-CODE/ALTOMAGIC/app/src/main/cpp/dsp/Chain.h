@@ -224,6 +224,7 @@ class Chain {
     sr_ = sr;
     maxBlock_ = maxBlock;
     a_.assign(maxBlock, 0.0f);
+    low_.assign(maxBlock, 0.0f);
     b_.assign(maxBlock, 0.0f);
     dry_.assign(maxBlock, 0.0f);
     modL_.assign(maxBlock, 0.0f);
@@ -276,6 +277,11 @@ class Chain {
     // that never reaches it, and no preset can switch it off.
     humHp_.setHighpass(sr, 75.0f, 0.707f);
     humHp_.reset();
+    windLp_.reset();
+    lowFloor_.reset();
+    windLp_.setLowpass(sr, 150.0f, 0.707f);
+    windLp_.reset();
+    lowFloor_.prepare(sr);
     dc_.setHighpass(sr, 16.0f, 0.707f);
     dc_.reset();
     dcOut_.setHighpass(sr, 12.0f, 0.707f);
@@ -329,14 +335,32 @@ class Chain {
     // 60 Hz supply used to notch 50 Hz and leave the buzz untouched.
     const float detected = humDetect_.detectedHz();
     const float humFreq = detected > 0.0f ? detected : humParam;
-    if (hum) {
-      // Buzz is the whole harmonic series of the mains, not one tone. Twelve notches
-      // (50..600 Hz at 50 Hz, 60..720 Hz at 60 Hz) take it down without hollowing out the
-      // guitar: at Q 24 each one is about 2 Hz wide, which a clean patch cannot hear but
-      // the mains, which sits on one exact frequency, cannot escape.
+    // A notch rings for as long as its Q says: twelve of them at Q 24 kept a 200 Hz
+    // ring audible for a third of a second after an abruptly stopped note, which is
+    // heard as a tail that will not die. The bank is therefore only engaged while the
+    // detector actually hears mains (the spec asks for exactly that), and each notch is
+    // Q 16 so its ring is about 100 ms.
+    // The bank stays engaged for five seconds after the last sign of mains, so a note
+    // that masks the detector cannot switch the notches off mid-phrase. Two bins that
+    // differ by 4 dB mean one mains frequency dominates, which a hiss never does.
+    const float humLevel = humDetect_.humLevel();
+    const bool humSign = hum && humLevel > 0.0012f && humDetect_.marginDb() > 4.0f;
+    if (humSign) {
+      humHold_ = static_cast<int>(5.0f * sr_);
+    } else if (humHold_ > 0) {
+      humHold_ -= n;
+    }
+    const bool humHeard = humHold_ > 0;
+    const float humMixTarget = humHeard ? 1.0f : 0.0f;
+    const float humMixCoef = std::exp(-static_cast<float>(n) / (0.15f * sr_));
+    humMix_ = flushDenorm(humMixTarget + humMixCoef * (humMix_ - humMixTarget));
+    const bool humActive = humMix_ > 1.0e-4f;
+    if (humActive) {
       for (int i = 0; i < kHumNotches; ++i) {
-        hum_[i].setNotch(sr_, humFreq * static_cast<float>(i + 1), 24.0f);
+        hum_[i].setNotch(sr_, humFreq * static_cast<float>(i + 1), 16.0f);
       }
+    } else {
+      for (int i = 0; i < kHumNotches; ++i) hum_[i].reset();
     }
     // Optional second high-pass below the guitar range: with the fixed 75 Hz stage
     // it doubles the slope under 45 Hz, which is where floor rumble lives.
@@ -353,11 +377,11 @@ class Chain {
       x = inputGuard(x);
       x = dc_.process(x);
       x = humHp_.process(x);
-      if (hum) {
+      if (humActive) {
         const float dry = x;
         float notched = x;
         for (int k = 0; k < kHumNotches; ++k) notched = hum_[k].process(notched);
-        x = dry + (notched - dry) * humDepth;
+        x = dry + (notched - dry) * (humDepth * humMix_);
       }
       if (rumble) x = rumble_.process(x);
       if (crosstalk) {
@@ -368,9 +392,37 @@ class Chain {
       a_[i] = flushDenorm(x);
     }
 
-    // Always-on expander: it tracks the room's own noise floor, so hiss from a phone
-    // preamp sitting at -55 dBFS is pushed down as well, and a note is never touched.
-    floor_.process(a_.data(), n, -50.0f, 12.0f, 30.0f);
+    // Wind, breath and handling noise: everything under 150 Hz is expanded on its own.
+    // The split is complementary (low + (x - low) is exactly x), so with the low band
+    // open the guitar passes bit for bit, and only a band that is sitting on its own
+    // floor - a rumble, never a note - is pushed down.
+    const int windMode = params_->windMode.load(std::memory_order_relaxed);
+    if (windMode > 0) {
+      for (int i = 0; i < n; ++i) {
+        const float low = windLp_.process(a_[i]);
+        low_[i] = low;
+        a_[i] -= low;               // the guitar's own band, untouched by the split
+      }
+      // HIGH holds the band down to -46 dBFS and digs harder; LOW leaves more room so a
+      // quiet low note is never touched.
+      lowFloor_.process(low_.data(), n, windMode >= 2 ? -42.0f : -46.0f, 6.0f, 30.0f,
+                        windMode >= 2 ? 1.4f : 1.0f);
+      for (int i = 0; i < n; ++i) a_[i] = flushDenorm(a_[i] + low_[i]);
+    } else {
+      windLp_.reset();
+      lowFloor_.reset();
+    }
+
+    // Always-on expander unless the player sets NOISE REDUCTION to OFF: it tracks the
+    // room's own noise floor, so hiss from a phone preamp sitting at -55 dBFS is pushed
+    // down as well, and a note is never touched.
+    const int noiseMode = params_->noiseMode.load(std::memory_order_relaxed);
+    if (noiseMode > 0) {
+      floor_.process(a_.data(), n, -50.0f, 9.0f, 30.0f,
+                     noiseMode == 1 ? 0.6f : (noiseMode >= 3 ? 1.4f : 1.0f));
+    } else {
+      floor_.reset();
+    }
 
     // ---- input gain, after the conditioning
     // One multiplication for the whole block: the expander has already pushed the noise
@@ -740,6 +792,12 @@ class Chain {
 
   float inputPeak() const { return inputPeak_; }
   float outputPeak() const { return outputPeak_; }
+  /** How much of the hum bank is engaged, 0..1: the diagnostics page reads this. */
+  float humMix() const { return humMix_; }
+  /** The floor the low-band (wind) expander is holding, in dBFS. */
+  float lowFloorDb() const { return lowFloor_.floorDb(); }
+  float lowGain() const { return lowFloor_.gain(); }
+  float expanderGain() const { return floor_.gain(); }
   bool gateOpen() const { return gate_.isOpen(); }
   /** Mains frequency the input is notching, or 0 while the detector has no opinion. */
   float humHz() const { return humDetect_.detectedHz(); }
@@ -814,6 +872,11 @@ class Chain {
 
   Gate gate_;
   AdaptiveFloor floor_;
+  // Wind, breath and handling noise live under the guitar. The band below 150 Hz is
+  // expanded on its own so a rumble is buried while a low E (82 Hz) passes untouched.
+  Biquad windLp_;
+  AdaptiveFloor lowFloor_;
+  std::vector<float> low_;
   HumDetector humDetect_;
   ClickGuard clicks_;
   ClipGuard clipGuard_;
@@ -857,6 +920,8 @@ class Chain {
   SmoothedValue mixDelay_, mixTape_, mixReverb_, masterGain_, muteGain_;
 
   float inputPeak_ = 0.0f, outputPeak_ = 0.0f;
+  float humMix_ = 0.0f;
+  int humHold_ = 0;
   bool delayDirty_ = false, tapeDirty_ = false, reverbDirty_ = false;
 
   // ---- soft reset (fade out, clear the tails, fade in)

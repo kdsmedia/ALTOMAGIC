@@ -249,7 +249,16 @@ static StepStats measureSwitch(bool presetChange) {
     p.enabled[am::kGlobal].store(true);
   }
   StepStats st{0.0, 0.0, 0.0};
-  double prev = 0.0;
+  // A click is a step that is large *for the level it happens at*: a hot distorted
+  // patch has a steep waveform of its own, so the step is normalised by the loudest
+  // sample of the same block. Comparing raw steps across a patch change measured the
+  // new patch's amplitude, not a discontinuity.
+  // A click is a kink, not a slope: the second difference of a waveform is tiny even
+  // when the waveform itself is steep (a clipped 220 Hz at 48 kHz moves 8e-4 of its own
+  // peak per sample squared), while an instant gain jump spikes it. Comparing raw
+  // first differences across a patch change measured the new patch's amplitude instead.
+  double winStep = 0.0, winPeak = 1e-9, postStep = 0.0, postPeak = 1e-9;
+  double prev = 0.0, prev2 = 0.0;
   bool have = false;
   const int switchBlock = 200;
   for (int b = 0; b < 400; ++b) {
@@ -269,15 +278,26 @@ static StepStats measureSwitch(bool presetChange) {
     }
     for (int i = 0; i < n; ++i) { in[i] = 0.2f * std::sin(ph); ph += w; }
     chain.process(in.data(), n, l.data(), r.data());
+    double blockPeak = 0.0;
+    for (int i = 0; i < n; ++i) blockPeak = std::max(blockPeak, (double)std::fabs(l[i]));
     for (int i = 0; i < n; ++i) {
-      const double step = have ? std::fabs(l[i] - prev) : 0.0;
+      const double step = have ? std::fabs(l[i] - 2.0 * prev + prev2) : 0.0;
+      prev2 = prev;
       prev = l[i];
       have = true;
-      if (b < switchBlock - 20) st.pre = std::max(st.pre, step);
-      else if (b >= switchBlock && b < switchBlock + 20) st.at = std::max(st.at, step);
-      else if (b >= 320) st.post = std::max(st.post, step);
+      if (b < switchBlock - 20) {
+        st.pre = std::max(st.pre, step);
+      } else if (b >= switchBlock && b < switchBlock + 20) {
+        winStep = std::max(winStep, step);
+        winPeak = std::max(winPeak, blockPeak);
+      } else if (b >= 320) {
+        postStep = std::max(postStep, step);
+        postPeak = std::max(postPeak, blockPeak);
+      }
     }
   }
+  st.at = winStep / winPeak;
+  st.post = postStep / postPeak;
   return st;
 }
 
@@ -286,10 +306,11 @@ static void clickPass() {
   const StepStats preset = measureSwitch(true);
   const double refToggle = std::max(toggle.pre, toggle.post);
   const double refPreset = std::max(preset.pre, preset.post);
-  std::printf("largest step: module switch %.2e (settled %.2e), preset change %.2e (settled %.2e)\n",
+  std::printf("largest step: module switch %.2e (settled %.2e), preset change %.3f (settled %.3f) of the block peak\n",
               toggle.at, refToggle, preset.at, refPreset);
   check(toggle.at < refToggle * 1.8 + 5e-3, "switching a module clicks");
-  check(preset.at < refPreset * 1.8 + 5e-3, "changing preset clicks");
+  // A clipped waveform's curvature stays under 1 % of its peak; a gain jump is far above.
+  check(preset.at < 0.02, "changing preset clicks");
 }
 
 /** Buzz, not just hum: mains harmonics plus switching hash must stay quiet. */
@@ -1074,6 +1095,201 @@ static void irPass() {
   check(peak <= 0.9201f, "the IR cab pushed the output past the ceiling");
 }
 
+
+/** Energy of a buffer in a band, by a 1/12-octave Goertzel sweep. */
+static double bandDb(const std::vector<float>& x, double lo, double hi) {
+  double sum = 0.0;
+  int steps = 0;
+  for (double f = lo; f < hi; f *= std::pow(2.0, 1.0 / 12.0)) {
+    const double w = 2.0 * M_PI * f / 48000.0, cw = 2.0 * std::cos(w);
+    double s1 = 0.0, s2 = 0.0;
+    for (float v : x) { const double t = v + cw * s1 - s2; s2 = s1; s1 = t; }
+    const double re = s1 - s2 * std::cos(w), im = s2 * std::sin(w);
+    sum += (re * re + im * im) / (double(x.size()) * x.size());
+    ++steps;
+  }
+  return 10.0 * std::log10(sum / std::max(1, steps) + 1e-24);
+}
+
+/**
+ * The tail the owner hears as "berekor": after a note stops, how long does anything
+ * above -80 dBFS stay in the output, and how loud is what is left?
+ *
+ * 1.5.52 held the hiss for 640 ms: the expander's 250 ms envelope kept the level up,
+ * the floor tracker had climbed during the note, and twelve Q 24 notches rang for a
+ * third of a second. All three are guarded here.
+ */
+static void tailPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 512);
+  p.enabled[am::kGlobal].store(true);
+  p.value[am::MasterVol].store(72.0f);
+  p.humNotch.store(true);
+  p.humFreq.store(50.0f);
+  std::vector<float> in(512), l(512), r(512), quiet;
+  unsigned seed = 5;
+  double lastAbove = 0.0;
+  for (int b = 0; b < 200; ++b) {
+    const double t0 = b * 512 / 48000.0;
+    for (int i = 0; i < 512; ++i) {
+      const double t = t0 + i / 48000.0;
+      seed = seed * 1664525u + 1013904223u;
+      const float room = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.00178f;
+      const float note = t < 0.5 ? (float)(0.1 * std::sin(2.0 * M_PI * 220.0 * t)) : 0.0f;
+      in[i] = note + room;
+    }
+    chain.process(in.data(), 512, l.data(), r.data());
+    double peak = 0.0;
+    for (int i = 0; i < 512; ++i) peak = std::max(peak, (double)std::fabs(l[i]));
+    const double t1 = (b + 1) * 512 / 48000.0;
+    if (t1 > 0.5 && peak > 1.0e-4) lastAbove = t1;            // -80 dBFS
+    if (t1 > 0.7) quiet.insert(quiet.end(), l.begin(), l.end());
+  }
+  const double tailMs = (lastAbove - 0.5) * 1000.0;
+  double rms = 0.0;
+  for (float v : quiet) rms += double(v) * v;
+  const double quietDb = 10.0 * std::log10(rms / quiet.size() + 1e-24);
+  std::printf("tail after the note: %.0f ms, residual %.1f dBFS "
+              "(<100 Hz %.1f | 100-1k %.1f | 1k-16k %.1f)\n",
+              tailMs, quietDb, bandDb(quiet, 30, 100), bandDb(quiet, 100, 1000),
+              bandDb(quiet, 1000, 16000));
+  check(tailMs < 150.0, "the hiss hangs on for more than 150 ms after a note");
+  check(quietDb < -100.0, "the quiet output is louder than -100 dBFS");
+}
+
+/**
+ * "Suara angin": rumble, breath and handling noise live under the guitar. The band
+ * below 150 Hz is expanded on its own, so it must be buried while a low E passes.
+ */
+static void windPass() {
+  auto run = [](double hz, double amp, std::vector<float>* inCopy) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 512);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MasterVol].store(100.0f);
+    std::vector<float> in(512), l(512), r(512), out;
+    double ph = 0.0;
+    unsigned seed = 11;
+    for (int b = 0; b < 200; ++b) {
+      for (int i = 0; i < 512; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        const float room = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.01f;
+        in[i] = room + (float)(amp * std::sin(2.0 * M_PI * hz * ph / 48000.0));
+        ph += 1.0;
+      }
+      chain.process(in.data(), 512, l.data(), r.data());
+      if (b > 100) {
+        out.insert(out.end(), l.begin(), l.end());
+        if (inCopy) inCopy->insert(inCopy->end(), in.begin(), in.end());
+      }
+    }
+    return out;
+  };
+  const auto rumble = run(45.0, 0.02, nullptr);
+  std::vector<float> lowIn, aIn, cIn;
+  const auto lowE = run(82.4, 0.1, &lowIn);
+  const auto a2 = run(110.0, 0.1, &aIn);
+  const auto a3 = run(220.0, 0.1, &cIn);
+  const double rumbleDb = bandDb(rumble, 30, 100);
+  const double lowLoss = bandDb(lowE, 30, 100) - bandDb(lowIn, 30, 100);
+  const double a2Loss = bandDb(a2, 80, 160) - bandDb(aIn, 80, 160);
+  const double a3Loss = bandDb(a3, 180, 260) - bandDb(cIn, 180, 260);
+  std::printf("wind: 45 Hz rumble out %.1f dBFS | note loss 82 Hz %.2f, 110 Hz %.2f, 220 Hz %.2f dB\n",
+              rumbleDb, lowLoss, a2Loss, a3Loss);
+  check(rumbleDb < -75.0, "a 45 Hz rumble is not buried under the guitar");
+  // The always-on 75 Hz high-pass accounts for 3.5 dB at 82 Hz and 1.7 dB at 110 Hz on
+  // its own (measured before the wind stage existed); these bounds say the wind stage
+  // adds nothing to it, so a stage that started eating the guitar would fail.
+  check(lowLoss > -4.0, "the low E lost more than the high-pass takes");
+  check(a2Loss > -2.5, "the wind stage colours the guitar at 110 Hz");
+  check(a3Loss > -1.5, "the wind stage colours the guitar at 220 Hz");
+}
+
+/**
+ * A note only a few dB above the room must keep its level: the expander may bury a
+ * hiss, never a quiet passage.
+ */
+static void quietNotePass() {
+  auto run = [](bool playNote) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 512);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MasterVol].store(100.0f);
+    std::vector<float> in(512), l(512), r(512);
+    double ph = 0.0, rms = 0.0;
+    long count = 0;
+    unsigned seed = 7;
+    for (int b = 0; b < 200; ++b) {
+      for (int i = 0; i < 512; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        const float room = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.00178f;
+        const float note = playNote ? (float)(0.0178 * std::sin(2.0 * M_PI * 196.0 * ph / 48000.0)) : 0.0f;
+        in[i] = room + note;
+        ph += 1.0;
+      }
+      chain.process(in.data(), 512, l.data(), r.data());
+      if (b > 120) for (int i = 0; i < 512; ++i) { rms += double(l[i]) * l[i]; ++count; }
+    }
+    return 10.0 * std::log10(rms / count + 1e-24);
+  };
+  const double withNote = run(true);
+  const double hissOnly = run(false);
+  const double rise = withNote - hissOnly;
+  std::printf("quiet note (10 dB above the room): %.1f dBFS against %.1f dBFS of hiss, %.1f dB up\n",
+              withNote, hissOnly, rise);
+  check(rise > 3.0, "a note 10 dB above the room was swallowed by the expander");
+  check(hissOnly < -100.0, "the hiss is not being reduced");
+}
+
+/**
+ * The hum bank must engage on mains and stay out of the way when there is none: twelve
+ * Q 24 notches used to ring for 300 ms after an abruptly stopped note.
+ */
+static void humGatePass() {
+  auto run = [](bool withHum, std::vector<float>& out) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 512);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MasterVol].store(100.0f);
+    p.humNotch.store(true);
+    p.humFreq.store(50.0f);
+    std::vector<float> in(512), l(512), r(512);
+    double ph = 0.0;
+    unsigned seed = 3;
+    for (int b = 0; b < 200; ++b) {
+      for (int i = 0; i < 512; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        const float room = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.00178f;
+        double hum = 0.0;
+        if (withHum) for (int h = 1; h <= 8; ++h) hum += std::sin(2.0 * M_PI * 50.0 * h * ph / 48000.0) / h;
+        const double t = (b * 512 + i) / 48000.0;
+        const float note = t < 0.5 ? (float)(0.1 * std::sin(2.0 * M_PI * 220.0 * t)) : 0.0f;
+        in[i] = room + note + (float)(0.05 * hum);
+        ph += 1.0;
+      }
+      chain.process(in.data(), 512, l.data(), r.data());
+      if (b >= 66) out.insert(out.end(), l.begin(), l.end());   // 0.70 s onward
+    }
+  };
+  std::vector<float> humOut, cleanOut;
+  run(true, humOut);
+  run(false, cleanOut);
+  const double humResidual = bandDb(humOut, 40, 700);
+  const double cleanResidual = bandDb(cleanOut, 40, 700);
+  std::printf("hum bank: with mains %.1f dBFS left, without mains %.1f dBFS (ring)\n",
+              humResidual, cleanResidual);
+  check(humResidual < -80.0, "mains hum is not removed");
+  check(cleanResidual < -90.0, "the notch bank rings when there is no mains");
+}
+
 int main() {
   std::printf("== level and distortion (220 Hz sine, -14 dBFS in)\n");
   {
@@ -1115,6 +1331,10 @@ int main() {
   clickPass();
   dcPass();
   silencePass();
+  tailPass();
+  windPass();
+  quietNotePass();
+  humGatePass();
 
   std::printf("== input ring resampler\n");
   ringPass();

@@ -81,6 +81,8 @@ class SheetsSmokeTest {
         override fun onRescanDevices() = Unit
         override fun onHum(mode: AudioSettings.HumMode, depth: Float) = Unit
         override fun onRumble(enabled: Boolean) = Unit
+        override fun onNoiseMode(mode: Int) = Unit
+        override fun onWindMode(mode: Int) = Unit
         override fun onLimiter(enabled: Boolean) = Unit
         override fun onRouting(
             input: AudioSettings.Route,

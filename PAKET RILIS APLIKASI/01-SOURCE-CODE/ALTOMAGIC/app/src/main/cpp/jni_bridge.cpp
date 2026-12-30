@@ -134,6 +134,20 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
   e->params.rumble.store(enabled == JNI_TRUE);
 }
 
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetNoiseMode(
+    JNIEnv*, jobject, jlong handle, jint mode) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.noiseMode.store(mode < 0 ? 0 : (mode > 3 ? 3 : static_cast<int>(mode)));
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetWindMode(
+    JNIEnv*, jobject, jlong handle, jint mode) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->params.windMode.store(mode < 0 ? 0 : (mode > 2 ? 2 : static_cast<int>(mode)));
+}
+
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetLimiter(
     JNIEnv*, jobject, jlong handle, jboolean enabled) {
   AudioEngine* e = engine(handle);
@@ -167,6 +181,13 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativePlu
   AudioEngine* e = engine(handle);
   if (e == nullptr) return;
   e->chain.pluck(freq);
+}
+
+JNIEXPORT jfloat JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeNoiseFloorDb(
+    JNIEnv*, jobject, jlong handle) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return 0.0f;
+  return e->chain.noiseFloorDb();
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetMeters(

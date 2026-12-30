@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.53 | 74 | 30 Des 2026 | dengung, desis, angin dan ekor suara hilang: ekor 640 -> 129 ms, desis -114 dBFS, dengung -164 dBFS, gemuruh 45 Hz -89 dBFS |
 | 1.5.52 | 73 | 30 Des 2026 | penguat input pindah ke belakang pembersih (derau +24 dB turun 24 dB), serangan pick utuh, IR kabinet .wav |
 | 1.5.51 | 72 | 27 Des 2026 | dengung, desis, dan kretek dibersihkan di depan rantai: deteksi 50/60 Hz, expander pelacak lantai, penjaga klik & clip |
 | 1.5.50 | 71 | 27 Des 2026 | headset saja: speaker & mikrofon ponsel dimatikan, jack kosong = unit tidak menyala |

@@ -1,17 +1,17 @@
 13 presets from /tmp/altomagic-presets.json
 
-CLEAN ROOM                   rms  -15.6 peak 0.447  t2 -140.8 t4 -240.0  rt60  1.00  floor -139.9
-DELUXE LEAD                  rms  -15.9 peak 0.431  t2  -79.2 t4 -144.4  rt60  1.70  floor -178.8
-BRIT LEAD                    rms  -15.8 peak 0.410  t2  -76.8 t4 -147.1  rt60  1.92  floor -175.5
-BRIT BLUES                   rms  -15.9 peak 0.409  t2  -78.0 t4 -145.7  rt60  1.95  floor -180.7
-RECT LEAD                    rms  -15.8 peak 0.632  t2 -127.0 t4 -240.0  rt60  1.25  floor -182.6
-RECT RHYTHM                  rms  -15.9 peak 0.593  t2 -102.0 t4 -217.5  rt60  1.39  floor -179.8
-5150 LEAD                    rms  -16.0 peak 0.474  t2  -97.1 t4 -185.1  rt60  1.47  floor -182.5
-TEXAS LEAD                   rms  -15.9 peak 0.381  t2  -80.4 t4 -148.0  rt60  1.73  floor -135.2
-TEXAS VOX SCOOP              rms  -15.9 peak 0.486  t2  -77.2 t4 -145.5  rt60  1.87  floor -142.5
-TEXAS VOX                    rms  -15.9 peak 0.486  t2  -77.2 t4 -145.5  rt60  1.87  floor -142.5
-TEXAS BLUES                  rms  -15.7 peak 0.532  t2  -84.4 t4 -173.0  rt60  1.74  floor -139.7
-AMBIENT FUZZ                 rms  -15.7 peak 0.449  t2  -83.3 t4 -166.8  rt60  1.73  floor -180.7
-DELUXE CLEAN                 rms  -15.9 peak 0.483  t2  -71.2 t4 -135.6  rt60  1.97  floor -179.5
+CLEAN ROOM                   rms  -15.1 peak 0.466  t2 -141.3 t4 -240.0  rt60  0.98  floor -139.9
+DELUXE LEAD                  rms  -15.9 peak 0.417  t2  -79.6 t4 -145.5  rt60  1.92  floor -178.8
+BRIT LEAD                    rms  -15.8 peak 0.411  t2  -76.8 t4 -147.7  rt60  1.92  floor -175.5
+BRIT BLUES                   rms  -15.7 peak 0.405  t2  -78.1 t4 -146.6  rt60  1.93  floor -180.7
+RECT LEAD                    rms  -15.5 peak 0.628  t2 -130.1 t4 -240.0  rt60  1.13  floor -182.6
+RECT RHYTHM                  rms  -15.8 peak 0.592  t2 -103.5 t4 -217.3  rt60  1.37  floor -179.8
+5150 LEAD                    rms  -15.9 peak 0.490  t2  -97.2 t4 -184.8  rt60  1.47  floor -182.5
+TEXAS LEAD                   rms  -15.9 peak 0.423  t2  -79.7 t4 -146.7  rt60  1.73  floor -135.2
+TEXAS VOX SCOOP              rms  -15.5 peak 0.537  t2  -79.6 t4 -146.6  rt60  1.81  floor -142.5
+TEXAS VOX                    rms  -15.5 peak 0.537  t2  -79.6 t4 -146.6  rt60  1.81  floor -142.5
+TEXAS BLUES                  rms  -15.5 peak 0.561  t2  -85.1 t4 -173.8  rt60  1.73  floor -139.7
+AMBIENT FUZZ                 rms  -15.3 peak 0.459  t2  -82.4 t4 -166.1  rt60  1.73  floor -180.7
+DELUXE CLEAN                 rms  -15.7 peak 0.499  t2  -71.6 t4 -135.7  rt60  1.98  floor -179.5
 
 silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 13)

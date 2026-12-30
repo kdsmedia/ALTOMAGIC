@@ -7,19 +7,19 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 | Butir | Bukti |
 |---|---|
-| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.52-release.apk`, 8.381.427 byte |
-| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.52-release.aab`, 7.176.255 byte |
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.53-release.apk`, 8.380.720 byte |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.53-release.aab`, 7.184.232 byte |
 | Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
-| Versi di dalam paket benar | `aapt2 badging` -> versionCode 73 / 1.5.51 |
+| Versi di dalam paket benar | `aapt2 badging` -> versionCode 74 / 1.5.53 |
 | Menargetkan Android 16 | `aapt2 badging` -> `targetSdkVersion 36`, `compileSdk 36` |
 | Pustaka native 16 KB | `zipalign -c -P 16` sah, `llvm-readelf` LOAD align `0x4000` di ketiga ABI |
 | Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |
-| 183 tes unit dijalankan, 183 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
+| 196 tes unit dijalankan, 196 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
 | Lint 0 error | `06-TESTING/log/lint-release.txt` |
 | Perf terukur: alokasi 26.416 -> 16.355 byte/frame, lapisan latar 0 alokasi baru | `05-DOKUMENTASI-TEKNIS/optimasi-performa.md`, `PanelPerfTest` |
 | DSP host lulus | `06-TESTING/log/harness-dsp.txt` |
 | 13 patch amplifier terkalibrasi | `06-TESTING/log/harness-preset.txt` |
-| Kontrak JNI 23/23 | `06-TESTING/log/kontrak-jni.txt` |
+| Kontrak JNI 30/30 | `06-TESTING/log/kontrak-jni.txt` |
 | Aset Play Store lengkap | `03-PLAY-STORE-ASSETS/DAFTAR-ASET.md` |
 | Dokumen legal 9 judul x 4 format | `04-LEGAL` |
 | Dokumentasi teknis 11 dokumen | `05-DOKUMENTASI-TEKNIS` |

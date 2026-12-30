@@ -1,6 +1,6 @@
 == level and distortion (220 Hz sine, -14 dBFS in)
-clean chain   peak=0.131 rms=0.088 thd=  1.2%
-trim+6/100%   peak=0.362 rms=0.244 thd=  1.2%
+clean chain   peak=0.132 rms=0.092 thd=  1.2%
+trim+6/100%   peak=0.365 rms=0.255 thd=  1.2%
 == aliasing (997 Hz sine, must stay under 5%)
 type tube      drive   0.7 %   preamp   0.6 %
 type classic   drive   0.7 %   preamp   0.7 %
@@ -23,24 +23,28 @@ fuzz silicon    0.6 %
 == compressor knee
   near threshold 0.0573 vs 0.0526, far above 0.2149 vs 0.2149
 == hum, DC and self-noise
-hum 50 Hz in  -26.0 dBFS, out  -73.1 dBFS (note  -24.0 dBFS)
-hum 60 Hz with a 50 Hz setting: detector 60 Hz, residual  -96.6 dBFS
-jack spikes: 9 repaired, note  -24.0 dBFS, peak 0.126
-hiss  -59.7 dBFS in ->  -83.3 dBFS out | note  -27.0 dBFS vs clean  -27.0 dBFS
+hum 50 Hz in  -26.0 dBFS, out  -74.5 dBFS (note  -24.4 dBFS)
+hum 60 Hz with a 50 Hz setting: detector 60 Hz, residual -151.2 dBFS
+jack spikes: 9 repaired, note  -23.6 dBFS, peak 0.132
+hiss  -59.7 dBFS in -> -116.9 dBFS out | note  -26.6 dBFS vs clean  -26.6 dBFS
 hot pickup: guard -11.9 dB, peak 0.920
 clean -6 dBFS pickup: guard   0.0 dB
-buzz floor in  -35.8 dBFS -> out -119.7 dBFS
-largest step: module switch 3.63e-03 (settled 6.84e-02), preset change 4.12e-02 (settled 2.19e-02)
+buzz floor in  -35.8 dBFS -> out -163.2 dBFS
+largest step: module switch 8.29e-04 (settled 5.76e-02), preset change 0.010 (settled 0.010) of the block peak
 dc offset in +0.25 -> out -0.000000
-residual after 2.7 s of silence: 0.00e+00
-longest tails: 7.25e-01 at 1.6 s -> 1.58e-01 at 10 s
+residual after 2.7 s of silence: 8.74e-14
+longest tails: 7.79e-01 at 1.6 s -> 1.26e-01 at 10 s
+tail after the note: 129 ms, residual -121.8 dBFS (<100 Hz -177.3 | 100-1k -169.8 | 1k-16k -170.3)
+wind: 45 Hz rumble out -88.8 dBFS | note loss 82 Hz -3.51, 110 Hz -1.70, 220 Hz -0.78 dB
+quiet note (10 dB above the room): -37.1 dBFS against -114.1 dBFS of hiss, 77.1 dB up
+hum bank: with mains -164.3 dBFS left, without mains -169.8 dBFS (ring)
 == input ring resampler
 ring resample at 0.2 % drift: linear  0.15 %, cubic 0.003 % error
 cabinet IR 2048 taps, latency 128 samples (2.67 ms), error 0.00010 %
 1 kHz through the IR: +0.00 dB
 tail 42 ms after the input stops: 0.00e+00
-cab with an impulse, 0.9 full-scale in: peak 0.242
-input +18 dB: note +18.0 dB, noise +18.0 dB, gap 53.7 dB (at 0 dB: 53.8 dB)
+cab with an impulse, 0.9 full-scale in: peak 0.228
+input +18 dB: note +18.0 dB, noise +18.0 dB, gap 83.5 dB (at 0 dB: 83.5 dB)
 pick attack repairs: 0 at 0 dB, 0 at +18 dB
 == stability at extreme settings
 stability: 29/29 modules bounded

@@ -207,15 +207,23 @@ class AdaptiveFloor {
   void prepare(float sr) {
     sr_ = sr;
     env_ = 0.0f;
+    rms_ = 0.0f;
     floor_ = 1.0e-4f;
     gain_ = 1.0f;
     hold_ = 0;
+    primed_ = false;
+    primeMax_ = 0.0f;
+    primeCount_ = 0;
   }
 
+  /**
+   * Clears the envelopes but keeps the tracked floor and the current gain: a preset
+   * change calls this while audio is running, and jumping the gain back to unity there
+   * is heard as a click. The gain slides back with its own 8 ms smoothing instead.
+   */
   void reset() {
     env_ = 0.0f;
-    floor_ = 1.0e-4f;
-    gain_ = 1.0f;
+    rms_ = 0.0f;
     hold_ = 0;
   }
 
@@ -224,37 +232,72 @@ class AdaptiveFloor {
    * -55 dBFS needs about -50), [openDb] how far above the floor a note must sit and
    * [maxDuckDb] the deepest duck.
    */
-  void process(float* b, int n, float ceilingDb, float openDb, float maxDuckDb) {
+  void process(float* b, int n, float ceilingDb, float openDb, float maxDuckDb,
+               float strength = 1.0f) {
     const float atk = std::exp(-1.0f / (0.002f * sr_));
     const float rel = std::exp(-1.0f / (0.250f * sr_));
     const float floorDown = std::exp(-1.0f / (0.030f * sr_));
-    const float floorUp = std::exp(-1.0f / (2.0f * sr_));
-    const float smooth = std::exp(-1.0f / (0.020f * sr_));
+    const float floorLeak = std::exp(1.0f / (8.0f * sr_));   // ~1.1 dB per second up
+    const float smooth = std::exp(-1.0f / (0.008f * sr_));
+    const float powerCoef = 1.0f - std::exp(-1.0f / (0.015f * sr_));
     const float floorCap = dbToLin(ceilingDb);
     const float openLin = dbToLin(openDb);
-    const int holdSamples = std::max(1, static_cast<int>(0.080f * sr_));
+    const int holdSamples = std::max(1, static_cast<int>(0.040f * sr_));
 
+    (void)maxDuckDb;   // the ratio below owns the depth now
+    const float minGain = dbToLin(-70.0f);
+    const float thrSqScale = openLin * openLin;
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
       const float rect = std::fabs(x);
       env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
-      // Min-tracking: the floor falls to a quiet passage at once and creeps up over
-      // seconds, so a note's decay can never raise the threshold under itself.
+      // Power, not peak: a hiss is random, so its peak wanders several dB above its
+      // RMS and a peak detector keeps mistaking that wander for signal. Squared
+      // tracking also lets the gain be computed without a square root.
+      const float sq = x * x;
+      // Symmetric 15 ms average, deliberately not a peak follower: on a sine the square
+      // is zero for half of every cycle, so a rise/fall pair of coefficients makes the
+      // estimate decay at half speed and delays the duck by a tenth of a second.
+      rms_ += (sq - rms_) * powerCoef;
+      // Min-tracking with a slow leak: the floor follows the level down at once and
+      // drifts up by about 1 dB per second, so a note can never raise the threshold
+      // under itself (the old first-order tracker climbed 8 dB during half a second of
+      // playing, which lifted the threshold exactly when the note ended and let the
+      // hiss back in). It is primed from the first sample instead of starting at -80 dB,
+      // so a quiet room is measured immediately.
       const float f = std::max(env_, 1.0e-7f);
-      floor_ = f < floor_ ? floorDown * floor_ + (1.0f - floorDown) * f
-                          : floorUp * floor_ + (1.0f - floorUp) * f;
+      if (!primed_) {
+        // The peak of the first 50 ms, not the first sample: a single sample of a hiss
+        // can land anywhere, including on zero.
+        primeMax_ = std::max(primeMax_, f);
+        if (++primeCount_ > static_cast<int>(0.05f * sr_)) {
+          floor_ = primeMax_;
+          primed_ = true;
+        }
+      } else if (f < floor_) {
+        floor_ = floorDown * floor_ + (1.0f - floorDown) * f;
+      } else {
+        floor_ *= floorLeak;
+      }
       floor_ = clampf(floor_, 1.0e-7f, floorCap);
-      const float thr = floor_ * openLin;
+      const float thrSq = floor_ * floor_ * thrSqScale;
+      // The duck follows the fast power envelope, not the 250 ms one: the slow
+      // envelope is right for tracking the room, but it also holds the hiss up for a
+      // quarter of a second after a note stops, which is the tail the owner hears as
+      // "berekor".
       float target = 1.0f;
-      if (env_ < thr) {
+      if (rms_ < thrSq) {
         if (hold_ > 0) {
           --hold_;
         } else {
-          // Square root, not square: the curve has to bite hard just under the
-          // threshold, because the floor itself sits only a few dB below it. The old
-          // straight ratio left 7 dB of hiss in place and the squared one only 10.
-          const float d = clampf(1.0f - env_ / thr, 0.0f, 1.0f);
-          target = dbToLin(-maxDuckDb * std::sqrt(d));
+          // Downward expander at ratio 5: four dB out for every dB in. At the tracked
+          // floor that is -55 dB, and 6 dB under it the clamp holds -70 dB, so a hiss
+          // sitting on the floor is buried while a note a few dB above it keeps almost
+          // all of its level.
+          // strength 1 is ratio 5 (r squared); the modes scale the same curve, so LIGHT
+          // is gentler on quiet playing and STRONG digs deeper into the room.
+          const float r = rms_ / thrSq;
+          target = clampf(strength == 1.0f ? r * r : std::pow(r, 2.0f * strength), minGain, 1.0f);
         }
       } else {
         hold_ = holdSamples;
@@ -268,9 +311,13 @@ class AdaptiveFloor {
   float floorDb() const { return linToDb(floor_); }
 
  private:
+
   float sr_ = 48000.0f;
-  float env_ = 0.0f, floor_ = 1.0e-4f, gain_ = 1.0f;
+  float env_ = 0.0f, rms_ = 0.0f, floor_ = 1.0e-4f, gain_ = 1.0f;
   int hold_ = 0;
+  bool primed_ = false;
+  float primeMax_ = 0.0f;
+  int primeCount_ = 0;
 };
 
 }  // namespace am

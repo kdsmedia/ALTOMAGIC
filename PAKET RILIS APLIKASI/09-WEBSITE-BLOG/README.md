@@ -40,11 +40,11 @@ atau editor mana pun, lalu dirapikan di editor itu.
 | `07-faq` | FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan |
 | `08-riwayat-versi` | Riwayat Versi dan Pembaruan ALTOMAGIC |
 | `09-troubleshooting` | Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon |
-| `10-pengumuman-rilis` | Pengumuman Resmi: ALTOMAGIC 1.5.52 Dirilis |
+| `10-pengumuman-rilis` | Pengumuman Resmi: ALTOMAGIC 1.5.53 Dirilis |
 
 ## Catatan
 
 - Berkas `.txt` adalah sumbernya. Sunting langsung berkas `.txt`; tidak ada tahap render.
-- Angka di artikel mengikuti aplikasi 1.5.51 (version code 72, targetSdk 36).
+- Angka di artikel mengikuti aplikasi 1.5.51 (version code 74, targetSdk 36).
 - Alamat `https://kdsmedia.github.io/ALTOMAGIC/...` yang disebut di sebagian artikel adalah
   contoh; ganti dengan domain Anda saat situs dipublikasikan.

@@ -64,6 +64,8 @@ object AudioEngine {
     private var humFreq = 50f
     private var humDepth = 1f
     private var rumble = true
+    private var noiseMode = 2
+    private var windMode = 1
     private var limiter = true
     private var crosstalk = false
     private var demoMode = false
@@ -121,6 +123,8 @@ object AudioEngine {
             settings?.applyTo(this)
             NativeEngine.nativeSetHum(handle, humEnabled, humFreq, humDepth)
             NativeEngine.nativeSetRumble(handle, rumble)
+            NativeEngine.nativeSetNoiseMode(handle, noiseMode)
+            NativeEngine.nativeSetWindMode(handle, windMode)
             NativeEngine.nativeSetLimiter(handle, limiter)
             NativeEngine.nativeSetCrosstalk(handle, crosstalk)
             NativeEngine.nativeSetMute(handle, muted)
@@ -335,6 +339,23 @@ object AudioEngine {
         rumble = enabled
         if (handle == 0L) return
         NativeEngine.nativeSetRumble(handle, enabled)
+    }
+
+    fun noiseFloorDb(): Float {
+        if (handle == 0L) return 0f
+        return runCatching { NativeEngine.nativeNoiseFloorDb(handle) }.getOrDefault(0f)
+    }
+
+    fun setNoiseMode(mode: Int) {
+        noiseMode = mode.coerceIn(0, 3)
+        if (handle == 0L) return
+        NativeEngine.nativeSetNoiseMode(handle, noiseMode)
+    }
+
+    fun setWindMode(mode: Int) {
+        windMode = mode.coerceIn(0, 2)
+        if (handle == 0L) return
+        NativeEngine.nativeSetWindMode(handle, windMode)
     }
 
     fun setLimiter(enabled: Boolean) {

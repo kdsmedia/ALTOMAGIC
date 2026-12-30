@@ -21,6 +21,15 @@ internal object NativeEngine {
     external fun nativeSoftReset(handle: Long)
     external fun nativeSetHum(handle: Long, enabled: Boolean, freq: Float, depth: Float)
     external fun nativeSetRumble(handle: Long, enabled: Boolean)
+
+    /** 0 OFF, 1 LIGHT, 2 NORMAL, 3 STRONG: how hard the input expander holds the room. */
+    external fun nativeSetNoiseMode(handle: Long, mode: Int)
+
+    /** 0 OFF, 1 LOW, 2 HIGH: how hard the band under the guitar is held. */
+    external fun nativeSetWindMode(handle: Long, mode: Int)
+
+    /** The floor the input expander is holding right now, in dBFS (0 when idle). */
+    external fun nativeNoiseFloorDb(handle: Long): Float
     external fun nativeSetLimiter(handle: Long, enabled: Boolean)
     external fun nativeSetCrosstalk(handle: Long, enabled: Boolean)
     external fun nativeSetDemoSource(handle: Long, enabled: Boolean)

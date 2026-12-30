@@ -1,0 +1,42 @@
+ALTOMAGIC module checks (48 kHz)
+
+wah formant: soft 330 Hz, hard 1320 Hz
+wah sweeps up with input level                             ok
+wah heel stays in the vocal range                          ok
+wah toe stays below the fizz                               ok
+wah peak sample 0.327, rms 0.154
+wah stays finite                                           ok
+wah does not run away at full resonance                    ok
+wah output level stays in a usable window                  ok
+wah tail decays to silence                                 ok
+drive type 0: THD at min gain 1.0 %
+overdrive/distortion stay clean at minimum gain            ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive type 1: THD at min gain 14.3 %
+overdrive/distortion stay clean at minimum gain            ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive type 2: THD at min gain 60.7 %
+fuzz and high-gain are dirty by design                     ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive type 3: THD at min gain 44.0 %
+fuzz and high-gain are dirty by design                     ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive DC after a loud note: 0.00e+00, tail rms 0.00e+00
+drive leaves no DC offset after a loud note                ok
+drive goes silent when the note stops                      ok
+drive stays finite through the whole burst                 ok
+phaser notch depth on a 1 kHz probe: 18.5 dB
+phaser notch actually moves through the probe              ok
+phaser stays bounded at full feedback                      ok
+phaser tail after an impulse at max feedback: 0.00e+00
+phaser feedback decays instead of self-oscillating         ok
+
+PASS (0 failures)

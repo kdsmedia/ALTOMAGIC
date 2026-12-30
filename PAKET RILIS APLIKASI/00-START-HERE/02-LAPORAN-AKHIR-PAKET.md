@@ -2,7 +2,7 @@
 # Laporan Akhir Paket Rilis
 
 Tanggal: 30 Desember 2026
-Aplikasi: ALTOMAGIC 1.5.52 (version code 72)
+Aplikasi: ALTOMAGIC 1.5.53 (version code 74)
 Lokasi paket: `PAKET RILIS APLIKASI/`
 
 ## 1. Hasil pemeriksaan otomatis
@@ -25,18 +25,18 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 
 | Folder | Berkas |
 |---|---|
-| `00-START-HERE` | 12 |
-| `01-SOURCE-CODE` | 189 |
-| `02-BUILD` | 12 |
-| `03-PLAY-STORE-ASSETS` | 26 |
-| `04-LEGAL` | 36 |
-| `05-DOKUMENTASI-TEKNIS` | 48 |
-| `06-TESTING` | 10 |
-| `07-PLAY-CONSOLE` | 15 |
-| `08-TUTORIAL-PUBLIKASI` | 15 |
-| `09-WEBSITE-BLOG` | 40 |
-| `10-UPDATE-MAINTENANCE` | 15 |
-| `11-BACKUP-ARSIP` | 9 |
+| `00-START-HERE` | 4 |
+| `01-SOURCE-CODE` | 4 |
+| `02-BUILD` | 4 |
+| `03-PLAY-STORE-ASSETS` | 4 |
+| `04-LEGAL` | 4 |
+| `05-DOKUMENTASI-TEKNIS` | 4 |
+| `06-TESTING` | 4 |
+| `07-PLAY-CONSOLE` | 4 |
+| `08-TUTORIAL-PUBLIKASI` | 4 |
+| `09-WEBSITE-BLOG` | 4 |
+| `10-UPDATE-MAINTENANCE` | 4 |
+| `11-BACKUP-ARSIP` | 4 |
 
 ## 3. Rincian masalah
 

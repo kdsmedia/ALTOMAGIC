@@ -868,6 +868,16 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 AudioEngine.setRumbleFilter(enabled)
             }
 
+            override fun onNoiseMode(mode: Int) {
+                audioSettings.noiseMode = mode
+                AudioEngine.setNoiseMode(mode)
+            }
+
+            override fun onWindMode(mode: Int) {
+                audioSettings.windMode = mode
+                AudioEngine.setWindMode(mode)
+            }
+
             override fun onLimiter(enabled: Boolean) {
                 audioSettings.outputLimiter = enabled
                 AudioEngine.setLimiter(enabled)

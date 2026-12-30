@@ -29,6 +29,8 @@ class SettingsSheetLayoutTest {
         override fun onRescanDevices() = Unit
         override fun onHum(mode: AudioSettings.HumMode, depth: Float) = Unit
         override fun onRumble(enabled: Boolean) = Unit
+        override fun onNoiseMode(mode: Int) = Unit
+        override fun onWindMode(mode: Int) = Unit
         override fun onLimiter(enabled: Boolean) = Unit
         override fun onRouting(
             input: AudioSettings.Route,
@@ -65,6 +67,26 @@ class SettingsSheetLayoutTest {
         )
         view.layout(0, 0, dm.widthPixels, dm.heightPixels)
         return view
+    }
+
+    private fun texts(v: View, out: MutableList<String> = ArrayList()): List<String> {
+        if (v is android.widget.TextView) out.add(v.text?.toString().orEmpty())
+        if (v is ViewGroup) for (i in 0 until v.childCount) texts(v.getChildAt(i), out)
+        return out
+    }
+
+    /**
+     * The two noise controls must be reachable from SETING: an engine mode no screen
+     * writes is a setting that does not exist.
+     */
+    @Test
+    fun theNoiseRackCarriesBothEngineModes() {
+        val all = texts(sheet()).joinToString("\n").uppercase()
+        assertTrue("no noise-reduction row", all.contains("REDAM DESIS (NOISE REDUCTION)"))
+        assertTrue("no RINGAN step", all.contains("RINGAN"))
+        assertTrue("no KUAT step", all.contains("KUAT"))
+        assertTrue("no wind row", all.contains("FILTER ANGIN & GETARAN BODY"))
+        assertTrue("no RENDAH step", all.contains("RENDAH"))
     }
 
     private fun findScroll(v: View): android.widget.ScrollView? {

@@ -1,0 +1,726 @@
+IMPLEMENTASI LENGKAP ALTO MAGIC – INTELLIGENT NOISE CONTROL ENGINE
+
+1. TUJUAN UTAMA
+
+Kembangkan sistem pengendalian kualitas audio profesional untuk aplikasi
+ALTO MAGIC berbasis Android Kotlin, C++17, JNI, dan Oboe Audio.
+
+Sistem harus mampu mengurangi dan mengendalikan seluruh gangguan audio,
+termasuk:
+
+1.  Grounding noise.
+2.  Electrical hum.
+3.  Dengung listrik 50 Hz.
+4.  Harmonic hum 100 Hz, 150 Hz, 200 Hz, dan seterusnya jika terdeteksi.
+5.  Background noise.
+6.  Hissing dan desis.
+7.  Buzzing.
+8.  Crackling.
+9.  Popping.
+10. Audio clipping.
+11. Input distortion yang tidak diinginkan.
+12. Output distortion yang tidak diinginkan.
+13. Buffer underrun dan audio glitches.
+14. Feedback.
+15. Noise akibat gain terlalu tinggi.
+16. Noise akibat perangkat input atau output.
+17. Gangguan audio akibat routing Bluetooth.
+18. Gangguan audio akibat monitoring loopback.
+19. Ekor suara yang terlalu panjang dan tidak diinginkan.
+20. Noise yang muncul ketika gitar tidak dimainkan.
+
+Hasil akhir harus menghasilkan suara gitar yang bersih, stabil, jernih,
+natural, responsif, dan tetap mempertahankan karakter asli gitar.
+
+JANGAN menghilangkan sustain alami gitar, attack, dinamika petikan,
+karakter pickup, maupun karakter amplifier dan efek.
+
+2. ARSITEKTUR AUDIO
+
+Gunakan satu DSP engine utama yang konsisten untuk seluruh jalur audio.
+
+Namun, konfigurasi audio stream wajib dipisahkan menjadi dua profil
+independen:
+
+A. WIRED LOW LATENCY B. BLUETOOTH OPTIMIZED
+
+Jangan menggunakan satu konfigurasi buffer yang sama untuk kedua profil.
+
+DSP harus dapat memproses sinyal Float32 dan mendukung stereo maupun
+mono sesuai kemampuan perangkat.
+
+Sample rate internal DSP: 48.000 Hz.
+
+Jika sample rate perangkat input dan output berbeda, implementasikan
+resampling dan clock drift compensation.
+
+Gunakan ring buffer yang aman untuk komunikasi antara input, DSP, dan
+output.
+
+Jangan melakukan alokasi memori, operasi file, operasi jaringan, logging
+berat, blocking mutex, atau pekerjaan blocking lainnya di real-time
+audio callback.
+
+3. INPUT AUDIO CONTROL
+
+Buat modul Input Audio Control yang mencakup:
+
+-   Input Gain.
+-   Input Level Meter.
+-   Input Peak Meter.
+-   Input RMS Meter.
+-   Input Clipping Detector.
+-   Input Noise Floor Detector.
+-   DC Offset Detector.
+-   Input Signal Presence Detector.
+-   Input Overload Protection.
+-   Input Calibration.
+-   Automatic Input Level Monitoring.
+
+Input gain harus dapat dikontrol secara manual dan tidak boleh
+meningkatkan gain secara otomatis tanpa persetujuan pengaturan pengguna.
+
+Gunakan sumber audio Unprocessed jika tersedia dan sesuai pada perangkat
+Android.
+
+Periksa pemrosesan AGC, Noise Suppression, serta Acoustic Echo
+Cancellation yang mungkin diterapkan sistem Android. Hindari pemrosesan
+komunikasi otomatis yang tidak sesuai untuk instrumen gitar.
+
+4. DC BLOCKER
+
+Buat modul DCBlocker menggunakan filter high-pass orde pertama atau
+implementasi ekuivalen yang stabil.
+
+Persyaratan:
+
+-   Menghilangkan DC offset.
+-   Mencegah pergeseran baseline sinyal.
+-   Menjaga respons frekuensi gitar.
+-   Tidak menyebabkan perubahan karakter suara yang berlebihan.
+-   Memiliki fungsi reset state.
+-   Mendukung mono dan stereo.
+
+Gunakan cutoff awal sekitar 10 Hz dan evaluasi hasilnya melalui
+pengukuran.
+
+5. HUM REMOVAL ENGINE
+
+Buat modul HumRemoval untuk mengatasi dengung listrik.
+
+Fitur wajib:
+
+-   Automatic Hum Detection.
+-   Manual Frequency Selection.
+-   50 Hz Notch Filter.
+-   100 Hz Harmonic Notch.
+-   150 Hz Harmonic Notch.
+-   200 Hz Harmonic Notch.
+-   Harmonic Frequency Analyzer.
+-   Adjustable Q Factor.
+-   Filter Bypass.
+-   Hum Reduction Strength.
+
+Gunakan biquad notch filter yang stabil.
+
+Frekuensi notch harus dapat disesuaikan berdasarkan hasil analisis
+spektrum dan sample rate aktual.
+
+Jangan memotong semua frekuensi rendah secara agresif.
+
+Aktifkan notch tambahan hanya jika harmonik tersebut terdeteksi.
+
+Hindari perubahan koefisien filter secara mendadak ketika audio sedang
+berjalan. Gunakan parameter smoothing atau crossfade agar tidak
+menghasilkan klik.
+
+6. NOISE REDUCTION ENGINE
+
+Buat modul NoiseReduction untuk mengurangi noise latar dan desis.
+
+Gunakan pendekatan DSP yang sesuai, seperti:
+
+-   Noise Floor Estimation.
+-   Spectral Analysis.
+-   Spectral Subtraction atau Wiener Filtering.
+-   Adaptive Noise Reduction.
+-   Frequency-Dependent Noise Attenuation.
+-   Adjustable Reduction Amount.
+-   Attack and Release Smoothing.
+-   Artifact Prevention.
+-   Bypass Mode.
+
+Noise reduction tidak boleh menghapus attack gitar, harmonik penting,
+atau detail petikan.
+
+Sediakan tiga tingkat pemrosesan:
+
+1.  LIGHT.
+2.  NORMAL.
+3.  STRONG.
+
+LIGHT menjadi pengaturan awal.
+
+Gunakan pengurangan noise secara bertahap dan hindari artefak suara
+seperti musical noise.
+
+Jika sistem belum memiliki estimasi noise yang memadai, jangan
+mengaktifkan reduksi agresif secara otomatis.
+
+7. INTELLIGENT NOISE GATE
+
+Buat modul NoiseGate dengan kemampuan:
+
+-   Adjustable Threshold.
+-   Adjustable Attack.
+-   Adjustable Hold.
+-   Adjustable Release.
+-   Adjustable Hysteresis.
+-   Adjustable Range.
+-   Automatic Noise Floor Tracking.
+-   Envelope Detection.
+-   RMS Detection.
+-   Peak Detection.
+-   Stereo Linking.
+-   Soft Gate.
+-   Hard Gate.
+-   Expander Mode.
+-   Gate Bypass.
+
+Parameter awal:
+
+-   Attack: 2 ms.
+-   Hold: 80 ms.
+-   Release: 180 ms.
+-   Hysteresis: 6 dB.
+-   Range: -18 dB.
+
+Semua parameter dapat diubah pengguna.
+
+Noise Gate tidak boleh langsung mematikan suara gitar.
+
+Gunakan envelope detector dan smoothing untuk menjaga sustain.
+
+Ketika sinyal gitar turun di bawah threshold, turunkan noise secara
+bertahap.
+
+Sediakan mode Sustain Protection agar suara gitar tidak terpotong saat
+nada masih berbunyi.
+
+8. GROUNDING AND ELECTRICAL NOISE DIAGNOSTICS
+
+Buat modul GroundingNoiseDiagnostics untuk mendeteksi indikasi gangguan
+listrik.
+
+Fitur:
+
+-   Hum Level Monitoring.
+-   50 Hz Detection.
+-   Harmonic Detection.
+-   Noise Floor Monitoring.
+-   Input Noise Analysis.
+-   Noise Comparison.
+-   Input Signal Diagnostics.
+-   Electrical Interference Warning.
+
+Berikan informasi diagnostik kepada pengguna mengenai kemungkinan sumber
+gangguan:
+
+-   Kabel gitar.
+-   Jack audio.
+-   Adaptor headset.
+-   Pickup.
+-   Shielding gitar.
+-   Grounding gitar.
+-   Charger HP.
+-   Power supply.
+-   Interferensi elektromagnetik.
+-   Perangkat input.
+
+Jangan mengklaim bahwa aplikasi dapat memperbaiki grounding fisik secara
+langsung.
+
+Jika terdeteksi hum yang kuat, berikan rekomendasi pemeriksaan kabel,
+shielding, grounding gitar, dan sumber daya listrik.
+
+Jangan pernah menyarankan pengguna memutus grounding keselamatan
+listrik.
+
+9. EFFECT TAIL CONTROL
+
+Buat modul EffectTailAnalyzer untuk menganalisis suara yang tetap
+terdengar setelah gitar dipetik.
+
+Sistem harus dapat membedakan:
+
+-   Sustain alami gitar.
+-   Delay.
+-   Reverb.
+-   Feedback.
+-   Monitoring loopback.
+-   Noise yang tertinggal setelah sinyal gitar berhenti.
+
+Sediakan pengaturan:
+
+-   Tail Detection.
+-   Tail Duration Monitoring.
+-   Delay Tail Monitoring.
+-   Reverb Decay Monitoring.
+-   Feedback Detection.
+-   Effect Bypass Diagnostics.
+-   Sustain Protection.
+
+Jangan memotong sustain alami gitar.
+
+Jangan menghapus ekor delay atau reverb yang memang sengaja dibuat
+pengguna.
+
+Tambahkan pengaturan Effect Tail Control yang memungkinkan pengguna
+mengatur karakter peluruhan efek.
+
+Periksa apakah sinyal output masuk kembali ke input melalui loopback
+atau routing yang salah.
+
+10. FEEDBACK CONTROL
+
+Buat modul FeedbackControl.
+
+Fitur:
+
+-   Feedback Detection.
+-   Frequency Peak Detection.
+-   Feedback Warning.
+-   Adjustable Reduction.
+-   Narrow Band Suppression.
+-   Automatic Feedback Monitoring.
+-   Manual Bypass.
+
+Gunakan notch filter adaptif jika terdapat indikasi feedback yang
+stabil.
+
+Jangan menghilangkan frekuensi gitar secara berlebihan.
+
+Feedback Control harus dapat dinonaktifkan.
+
+11. AMP DAN EFFECT PROCESSING
+
+Pastikan seluruh efek gitar yang sudah ada tetap berfungsi.
+
+Jangan menghapus atau mengganti fitur amplifier dan efek yang sudah
+tersedia.
+
+Urutan pemrosesan harus mempertahankan karakter masing-masing efek.
+
+Perhatikan:
+
+-   Input Protection.
+-   Input Noise Control.
+-   Amp Simulation.
+-   Cabinet Simulation.
+-   Distortion.
+-   Overdrive.
+-   Fuzz.
+-   Modulation.
+-   Chorus.
+-   Flanger.
+-   Phaser.
+-   Tremolo.
+-   Delay.
+-   Reverb.
+-   Post Effect Processing.
+-   Output Protection.
+
+Noise Gate input harus ditempatkan sebelum amplifier.
+
+Output limiter harus ditempatkan setelah seluruh efek.
+
+Effect Tail Control harus menghormati ekor efek yang disengaja.
+
+12. OUTPUT AUDIO CONTROL
+
+Buat modul OutputAudioControl.
+
+Fitur:
+
+-   Output Gain.
+-   Output Level Meter.
+-   Output Peak Meter.
+-   Output RMS Meter.
+-   Output Clipping Detector.
+-   Output Limiter.
+-   Output DC Blocker.
+-   Output Protection.
+-   Output Monitoring.
+
+Gunakan limiter yang dirancang dengan baik.
+
+Target ceiling awal: -1 dBFS.
+
+Jangan menggunakan hard clipping sebagai metode pembatas volume.
+
+Jika menggunakan limiter lookahead, pertimbangkan tambahan latensi.
+
+Sediakan limiter ringan dengan latensi rendah untuk profil Wired.
+
+13. WIRED LOW LATENCY PROFILE
+
+Buat konfigurasi terpisah:
+
+Profile Name: WIRED LOW LATENCY
+
+Konfigurasi awal:
+
+-   Requested Sample Rate: 48 kHz.
+-   DSP Format: Float32.
+-   Channel: Sesuai kemampuan perangkat.
+-   Buffer Bursts: 2 sebagai nilai awal.
+-   Performance Mode: LowLatency.
+-   Sharing Mode: Exclusive jika didukung dan berhasil dibuka.
+-   Fallback: Shared.
+-   Input Monitoring: Aktif sesuai pengaturan.
+-   XRun Monitoring: Aktif.
+
+Ambil nilai framesPerBurst aktual dari perangkat.
+
+Jangan mengasumsikan semua perangkat mendukung Exclusive Mode.
+
+Jika stream gagal dibuka dalam Exclusive Mode, lakukan fallback secara
+aman.
+
+Jangan mengubah buffer secara agresif saat audio sedang berjalan.
+
+14. BLUETOOTH OPTIMIZED PROFILE
+
+Buat konfigurasi independen:
+
+Profile Name: BLUETOOTH OPTIMIZED
+
+Konfigurasi awal:
+
+-   Requested Sample Rate: 48 kHz.
+-   DSP Format: Float32.
+-   Channel: Sesuai kemampuan perangkat.
+-   Buffer Bursts: 6 sebagai nilai awal.
+-   Performance Mode: None.
+-   Sharing Mode: Shared.
+-   XRun Monitoring: Aktif.
+-   Resampling: Jika diperlukan.
+-   Clock Drift Compensation: Jika diperlukan.
+
+Deteksi kemampuan perangkat Bluetooth.
+
+Jangan memaksa Bluetooth menggunakan SCO/HFP untuk menggantikan A2DP
+stereo media output.
+
+Tangani BLE Audio jika didukung perangkat dan versi Android.
+
+Tampilkan informasi bahwa Bluetooth memiliki latensi tambahan akibat
+codec dan buffering perangkat.
+
+Jangan menjanjikan latensi Bluetooth sama dengan Wired.
+
+15. AUDIO DEVICE ROUTING
+
+Buat AudioDeviceRouter untuk:
+
+-   Mendeteksi perangkat input.
+-   Mendeteksi perangkat output.
+-   Mendeteksi Wired Headset.
+-   Mendeteksi Bluetooth.
+-   Mendeteksi USB Audio.
+-   Mendeteksi BLE Audio jika tersedia.
+-   Mendeteksi perubahan koneksi.
+-   Mengelola perpindahan perangkat.
+-   Menangani disconnect.
+-   Menangani reconnect.
+-   Menghindari stream yang tidak valid.
+
+Jangan menganggap semua perangkat selain Bluetooth sebagai Wired.
+
+Gunakan klasifikasi perangkat Android yang sesuai.
+
+Gunakan AudioManager untuk memantau perubahan perangkat.
+
+Gunakan setCommunicationDevice hanya untuk routing komunikasi yang
+memang sesuai, bukan sebagai metode universal untuk memilih output media
+A2DP.
+
+16. AUDIO METRICS DAN DIAGNOSTICS
+
+Buat AudioMetrics yang menampilkan:
+
+-   Input Peak.
+-   Input RMS.
+-   Output Peak.
+-   Output RMS.
+-   Noise Floor.
+-   Hum Frequency.
+-   Hum Level.
+-   Clipping Count.
+-   XRun Count.
+-   Sample Rate.
+-   Frames Per Burst.
+-   Buffer Size.
+-   Current Audio Route.
+-   Current Audio Profile.
+-   Audio Stream State.
+-   Processing Load.
+-   Estimated Latency jika dapat dihitung.
+
+Sediakan diagnostic report yang bisa disalin pengguna.
+
+Jangan melakukan logging berat di callback audio.
+
+Pengumpulan metrics dilakukan menggunakan mekanisme aman di luar
+callback.
+
+17. USER INTERFACE
+
+Tambahkan halaman:
+
+AUDIO QUALITY CONTROL
+
+Bagian:
+
+A. INPUT CONTROL
+
+-   Input Gain.
+-   Input Level.
+-   Input Peak.
+-   Input Calibration.
+
+B. NOISE CONTROL
+
+-   Noise Gate.
+-   Noise Reduction.
+-   Hum Removal.
+-   Automatic Hum Detection.
+-   Grounding Noise Diagnostics.
+
+C. SUSTAIN CONTROL
+
+-   Sustain Protection.
+-   Gate Release.
+-   Effect Tail Control.
+-   Tail Analyzer.
+
+D. OUTPUT CONTROL
+
+-   Output Gain.
+-   Output Limiter.
+-   Output Level.
+-   Clipping Protection.
+
+E. AUDIO DIAGNOSTICS
+
+-   Noise Floor.
+-   Hum Frequency.
+-   XRun Count.
+-   Input Status.
+-   Output Status.
+-   Current Route.
+
+Sediakan tombol:
+
+-   AUTO CALIBRATE.
+-   TEST INPUT.
+-   TEST OUTPUT.
+-   BYPASS ALL.
+-   RESET SETTINGS.
+-   RUN DIAGNOSTICS.
+
+Buat tampilan modern, profesional, responsif, dan konsisten dengan
+desain ALTO MAGIC.
+
+Semua kontrol harus benar-benar terhubung dengan DSP native melalui JNI.
+
+Jangan membuat tombol atau slider yang hanya menjadi dekorasi.
+
+18. NATIVE C++ ARCHITECTURE
+
+Gunakan C++17.
+
+Susunan file yang direkomendasikan:
+
+app/src/main/cpp/ CMakeLists.txt
+
+    audio/
+        AudioEngine.h
+        AudioEngine.cpp
+        AudioStreamManager.h
+        AudioStreamManager.cpp
+        AudioDeviceRouter.h
+        AudioDeviceRouter.cpp
+        AudioMetrics.h
+        AudioMetrics.cpp
+
+    dsp/
+        DSPProcessor.h
+        DSPProcessor.cpp
+        DCBlocker.h
+        DCBlocker.cpp
+        BiquadFilter.h
+        BiquadFilter.cpp
+        HumRemoval.h
+        HumRemoval.cpp
+        NoiseReduction.h
+        NoiseReduction.cpp
+        IntelligentNoiseGate.h
+        IntelligentNoiseGate.cpp
+        EffectTailAnalyzer.h
+        EffectTailAnalyzer.cpp
+        FeedbackControl.h
+        FeedbackControl.cpp
+        OutputLimiter.h
+        OutputLimiter.cpp
+
+    JNI/
+        NativeAudioBridge.cpp
+
+Gunakan JNI untuk komunikasi Kotlin dengan C++.
+
+Sediakan API native:
+
+nativeCreate() nativeStart() nativeStop() nativeDestroy()
+nativeSetInputGain() nativeSetOutputGain() nativeSetNoiseGate()
+nativeSetNoiseReduction() nativeSetHumRemoval()
+nativeSetSustainProtection() nativeSetEffectTailControl()
+nativeSetFeedbackControl() nativeSetOutputLimiter()
+nativeGetAudioMetrics() nativeGetDiagnosticReport()
+
+Semua fungsi JNI harus memiliki deklarasi Kotlin dan implementasi C++
+yang cocok.
+
+Gunakan pengelolaan handle native yang aman.
+
+Jangan mengandalkan raw pointer tanpa mekanisme lifetime protection.
+
+Pastikan tidak terjadi use-after-free saat stream dihentikan, perangkat
+dilepas, atau aplikasi ditutup.
+
+Serialisasikan operasi lifecycle stream dengan benar.
+
+Jangan menahan global lifecycle mutex selama callback audio berjalan.
+
+19. ERROR HANDLING
+
+Tangani seluruh kemungkinan error:
+
+-   Input device unavailable.
+-   Output device unavailable.
+-   Bluetooth disconnected.
+-   Wired disconnected.
+-   Audio stream failed.
+-   Audio stream interrupted.
+-   Invalid device ID.
+-   Unsupported sample rate.
+-   Unsupported channel configuration.
+-   Exclusive mode unavailable.
+-   Buffer underrun.
+-   Buffer overrun.
+-   JNI error.
+-   Native engine initialization failure.
+-   DSP initialization failure.
+
+Jika perangkat berubah ketika audio aktif, lakukan penghentian dan
+pembukaan ulang stream secara aman.
+
+Jangan menyebabkan aplikasi crash.
+
+Berikan informasi kesalahan yang dapat dimengerti pengguna.
+
+20. TESTING DAN QUALITY ASSURANCE
+
+Lakukan pengujian berikut:
+
+1.  Input gitar tanpa efek.
+2.  Input gitar dengan Noise Gate.
+3.  Input gitar dengan Hum Removal.
+4.  Input gitar dengan Noise Reduction.
+5.  Input gitar dengan semua noise control.
+6.  Gitar dimainkan dengan sustain panjang.
+7.  Delay aktif.
+8.  Reverb aktif.
+9.  Semua efek dinonaktifkan.
+10. Pengujian tanpa charger.
+11. Pengujian dengan charger.
+12. Pengujian menggunakan kabel berbeda.
+13. Pengujian menggunakan headset berbeda.
+14. Pengujian Wired.
+15. Pengujian Bluetooth.
+16. Pengujian perpindahan Wired ke Bluetooth.
+17. Pengujian perpindahan Bluetooth ke Wired.
+18. Pengujian disconnect dan reconnect.
+19. Pengujian XRun.
+20. Pengujian penggunaan CPU.
+21. Pengujian stabilitas selama penggunaan panjang.
+
+Pastikan noise reduction tidak merusak karakter suara gitar.
+
+Pastikan Noise Gate tidak memotong sustain.
+
+Pastikan output tidak mengalami clipping.
+
+Pastikan tidak ada audio glitches yang berulang.
+
+Pastikan efek tetap berfungsi normal.
+
+21. KRITERIA SELESAI
+
+Implementasi hanya dinyatakan selesai apabila:
+
+-   Semua modul DSP benar-benar berfungsi.
+-   Input dan output dapat diuji secara terpisah.
+-   Noise Gate dapat mempertahankan sustain.
+-   Hum Removal dapat mengurangi dengung yang terdeteksi.
+-   Noise Reduction tidak menghasilkan artefak berlebihan.
+-   Output limiter mencegah clipping.
+-   Effect Tail Analyzer dapat membantu menemukan sumber suara berekor.
+-   Wired Low Latency memiliki konfigurasi sendiri.
+-   Bluetooth Optimized memiliki konfigurasi sendiri.
+-   Perpindahan perangkat berlangsung aman.
+-   Audio engine tidak crash.
+-   Tidak ada fitur ALTO MAGIC sebelumnya yang dihapus.
+-   Seluruh kontrol UI terhubung ke fungsi native.
+-   Seluruh kode Kotlin, JNI, C++, dan CMake dapat dikompilasi.
+
+22. ATURAN PENGEMBANGAN
+
+WAJIB:
+
+1.  Periksa struktur source code ALTO MAGIC yang sudah ada sebelum
+    melakukan perubahan.
+2.  Pertahankan seluruh fitur yang sudah berjalan.
+3.  Jangan membuat ulang aplikasi dari nol jika project yang ada sudah
+    tersedia.
+4.  Jangan menghapus fitur amplifier, cabinet, pedal, efek, preset,
+    maupun pengaturan yang sudah ada.
+5.  Integrasikan modul noise control dengan audio engine yang sudah
+    tersedia.
+6.  Jangan membuat implementasi palsu atau tombol simulasi.
+7.  Jangan mengklaim fitur selesai jika belum benar-benar
+    diimplementasikan dan diuji.
+8.  Jangan mengubah routing Wired dan Bluetooth menjadi satu
+    konfigurasi.
+9.  Pastikan semua native resource dibersihkan dengan aman.
+10. Sertakan seluruh source code lengkap untuk file yang dibuat atau
+    diubah.
+11. Sertakan dependensi, konfigurasi Gradle, CMake, dan JNI yang
+    diperlukan.
+12. Pastikan implementasi sesuai Android API yang didukung.
+13. Jika sebuah fitur tidak didukung perangkat, tampilkan status
+    unsupported dengan aman.
+14. Jangan mengorbankan kualitas suara gitar demi pengurangan noise yang
+    terlalu agresif.
+
+HASIL AKHIR:
+
+ALTO MAGIC harus memiliki sistem audio processing profesional dengan
+input bersih, output stabil, noise reduction cerdas, hum removal,
+intelligent noise gate, sustain protection, feedback control, effect
+tail control, serta dua profil audio independen WIRED LOW LATENCY dan
+BLUETOOTH OPTIMIZED.
+
+Prioritaskan kualitas suara natural, kestabilan audio, latensi serendah
+mungkin sesuai kemampuan perangkat, dan pengalaman bermain gitar yang
+nyaman.

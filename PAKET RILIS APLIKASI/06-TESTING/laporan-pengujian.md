@@ -1,7 +1,7 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.52 (versionCode 73) - package `com.altomedia.altomagic`
+Aplikasi: ALTOMAGIC 1.5.53 (versionCode 74) - package `com.altomedia.altomagic`
 Tanggal pengujian: 30 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
@@ -11,12 +11,16 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 192 tes, 30 kelas | **192 lulus, 0 gagal** |
+| Tes unit + render | 196 tes, 31 kelas | **196 lulus, 0 gagal** (dua tes unduh langsung dijalankan setelah unggahan) |
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
-| Kontrak JNI | 27 fungsi native (termasuk `nativeSetCabIr`, `nativeClearCabIr`, `nativeSetCabIrEnabled`) | **27 = 27, tidak ada yang hilang** |
+| Kontrak JNI | 30 fungsi native (termasuk `nativeSetNoiseMode`, `nativeSetWindMode`, `nativeNoiseFloorDb`) | **30 = 30, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 27 modul diukur | **non-gain -3,1 .. +3,4 dB; gain +7,6 .. +19,1 dB** |
-| Level 13 patch | RMS dan puncak | **-15,6 .. -16,0 dBFS, puncak 0,381 .. 0,632** |
+| Level 13 patch | RMS dan puncak | **-15,1 .. -15,9 dBFS, puncak 0,405 .. 0,628** |
+| Ekor setelah nada berhenti | nada 220 Hz 0,5 s lalu senyap | **129 ms, sisa -122 dBFS (1.5.52: 801 ms, -69 dBFS)** |
+| Desis preamp | derau -60 dBFS sepanjang rekaman | **-114 dBFS keluar; nada 10 dB di atas lantai tetap utuh (77 dB di atasnya)** |
+| Dengung 50 Hz | deret 8 harmonisa -26 dBFS | **-164 dBFS keluar; tanpa dengung -170 dBFS (tidak berdering)** |
+| Angin & gemuruh | 45 Hz -34 dBFS | **-89 dBFS keluar; gitar 82/110/220 Hz hanya -3,5/-1,7/-0,8 dB (filter 75 Hz)** |
 | Kenaikan input | trim 0 vs +18 dB | **nada +18,0 dB, derau +18,0 dB, jarak 53,7 dB** |
 | Derau pada input maksimum | trim +24 dB | **-63,8 dBFS (1.5.51: -39,4 dBFS)** |
 | Serangan pick | hitungan perbaikan kretek | **0 pada 0 dB dan +18 dB** |
@@ -158,6 +162,30 @@ Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke s
 Ketiga baris pertama adalah isi gerbang `dspcheck inputGainPass`; bila urutan tahap
 dikembalikan seperti 1.5.51, gerbang itu gagal dan build berhenti.
 
+### 5.7 Input dan output bersih: dengung, desis, angin, ekor (1.5.53)
+
+Semua angka diukur `dspcheck` pada 48 kHz, blok 512, tanpa perangkat. Gerbang baru
+(`tailPass`, `windPass`, `quietNotePass`, `humGatePass`) dijalankan juga terhadap DSP
+1.5.52 dan **gagal semuanya**, jadi kolom "1.5.52" adalah keluaran kode lama.
+
+| Pemeriksaan | Cara | 1.5.53 | 1.5.52 |
+|---|---|---|---|
+| Ekor setelah nada berhenti | 220 Hz 0,5 s lalu senyap, ambang -80 dBFS | **129 ms** | 801 ms |
+| Sisa keluaran 0,7 s setelah nada | RMS 30 Hz-16 kHz | **-121,8 dBFS** | -68,7 dBFS |
+| Sisa per pita | <100 Hz / 100-1k / 1k-16k | **-177,3 / -169,8 / -170,3 dBFS** | -119,9 / -117,3 / -116,5 dBFS |
+| Desis saat tidak ada nada | derau -60 dBFS sepanjang rekaman | **-114,1 dBFS** | -83,2 dBFS |
+| Nada 10 dB di atas lantai | 196 Hz 0,0178 lawan derau | **77,1 dB di atas derau** | 41,2 dB |
+| Dengung 50 Hz | deret 8 harmonisa -26 dBFS + nada | **-164,3 dBFS** | -103,5 dBFS |
+| Dering notch tanpa dengung | nada berhenti mendadak, 40-700 Hz | **-169,8 dBFS** | -115,5 dBFS |
+| Gemuruh angin 45 Hz | 45 Hz -34 dBFS + derau -40 dBFS | **-88,8 dBFS** | -70,9 dBFS |
+| Gitar tetap utuh | kerugian 82 / 110 / 220 Hz | **-3,51 / -1,70 / -0,78 dB** | -3,45 / -1,92 / -1,14 dB |
+| Biaya DSP | seluruh modul aktif | **8,3 % satu inti** | 8,2 % |
+
+Gerbang klik (`clickPass`) kini mengukur **turunan kedua** relatif puncak blok: 1,0 %
+lolos, sedangkan fade soft-reset satu sampel (regresi yang disengaja) menghasilkan
+10,1 % dan gagal. Versi lama membandingkan langkah antar-patch dengan amplitudo patch
+lain, sehingga derau amplitudo bisa menyamar sebagai klik.
+
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
 | # | Cacat | Dampak | Perbaikan | Bukti |
@@ -191,9 +219,9 @@ dikembalikan seperti 1.5.51, gerbang itu gagal dan build berhenti.
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.52 / 73)
+- [x] Versi dan versionCode benar (1.5.53 / 74)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
-- [x] 183 tes dijalankan, 183 lulus
+- [x] 196 tes dijalankan, 196 lulus
 - [x] Lint 0 error
 - [x] Aset toko lengkap (ikon 512, feature graphic, 8 tangkapan layar)
 - [x] Kebijakan privasi tersedia

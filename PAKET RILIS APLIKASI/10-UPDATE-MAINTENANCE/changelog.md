@@ -3,6 +3,43 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.53] - 2026-12-30
+
+### Diperbaiki
+- **Ekor setelah nada berhenti (berekor).** Expander memakai selubung 250 ms, lantai derau
+  ikut naik selama nada berbunyi, dan dua belas notch dengung ber-Q 24 berdering kira-kira
+  300 ms. Setelah nada dipetik lalu berhenti, desis preamp kembali terdengar sampai
+  **640 ms** dan sisa keluarannya -69 dBFS. Sekarang expander mengukur **daya** sinyal
+  dengan rata-rata 15 ms simetris, lantai derau dilacak sebagai **minimum yang mengendap
+  naik 1 dB/detik** (nada tidak bisa menaikkan ambang di bawahnya sendiri), tahan 40 ms
+  lalu menutup dalam 8 ms: ekor turun menjadi **129 ms** dan sisa keluaran **-122 dBFS**.
+- **Desis.** Desis preamp ponsel -60 dBFS kini keluar **-114 dBFS** (duck 40 dB) dan tetap
+  diredam saat tidak ada nada, bukan hanya di sela-sela petikan.
+- **Dengung (grounding).** Notch hanya menyala bila detektor benar-benar melihat listrik
+  50/60 Hz (dua bin berbeda lebih dari 4 dB) dan bertahan 5 detik sesudahnya, jadi nada
+  yang menutupi detektor tidak mematikannya. Q 16 membuatnya tidak berdering: dengung
+  50 Hz turun dari -103 menjadi **-164 dBFS**, dan tanpa dengung sisa 40-700 Hz
+  **-170 dBFS** (dulu -115 dBFS karena dering notch).
+- **Suara angin & getaran body.** Band di bawah 150 Hz dipisah komplementer
+  (`low + (x - low)` sama persis dengan `x`) dan punya expander sendiri, jadi gemuruh
+  45 Hz turun dari -71 menjadi **-89 dBFS** sementara gitar utuh: 82 Hz hanya -3,5 dB
+  (memang dari filter 75 Hz yang selalu ada), 110 Hz -1,7 dB, 220 Hz -0,8 dB.
+
+### Ditambahkan
+- **Kontrol di SETING · Noise & hum control:** *Redam desis* (OFF/RINGAN/NORMAL/KUAT) dan
+  *Filter angin* (OFF/RENDAH/TINGGI), keduanya tersimpan di `AudioSettings` dan langsung
+  dikirim ke mesin (`nativeSetNoiseMode`, `nativeSetWindMode`), plus bacaan **lantai derau**
+  langsung dari expander (`nativeNoiseFloorDb`).
+- `Chain::lowFloorDb()`, `Chain::lowGain()`, `Chain::expanderGain()`, `Chain::humMix()`
+  sebagai titik ukur untuk halaman diagnostik dan harness.
+
+### Catatan
+- Level 200 preset tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada patch yang
+  perlu di-trim ulang.
+- Harness `dspcheck` bertambah empat gerbang yang gagal pada DSP 1.5.52: `tailPass`,
+  `windPass`, `quietNotePass`, `humGatePass`. Gerbang klik kini mengukur **turunan kedua**
+  (kekikian) relatif puncak blok, sehingga derau amplitudo tidak lagi menyamar jadi klik.
+
 ## [1.5.52] - 2026-12-30
 
 ### Diperbaiki
