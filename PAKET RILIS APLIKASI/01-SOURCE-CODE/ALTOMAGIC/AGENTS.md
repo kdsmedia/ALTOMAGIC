@@ -2072,6 +2072,16 @@ The user does not want work left only in the sandbox.
   `git config --global --add credential.https://github.com.helper store`.
   `GITHUB_TOKEN` and `OH_GIT_CREDENTIAL_ACCESS_TOKEN_GITHUB*` are read-only for contents
   (API `PUT /contents` answers 403), so never rely on them for a release.
+* 2026-12-27: a reset had wiped the store file again and every push answered
+  `403 ... denied to altomediaindonesia` (the App token). The owner re-supplied a
+  `kdsmedia` PAT; the store file and the `store` helper are restored, and
+  `git push origin main` works (`b57d1f1..7c37806`). The token stays in
+  `~/.git-credentials` for the whole session - do not delete, print or copy it.
+* `raw.githubusercontent.com` serves the previous release for a while after a push (it
+  answered the 1.5.54 APK 45 s after 1.5.56 landed). Verify the published file through the
+  git blob instead - `curl -H "Accept: application/vnd.github.raw"
+  https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/altomagic.apk?ref=main`
+  - and only call a mirror broken when the blob itself is wrong.
 * Release flow after a version bump: build `:app:assembleRelease`, copy the APK to
   `ALTOMEDIA/altomagic.apk` **and** `ALTOMEDIA/ALTOMAGIC-release.apk`, patch `sha256` /
   `size_bytes` into `ALTOMEDIA/version.json` and `ota/manifest.json`, then commit+push.
