@@ -68,14 +68,15 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.53
-- Dengung, desis dan suara angin benar-benar hilang: dengung -164 dBFS, desis -114 dBFS, gemuruh 45 Hz -89 dBFS.
-- Tidak lagi berekor: sisa suara setelah nada berhenti 640 ms menjadi 129 ms.
-- Kontrol baru di SETING: Redam desis (OFF/RINGAN/NORMAL/KUAT) dan Filter angin (OFF/RENDAH/TINGGI).
+1.5.54
+- Desis diredam per pita frekuensi, jadi desis ikut turun walaupun nada sedang berbunyi.
+- Desis di atas nada 220 Hz turun 16-20 dB; nada dan harmoniknya bergeser kurang dari 1 dB.
+- Mode Redam desis LIGHT/NORMAL/STRONG kini berbeda kedalaman; LIGHT jadi pengaturan awal.
+- Tidak ada klik saat mengganti preset.
 - 196 pengujian otomatis lulus.
 ```
 
-Panjang: 330 karakter.
+Panjang: 350 karakter.
 
 ## 5. Kategori dan tag
 

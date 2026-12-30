@@ -233,12 +233,17 @@ class AdaptiveFloor {
    * [maxDuckDb] the deepest duck.
    */
   void process(float* b, int n, float ceilingDb, float openDb, float maxDuckDb,
-               float strength = 1.0f) {
+               float strength = 1.0f, float openMs = 0.008f) {
     const float atk = std::exp(-1.0f / (0.002f * sr_));
     const float rel = std::exp(-1.0f / (0.250f * sr_));
     const float floorDown = std::exp(-1.0f / (0.030f * sr_));
     const float floorLeak = std::exp(1.0f / (8.0f * sr_));   // ~1.1 dB per second up
     const float smooth = std::exp(-1.0f / (0.008f * sr_));
+    // Opening can be told to take longer than closing: a click repair or a preset change
+    // puts a broadband step into the band, and a stage that treats it as signal opens for
+    // a few milliseconds and modulates what follows. Closing stays at 8 ms, because that
+    // is what makes a hiss disappear the moment a note stops.
+    const float smoothOpen = std::exp(-1.0f / (openMs * sr_));
     const float powerCoef = 1.0f - std::exp(-1.0f / (0.015f * sr_));
     const float floorCap = dbToLin(ceilingDb);
     const float openLin = dbToLin(openDb);
@@ -302,7 +307,7 @@ class AdaptiveFloor {
       } else {
         hold_ = holdSamples;
       }
-      gain_ = flushDenorm(target + smooth * (gain_ - target));
+      gain_ = flushDenorm(target + (target > gain_ ? smoothOpen : smooth) * (gain_ - target));
       b[i] = x * gain_;
     }
   }

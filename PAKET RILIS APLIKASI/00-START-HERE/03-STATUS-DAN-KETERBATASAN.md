@@ -7,10 +7,10 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 | Butir | Bukti |
 |---|---|
-| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.53-release.apk`, 8.380.720 byte |
-| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.53-release.aab`, 7.184.232 byte |
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.54-release.apk`, 8.380.926 byte |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.54-release.aab`, 7.194.202 byte |
 | Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
-| Versi di dalam paket benar | `aapt2 badging` -> versionCode 74 / 1.5.53 |
+| Versi di dalam paket benar | `aapt2 badging` -> versionCode 75 / 1.5.54 |
 | Menargetkan Android 16 | `aapt2 badging` -> `targetSdkVersion 36`, `compileSdk 36` |
 | Pustaka native 16 KB | `zipalign -c -P 16` sah, `llvm-readelf` LOAD align `0x4000` di ketiga ABI |
 | Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |

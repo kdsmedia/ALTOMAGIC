@@ -1,7 +1,7 @@
 
 # Content Rating - jawaban kuesioner IARC
 
-Kuesioner IARC di Play Console terdiri dari beberapa bagian. Berikut jawaban untuk ALTOMAGIC 1.5.53.
+Kuesioner IARC di Play Console terdiri dari beberapa bagian. Berikut jawaban untuk ALTOMAGIC 1.5.54.
 
 ## 1. Kategori
 

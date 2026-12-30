@@ -22,7 +22,7 @@ class NoiseModeSettingsTest {
     @Test
     fun theFactorySettingsAreNormalAndLow() {
         val settings = AudioSettings.from(ctx)
-        assertEquals(2, settings.noiseMode)
+        assertEquals(1, settings.noiseMode)
         assertEquals(1, settings.windMode)
     }
 

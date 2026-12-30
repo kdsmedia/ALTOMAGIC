@@ -1,10 +1,10 @@
 == level and distortion (220 Hz sine, -14 dBFS in)
-clean chain   peak=0.132 rms=0.092 thd=  1.2%
-trim+6/100%   peak=0.365 rms=0.255 thd=  1.2%
+clean chain   peak=0.141 rms=0.098 thd=  1.2%
+trim+6/100%   peak=0.390 rms=0.271 thd=  1.2%
 == aliasing (997 Hz sine, must stay under 5%)
 type tube      drive   0.7 %   preamp   0.6 %
-type classic   drive   0.7 %   preamp   0.7 %
-type fuzz      drive   0.9 %   preamp   0.6 %
+type classic   drive   0.7 %   preamp   1.0 %
+type fuzz      drive   1.0 %   preamp   0.6 %
 type highgain  drive   1.0 %   preamp   0.6 %
 fuzz silicon    0.6 %
 == preamp compression (10x input, full gain)
@@ -23,32 +23,94 @@ fuzz silicon    0.6 %
 == compressor knee
   near threshold 0.0573 vs 0.0526, far above 0.2149 vs 0.2149
 == hum, DC and self-noise
-hum 50 Hz in  -26.0 dBFS, out  -74.5 dBFS (note  -24.4 dBFS)
-hum 60 Hz with a 50 Hz setting: detector 60 Hz, residual -151.2 dBFS
-jack spikes: 9 repaired, note  -23.6 dBFS, peak 0.132
-hiss  -59.7 dBFS in -> -116.9 dBFS out | note  -26.6 dBFS vs clean  -26.6 dBFS
+hum 50 Hz in  -26.0 dBFS, out  -74.3 dBFS (note  -23.9 dBFS)
+hum 60 Hz with a 50 Hz setting: detector 60 Hz, residual -221.2 dBFS
+jack spikes: 9 repaired, note  -23.1 dBFS, peak 0.141
+hiss  -59.7 dBFS in -> -186.9 dBFS out | note  -26.6 dBFS vs clean  -26.0 dBFS
 hot pickup: guard -11.9 dB, peak 0.920
 clean -6 dBFS pickup: guard   0.0 dB
-buzz floor in  -35.8 dBFS -> out -163.2 dBFS
-largest step: module switch 8.29e-04 (settled 5.76e-02), preset change 0.010 (settled 0.010) of the block peak
+buzz floor in  -35.8 dBFS -> out -180.0 dBFS
+largest step: module switch 8.30e-04 (settled 6.16e-02), preset change 0.012 (settled 0.010) of the block peak
 dc offset in +0.25 -> out -0.000000
-residual after 2.7 s of silence: 8.74e-14
-longest tails: 7.79e-01 at 1.6 s -> 1.26e-01 at 10 s
-tail after the note: 129 ms, residual -121.8 dBFS (<100 Hz -177.3 | 100-1k -169.8 | 1k-16k -170.3)
-wind: 45 Hz rumble out -88.8 dBFS | note loss 82 Hz -3.51, 110 Hz -1.70, 220 Hz -0.78 dB
-quiet note (10 dB above the room): -37.1 dBFS against -114.1 dBFS of hiss, 77.1 dB up
-hum bank: with mains -164.3 dBFS left, without mains -169.8 dBFS (ring)
+residual after 2.7 s of silence: 0.00e+00
+longest tails: 7.33e-01 at 1.6 s -> 1.12e-01 at 10 s
+tail after the note: 108 ms, residual -191.8 dBFS (<100 Hz -239.2 | 100-1k -236.9 | 1k-16k -237.1)
+wind: 45 Hz rumble out -144.3 dBFS | note loss 82 Hz -3.40, 110 Hz -1.50, 220 Hz -0.16 dB
+quiet note (10 dB above the room): -37.3 dBFS against -183.5 dBFS of hiss, 146.1 dB up
+hum bank: with mains -225.6 dBFS left, without mains -236.9 dBFS (ring)
+denoise 220 Hz: off -51.7, LIGHT -51.2, NORMAL -51.1, STRONG -51.1 dBFS
+denoise 8-16 kHz hiss: in -86.3, off -86.8, LIGHT -102.8, NORMAL -105.4, STRONG -106.5 dBFS
+denoise 2nd harmonic: off -59.2, NORMAL -58.2 dBFS
 == input ring resampler
 ring resample at 0.2 % drift: linear  0.15 %, cubic 0.003 % error
 cabinet IR 2048 taps, latency 128 samples (2.67 ms), error 0.00010 %
 1 kHz through the IR: +0.00 dB
 tail 42 ms after the input stops: 0.00e+00
 cab with an impulse, 0.9 full-scale in: peak 0.228
-input +18 dB: note +18.0 dB, noise +18.0 dB, gap 83.5 dB (at 0 dB: 83.5 dB)
+input +18 dB: note +18.0 dB, noise +18.0 dB, gap 151.6 dB (at 0 dB: 151.6 dB)
 pick attack repairs: 0 at 0 dB, 0 at +18 dB
 == stability at extreme settings
 stability: 29/29 modules bounded
 == cost (keep under 15 % of one core on a desktop)
-all modules on:   8.3 %
+all modules on:   8.5 %
 
 ALL CHECKS PASSED
+ALTOMAGIC module checks (48 kHz)
+
+wah formant: soft 330 Hz, hard 1320 Hz
+wah sweeps up with input level                             ok
+wah heel stays in the vocal range                          ok
+wah toe stays below the fizz                               ok
+wah peak sample 0.327, rms 0.154
+wah stays finite                                           ok
+wah does not run away at full resonance                    ok
+wah output level stays in a usable window                  ok
+wah tail decays to silence                                 ok
+drive type 0: THD at min gain 1.0 %
+overdrive/distortion stay clean at minimum gain            ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive type 1: THD at min gain 14.3 %
+overdrive/distortion stay clean at minimum gain            ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive type 2: THD at min gain 60.7 %
+fuzz and high-gain are dirty by design                     ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive type 3: THD at min gain 44.0 %
+fuzz and high-gain are dirty by design                     ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive adds harmonics as the gain knob opens                ok
+drive DC after a loud note: 0.00e+00, tail rms 0.00e+00
+drive leaves no DC offset after a loud note                ok
+drive goes silent when the note stops                      ok
+drive stays finite through the whole burst                 ok
+phaser notch depth on a 1 kHz probe: 18.5 dB
+phaser notch actually moves through the probe              ok
+phaser stays bounded at full feedback                      ok
+phaser tail after an impulse at max feedback: 0.00e+00
+phaser feedback decays instead of self-oscillating         ok
+
+PASS (0 failures)
+13 presets from /tmp/altomagic-presets.json
+
+CLEAN ROOM                   rms  -15.1 peak 0.466  t2 -141.3 t4 -240.0  rt60  0.98  floor -139.9
+DELUXE LEAD                  rms  -15.9 peak 0.423  t2  -79.6 t4 -145.5  rt60  1.92  floor -178.8
+BRIT LEAD                    rms  -15.8 peak 0.415  t2  -76.8 t4 -147.7  rt60  1.92  floor -175.5
+BRIT BLUES                   rms  -15.7 peak 0.410  t2  -78.1 t4 -146.6  rt60  1.93  floor -180.7
+RECT LEAD                    rms  -15.5 peak 0.629  t2 -130.1 t4 -240.0  rt60  1.13  floor -182.6
+RECT RHYTHM                  rms  -15.8 peak 0.595  t2 -103.5 t4 -217.5  rt60  1.37  floor -179.8
+5150 LEAD                    rms  -15.9 peak 0.489  t2  -97.2 t4 -184.8  rt60  1.47  floor -182.5
+TEXAS LEAD                   rms  -15.9 peak 0.423  t2  -79.7 t4 -146.7  rt60  1.69  floor -135.2
+TEXAS VOX SCOOP              rms  -15.5 peak 0.537  t2  -79.6 t4 -146.6  rt60  1.81  floor -142.5
+TEXAS VOX                    rms  -15.5 peak 0.537  t2  -79.6 t4 -146.6  rt60  1.81  floor -142.5
+TEXAS BLUES                  rms  -15.5 peak 0.560  t2  -85.1 t4 -173.8  rt60  1.73  floor -139.7
+AMBIENT FUZZ                 rms  -15.3 peak 0.459  t2  -82.4 t4 -166.1  rt60  1.73  floor -180.7
+DELUXE CLEAN                 rms  -15.7 peak 0.500  t2  -71.6 t4 -135.7  rt60  1.98  floor -179.5
+
+silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 13)

@@ -1,7 +1,7 @@
 Informasi Izin Aplikasi (Permissions)
 =====================================
 
-ALTOMAGIC 1.5.53 mendeklarasikan izin berikut di AndroidManifest.xml. Semua
+ALTOMAGIC 1.5.54 mendeklarasikan izin berikut di AndroidManifest.xml. Semua
 izin dipakai untuk fungsi yang dijelaskan di bawah; tidak ada izin yang
 diminta tanpa penggunaan.
 

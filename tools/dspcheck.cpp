@@ -1290,6 +1290,68 @@ static void humGatePass() {
   check(cleanResidual < -90.0, "the notch bank rings when there is no mains");
 }
 
+
+/**
+ * Frequency-dependent reduction: the band above 6 kHz is hiss and almost no guitar, so it
+ * may be dug out while a note is playing - which a broadband expander cannot do without
+ * touching the note. A 220 Hz note with three harmonics must keep its fundamental and its
+ * harmonics while the 8-16 kHz hiss under it drops.
+ */
+static void denoisePass() {
+  struct Res { double note, h2, hf, hfIn; };
+  auto run = [](int mode) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 512);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MasterVol].store(100.0f);
+    p.noiseMode.store(mode);
+    std::vector<float> in(512), l(512), r(512), tail, src;
+    double ph = 0.0;
+    unsigned seed = 11;
+    for (int b = 0; b < 240; ++b) {
+      for (int i = 0; i < 512; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        const float hiss = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.01f;  // ~-45 dBFS
+        const double t = (b * 512 + i) / 48000.0;
+        float note = 0.0f;
+        if (t > 0.1) {
+          const double a = 0.1;
+          note = (float)(a * (std::sin(2.0 * M_PI * 220.0 * ph / 48000.0) +
+                              0.5 * std::sin(2.0 * M_PI * 440.0 * ph / 48000.0) +
+                              0.25 * std::sin(2.0 * M_PI * 660.0 * ph / 48000.0)));
+        }
+        in[i] = hiss + note;
+        ph += 1.0;
+      }
+      chain.process(in.data(), 512, l.data(), r.data());
+      if (b >= 200) { tail.insert(tail.end(), l.begin(), l.end()); src.insert(src.end(), in.begin(), in.end()); }
+    }
+    return Res{bandDb(tail, 200, 245), bandDb(tail, 420, 470), bandDb(tail, 8000, 16000),
+               bandDb(src, 8000, 16000)};
+  };
+  const Res off = run(0);
+  const Res light = run(1);
+  const Res normal = run(2);
+  const Res strong = run(3);
+  std::printf("denoise 220 Hz: off %.1f, LIGHT %.1f, NORMAL %.1f, STRONG %.1f dBFS\n",
+              off.note, light.note, normal.note, strong.note);
+  std::printf("denoise 8-16 kHz hiss: in %.1f, off %.1f, LIGHT %.1f, NORMAL %.1f, STRONG %.1f dBFS\n",
+              off.hfIn, off.hf, light.hf, normal.hf, strong.hf);
+  std::printf("denoise 2nd harmonic: off %.1f, NORMAL %.1f dBFS\n", off.h2, normal.h2);
+  const double lightDrop = light.hf - off.hf;
+  const double normalDrop = normal.hf - off.hf;
+  const double strongDrop = strong.hf - off.hf;
+  const double noteLoss = normal.note - off.note;
+  const double h2Loss = normal.h2 - off.h2;
+  check(normalDrop < -15.0, "the top band is not being reduced under a note");
+  check(strongDrop < normalDrop - 1.0, "STRONG is no deeper than NORMAL");
+  check(lightDrop > strongDrop + 3.0, "LIGHT is as deep as STRONG");
+  check(std::fabs(noteLoss) < 1.0, "the fundamental is being moved by the top band");
+  check(std::fabs(h2Loss) < 1.5, "a harmonic is being moved by the top band");
+}
+
 int main() {
   std::printf("== level and distortion (220 Hz sine, -14 dBFS in)\n");
   {
@@ -1335,6 +1397,7 @@ int main() {
   windPass();
   quietNotePass();
   humGatePass();
+  denoisePass();
 
   std::printf("== input ring resampler\n");
   ringPass();

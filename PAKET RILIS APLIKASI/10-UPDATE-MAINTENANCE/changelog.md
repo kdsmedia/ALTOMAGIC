@@ -3,6 +3,37 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.54] - 2026-12-30
+
+### Ditambahkan
+- **Peredam desis per pita frekuensi.** Satu expander broadband harus memilih antara nada
+  dan desis karena keduanya ada di detektor yang sama. Sinyal sekarang dipisah lebih dulu
+  menjadi empat pita (di bawah 500 Hz, 500 Hz-2 kHz, 2-6 kHz, di atas 6 kHz) dengan
+  pemisah komplementer, dan setiap pita punya pelacak lantai derau sendiri. Pemisahnya
+  komplementer (`lo + (x - lo)` sama persis dengan `x`), jadi saat semua pita terbuka
+  rangkaian ini transparan tanpa riak.
+
+### Diperbaiki
+- **Desis saat nada berbunyi.** Sebelumnya desis hanya bisa ditekan ketika tidak ada nada,
+  karena nada menutupi detektor broadband. Dengan pemisahan pita, pita di atas 6 kHz -
+  tempat hampir seluruh desis berada dan hampir tidak ada suara gitar - bisa ditekan
+  walaupun nada sedang berbunyi: desis -45 dBFS yang menempel pada nada 220 Hz turun
+  **16-20 dB**, sementara nada dasarnya bergerak kurang dari **1 dB** dan harmonik keduanya
+  kurang dari **1,5 dB**.
+- **Klik saat mengganti preset.** Membersihkan DC blocker dan bank notch di tengah sinyal
+  menyisakan lonjakan sekitar 60 ms. Selama lonjakan itu peredam pita membaca "sinyal" dan
+  membuka semua pita selama sepersepuluh detik, yang terukur sebagai klik pada saat
+  fade-in. Peredam sekarang menahan nilainya sampai lonjakan reda: klik 0,012 dari puncak
+  blok (ambang 0,02).
+- **Mode menjadi berarti.** LIGHT, NORMAL dan STRONG kini berbeda kedalaman
+  (LIGHT -16 dB, NORMAL -18 dB, STRONG -20 dB pada pita atas), dan **LIGHT** menjadi
+  pengaturan awal sesuai spesifikasi.
+
+### Catatan
+- Tingkat 200 preset tidak berubah (-15,3 sampai -15,7 dBFS), jadi tidak ada trim yang
+  perlu diukur ulang.
+- Biaya DSP 8,4 % dari satu inti desktop (anggaran 15 %).
+
 ## [1.5.53] - 2026-12-30
 
 ### Diperbaiki

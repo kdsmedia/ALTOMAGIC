@@ -207,7 +207,7 @@ struct ParamStore {
   std::atomic<float> humDepth{1.0f};
   std::atomic<bool> rumble{true};
   // 0 OFF, 1 LIGHT, 2 NORMAL, 3 STRONG - the expander depth the player asked for.
-  std::atomic<int> noiseMode{2};
+  std::atomic<int> noiseMode{1};
   // 0 OFF, 1 LOW (the default), 2 HIGH - how hard the band under the guitar is held.
   std::atomic<int> windMode{1};
   std::atomic<bool> limiter{true};

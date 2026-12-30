@@ -15,6 +15,7 @@
 #include "ModFx.h"
 #include "Motion.h"
 #include "Clean.h"
+#include "Denoise.h"
 #include "Modules.h"
 #include "Params.h"
 #include "Studio.h"
@@ -279,9 +280,11 @@ class Chain {
     humHp_.reset();
     windLp_.reset();
     lowFloor_.reset();
+    denoise_.reset();
     windLp_.setLowpass(sr, 150.0f, 0.707f);
     windLp_.reset();
     lowFloor_.prepare(sr);
+    denoise_.prepare(sr, maxBlock);
     dc_.setHighpass(sr, 16.0f, 0.707f);
     dc_.reset();
     dcOut_.setHighpass(sr, 12.0f, 0.707f);
@@ -307,6 +310,12 @@ class Chain {
     if (n > maxBlock_) n = maxBlock_;
     curN_ = n;
     if (softResetPending_.exchange(false, std::memory_order_acquire) && resetState_ == kResetIdle) {
+      // Clearing the DC blockers and the notch bank mid-signal puts a 60 ms step into the
+      // conditioner. The output is faded while that happens, but the frequency-dependent
+      // stage would read the step as signal and open every band for a tenth of a second,
+      // which is measurable as a click on the way back in. It therefore holds its gains
+      // until the transient has died away.
+      denoiseFreeze_ = static_cast<int>(0.15f * sr_);
       resetState_ = kResetFadeOut;
       resetFade_ = kResetFadeSamples;
     }
@@ -416,12 +425,19 @@ class Chain {
     // Always-on expander unless the player sets NOISE REDUCTION to OFF: it tracks the
     // room's own noise floor, so hiss from a phone preamp sitting at -55 dBFS is pushed
     // down as well, and a note is never touched.
+    if (denoiseFreeze_ > 0) denoiseFreeze_ -= n;
     const int noiseMode = params_->noiseMode.load(std::memory_order_relaxed);
+    const float noiseStrength = noiseMode == 1 ? 0.6f : (noiseMode >= 3 ? 1.4f : 1.0f);
     if (noiseMode > 0) {
-      floor_.process(a_.data(), n, -50.0f, 9.0f, 30.0f,
-                     noiseMode == 1 ? 0.6f : (noiseMode >= 3 ? 1.4f : 1.0f));
+      floor_.process(a_.data(), n, -50.0f, 9.0f, 30.0f, noiseStrength);
+      // Frequency-dependent pass: the band over 6 kHz is hiss and almost no guitar, so it
+      // may be dug out while a note is playing, which the broadband stage above cannot do
+      // without touching the note. Runs after the broadband duck, so it only has to deal
+      // with what is left.
+      denoise_.process(a_.data(), n, noiseStrength, denoiseFreeze_ <= 0);
     } else {
       floor_.reset();
+      denoise_.reset();
     }
 
     // ---- input gain, after the conditioning
@@ -796,6 +812,8 @@ class Chain {
   float humMix() const { return humMix_; }
   /** The floor the low-band (wind) expander is holding, in dBFS. */
   float lowFloorDb() const { return lowFloor_.floorDb(); }
+  float denoiseGain(int band) const { return denoise_.bandGain(band); }
+  float denoiseFloorDb(int band) const { return denoise_.bandFloorDb(band); }
   float lowGain() const { return lowFloor_.gain(); }
   float expanderGain() const { return floor_.gain(); }
   bool gateOpen() const { return gate_.isOpen(); }
@@ -876,6 +894,8 @@ class Chain {
   // expanded on its own so a rumble is buried while a low E (82 Hz) passes untouched.
   Biquad windLp_;
   AdaptiveFloor lowFloor_;
+  MultibandDenoise denoise_;
+  int denoiseFreeze_ = 0;
   std::vector<float> low_;
   HumDetector humDetect_;
   ClickGuard clicks_;

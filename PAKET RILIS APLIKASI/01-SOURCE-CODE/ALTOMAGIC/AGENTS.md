@@ -670,6 +670,42 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.54 release: the hiss is cut per band (2026-12-30)
+
+Owner report: the hiss is still audible while a note is sounding. It was true, and the
+cause was structural: one broadband expander cannot tell a note from a hiss because both
+land in the same detector, so the moment a string rings the detector reads "signal" and the
+hiss passes.
+
+* `dsp/Denoise.h` adds `MultibandDenoise`: four complementary bands (below 500 Hz,
+  500 Hz-2 kHz, 2-6 kHz, above 6 kHz), each with its own `AdaptiveFloor`. The split is
+  `lo + (x - lo)` at every stage, so the sum is the input sample for sample and the stage is
+  transparent when every band is open. The top band holds nearly all the hiss and almost no
+  guitar, so it may duck hard while a note sounds: a -45 dBFS hiss riding a 220 Hz note
+  falls 16 dB (LIGHT), 18 dB (NORMAL) and 20 dB (STRONG) while the fundamental moves 0.6 dB
+  and the second harmonic 1.0 dB.
+* Per-band constants: ceiling -50/-50/-45/-42 dBFS, open 9/9/12/15 dB, duck 24/30/40/46 dB,
+  and **open times** 8/30/80/150 ms (`AdaptiveFloor::process` gained a trailing
+  `openMs` argument, default 8 ms). A band that opens in 8 ms turns a click repair or a
+  preset change into a hundred milliseconds of modulation; only the bottom band opens fast
+  because it holds the note.
+* `reset()` is deliberately **empty**. Clearing the four envelopes made every band duck and
+  recover around a preset change, which measured as a click. The stage has no tail.
+* `Chain` holds the gains still for 150 ms after a soft reset is requested
+  (`denoiseFreeze_`, passed as `updateGains = false`). Clearing the DC blockers and the notch
+  bank mid-signal leaves a 60 ms step; the denoiser read that step as signal and opened every
+  band, which `clickPass` caught as 0.027 against its 0.02 limit. With the hold: 0.012.
+* `noiseMode` now defaults to **LIGHT (1)** in `Params.h` and `AudioSettings`, because the
+  spec says LIGHT is the initial setting. `NoiseModeSettingsTest` pins it.
+* Guards in `tools/dspcheck.cpp`: the `denoise` pass asserts the 220 Hz fundamental and its
+  second harmonic survive while an 8-16 kHz hiss drops, and `clickPass` still owns the
+  preset-change step. The host harness is the only place these are measurable.
+* Library levels did not move (-15.3 .. -15.7 dBFS, `presetcheck` reports 0 in every
+  column), so no `PresetLevels` regeneration was needed. Cost 8.5 % of one desktop core.
+* 196 tests pass; the two `OtaDownloadLiveTest` cases only pass after the push, because
+  they download the published APK. versionCode 75, APK 8,380,926 bytes, sha256
+  `a96a0e34fb705b5d2e24f8de72725fca0160af181403f4e8384d064d63ba6ade`, AAB 7,194,202 bytes.
+
 ## 1.5.53 release: hum, hiss, wind and the tail after a note (2026-12-30)
 
 Owner report: "nois/grounding/gemuruh/mendengung" still audible, plus a note that decayed

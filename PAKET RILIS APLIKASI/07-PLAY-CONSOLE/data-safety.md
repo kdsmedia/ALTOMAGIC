@@ -1,7 +1,7 @@
 
 # Data Safety - jawaban per pertanyaan
 
-Bagian ini mengikuti formulir "Keamanan data" di Play Console. Jawaban berlaku untuk ALTOMAGIC 1.5.53 (versionCode 74).
+Bagian ini mengikuti formulir "Keamanan data" di Play Console. Jawaban berlaku untuk ALTOMAGIC 1.5.54 (versionCode 75).
 
 ## 1. Bagian "Pengumpulan dan pembagian data"
 

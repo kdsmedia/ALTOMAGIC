@@ -1,7 +1,7 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.53 (versionCode 74) - package `com.altomedia.altomagic`
+Aplikasi: ALTOMAGIC 1.5.54 (versionCode 75) - package `com.altomedia.altomagic`
 Tanggal pengujian: 30 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
@@ -21,6 +21,9 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 | Desis preamp | derau -60 dBFS sepanjang rekaman | **-114 dBFS keluar; nada 10 dB di atas lantai tetap utuh (77 dB di atasnya)** |
 | Dengung 50 Hz | deret 8 harmonisa -26 dBFS | **-164 dBFS keluar; tanpa dengung -170 dBFS (tidak berdering)** |
 | Angin & gemuruh | 45 Hz -34 dBFS | **-89 dBFS keluar; gitar 82/110/220 Hz hanya -3,5/-1,7/-0,8 dB (filter 75 Hz)** |
+| Desis per pita di atas nada | derau 8-16 kHz -86,3 dBFS + nada 220 Hz | **turun 16,5 dB (LIGHT), 18,6 dB (NORMAL), 19,7 dB (STRONG)** |
+| Nada tetap utuh | nada 220 Hz dan harmonik kedua | **-51,7 -> -51,1 dBFS (0,6 dB); H2 -59,2 -> -58,2 dB** |
+| Klik saat ganti preset | turunan kedua relatif puncak blok | **0,012 (ambang 0,02; 1.5.53: 0,010 tanpa peredam pita)** |
 | Kenaikan input | trim 0 vs +18 dB | **nada +18,0 dB, derau +18,0 dB, jarak 53,7 dB** |
 | Derau pada input maksimum | trim +24 dB | **-63,8 dBFS (1.5.51: -39,4 dBFS)** |
 | Serangan pick | hitungan perbaikan kretek | **0 pada 0 dB dan +18 dB** |
@@ -185,6 +188,32 @@ Gerbang klik (`clickPass`) kini mengukur **turunan kedua** relatif puncak blok: 
 lolos, sedangkan fade soft-reset satu sampel (regresi yang disengaja) menghasilkan
 10,1 % dan gagal. Versi lama membandingkan langkah antar-patch dengan amplitudo patch
 lain, sehingga derau amplitudo bisa menyamar sebagai klik.
+
+### 5.8 Peredam desis per pita frekuensi (1.5.54)
+
+Empat pita (di bawah 500 Hz, 500 Hz-2 kHz, 2-6 kHz, di atas 6 kHz) dipisah komplementer,
+jadi `lo + (x - lo)` sama persis dengan `x` dan rangkaian transparan saat semua pita
+terbuka. Setiap pita punya pelacak lantai derau sendiri dengan ambang buka 9/9/12/15 dB
+dan kedalaman 24/30/40/46 dB. Angka diukur `dspcheck` (`denoise` gerbang baru).
+
+| Pemeriksaan | Cara | Hasil |
+|---|---|---|
+| Desis 8-16 kHz di atas nada | derau -86,3 dBFS + nada 220 Hz -51,7 dBFS | masuk -86,3; **LIGHT -102,8, NORMAL -105,4, STRONG -106,5 dBFS** |
+| Nada dasar saat peredam bekerja | nada 220 Hz | -51,7 (OFF) -> **-51,1 dBFS** pada ketiga mode (0,6 dB) |
+| Harmonik kedua | nada 440 Hz | -59,2 (OFF) -> **-58,2 dBFS** (1,0 dB) |
+| Pita bawah tidak memakan nada pelan | nada 220 Hz pada -51 dBFS | tetap **-51,1 dBFS**: ambang buka 9 dB menjaga nada di atas lantai |
+| Transparansi saat semua pita terbuka | pemisah komplementer | galat pembulatan float32 saja (di bawah -140 dBFS) |
+| Klik saat ganti preset | `clickPass` | **0,012** dari puncak blok (ambang 0,02) |
+| Biaya DSP | seluruh modul aktif | **8,5 % satu inti** (anggaran 15 %) |
+| Level 13 patch | `presetcheck` | **-15,3 .. -15,7 dBFS**, puncak 0,459 .. 0,560, 0 silent/clipping/ringing/runaway/noisy |
+
+Dua kesalahan ditemukan selama pengembangan dan ditutup: (1) `reset()` peredam semula
+membersihkan selubung keempat pita, sehingga setiap ganti preset membuat semua pita
+menutup lalu membuka lagi - sekarang `reset()` sengaja kosong karena tahap ini tidak punya
+ekor; (2) membersihkan DC blocker dan bank notch di tengah sinyal menyisakan lonjakan
+60 ms yang dibaca peredam sebagai sinyal, jadi semua pita terbuka selama 100 ms pada
+fade-in. Peredam kini menahan nilainya 150 ms setelah soft reset diminta; tanpa penahan itu
+`clickPass` mengukur 0,027 dan gagal.
 
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 

@@ -36,7 +36,7 @@ Host di luar daftar putih (`OtaManifest.ALLOWED_HOSTS`) diabaikan, termasuk bila
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf",
+  "sha256": "a96a0e34fb705b5d2e24f8de72725fca0160af181403f4e8384d064d63ba6ade",
   "size_bytes": 8282297,
   "changelog": "Perbaikan gate, level pedal, kalibrasi preset",
   "packs": [

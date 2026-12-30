@@ -40,7 +40,7 @@ Semua aset sudah memenuhi ukuran yang diminta Google Play.
 
 ## Catatan
 
-- Tangkapan layar adalah render panel asli aplikasi versi 1.5.53.
+- Tangkapan layar adalah render panel asli aplikasi versi 1.5.54.
 - Ikon master 1024x1024 disertakan untuk pembuatan ulang kerapatan lain.
 - Semua PNG 24-bit tanpa transparansi, sesuai syarat Play Store.
 - Jangan memakai gambar yang tidak mencerminkan aplikasi.
