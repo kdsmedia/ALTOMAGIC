@@ -1,16 +1,16 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.6.5",
-  "version_code": 85,
+  "version_name": "1.6.6",
+  "version_code": 86,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "62a4697b1e09c23ae6b2bcf8ede9fb8d0a0e27efbf039d43e42d4e4b2507f8f5",
-  "size_bytes": 8445717,
-  "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.6.5 - SAVE dan PEDAL dihapus, TEMPO jadi tombol < >",
-  "description": "Tiga tombol panel diubah sesuai permintaan: SAVE dan PEDAL dihapus (fungsinya pindah ke halaman SETING), dan TEMPO menjadi tombol ◀ ▶ untuk memilih pedal. Tap tempo tetap ada di footswitch TAP.",
+  "sha256": "12eb066f755460a725d5fde11926e018f03d8d20cbdd6d35b12dcaf9f19b6a34",
+  "size_bytes": 8445641,
+  "release_date": "2026-12-31",
+  "title": "ALTOMAGIC 1.6.6 - pembaruan mixer pedal",
+  "description": "Pembaruan mixer pedal dan popup Seting.",
   "changelog": [
     "Tombol SAVE dihapus. Menyimpan patch sekarang lewat SETING > SIMPAN PRESET INI.",
     "Tombol PEDAL dihapus. Daftar pedal sekarang lewat SETING > PILIH PEDAL.",
@@ -30,7 +30,7 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.6.5",
+  "latest": "1.6.6",
   "notes": [
     "Tombol SAVE dihapus. Menyimpan patch sekarang lewat SETING > SIMPAN PRESET INI.",
     "Tombol PEDAL dihapus. Daftar pedal sekarang lewat SETING > PILIH PEDAL.",
