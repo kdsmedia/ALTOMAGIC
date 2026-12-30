@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.48: preamp tabung 12AX7, pustaka 12 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.49: patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
 
-Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
+Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
 
-Catatan perubahan dari versi awal sampai 1.5.48, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.49, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,6 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.49 | 70 | CLEAN ROOM: posisi default bersih, pustaka 13 patch
 1.5.48 | 69 | preamp tabung 12AX7 fisik, level pustaka diukur ulang
 1.5.47 | 68 | pustaka preset baru: 12 patch amplifier hasil konversi, gate dBFS, DSP wah/drive/phaser
 1.5.46 | 67 | performa panel: alokasi per frame -38%, timer SETING, animasi berbasis waktu
@@ -23,6 +24,28 @@ Versi | Version code | Fokus
 1.5.41 | 62 | stabilitas pemutaran dan pengaturan
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.49 - CLEAN ROOM, posisi default yang bersih
+
+Ditambah
+
+- Patch baru CLEAN ROOM di slot 01-A. Preamp AP-5 tipe CLEAN (330 V, katoda 2,7 kohm, headroom paling lebar) dengan gain 24 persen, tanpa pedal drive dan tanpa distorsi, hanya kompresor ringan dan ekor reverb pendek 1,6 detik.
+- Karena unit memuat slot 01-A saat dinyalakan, posisi default sekarang bersih: gitar dan amplifier lebih dulu, bukan patch lead yang menyala.
+
+Diubah
+
+- Pustaka menjadi 13 patch dalam dua bank. Dua belas patch konversi tetap ada dan bergeser satu slot: DELUXE LEAD 01-B sampai DELUXE CLEAN 02-C, dengan 02-D sampai 02-J tetap milik pemain.
+- Trim level diisi ulang untuk 13 entri. CLEAN ROOM perlu +7,7 dB karena preamp tipe CLEAN tidak mengompres.
+
+Hasil ukur
+
+- CLEAN ROOM: -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB, lantai derau -139,9 dBFS. Sebagai pembanding DELUXE LEAD mengukur THD2 -79 dB, jadi selisih 62 dB itu yang membuat patch ini disebut bersih.
+- Seluruh 13 patch: -16,0 dBFS dengan rentang 0,1 dB, puncak 0,368 sampai 0,615, tanpa clip, ringing, runaway, atau noise.
+
+Catatan
+
+- Tampilan panel tidak diubah sama sekali.
+- Preset simpanan pengguna di 01-A tetap menang atas slot pustaka.
 
 Versi 1.5.48 - preamp tabung 12AX7
 

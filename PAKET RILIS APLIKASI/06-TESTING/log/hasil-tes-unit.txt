@@ -1,35 +1,35 @@
-HASIL TES UNIT ALTOMAGIC 1.5.48 (versionCode 69)
+HASIL TES UNIT ALTOMAGIC 1.5.49 (versionCode 70)
 dijalankan 30 Desember 2026 - ./gradlew --no-daemon :app:testDebugUnitTest
 JDK 21, Robolectric 4.16.1, konfigurasi w1920dp-h1080dp-land-mdpi untuk tes render
 
-ActivitySmokeTest         11 tes   0 lompat   0 gagal   0 galat    5.99 s
-ApkDownloadTest            6 tes   0 lompat   0 gagal   0 galat    4.44 s
-ApkUpdaterTest             5 tes   0 lompat   0 gagal   0 galat    1.38 s
-AudioRouteTest             3 tes   0 lompat   0 gagal   0 galat    0.00 s
-AudioSettingsTest          4 tes   0 lompat   0 gagal   0 galat    0.14 s
-BrandingTest               6 tes   0 lompat   0 gagal   0 galat    0.46 s
-ChainOrderTest             5 tes   0 lompat   0 gagal   0 galat    0.10 s
-CrashLogTest               2 tes   0 lompat   0 gagal   0 galat    0.03 s
-CrashProbeTest             2 tes   0 lompat   0 gagal   0 galat    2.19 s
-DialogProbeTest            5 tes   0 lompat   0 gagal   0 galat    3.03 s
-LatencyReadoutTest         2 tes   0 lompat   0 gagal   0 galat    0.00 s
-LayoutTest                20 tes   0 lompat   0 gagal   0 galat    1.35 s
-ModulePresetTest           4 tes   0 lompat   0 gagal   0 galat    0.07 s
-ModuleSheetFitTest         3 tes   0 lompat   0 gagal   0 galat    1.00 s
-ModulesTest                9 tes   0 lompat   0 gagal   0 galat    0.15 s
-NativeContractTest         5 tes   0 lompat   0 gagal   0 galat    0.01 s
-OtaDownloadLiveTest        4 tes   0 lompat   0 gagal   0 galat    1.56 s
-OtaManifestTest            8 tes   0 lompat   0 gagal   0 galat    0.12 s
-OtaSheetFitTest            4 tes   0 lompat   0 gagal   0 galat    0.50 s
-OtaTest                    9 tes   0 lompat   0 gagal   0 galat    0.73 s
-PackInstallerTest          5 tes   0 lompat   0 gagal   0 galat    0.20 s
-PanelPerfTest              7 tes   0 lompat   0 gagal   0 galat    2.44 s
-PanelRenderTest           22 tes   0 lompat   0 gagal   0 galat    5.58 s
-PresetBankTest             9 tes   0 lompat   0 gagal   0 galat    0.03 s
-PresetDumpTest             1 tes   0 lompat   0 gagal   0 galat    0.00 s
-SettingsSheetLayoutTest    4 tes   0 lompat   0 gagal   0 galat    1.12 s
-SheetsSmokeTest            8 tes   0 lompat   0 gagal   0 galat    1.54 s
-UpdateManagerTest          5 tes   0 lompat   0 gagal   0 galat    0.29 s
-ViewSizeAuditTest          1 tes   0 lompat   0 gagal   0 galat    0.02 s
+ActivitySmokeTest           11 tes    0 lompat    0 gagal    0 galat    6.41 s
+ApkDownloadTest              6 tes    0 lompat    0 gagal    0 galat    4.70 s
+ApkUpdaterTest               5 tes    0 lompat    0 gagal    0 galat    1.36 s
+AudioRouteTest               3 tes    0 lompat    0 gagal    0 galat    0.00 s
+AudioSettingsTest            4 tes    0 lompat    0 gagal    0 galat    0.14 s
+BrandingTest                 6 tes    0 lompat    0 gagal    0 galat    0.47 s
+ChainOrderTest               5 tes    0 lompat    0 gagal    0 galat    0.12 s
+CrashLogTest                 2 tes    0 lompat    0 gagal    0 galat    0.05 s
+CrashProbeTest               2 tes    0 lompat    0 gagal    0 galat    2.30 s
+DialogProbeTest              5 tes    0 lompat    0 gagal    0 galat    2.48 s
+LatencyReadoutTest           2 tes    0 lompat    0 gagal    0 galat    0.00 s
+LayoutTest                  20 tes    0 lompat    0 gagal    0 galat    1.27 s
+ModulePresetTest             4 tes    0 lompat    0 gagal    0 galat    0.09 s
+ModuleSheetFitTest           3 tes    0 lompat    0 gagal    0 galat    1.05 s
+ModulesTest                  9 tes    0 lompat    0 gagal    0 galat    0.15 s
+NativeContractTest           5 tes    0 lompat    0 gagal    0 galat    0.01 s
+OtaDownloadLiveTest          4 tes    0 lompat    0 gagal    0 galat    1.49 s
+OtaManifestTest              8 tes    0 lompat    0 gagal    0 galat    0.14 s
+OtaSheetFitTest              4 tes    0 lompat    0 gagal    0 galat    0.43 s
+OtaTest                      9 tes    0 lompat    0 gagal    0 galat    0.80 s
+PackInstallerTest            5 tes    0 lompat    0 gagal    0 galat    0.20 s
+PanelPerfTest                7 tes    0 lompat    0 gagal    0 galat    2.48 s
+PanelRenderTest             22 tes    0 lompat    0 gagal    0 galat    5.62 s
+PresetBankTest               9 tes    0 lompat    0 gagal    0 galat    0.03 s
+PresetDumpTest               1 tes    0 lompat    0 gagal    0 galat    0.00 s
+SettingsSheetLayoutTest      4 tes    0 lompat    0 gagal    0 galat    1.14 s
+SheetsSmokeTest              8 tes    0 lompat    0 gagal    0 galat    1.65 s
+UpdateManagerTest            5 tes    0 lompat    0 gagal    0 galat    0.27 s
+ViewSizeAuditTest            1 tes    0 lompat    0 gagal    0 galat    0.02 s
 
-TOTAL                    179 tes   0 lompat   0 gagal   0 galat
+TOTAL 179 tes, 179 lulus, 0 gagal, 0 lompat, 29 kelas

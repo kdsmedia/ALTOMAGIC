@@ -5,8 +5,8 @@ Hasil pemeriksaan berkas rilis yang disertakan dalam paket ini. Semua perintah d
 ## 1. Identitas paket
 
 ```
-$ aapt2 dump badging ALTOMAGIC-1.5.48-release.apk
-package: name='com.altomedia.altomagic' versionCode='69' versionName='1.5.48' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+$ aapt2 dump badging ALTOMAGIC-1.5.49-release.apk
+package: name='com.altomedia.altomagic' versionCode='70' versionName='1.5.49' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 application-label:'ALTOMAGIC'
@@ -37,7 +37,7 @@ Tidak ada izin lokasi, penyimpanan, kontak, kamera, atau `QUERY_ALL_PACKAGES`.
 ## 3. Tanda tangan
 
 ```
-$ apksigner verify --print-certs -v ALTOMAGIC-1.5.48-release.apk
+$ apksigner verify --print-certs -v ALTOMAGIC-1.5.49-release.apk
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
@@ -60,13 +60,13 @@ Signer #1 public key MD5 digest: a40eb1d6c1a567c600ff08ba66480a53
 ## 4. Hash dan ukuran
 
 ```
-$ sha256sum ALTOMAGIC-1.5.48-release.apk ALTOMAGIC-1.5.48-release.aab
-ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b  ALTOMAGIC-1.5.48-release.apk
-eef5fc11ebc3f065f4748bb183ba227e2e95900dabcf6f49004acc800bb26787  ALTOMAGIC-1.5.48-release.aab
+$ sha256sum ALTOMAGIC-1.5.49-release.apk ALTOMAGIC-1.5.49-release.aab
+d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9  ALTOMAGIC-1.5.49-release.apk
+23cb70eabf5763cded8c97c3a9be66d035cfaff09674dcefc58a8f331d1ea198  ALTOMAGIC-1.5.49-release.aab
 
-$ stat -c '%n %s byte' ALTOMAGIC-1.5.48-release.apk ALTOMAGIC-1.5.48-release.aab
-ALTOMAGIC-1.5.48-release.apk 8299487 byte
-ALTOMAGIC-1.5.48-release.aab 7091767 byte
+$ stat -c '%n %s byte' ALTOMAGIC-1.5.49-release.apk ALTOMAGIC-1.5.49-release.aab
+ALTOMAGIC-1.5.49-release.apk 8298954 byte
+ALTOMAGIC-1.5.49-release.aab 7091310 byte
 ```
 
 ## 5. Struktur AAB
@@ -90,7 +90,7 @@ base/manifest/AndroidManifest.xml
 
 ## 6. Kontrak JNI di dalam APK
 
-KONTRAK JNI ALTOMAGIC 1.5.48
+KONTRAK JNI ALTOMAGIC 1.5.49
 
 external fun di NativeEngine.kt : 23
 simbol Java_..._NativeEngine_ di libaltomagic.so : 23
@@ -100,7 +100,7 @@ simbol Java_..._NativeEngine_ di libaltomagic.so : 23
 ## 7. Halaman native 16 KB (syarat Google Play)
 
 ```
-$ zipalign -c -P 16 4 ALTOMAGIC-1.5.48-release.apk
+$ zipalign -c -P 16 4 ALTOMAGIC-1.5.49-release.apk
 exit 0   (zipalign tidak mencetak apa pun bila berkas sah)
 
 $ llvm-readelf -lW lib/<abi>/libaltomagic.so | grep LOAD
@@ -115,9 +115,9 @@ x86_64       LOAD align 0x4000
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.5.48 | 69 | `ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b` |
-| `ota/manifest.json` | 1.5.48 | 69 | `ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b` |
-| `app/src/main/assets/ota_manifest.json` | 1.5.48 | 69 | kosong (memang harus kosong) |
+| `ALTOMEDIA/version.json` | 1.5.49 | 70 | `d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9` |
+| `ota/manifest.json` | 1.5.49 | 70 | `d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9` |
+| `app/src/main/assets/ota_manifest.json` | 1.5.49 | 70 | kosong (memang harus kosong) |
 
 ## 9. Hasil uji dan harness
 
@@ -125,7 +125,7 @@ x86_64       LOAD align 0x4000
 |---|---|---|
 | Tes unit + render | `./gradlew :app:testDebugUnitTest` | 179 tes, 0 gagal |
 | Modul DSP di host | `modcheck` | PASS, 0 kegagalan |
-| 12 patch bawaan | `presetcheck /tmp/altomagic-presets.json` | RMS -16,0 dBFS, puncak 0,368 .. 0,615, 0 senyap/clip/berdering/runaway |
+| 13 patch bawaan | `presetcheck /tmp/altomagic-presets.json` | RMS -16,0 dBFS, puncak 0,368 .. 0,615, 0 senyap/clip/berdering/runaway |
 
 Keluaran mentahnya ada di `06-TESTING/log/`.
 

@@ -14,7 +14,7 @@ Panjang: 25 karakter.
 ## 2. Deskripsi singkat (maksimal 80 karakter)
 
 ```
-Prosesor gitar 27 pedal di Android: 12 patch amplifier terkalibrasi, tuner, tanpa iklan.
+Prosesor gitar 27 pedal di Android: 13 patch amplifier terkalibrasi, tuner, tanpa iklan.
 ```
 
 Panjang: 70 karakter.
@@ -34,8 +34,8 @@ Compressor, auto wah, swell, booster, pitch shifter, harmonist, drive, distortio
 144 POTENSIO PEDAL + 6 GATE + 5 GLOBAL
 Setiap nilai memakai satuan nyata (dB, ms, Hz, %, Q) sehingga angka di layar sama dengan yang diproses mesin. Putar potensio dengan jari, atau pakai penggeser presisi di konsol pedal.
 
-12 PATCH AMPLIFIER BAWAAN
-Dua bank (01-A sampai 02-B) berisi patch amplifier sungguhan: Fender Twin dan Deluxe, Vox AC30, Marshall JVM dan JCM800, Peavey 5150, Mesa Rectifier. Setiap patch membawa pedal dan unit rack yang menyertainya. Semua patch dikalibrasi levelnya agar tidak ada lompatan volume saat berganti suara.
+13 PATCH AMPLIFIER BAWAAN
+Dua bank (01-A sampai 02-C) berisi patch amplifier sungguhan: Fender Twin dan Deluxe, Vox AC30, Marshall JVM dan JCM800, Peavey 5150, Mesa Rectifier. Slot 01-A adalah CLEAN ROOM, patch bersih tanpa drive yang menyala saat unit dinyalakan, jadi yang pertama Anda dengar adalah gitar dan amplifier. Setiap patch membawa pedal dan unit rack yang menyertainya. Semua patch dikalibrasi levelnya agar tidak ada lompatan volume saat berganti suara.
 
 KONSOL PER PEDAL
 Tekan lama footswitch untuk membuka konsol: semua potensio pedal itu, chip tipe, tombol ON/BYPASS, dan penggeser presisi. Pedal yang mati menyembunyikan potensionya supaya panel tetap bersih.
@@ -68,11 +68,11 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.48
-- Preamp AP-5 kini dua tabung 12AX7 sungguhan: harmonisa genap muncul saat digeber, seperti amplifier tabung.
-- Tiga tipe preamp memakai rangkaian berbeda: VINTAGE, CLEAN, dan HOT.
-- Suplai tabung mengempis saat nada keras, jadi serangan nada terasa terkompresi.
-- Muat preset tidak lagi meninggalkan bunyi thump.
+1.5.49
+- Posisi default kini bersih: slot 01-A diisi patch baru CLEAN ROOM, preamp tipe CLEAN tanpa pedal drive.
+- CLEAN ROOM diukur -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB.
+- Pustaka menjadi 13 patch; dua belas patch konversi bergeser satu slot.
+- Tampilan panel tidak berubah.
 - 179 pengujian otomatis lulus.
 ```
 

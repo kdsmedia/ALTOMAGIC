@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.49 | 70 | 30 Des 2026 | CLEAN ROOM: posisi default bersih, pustaka 13 patch |
 | 1.5.48 | 69 | 30 Des 2026 | preamp tabung 12AX7 fisik, level pustaka diukur ulang |
 | 1.5.47 | 68 | 27 Des 2026 | pustaka preset baru: 12 patch amplifier hasil konversi, gate dBFS, DSP wah/drive/phaser |
 | 1.5.46 | 67 | 29 Des 2026 | performa panel: alokasi per frame -38%, timer SETING, animasi berbasis waktu |

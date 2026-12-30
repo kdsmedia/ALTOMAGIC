@@ -1,9 +1,9 @@
-=== verifikasi berkas rilis ALTOMAGIC 1.5.48 ===
-dijalankan 30 Desember 2026 dengan build-tools 36.0.0
+=== verifikasi berkas rilis ALTOMAGIC 1.5.49 ===
+dijalankan 30 Desember 2026 dengan build-tools 34.0.0
 
 --- aapt2 dump badging
-package: name='com.altomedia.altomagic' versionCode='69' versionName='1.5.48' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
-minSdkVersion:'26'
+package: name='com.altomedia.altomagic' versionCode='70' versionName='1.5.49' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+sdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
 uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
@@ -15,536 +15,130 @@ uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
 uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
 uses-permission: name='com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'ALTOMAGIC'
+application-label-af:'ALTOMAGIC'
+application-label-am:'ALTOMAGIC'
+application-label-ar:'ALTOMAGIC'
+application-label-as:'ALTOMAGIC'
+application-label-az:'ALTOMAGIC'
+application-label-be:'ALTOMAGIC'
+application-label-bg:'ALTOMAGIC'
+application-label-bn:'ALTOMAGIC'
+application-label-bs:'ALTOMAGIC'
+application-label-ca:'ALTOMAGIC'
+application-label-cs:'ALTOMAGIC'
+application-label-da:'ALTOMAGIC'
+application-label-de:'ALTOMAGIC'
+application-label-el:'ALTOMAGIC'
+application-label-en-AU:'ALTOMAGIC'
+application-label-en-CA:'ALTOMAGIC'
+application-label-en-GB:'ALTOMAGIC'
+application-label-en-IN:'ALTOMAGIC'
+application-label-en-XC:'ALTOMAGIC'
+application-label-es:'ALTOMAGIC'
+application-label-es-US:'ALTOMAGIC'
+application-label-et:'ALTOMAGIC'
+application-label-eu:'ALTOMAGIC'
+application-label-fa:'ALTOMAGIC'
+application-label-fi:'ALTOMAGIC'
+application-label-fr:'ALTOMAGIC'
+application-label-fr-CA:'ALTOMAGIC'
+application-label-gl:'ALTOMAGIC'
+application-label-gu:'ALTOMAGIC'
+application-label-hi:'ALTOMAGIC'
+application-label-hr:'ALTOMAGIC'
+application-label-hu:'ALTOMAGIC'
+application-label-hy:'ALTOMAGIC'
+application-label-in:'ALTOMAGIC'
+application-label-is:'ALTOMAGIC'
+application-label-it:'ALTOMAGIC'
+application-label-iw:'ALTOMAGIC'
+application-label-ja:'ALTOMAGIC'
+application-label-ka:'ALTOMAGIC'
+application-label-kk:'ALTOMAGIC'
+application-label-km:'ALTOMAGIC'
+application-label-kn:'ALTOMAGIC'
+application-label-ko:'ALTOMAGIC'
+application-label-ky:'ALTOMAGIC'
+application-label-lo:'ALTOMAGIC'
+application-label-lt:'ALTOMAGIC'
+application-label-lv:'ALTOMAGIC'
+application-label-mk:'ALTOMAGIC'
+application-label-ml:'ALTOMAGIC'
+application-label-mn:'ALTOMAGIC'
+application-label-mr:'ALTOMAGIC'
+application-label-ms:'ALTOMAGIC'
+application-label-my:'ALTOMAGIC'
+application-label-nb:'ALTOMAGIC'
+application-label-ne:'ALTOMAGIC'
+application-label-nl:'ALTOMAGIC'
+application-label-or:'ALTOMAGIC'
+application-label-pa:'ALTOMAGIC'
+application-label-pl:'ALTOMAGIC'
+application-label-pt:'ALTOMAGIC'
+application-label-pt-BR:'ALTOMAGIC'
+application-label-pt-PT:'ALTOMAGIC'
+application-label-ro:'ALTOMAGIC'
+application-label-ru:'ALTOMAGIC'
+application-label-si:'ALTOMAGIC'
+application-label-sk:'ALTOMAGIC'
+application-label-sl:'ALTOMAGIC'
+application-label-sq:'ALTOMAGIC'
+application-label-sr:'ALTOMAGIC'
+application-label-sr-Latn:'ALTOMAGIC'
+application-label-sv:'ALTOMAGIC'
+application-label-sw:'ALTOMAGIC'
+application-label-ta:'ALTOMAGIC'
+application-label-te:'ALTOMAGIC'
+application-label-th:'ALTOMAGIC'
+application-label-tl:'ALTOMAGIC'
+application-label-tr:'ALTOMAGIC'
+application-label-uk:'ALTOMAGIC'
+application-label-ur:'ALTOMAGIC'
+application-label-uz:'ALTOMAGIC'
+application-label-vi:'ALTOMAGIC'
+application-label-zh-CN:'ALTOMAGIC'
+application-label-zh-HK:'ALTOMAGIC'
+application-label-zh-TW:'ALTOMAGIC'
+application-label-zu:'ALTOMAGIC'
+application-icon-120:'res/IG.xml'
+application-icon-160:'res/IG.xml'
+application-icon-240:'res/IG.xml'
+application-icon-320:'res/IG.xml'
+application-icon-480:'res/IG.xml'
+application-icon-640:'res/IG.xml'
+application-icon-65534:'res/IG.xml'
+application-icon-65535:'res/IG.xml'
+application: label='ALTOMAGIC' icon='res/IG.xml'
+launchable-activity: name='com.altomedia.altomagic.MainActivity'  label='' icon=''
+feature-group: label=''
+  uses-feature-not-required: name='android.hardware.audio.low_latency'
+  uses-feature-not-required: name='android.hardware.audio.pro'
+  uses-feature-not-required: name='android.hardware.microphone'
+  uses-feature: name='android.hardware.faketouch'
+  uses-implied-feature: name='android.hardware.faketouch' reason='default feature for all apps'
+  uses-feature: name='android.hardware.screen.landscape'
+  uses-implied-feature: name='android.hardware.screen.landscape' reason='one or more activities have specified a landscape orientation'
+main
+other-activities
+other-receivers
+other-services
+supports-screens: 'small' 'normal' 'large' 'xlarge'
+supports-any-density: 'true'
+locales: '--_--' 'af' 'am' 'ar' 'as' 'az' 'be' 'bg' 'bn' 'bs' 'ca' 'cs' 'da' 'de' 'el' 'en-AU' 'en-CA' 'en-GB' 'en-IN' 'en-XC' 'es' 'es-US' 'et' 'eu' 'fa' 'fi' 'fr' 'fr-CA' 'gl' 'gu' 'hi' 'hr' 'hu' 'hy' 'in' 'is' 'it' 'iw' 'ja' 'ka' 'kk' 'km' 'kn' 'ko' 'ky' 'lo' 'lt' 'lv' 'mk' 'ml' 'mn' 'mr' 'ms' 'my' 'nb' 'ne' 'nl' 'or' 'pa' 'pl' 'pt' 'pt-BR' 'pt-PT' 'ro' 'ru' 'si' 'sk' 'sl' 'sq' 'sr' 'sr-Latn' 'sv' 'sw' 'ta' 'te' 'th' 'tl' 'tr' 'uk' 'ur' 'uz' 'vi' 'zh-CN' 'zh-HK' 'zh-TW' 'zu'
+densities: '120' '160' '240' '320' '480' '640' '65534' '65535'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
 
---- apksigner verify --verbose
-Verifies
-Verified using v1 scheme (JAR signing): false
-Verified using v2 scheme (APK Signature Scheme v2): true
-Verified using v3 scheme (APK Signature Scheme v3): false
-Verified using v3.1 scheme (APK Signature Scheme v3.1): false
-Verified using v4 scheme (APK Signature Scheme v4): false
-Verified for SourceStamp: false
-Number of signers: 1
 
---- apksigner verify --print-certs
-Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
-Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
-Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
-Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
-
---- zipalign -c -P 16 4 (halaman 16 KB)
-zipalign: OK
-
---- llvm-readelf, segmen LOAD libaltomagic.so arm64-v8a
-  LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x027620 0x027620 R E 0x4000
-  LOAD           0x027620 0x000000000002b620 0x000000000002b620 0x000a68 0x0049e0 RW  0x4000
-  LOAD           0x028088 0x0000000000030088 0x0000000000030088 0x000020 0x000b10 RW  0x4000
-
---- jarsigner -verify (AAB)
-jar verified.
-
-Warning: 
-This jar contains entries whose certificate chain is invalid. Reason: PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
-This jar contains entries whose signer certificate is self-signed.
-This jar contains signatures that do not include a timestamp. Without a timestamp, users may not be able to validate this jar after any of the signer certificates expire (as early as 2054-05-11).
-POSIX file permission and/or symlink attributes detected. These attributes are ignored when signing and are not protected by the signature.
-
-This JAR file contains internal inconsistencies that may result in different contents when reading via JarFile and JarInputStream:
-- Manifest is missing when reading via JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libaltomagic.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/libc++_shared.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/arm64-v8a/liboboe.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/armeabi-v7a/libaltomagic.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/armeabi-v7a/libc++_shared.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/armeabi-v7a/liboboe.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/x86_64/libaltomagic.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/x86_64/libc++_shared.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.debugsymbols/x86_64/liboboe.so.sym is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.gradle/app-metadata.properties is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.libraries/dependencies.pb is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.profiles/baseline.prof is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools.build.profiles/baseline.profm is signed in JarFile but is not signed in JarInputStream
-- Entry BUNDLE-METADATA/com.android.tools/d8.json is signed in JarFile but is not signed in JarInputStream
-- Entry BundleConfig.pb is signed in JarFile but is not signed in JarInputStream
-- Entry base/assets.pb is signed in JarFile but is not signed in JarInputStream
-- Entry base/assets/ota_manifest.json is signed in JarFile but is not signed in JarInputStream
-- Entry base/dex/classes.dex is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/arm64-v8a/libaltomagic.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/arm64-v8a/libc++_shared.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/arm64-v8a/liboboe.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/armeabi-v7a/libaltomagic.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/armeabi-v7a/libc++_shared.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/armeabi-v7a/liboboe.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/x86_64/libaltomagic.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/x86_64/libc++_shared.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/lib/x86_64/liboboe.so is signed in JarFile but is not signed in JarInputStream
-- Entry base/manifest/AndroidManifest.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/native.pb is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim-v21/fragment_fast_out_extra_slow_in.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_fade_in.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_fade_out.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_grow_fade_in_from_bottom.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_popup_enter.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_popup_exit.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_shrink_fade_out_from_bottom.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_slide_in_bottom.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_slide_in_top.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_slide_out_bottom.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_slide_out_top.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_tooltip_enter.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/abc_tooltip_exit.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_checkbox_to_checked_box_inner_merged_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_checkbox_to_checked_box_outer_merged_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_checkbox_to_checked_icon_null_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_checkbox_to_unchecked_box_inner_merged_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_checkbox_to_unchecked_check_path_merged_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_checkbox_to_unchecked_icon_null_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_radio_to_off_mtrl_dot_group_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_radio_to_off_mtrl_ring_outer_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_radio_to_off_mtrl_ring_outer_path_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_radio_to_on_mtrl_dot_group_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_radio_to_on_mtrl_ring_outer_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/anim/btn_radio_to_on_mtrl_ring_outer_path_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/animator/fragment_close_enter.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/animator/fragment_close_exit.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/animator/fragment_fade_enter.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/animator/fragment_fade_exit.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/animator/fragment_open_enter.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/animator/fragment_open_exit.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_btn_colored_borderless_text_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_btn_colored_text_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_color_highlight_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_tint_btn_checkable.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_tint_default.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_tint_edittext.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_tint_seek_thumb.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_tint_spinner.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color-v23/abc_tint_switch_track.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_background_cache_hint_selector_material_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_background_cache_hint_selector_material_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_hint_foreground_material_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_hint_foreground_material_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_primary_text_disable_only_material_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_primary_text_disable_only_material_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_primary_text_material_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_primary_text_material_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_search_url_text.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_secondary_text_material_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/abc_secondary_text_material_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/switch_thumb_material_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/color/switch_thumb_material_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-anydpi-v21/ic_call_answer.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-anydpi-v21/ic_call_answer_low.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-anydpi-v21/ic_call_answer_video.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-anydpi-v21/ic_call_answer_video_low.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-anydpi-v21/ic_call_decline.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-anydpi-v21/ic_call_decline_low.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_btn_check_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_btn_check_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_btn_radio_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_btn_radio_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_cab_background_top_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_divider_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_focused_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_longpressed_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_pressed_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_pressed_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_selector_disabled_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_list_selector_disabled_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_popup_background_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_scrubber_control_off_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_scrubber_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_switch_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_tab_indicator_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_text_select_handle_left_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_text_select_handle_middle_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_text_select_handle_right_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_textfield_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_textfield_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/ic_call_answer.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/ic_call_answer_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/ic_call_answer_video.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/ic_call_answer_video_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/ic_call_decline.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/ic_call_decline_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/notification_bg_low_normal.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/notification_bg_low_pressed.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/notification_bg_normal.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/notification_bg_normal_pressed.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/notification_oversize_large_icon_bg.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-hdpi-v4/notify_panel_notification_icon_bg.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldpi-v4/ic_call_answer.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldpi-v4/ic_call_answer_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldpi-v4/ic_call_answer_video.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldpi-v4/ic_call_answer_video_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldpi-v4/ic_call_decline.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldpi-v4/ic_call_decline_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldrtl-hdpi-v17/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldrtl-mdpi-v17/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldrtl-xhdpi-v17/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldrtl-xxhdpi-v17/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-ldrtl-xxxhdpi-v17/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_btn_check_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_btn_check_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_btn_radio_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_btn_radio_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_cab_background_top_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_divider_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_focused_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_longpressed_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_pressed_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_pressed_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_selector_disabled_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_list_selector_disabled_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_popup_background_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_scrubber_control_off_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_scrubber_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_switch_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_tab_indicator_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_text_select_handle_left_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_text_select_handle_middle_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_text_select_handle_right_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_textfield_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_textfield_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/ic_call_answer.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/ic_call_answer_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/ic_call_answer_video.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/ic_call_answer_video_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/ic_call_decline.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/ic_call_decline_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/notification_bg_low_normal.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/notification_bg_low_pressed.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/notification_bg_normal.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/notification_bg_normal_pressed.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-mdpi-v4/notify_panel_notification_icon_bg.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-nodpi-v4/altomagic_logo.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v21/abc_action_bar_item_background_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v21/abc_btn_colored_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v21/abc_dialog_material_background.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v21/abc_edit_text_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v21/abc_list_divider_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v21/notification_action_background.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-v23/abc_control_background_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-watch-v20/abc_dialog_material_background.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_btn_check_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_btn_check_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_btn_radio_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_btn_radio_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_cab_background_top_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_divider_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_focused_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_longpressed_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_pressed_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_pressed_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_selector_disabled_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_list_selector_disabled_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_popup_background_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_scrubber_control_off_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_scrubber_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_switch_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_tab_indicator_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_text_select_handle_left_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_text_select_handle_middle_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_text_select_handle_right_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_textfield_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_textfield_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/ic_call_answer.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/ic_call_answer_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/ic_call_answer_video.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/ic_call_answer_video_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/ic_call_decline.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/ic_call_decline_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/notification_bg_low_normal.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/notification_bg_low_pressed.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/notification_bg_normal.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/notification_bg_normal_pressed.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xhdpi-v4/notify_panel_notification_icon_bg.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_ab_share_pack_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_btn_check_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_btn_check_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_btn_radio_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_btn_radio_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_cab_background_top_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_ic_commit_search_api_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_divider_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_focused_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_longpressed_holo.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_pressed_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_pressed_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_selector_disabled_holo_dark.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_list_selector_disabled_holo_light.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_menu_hardkey_panel_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_popup_background_mtrl_mult.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_scrubber_control_off_mtrl_alpha.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_scrubber_primary_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_scrubber_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_switch_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_tab_indicator_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_text_select_handle_left_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_text_select_handle_middle_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_text_select_handle_right_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_textfield_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_textfield_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_textfield_search_activated_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/abc_textfield_search_default_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/ic_call_answer.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/ic_call_answer_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/ic_call_answer_video.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/ic_call_answer_video_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/ic_call_decline.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxhdpi-v4/ic_call_decline_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_btn_check_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_btn_check_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_btn_radio_to_on_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_btn_radio_to_on_mtrl_015.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_btn_switch_to_on_mtrl_00001.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_btn_switch_to_on_mtrl_00012.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_000.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_scrubber_control_to_pressed_mtrl_005.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_spinner_mtrl_am_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_switch_track_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_tab_indicator_mtrl_alpha.9.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_text_select_handle_left_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/abc_text_select_handle_right_mtrl.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/ic_call_answer.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/ic_call_answer_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/ic_call_answer_video.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/ic_call_answer_video_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/ic_call_decline.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable-xxxhdpi-v4/ic_call_decline_low.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_btn_borderless_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_btn_check_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_btn_check_material_anim.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_btn_default_mtrl_shape.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_btn_radio_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_btn_radio_material_anim.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_cab_background_internal_bg.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_cab_background_top_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_ab_back_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_arrow_drop_right_black_24dp.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_clear_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_go_search_api_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_menu_copy_mtrl_am_alpha.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_menu_cut_mtrl_alpha.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_menu_overflow_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_menu_paste_mtrl_am_alpha.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_menu_selectall_mtrl_alpha.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_menu_share_mtrl_alpha.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_search_api_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ic_voice_search_api_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_item_background_holo_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_item_background_holo_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_list_selector_background_transition_holo_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_list_selector_background_transition_holo_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_list_selector_holo_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_list_selector_holo_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ratingbar_indicator_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ratingbar_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_ratingbar_small_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_seekbar_thumb_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_seekbar_tick_mark_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_seekbar_track_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_spinner_textfield_background_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_star_black_48dp.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_star_half_black_48dp.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_switch_thumb_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_tab_indicator_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_text_cursor_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_textfield_search_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/abc_vector_test.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_checkbox_checked_mtrl.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_checkbox_checked_to_unchecked_mtrl_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_checkbox_unchecked_mtrl.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_checkbox_unchecked_to_checked_mtrl_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_radio_off_mtrl.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_radio_off_to_on_mtrl_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_radio_on_mtrl.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/btn_radio_on_to_off_mtrl_animation.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/ic_launcher_monochrome.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/ic_stat_engine.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/notification_bg.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/notification_bg_low.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/notification_icon_background.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/notification_tile_bg.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/test_level_drawable.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/tooltip_frame_dark.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/drawable/tooltip_frame_light.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/btn_checkbox_checked_mtrl_animation_interpolator_0.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/btn_checkbox_checked_mtrl_animation_interpolator_1.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/btn_checkbox_unchecked_mtrl_animation_interpolator_0.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/btn_checkbox_unchecked_mtrl_animation_interpolator_1.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/btn_radio_to_off_mtrl_animation_interpolator_0.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/btn_radio_to_on_mtrl_animation_interpolator_0.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/interpolator/fast_out_slow_in.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-v21/notification_action.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-v21/notification_action_tombstone.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-v21/notification_template_custom_big.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-v21/notification_template_icon_group.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-v26/abc_screen_toolbar.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-watch-v20/abc_alert_dialog_button_bar_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout-watch-v20/abc_alert_dialog_title_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_action_bar_title_item.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_action_bar_up_container.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_action_menu_item_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_action_menu_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_action_mode_bar.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_action_mode_close_item_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_activity_chooser_view.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_activity_chooser_view_list_item.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_alert_dialog_button_bar_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_alert_dialog_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_alert_dialog_title_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_cascading_menu_item_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_dialog_title_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_expanded_menu_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_list_menu_item_checkbox.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_list_menu_item_icon.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_list_menu_item_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_list_menu_item_radio.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_popup_menu_header_item_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_popup_menu_item_layout.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_screen_content_include.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_screen_simple.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_screen_simple_overlay_action_mode.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_search_dropdown_item_icons_2line.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_search_view.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_select_dialog_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/abc_tooltip.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/custom_dialog.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/ime_base_split_test_activity.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/ime_secondary_split_test_activity.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/notification_template_part_chronometer.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/notification_template_part_time.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/select_dialog_item_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/select_dialog_multichoice_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/select_dialog_singlechoice_material.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/layout/support_simple_spinner_dropdown_item.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-anydpi-v26/ic_launcher.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-anydpi-v26/ic_launcher_round.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-anydpi-v33/ic_launcher.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-anydpi-v33/ic_launcher_round.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-hdpi-v4/ic_launcher.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-hdpi-v4/ic_launcher_background.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-hdpi-v4/ic_launcher_foreground.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-hdpi-v4/ic_launcher_round.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-mdpi-v4/ic_launcher.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-mdpi-v4/ic_launcher_background.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-mdpi-v4/ic_launcher_foreground.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-mdpi-v4/ic_launcher_round.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xhdpi-v4/ic_launcher.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xhdpi-v4/ic_launcher_background.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xhdpi-v4/ic_launcher_foreground.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xhdpi-v4/ic_launcher_round.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxhdpi-v4/ic_launcher.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxhdpi-v4/ic_launcher_background.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxhdpi-v4/ic_launcher_foreground.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxhdpi-v4/ic_launcher_round.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxxhdpi-v4/ic_launcher.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxxhdpi-v4/ic_launcher_background.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/mipmap-xxxhdpi-v4/ic_launcher_round.png is signed in JarFile but is not signed in JarInputStream
-- Entry base/res/xml/file_paths.xml is signed in JarFile but is not signed in JarInputStream
-- Entry base/resources.pb is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/DebugProbesKt.bin is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.activity_activity.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.annotation_annotation-experimental.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.appcompat_appcompat-resources.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.appcompat_appcompat.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.arch.core_core-runtime.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.core_core-ktx.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.core_core.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.cursoradapter_cursoradapter.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.customview_customview-poolingcontainer.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.customview_customview.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.drawerlayout_drawerlayout.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.emoji2_emoji2-views-helper.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.emoji2_emoji2.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.fragment_fragment.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.interpolator_interpolator.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.lifecycle_lifecycle-livedata-core.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.lifecycle_lifecycle-livedata.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.lifecycle_lifecycle-process.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.lifecycle_lifecycle-runtime.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.lifecycle_lifecycle-viewmodel-savedstate.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.lifecycle_lifecycle-viewmodel.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.loader_loader.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.profileinstaller_profileinstaller.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.recyclerview_recyclerview.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.savedstate_savedstate.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.startup_startup-runtime.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.tracing_tracing.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.vectordrawable_vectordrawable-animated.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.vectordrawable_vectordrawable.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.versionedparcelable_versionedparcelable.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/androidx.viewpager_viewpager.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/com/android/build/gradle/app-metadata.properties is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/kotlinx_coroutines_android.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/kotlinx_coroutines_core.version is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/services/kotlinx.coroutines.CoroutineExceptionHandler is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/services/kotlinx.coroutines.internal.MainDispatcherFactory is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/META-INF/version-control-info.textproto is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/app-update.properties is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/core-common.properties is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin-tooling-metadata.json is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/annotation/annotation.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/collections/collections.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/coroutines/coroutines.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/internal/internal.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/kotlin.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/ranges/ranges.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/kotlin/reflect/reflect.kotlin_builtins is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/play-services-basement.properties is signed in JarFile but is not signed in JarInputStream
-- Entry base/root/play-services-tasks.properties is signed in JarFile but is not signed in JarInputStream
-- Entry META-INF/MANIFEST.MF is signed in JarFile but is not signed in JarInputStream
-
-Re-run with the -verbose and -certs options for more details.
-
-Re-run with the -verbose and -certs options for more details.
-
-The signer certificate will expire on 2054-05-11.
-
---- sha256
-ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b  PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.48-release.apk
-eef5fc11ebc3f065f4748bb183ba227e2e95900dabcf6f49004acc800bb26787  PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.48-release.aab
+--- sha256sum
+d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9  ALTOMEDIA/altomagic.apk
+d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9  ALTOMEDIA/ALTOMAGIC-release.apk
+23cb70eabf5763cded8c97c3a9be66d035cfaff09674dcefc58a8f331d1ea198  ALTOMEDIA/ALTOMAGIC-release.aab
 
 --- ukuran
-PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.48-release.apk 8,299,487 byte
-PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.48-release.aab 7,091,767 byte
+altomagic.apk 8298954 byte
+ALTOMAGIC-release.apk 8298954 byte
+ALTOMAGIC-release.aab 7091310 byte
+
+--- hash kedua APK identik
+ya

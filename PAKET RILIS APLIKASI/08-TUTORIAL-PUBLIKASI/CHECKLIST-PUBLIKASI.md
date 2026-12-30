@@ -1,4 +1,4 @@
-# Checklist Publikasi ALTOMAGIC 1.5.48
+# Checklist Publikasi ALTOMAGIC 1.5.49
 
 Cetak halaman ini dan centang setiap butir.
 
@@ -8,7 +8,7 @@ Cetak halaman ini dan centang setiap butir.
 - [ ] Verifikasi identitas selesai
 - [ ] Email pengembang terverifikasi
 - [ ] APK uji dipasang di satu ponsel dan berjalan (POWER menyala, meter bergerak)
-- [ ] AAB 1.5.48 tersedia (`02-BUILD`)
+- [ ] AAB 1.5.49 tersedia (`02-BUILD`)
 - [ ] Ikon 512x512 siap
 - [ ] Grafik fitur 1024x500 siap
 - [ ] 8 tangkapan layar 1920x1080 siap
@@ -49,7 +49,7 @@ Cetak halaman ini dan centang setiap butir.
 ## E. Rilis
 
 - [ ] AAB diunggah di Pengujian internal
-- [ ] Nama rilis: 1.5.48 (69)
+- [ ] Nama rilis: 1.5.49 (70)
 - [ ] Catatan rilis diisi (bahasa Indonesia)
 - [ ] Play App Signing diterima, kunci unggah baru dibuat
 - [ ] Rilis diluncurkan

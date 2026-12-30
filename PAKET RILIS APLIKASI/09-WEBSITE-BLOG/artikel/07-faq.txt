@@ -4,7 +4,7 @@ FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan
 Ringkasan untuk kolom deskripsi/meta:
 Jawaban atas pertanyaan yang sering diajukan tentang ALTOMAGIC: harga, izin mikrofon, latensi, preset, pembaruan, dan privasi.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
 
 Kumpulan pertanyaan nyata tentang ALTOMAGIC, dijawab singkat dan jujur. Bila pertanyaan Anda tidak ada di sini, gunakan halaman kontak.
 
@@ -70,7 +70,7 @@ Itu keputusan desain: pedal yang mati tidak menampilkan kontrol yang tidak bisa 
 
 Apakah suara bisa berubah saat berpindah preset?
 
-Tidak seharusnya. Semua 12 patch bawaan diukur -16,0 dBFS dengan puncak maksimum 0,615, jadi berpindah patch tidak memaksa Anda memutar volume.
+Tidak seharusnya. Semua 13 patch bawaan diukur -16,0 dBFS dengan puncak maksimum 0,615, jadi berpindah patch tidak memaksa Anda memutar volume.
 
 Kenapa ada noise gate yang tidak bisa dimatikan?
 
@@ -80,7 +80,7 @@ Preset
 
 Berapa preset bawaan?
 
-12 patch amplifier dalam 2 bank: bank 01 penuh (A-J), bank 02 berisi dua patch dan delapan slot kosong untuk patch Anda sendiri.
+13 patch amplifier dalam 2 bank: bank 01 penuh (A-J), bank 02 berisi tiga patch dan tujuh slot kosong untuk patch Anda sendiri. Slot 01-A adalah CLEAN ROOM, patch bersih yang menyala saat unit dinyalakan.
 
 Apakah preset saya hilang saat pembaruan?
 
@@ -152,4 +152,4 @@ Ya: Oboe, AndroidX, Kotlin, dan Play Core. Daftar dan lisensinya ada di halaman 
 
 Masih ada pertanyaan?
 
-Kirim melalui halaman kontak dengan menyertakan model ponsel, versi Android, dan versi aplikasi (1.5.48).
+Kirim melalui halaman kontak dengan menyertakan model ponsel, versi Android, dan versi aplikasi (1.5.49).

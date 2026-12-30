@@ -1,4 +1,4 @@
-=== dspcheck (2026-12-30, versi 1.5.48) ===
+=== dspcheck (2026-12-30, versi 1.5.49) ===
 == level and distortion (220 Hz sine, -14 dBFS in)
 clean chain   peak=0.122 rms=0.084 thd=  1.3%
 trim+6/100%   peak=0.338 rms=0.231 thd=  1.3%
@@ -68,9 +68,10 @@ vibrato        -0.1    -0.1  0.0243   0.241
 rotary         -0.3    -0.1  0.0238   0.174
 acoustic       +3.1     3.2  0.0354   0.298   <-- wet level off
 
-=== presetcheck (12 patch bawaan) ===
-12 presets from /tmp/altomagic-presets.json
+=== presetcheck (13 patch bawaan) ===
+13 presets from /tmp/altomagic-presets.json
 
+CLEAN ROOM                   rms  -16.0 peak 0.426  t2 -141.0 t4 -240.0  rt60  1.00  floor -139.9
 DELUXE LEAD                  rms  -16.0 peak 0.422  t2  -79.3 t4 -144.8  rt60  1.70  floor -178.8
 BRIT LEAD                    rms  -16.0 peak 0.393  t2  -77.3 t4 -147.6  rt60  1.73  floor -175.5
 BRIT BLUES                   rms  -16.0 peak 0.396  t2  -78.5 t4 -146.1  rt60  1.95  floor -180.7
@@ -84,4 +85,4 @@ TEXAS BLUES                  rms  -16.0 peak 0.532  t2  -84.4 t4 -173.0  rt60  1
 AMBIENT FUZZ                 rms  -16.0 peak 0.432  t2  -83.6 t4 -167.4  rt60  1.73  floor -180.7
 DELUXE CLEAN                 rms  -16.0 peak 0.480  t2  -71.4 t4 -135.8  rt60  1.97  floor -179.5
 
-silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 12)
+silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 13)

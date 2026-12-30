@@ -67,6 +67,17 @@ object CuratedPresets {
     )
 
     val PATCHES: List<Patch> = listOf(
+        // Hand-written, outside the generated block: the unit boots on slot 01-A, so the
+        // first thing a player hears is a clean amplifier with a short room tail.
+        Patch(
+            name = "CLEAN ROOM", genre = "Clean",
+            preampType = 1, gain = 24.0f, bass = 44.0f, middle = 52.0f,
+            treble = 57.0f, presence = 46.0f, level = 64.0f,
+            cabType = 3,
+            gateThreshold = -58.0f,
+            comp = CompPatch(-20.0f, 2.6f, 28.0f, 180.0f, 52.0f),
+            reverb = ReverbPatch(1.60f, 48.0f, 16.0f),
+        ),
         // <generated>
         Patch(
             name = "DELUXE LEAD", genre = "Lead",

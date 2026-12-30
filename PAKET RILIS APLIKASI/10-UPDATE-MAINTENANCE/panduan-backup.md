@@ -26,20 +26,20 @@
 
 ```bash
 git clone --mirror https://github.com/kdsmedia/ALTOMAGIC.git ALTOMAGIC.git
-tar -czf ALTOMAGIC-source-1.5.48.tar.gz -C ALTOMAGIC.git .
+tar -czf ALTOMAGIC-source-1.5.49.tar.gz -C ALTOMAGIC.git .
 ```
 
 Atau arsipkan folder proyek tanpa direktori build:
 
 ```bash
-zip -r ALTOMAGIC-source-1.5.48.zip ALTOMAGIC \
+zip -r ALTOMAGIC-source-1.5.49.zip ALTOMAGIC \
   -x "*/app/build/*" "*/app/.cxx/*" "*/.git/*" "*/.gradle/*" "*/PAKET RILIS APLIKASI/*"
 ```
 
 ### 3.2 Aset dan dokumen
 
 ```bash
-zip -r ALTOMAGIC-aset-dokumen-1.5.48.zip \
+zip -r ALTOMAGIC-aset-dokumen-1.5.49.zip \
   "PAKET RILIS APLIKASI/03-PLAY-STORE-ASSETS" \
   "PAKET RILIS APLIKASI/04-LEGAL" \
   "PAKET RILIS APLIKASI/05-DOKUMENTASI-TEKNIS" \
@@ -50,7 +50,7 @@ zip -r ALTOMAGIC-aset-dokumen-1.5.48.zip \
 ### 3.3 Konfigurasi
 
 ```bash
-zip -r ALTOMAGIC-konfigurasi-1.5.48.zip \
+zip -r ALTOMAGIC-konfigurasi-1.5.49.zip \
   app/build.gradle.kts settings.gradle.kts build.gradle.kts gradle.properties \
   gradle/ app/src/main/AndroidManifest.xml keystore.properties.example
 ```

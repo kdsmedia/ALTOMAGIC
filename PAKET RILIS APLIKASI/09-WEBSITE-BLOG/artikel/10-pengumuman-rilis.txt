@@ -1,12 +1,12 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.48 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.49 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.48: preamp AP-5 kini memakai dua tabung 12AX7 yang dihitung dari rangkaiannya, sehingga suara amplifier berubah dari pedal menjadi tabung sungguhan.
+Pengumuman resmi rilis ALTOMAGIC 1.5.49: unit kini menyala dalam keadaan bersih. Slot 01-A diisi patch CLEAN ROOM, preamp tipe CLEAN tanpa pedal drive, sehingga yang pertama terdengar adalah gitar dan amplifier.
 
-Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
+Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.48 (version code 69). Rilis ini mengganti mesin preamp AP-5: blok itu tidak lagi memakai kurva matematis simetris, melainkan dua tahap tabung 12AX7 yang benar-benar dihitung dari rangkaiannya pada setiap sampel.
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.49 (version code 70). Rilis ini mengubah posisi default unit: saat dinyalakan, ALTOMAGIC memuat slot 01-A yang kini berisi patch baru CLEAN ROOM - preamp AP-5 tipe CLEAN dengan gain rendah, tanpa pedal drive dan tanpa distorsi.
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -14,70 +14,54 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.48
-Version code | 69
+Versi | 1.5.49
+Version code | 70
 Target Android | 16 (API 36)
 Tanggal | 30 Desember 2026
-Ukuran APK | 8.299.487 byte
-SHA-256 APK | ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b
-Ukuran AAB | 7.091.767 byte
+Ukuran APK | 8.298.954 byte
+SHA-256 APK | d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9
+Ukuran AAB | 7.091.310 byte
 Minimum Android | 8.0 (API 26)
 
-Mengapa kurva lama tidak cukup
+Mengapa posisi default penting
 
-Blok preamp versi sebelumnya memakai fungsi tanh. Fungsi itu simetris: nilai negatif menghasilkan keluaran yang persis kebalikan nilai positif. Setiap kurva simetris hanya bisa menghasilkan harmonisa ganjil, sedangkan telinga mengenali amplifier tabung justru dari harmonisa genap yang kuat. Sebaik apa pun tanh disetel, hasilnya tetap terdengar seperti pedal.
+Prosesor yang menyala dengan patch lead yang sudah digeber membuat pemain langsung memutar gain dan mematikan pedal sebelum bisa menilai suaranya. Untuk alat yang dipakai latihan dan rekaman, posisi default seharusnya bersih: gitar, kabel, dan amplifier - tanpa apa pun yang menambahkan distorsi.
 
-Tabung tidak simetris karena dua hal. Pertama, arus anodanya berubah mengikuti pangkat tiga tegangan grid, bukan garis yang dicerminkan di titik nol. Kedua, titik kerjanya bergeser saat sinyal besar, karena katoda punya resistor dan kapasitor yang menyimpan muatan.
+Karena itu slot pertama pustaka sekarang diisi patch bersih, dan unit memuat slot itu setiap kali dinyalakan.
 
-Yang sekarang dihitung
+Apa isi CLEAN ROOM
 
-Pada setiap sampel, ALTOMAGIC menyelesaikan persamaan tabung dari N. Koren terhadap beban anodanya: arus anoda bergantung pada tegangan grid dan tegangan anoda, dan tegangan anoda sendiri bergantung pada arus itu. Persamaan tersebut diselesaikan dengan tiga langkah Newton, dimulai dari nilai sampel sebelumnya, sehingga biayanya tetap ringan.
+- Preamp AP-5 pada tipe CLEAN: suplai 330 V dan resistor katoda 2,7 kohm, headroom paling lebar dari ketiga tipe.
+- Gain preamp 24 persen, jadi kedua triode 12AX7 bekerja jauh di bawah titik pecahnya.
+- Tanpa pedal drive, tanpa distorsi, tanpa tape echo. Hanya kompresor ringan (ambang -20 dB, rasio 2,6) sebagai pengikat dinamika.
+- Kabinet COMBO dengan potongan atas 6,5 kHz, ditutup reverb pendek 1,6 detik pada mix 16 persen supaya ada ruang, bukan gema.
 
-Di sekelilingnya ada tiga hal yang membuat perilakunya seperti rangkaian nyata:
+Hasil ukur
 
-- RC katoda 1,5 kohm dan 22 uF, yang membuat nada keras menurunkan gain tahap itu sendiri.
-- Konduksi grid di atas +0,6 V, sehingga nada yang sangat keras menempel seperti front end amplifier sungguhan.
-- Suplai yang mengempis saat nada keras dan pulih dalam sekitar 90 milidetik, yang memberi rasa kompresi pada serangan nada.
+Seluruh pustaka diukur lewat rantai DSP yang sama yang berjalan di ponsel:
 
-Tiga tipe preamp, tiga rangkaian
+- CLEAN ROOM: -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB, lantai derau -139,9 dBFS.
+- DELUXE LEAD sebagai pembanding: harmonisa kedua -79 dB. Selisih 62 dB itu yang membuat satu patch disebut bersih dan yang lain disebut lead.
+- Tiga belas patch: semuanya -16,0 dBFS dengan rentang 0,1 dB, puncak 0,368 sampai 0,615, tanpa clip, ringing, runaway, atau noise.
 
-Tipe preamp bukan sekadar nama. VINTAGE memakai catu 250 V dengan resistor katoda 1,5 kohm, CLEAN memakai 330 V dengan 2,7 kohm supaya tetap bersih sampai gitar keras, dan HOT memakai 300 V dengan 820 ohm sehingga lebih cepat jenuh.
+Pustaka menjadi tiga belas patch
 
-Angka yang bisa diperiksa
+Dua belas patch konversi dari koleksi referensi AmpliTube tetap ada, hanya bergeser satu slot:
 
-Diukur dengan gelombang 220 Hz pada gain 0,7, harmonisa kedua (H2) tipe VINTAGE naik dari -27,3 dB pada sinyal kecil menjadi -15,2 dB pada sinyal besar, sedangkan harmonisa ketiga (H3) tetap -25,8 dB. Artinya harmonisa genap dominan, tepat seperti tabung. Pada kurva tanh lama urutannya terbalik.
+01-A CLEAN ROOM · 01-B DELUXE LEAD · 01-C BRIT LEAD · 01-D BRIT BLUES · 01-E RECT LEAD · 01-F RECT RHYTHM · 01-G 5150 LEAD · 01-H TEXAS LEAD · 01-I TEXAS VOX SCOOP · 01-J TEXAS VOX · 02-A TEXAS BLUES · 02-B AMBIENT FUZZ · 02-C DELUXE CLEAN
 
-Tipe CLEAN lebih bersih lagi: H2 -34,0 menjadi -21,1 dB dengan H3 -41,5 dB. Tipe HOT sudah jenuh sejak sinyal kecil (H2 -19,0 dB) dan berubah menjadi kaya harmonisa ganjil saat didorong keras (H3 -11,9 dB).
+Slot 02-D sampai 02-J tetap kosong untuk patch Anda sendiri. Preset yang sudah Anda simpan di 01-A tetap menang atas slot pustaka, jadi tidak ada patch pribadi yang hilang karena penambahan ini.
 
-Aliasing preamp berada di 0,7 sampai 0,8 persen, dan biaya seluruh rantai DSP 8,1 persen dari satu inti desktop, masih jauh di bawah anggaran 15 persen.
+Yang tidak berubah
 
-Level pustaka diukur ulang
-
-Karena preamp kini mengompres seperti tabung, bukan menggunting seperti kurva, tingkat keluarannya berubah. Seluruh dua belas patch diukur ulang lewat rantai DSP yang sebenarnya: semuanya duduk di -16,0 dBFS dengan puncak 0,368 sampai 0,615. Tidak ada patch yang mendorong limiter keluaran bekerja terus-menerus.
-
-Keluarga TEXAS memerlukan trim -9,4 sampai -10,1 dB karena preamp tabung menahan level saat sinyal besar. Trim negatif seperti itu aman; yang berbahaya adalah memaksa patch pelan naik dengan trim positif, karena limiter keluaran lalu bekerja terus dan terdengar pecah.
-
-Muat preset tanpa bunyi thump
-
-Titik kerja tabung dicari secara analitik setiap kali mesin disiapkan, bukan dengan menjalankan ribuan sampel. Cara lama menyisakan bunyi thump kecil pada -2,1 dBFS setiap muat preset; cara sekarang menekannya di bawah -98 dBFS, jadi tidak terdengar.
-
-Tampilan tidak berubah
-
-Tidak ada perubahan tata letak, tombol, warna, atau alur layar. Panel 1920x1080, dua puluh tujuh pedal, layar LCD, dan seluruh konsol pedal tetap sama seperti 1.5.47. Pustaka tetap dua belas patch dengan nama yang sama.
-
-Kualitas rilis
-
-- 179 tes unit dijalankan, seluruhnya lulus.
-- Harness DSP host ALL CHECKS PASSED, termasuk pemeriksaan baru: harmonisa genap harus dominan pada drive sedang.
-- presetcheck: 0 patch senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik.
-- APK ditandatangani kunci rilis ALTOMEDIA, SHA-256 ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b.
+Tampilan panel tidak diubah sama sekali: tata letak 1920x1080, dua puluh tujuh pedal, layar LCD, konsol per pedal, dan warna yang sama seperti 1.5.48. Tidak ada perubahan izin, tidak ada perubahan format preset, dan tidak ada perubahan parameter DSP.
 
 Cara memperbarui
 
-Buka aplikasi, tunggu penawaran pembaruan muncul, lalu pilih UNDUH & PASANG. Berkas diunduh di dalam aplikasi, diperiksa hash SHA-256-nya, diperiksa sebagai paket Android yang sah, lalu diserahkan ke pemasang sistem. Tidak ada peramban yang dibuka dan tidak ada data yang dikirim ke mana pun.
+Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.49 tersedia, lalu tekan UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem. Ukuran unduhan sekitar 8,3 MB.
 
-Pengguna 1.5.47 dapat memperbarui langsung; tidak ada perubahan format preset, sehingga patch yang Anda simpan tetap terbaca.
+Tentang ALTOMAGIC
 
-Penjelasan teknis lengkap
+ALTOMAGIC adalah prosesor gitar multi-efek yang berjalan di ponsel Android melalui colokan headset 3,5 mm (TRRS) atau adaptor USB audio. Dua puluh tujuh pedal dengan algoritma masing-masing, 155 potensio bersatuan fisik, tuner kromatis, spektrum analyzer, dan pembaruan di dalam aplikasi. Tanpa iklan, tanpa akun, tanpa server.
 
-Model rangkaian, tiga tipe preamp, kalibrasi level, hasil ukur, dan batas yang masih terbuka dijelaskan di dokumentasi teknis Preamp Tabung 12AX7 yang disertakan dalam paket rilis.
+ALTOMEDIA · Karawang, Jawa Barat, Indonesia

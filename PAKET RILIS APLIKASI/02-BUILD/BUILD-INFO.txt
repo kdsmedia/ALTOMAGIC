@@ -3,8 +3,8 @@ ALTOMAGIC - INFORMASI BUILD
 
 Nama aplikasi      : ALTOMAGIC - Gitar Multi-FX
 Package name       : com.altomedia.altomagic
-Version name       : 1.5.48
-Version code       : 69
+Version name       : 1.5.49
+Version code       : 70
 Tanggal build      : 30 Desember 2026
 compileSdk         : 36 (Android 16)
 targetSdk          : 36 (Android 16)
@@ -13,25 +13,17 @@ ABI                : arm64-v8a, armeabi-v7a, x86_64
 
 BERKAS
 ------
-ALTOMAGIC-1.5.48-release.apk
-  ukuran  : 8,299,487 byte
-  sha256  : ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b
+ALTOMAGIC-1.5.49-release.apk
+  ukuran  : 8,298,954 byte
+  sha256  : d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9
   tanda tangan : v2, sertifikat ALTOMEDIA
   halaman : 16 KB (zipalign -c -P 16 sah, LOAD align 0x4000)
 
-ALTOMAGIC-1.5.48-release.aab
-  ukuran  : 7,091,767 byte
-  sha256  : eef5fc11ebc3f065f4748bb183ba227e2e95900dabcf6f49004acc800bb26787
+ALTOMAGIC-1.5.49-release.aab
+  ukuran  : 7,091,310 byte
+  sha256  : 23cb70eabf5763cded8c97c3a9be66d035cfaff09674dcefc58a8f331d1ea198
   tanda tangan : JAR signing, sertifikat ALTOMEDIA
   salinan di repo : ALTOMEDIA/ALTOMAGIC-release.aab (berkas yang diunggah ke Play Console)
-
-Isi rilis ini
--------------
-Preamp AP-5 memakai dua tahap triode 12AX7 fisik (persamaan Koren, RC katoda 1,5 kohm /
-22 uF, konduksi grid, suplai mengempis) menggantikan kurva tanh, sehingga harmonisa genap
-dominan pada drive sedang. Seluruh 12 patch diukur ulang: -16,0 dBFS RMS, puncak
-0,368-0,615. Panel, tata letak, dan pustaka preset tidak berubah. 179 tes unit lulus,
-dspcheck ALL CHECKS PASSED, presetcheck bersih (0 silent, 0 clipping, 0 ringing).
 
 PERKAKAS
 --------

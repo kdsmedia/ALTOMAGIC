@@ -1,8 +1,8 @@
 VERIFIKASI SALURAN OTA LANGSUNG
-ALTOMAGIC 1.5.48 (versionCode 69) - diperiksa 30 Desember 2026 dari jaringan publik
+ALTOMAGIC 1.5.49 (versionCode 70) - diperiksa 30 Desember 2026 dari jaringan publik
 
 Tujuan: memastikan perangkat yang masih memakai build lama benar-benar menerima
-tawaran pembaruan 1.5.48, bukan hanya bahwa berkasnya ada di repositori.
+tawaran pembaruan 1.5.49, bukan hanya bahwa berkasnya ada di repositori.
 
 Manifes yang dipakai aplikasi (urutan UpdateManager.MANIFEST_URLS)
 --------------------------------------------------------------
@@ -15,15 +15,15 @@ Manifes yang dipakai aplikasi (urutan UpdateManager.MANIFEST_URLS)
 
 Hasil
 -----
-api.github.com   version.json   1.5.48 / 69   sha256 ad55579f9367385c...   8.299.487 byte
-raw              version.json   1.5.48 / 69   sha256 ad55579f9367385c...   8.299.487 byte
-cdn.jsdelivr.net version.json   1.5.48 / 69   sha256 ad55579f9367385c...   8.299.487 byte
-api.github.com   manifest.json  1.5.48        sha256 ad55579f9367385c...
-raw              manifest.json  1.5.48        sha256 ad55579f9367385c...
-cdn.jsdelivr.net manifest.json  1.5.48        sha256 ad55579f9367385c...
+api.github.com   version.json   1.5.49 / 69   sha256 ad55579f9367385c...   8.299.487 byte
+raw              version.json   1.5.49 / 69   sha256 ad55579f9367385c...   8.299.487 byte
+cdn.jsdelivr.net version.json   1.5.49 / 69   sha256 ad55579f9367385c...   8.299.487 byte
+api.github.com   manifest.json  1.5.49        sha256 ad55579f9367385c...
+raw              manifest.json  1.5.49        sha256 ad55579f9367385c...
+cdn.jsdelivr.net manifest.json  1.5.49        sha256 ad55579f9367385c...
 
 Ketiga host menyajikan angka yang sama, jadi cabang mana pun yang dipakai aplikasi
-(termasuk saat api.github.com kena batas 60 permintaan/jam) tetap melihat 1.5.48.
+(termasuk saat api.github.com kena batas 60 permintaan/jam) tetap melihat 1.5.49.
 
 Paket yang benar-benar terunduh
 -------------------------------
@@ -56,6 +56,6 @@ verifikasi dan PackInstaller menulis enam preset ke bank 99.
 
 Kesimpulan
 ----------
-Saluran OTA aktif: manifest 1.5.48 terbaca dari tiga host, paket 8.299.487 byte cocok
+Saluran OTA aktif: manifest 1.5.49 terbaca dari tiga host, paket 8.299.487 byte cocok
 hash di ketiga host, dan paket preset cocok hash. Perangkat pada 1.5.46/1.5.47 akan
-mendapat tawaran 1.5.48 pada peluncuran berikutnya.
+mendapat tawaran 1.5.49 pada peluncuran berikutnya.

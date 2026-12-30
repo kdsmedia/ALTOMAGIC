@@ -6,21 +6,21 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The shipped library is twelve converted patches in two banks; every slot must play. */
+/** The shipped library is thirteen patches in two banks; every slot must play. */
 class PresetBankTest {
 
     private val presets = CuratedPresets.build()
 
     @Test
     fun bankHoldsTheConvertedLibrary() {
-        assertEquals(12, presets.size)
+        assertEquals(13, presets.size)
         assertEquals(2, Modules.BANK_COUNT)
         assertEquals(10, Modules.SLOTS.size)
-        assertEquals(12, presets.map { it.slotLabel }.distinct().size)
-        assertEquals(12, presets.map { it.name }.distinct().size)
-        // Bank 01 is full, bank 02 holds the last two patches and leaves C..J to the player.
+        assertEquals(13, presets.map { it.slotLabel }.distinct().size)
+        assertEquals(13, presets.map { it.name }.distinct().size)
+        // Bank 01 is full, bank 02 holds the last three patches and leaves D..J to the player.
         assertEquals(10, presets.count { it.bank == 1 })
-        assertEquals(2, presets.count { it.bank == 2 })
+        assertEquals(3, presets.count { it.bank == 2 })
     }
 
     @Test

@@ -26,11 +26,12 @@ package com.altomedia.altomagic.model
  */
 object PresetLevels {
 
-    /** bank 01..02 x slot A..J, in [CuratedPresets.build] order. TARGET_DB = -16. */
+    /** 13 patches: 01-A .. 02-C, in [CuratedPresets.build] order. TARGET_DB = -16. */
     private val TRIM_DB = floatArrayOf(
-         -2.2f,  -0.0f,  -1.3f,   5.1f,
-          4.3f,   4.8f, -10.1f,  -9.4f,
-         -9.4f,  -9.9f,   3.8f,  -0.5f,
+           7.7f,  -2.2f,  -0.0f,  -1.3f,
+          5.1f,   4.3f,   4.8f, -10.1f,
+         -9.4f,  -9.4f,  -9.9f,   3.8f,
+         -0.5f,
     )
 
     fun trimDb(index: Int): Float = TRIM_DB.getOrElse(index) { 0f }

@@ -9,7 +9,7 @@ Dokumen ini memuat metadata setiap halaman situs ALTOMAGIC. Semua nilai sudah te
 | URL | https://kdsmedia.github.io/ALTOMAGIC/ |
 | Slug | `/` (index.html) |
 | SEO title | ALTOMAGIC - Prosesor Gitar Multi-FX untuk Android (54 karakter) |
-| Meta description | ALTOMAGIC: prosesor gitar 27 pedal di Android. 12 patch amplifier terkalibrasi, tuner, spektrum, OTA. Tanpa iklan, tanpa akun, tanpa server. (135 karakter) |
+| Meta description | ALTOMAGIC: prosesor gitar 27 pedal di Android. 13 patch amplifier terkalibrasi, tuner, spektrum, OTA. Tanpa iklan, tanpa akun, tanpa server. (135 karakter) |
 | Focus keyword | altomagic |
 | Related keywords | prosesor gitar android, aplikasi efek gitar, multi efek gitar, gitar multi fx android |
 | H1 | ALTOMAGIC - Prosesor Gitar Multi-FX untuk Android |
@@ -28,7 +28,7 @@ Dokumen ini memuat metadata setiap halaman situs ALTOMAGIC. Semua nilai sudah te
 | `artikel/07-faq.html` | FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan | faq altomagic | faq altomagic, pertanyaan aplikasi efek gitar, altomagic gratis, izin mikrofon aplikasi gitar |
 | `artikel/08-riwayat-versi.html` | Riwayat Versi dan Pembaruan ALTOMAGIC | riwayat versi altomagic | riwayat versi altomagic, changelog aplikasi gitar, update altomagic, version code |
 | `artikel/09-troubleshooting.html` | Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon | altomagic tidak ada suara | altomagic tidak ada suara, suara krek aplikasi gitar, latensi audio android, troubleshooting altomagic |
-| `artikel/10-pengumuman-rilis.html` | Pengumuman Resmi: ALTOMAGIC 1.5.48 Dirilis | altomagic 1.5.48 | altomagic 1.5.48, rilis aplikasi gitar, pembaruan altomagic, catatan rilis |
+| `artikel/10-pengumuman-rilis.html` | Pengumuman Resmi: ALTOMAGIC 1.5.49 Dirilis | altomagic 1.5.49 | altomagic 1.5.49, rilis aplikasi gitar, pembaruan altomagic, catatan rilis |
 
 ## 3. Halaman informasi
 

@@ -122,13 +122,13 @@ Kunci dan kata sandi **tidak** disertakan dalam paket ini. Lihat `02-BUILD/DOKUM
 
 ```bash
 # versi di dalam APK
-$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.48-release.apk | head -2
+$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.49-release.apk | head -2
 
 # tanda tangan
-$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.48-release.apk
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.49-release.apk
 
 # sidik jari berkas
-sha256sum ALTOMAGIC-1.5.48-release.apk ALTOMAGIC-1.5.48-release.aab
+sha256sum ALTOMAGIC-1.5.49-release.apk ALTOMAGIC-1.5.49-release.aab
 ```
 
 Hasil verifikasi untuk paket ini tercatat di `02-BUILD/VERIFIKASI-BUILD.md`.

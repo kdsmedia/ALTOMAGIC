@@ -1,7 +1,7 @@
 
 # Syarat dan Ketentuan Penggunaan ALTOMAGIC
 
-Berlaku sejak 30 Desember 2026 - versi aplikasi 1.5.48 (versionCode 69)
+Berlaku sejak 30 Desember 2026 - versi aplikasi 1.5.49 (versionCode 70)
 
 Dengan memasang, membuka, atau memakai aplikasi **ALTOMAGIC** (`com.altomedia.altomagic`), Anda menyatakan telah membaca dan menyetujui syarat berikut. Jika tidak setuju, mohon jangan memakai aplikasi.
 

@@ -1,7 +1,7 @@
 
 # Ringkasan Paket Rilis ALTOMAGIC
 
-Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosikan, dan merawat aplikasi **ALTOMAGIC** versi **1.5.48** (version code **69**).
+Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosikan, dan merawat aplikasi **ALTOMAGIC** versi **1.5.49** (version code **70**).
 
 ## Apa yang ada di dalam
 
@@ -26,7 +26,7 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 |---|---|
 | Nama | ALTOMAGIC - Gitar Multi-FX |
 | Package | `com.altomedia.altomagic` |
-| Versi | 1.5.48 (69) |
+| Versi | 1.5.49 (70) |
 | Minimum Android | 26 (Android 8.0 Oreo) |
 | Target Android | 36 (Android 16) |
 | Ukuran APK | 8.299.487 byte |
@@ -39,7 +39,7 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 ## Cara memakai paket ini
 
 1. **Ingin merilis ke Play Store?** Baca `08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.pdf`, lalu salin nilai dari `07-PLAY-CONSOLE`.
-2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.48-release.apk`.
+2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.49-release.apk`.
 3. **Ingin mengembangkan?** Buka `01-SOURCE-CODE/ALTOMAGIC` dan ikuti `CARA-BUILD-SOURCE.md`.
 4. **Ingin mengisi blog?** Salin isi `09-WEBSITE-BLOG/artikel/*.txt` (polos, siap tempel) beserta gambarnya dari `aset/`.
 5. **Ingin mempublikasikan situs contoh?** Unggah isi `09-WEBSITE-BLOG` (`index.html` di akar).

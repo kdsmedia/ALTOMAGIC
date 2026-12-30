@@ -53,7 +53,7 @@ Yang dikerjakan skrip:
 5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
 Catatan penting: `title` pada kedua manifes harus memuat nomor versi
-("ALTOMAGIC 1.5.48 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+("ALTOMAGIC 1.5.49 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
 
 ### Langkah 5 - verifikasi artefak
 
@@ -127,7 +127,7 @@ addr2line -f -C -e ALTOMEDIA/symbols/arm64-v8a/libaltomagic.so 0x1a58
 
 jsDelivr menyimpan berkas ref `@main` di cache tepi sampai 12 jam, jadi tanpa langkah ini
 host tersebut dapat menjawab versi lama walau `main` sudah diperbarui (terjadi pada rilis
-1.5.48: jsDelivr masih menyajikan 1.5.46). Setelah `git push`, jalankan:
+1.5.49: jsDelivr masih menyajikan 1.5.46). Setelah `git push`, jalankan:
 
 ```bash
 for f in ALTOMEDIA/version.json ota/manifest.json ALTOMEDIA/altomagic.apk \
@@ -141,10 +141,10 @@ langkah ini karena `UpdateManager.MANIFEST_URLS` mencoba `api.github.com` (tanpa
 lebih dulu, tetapi cermin jsDelivr harus benar agar tidak menjadi jawaban yang salah saat
 kuota API habis.
 
-### 5.2 Bukti verifikasi rilis 1.5.48
+### 5.2 Bukti verifikasi rilis 1.5.49
 
 Diperiksa 30 Desember 2026 dari jaringan publik: ketiga host (`api.github.com`, `raw`,
-`cdn.jsdelivr.net`) menyajikan `version.json` dan `ota/manifest.json` dengan 1.5.48 / 69,
+`cdn.jsdelivr.net`) menyajikan `version.json` dan `ota/manifest.json` dengan 1.5.49 / 69,
 dan paket yang benar-benar terunduh dari ketiganya berukuran 8.299.487 byte dengan sha256
 `ad55579f...` - sama dengan nilai di manifes. Paket preset `preset-metal-lead-vol1` juga
 cocok (`1cb01b37...`). Keluaran lengkapnya ada di `06-TESTING/log/verifikasi-ota-live.txt`.

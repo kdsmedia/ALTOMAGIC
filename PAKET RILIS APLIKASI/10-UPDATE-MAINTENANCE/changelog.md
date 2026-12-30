@@ -3,6 +3,36 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.49] - 2026-12-30
+
+### Ditambah
+- **CLEAN ROOM, patch bersih di slot 01-A.** Preamp AP-5 tipe CLEAN (330 V, katoda
+  2,7 kohm, headroom paling lebar), gain 24%, tanpa pedal drive dan tanpa distorsi,
+  hanya kompresor ringan (threshold -20 dB, rasio 2,6) dan ekor reverb pendek
+  (decay 1,6 s, mix 16%). Unit memuat slot 01-A saat dinyalakan, jadi posisi default
+  sekarang bersih: yang pertama terdengar adalah gitar dan amplifier.
+
+### Diubah
+- Pustaka menjadi **13 patch** dalam dua bank. Dua belas patch konversi tetap utuh dan
+  bergeser satu slot: DELUXE LEAD 01-B, BRIT LEAD 01-C, BRIT BLUES 01-D, RECT LEAD 01-E,
+  RECT RHYTHM 01-F, 5150 LEAD 01-G, TEXAS LEAD 01-H, TEXAS VOX SCOOP 01-I, TEXAS VOX 01-J,
+  TEXAS BLUES 02-A, AMBIENT FUZZ 02-B, DELUXE CLEAN 02-C. Slot 02-D sampai 02-J tetap
+  milik pemain.
+- `PresetLevels` diisi ulang untuk 13 entri. CLEAN ROOM butuh **+7,7 dB** karena preamp
+  tipe CLEAN tidak mengompres; batas mesin tetap -24 .. +12 dB.
+
+### Diukur
+- CLEAN ROOM: **-16,0 dBFS RMS, puncak 0,426**, harmonisa kedua **-141 dB**, lantai derau
+  -139,9 dBFS, ekor 1,0 s. Angka THD itu yang membedakannya dari DELUXE LEAD (-79 dB).
+- Seluruh 13 patch: -16,0 dBFS (rentang 0,1 dB), puncak 0,368 .. 0,615, `presetcheck`
+  melaporkan 0 senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik.
+
+### Penjaga
+- `PresetBankTest.bankHoldsTheConvertedLibrary` menghitung 13 patch (10 di bank 01,
+  3 di bank 02).
+- `PanelRenderTest.presetBankLoadsEverySlot` mengunci slot yang dimuat saat menyala:
+  nama CLEAN ROOM, tipe preamp CLEAN (1), pedal drive dan distorsi mati.
+
 ## [1.5.48] - 2026-12-30
 
 ### Diubah (preamp)

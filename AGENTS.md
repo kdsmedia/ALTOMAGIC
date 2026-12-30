@@ -670,6 +670,35 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.49 release: the unit boots clean, and the library is thirteen (2026-12-30)
+
+Owner request: the default position must be "clean room" - a unit that powers up clean
+instead of loading a driven lead patch.
+
+* `MainActivity` boots with `loadPreset(1, 0, quiet = true)`, i.e. `CuratedPresets` index 0,
+  so **slot 01-A is the default position**. Do not reorder `PATCHES` without deciding what
+  the unit boots into.
+* `CLEAN ROOM` is the first `Patch` in `CuratedPresets.PATCHES`, written by hand *above*
+  the `// <generated>` marker so `tools/import_amplitube.py` never overwrites it. It runs
+  the AP-5 on the CLEAN triode type (330 V, 2.7 kohm cathode), gain 24 %, no drive, no
+  distortion, a light compressor (-20 dB, 2.6:1) and a 1.6 s room tail at 16 % mix.
+* The library is **13 patches**: CLEAN ROOM plus the twelve AmpliTube conversions, which
+  shifted one slot (DELUXE LEAD 01-B ... DELUXE CLEAN 02-C, 02-D..02-J still the player's).
+  User saves still override a slot, so a patch saved on 01-A keeps winning.
+* `PresetLevels.TRIM_DB` was re-measured for 13 entries. CLEAN ROOM needs **+7.7 dB**
+  because the CLEAN type does not compress; the engine clamp is -24..+12 dB so that is
+  legal, and the patch lands at -16.0 dBFS / peak 0.426 like the rest.
+* Measured: CLEAN ROOM THD2 **-141 dB** (DELUXE LEAD is -79 dB), floor -139.9 dBFS,
+  tail 1.0 s; all 13 presets -16.0 dBFS +-0.05, peaks 0.368..0.615, `presetcheck` 0 silent
+  / clip / ringing / runaway / noisy.
+* Guards: `PresetBankTest.bankHoldsTheConvertedLibrary` (13 patches, 10 + 3 across banks)
+  and `PanelRenderTest.presetBankLoadsEverySlot`, which now pins the boot slot to CLEAN
+  ROOM with `type("preamp") == 1` and drive/dist off - the clean default cannot regress
+  silently.
+* 179 tests pass. versionCode 70, APK 8,298,954 bytes, sha256
+  `d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9`; AAB 7,091,310
+  bytes, sha256 `23cb70eabf5763cded8c97c3a9be66d035cfaff09674dcefc58a8f331d1ea198`.
+
 ## 1.5.48 release: the preamp is two real 12AX7 valves (2026-12-30)
 
 versionCode 69, versionName 1.5.48, APK 8,299,487 bytes sha256

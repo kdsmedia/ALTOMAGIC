@@ -2,9 +2,9 @@ Mengenal ALTOMAGIC: Prosesor Gitar Multi-Efek 27 Pedal di Ponsel Android
 ========================================================================
 
 Ringkasan untuk kolom deskripsi/meta:
-ALTOMAGIC mengubah ponsel Android menjadi prosesor gitar 27 pedal dengan 144 potensio, 12 patch amplifier terkalibrasi, tuner, dan spektrum. Tanpa iklan dan tanpa akun.
+ALTOMAGIC mengubah ponsel Android menjadi prosesor gitar 27 pedal dengan 144 potensio, 13 patch amplifier terkalibrasi, tuner, dan spektrum. Tanpa iklan dan tanpa akun.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.48
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
 
 ALTOMAGIC adalah aplikasi Android yang mengubah ponsel menjadi prosesor efek gitar. Bukan aplikasi pemutar musik, bukan tuner sederhana, dan bukan simulator yang hanya menggambar pedal di layar: di dalamnya ada rantai DSP yang benar-benar memproses sinyal gitar, ditulis dalam C++17, dengan latensi rendah dan panel yang meniru perangkat keras.
 
@@ -91,7 +91,7 @@ Bila ponsel Anda mematikan pin mikrofon saat colokan dipakai, sinyal tidak akan 
 
 Ringkasan
 
-ALTOMAGIC adalah prosesor gitar lengkap yang berjalan di ponsel: 27 pedal dengan algoritma masing-masing, 155 potensio bersatuan fisik, 12 patch amplifier terkalibrasi, tuner, spektrum, dan pembaruan di dalam aplikasi. Semua diproses di perangkat, tanpa iklan dan tanpa akun.
+ALTOMAGIC adalah prosesor gitar lengkap yang berjalan di ponsel: 27 pedal dengan algoritma masing-masing, 155 potensio bersatuan fisik, 13 patch amplifier terkalibrasi, tuner, spektrum, dan pembaruan di dalam aplikasi. Semua diproses di perangkat, tanpa iklan dan tanpa akun.
 
 Untuk melanjutkan, baca cara menggunakan ALTOMAGIC dari nol atau langsung panduan setiap pedal.
 
