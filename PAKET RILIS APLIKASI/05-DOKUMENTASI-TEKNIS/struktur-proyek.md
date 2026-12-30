@@ -36,7 +36,7 @@ ALTOMAGIC/
 │   │   │   ├── ui/                        PanelView, sheets, UiKit, KnobView, Logo
 │   │   │   └── util/                      CrashLog, Trail
 │   │   └── res/                           ikon adaptif, warna, layout, xml
-│   └── src/test/                         179 pengujian unit + render
+│   └── src/test/                         183 pengujian unit + render
 ├── tools/                                 harness host dan skrip aset
 │   ├── dspcheck.cpp                       uji level, THD, aliasing, hum, CPU
 │   ├── modulelevel.cpp                    ukur level tiap pedal

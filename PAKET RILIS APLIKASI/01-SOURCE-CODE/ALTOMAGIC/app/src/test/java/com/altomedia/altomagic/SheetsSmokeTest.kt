@@ -140,6 +140,11 @@ class SheetsSmokeTest {
         )
         val missing = required.filter { key -> texts.none { it.contains(key) } }
         assertEquals("missing settings rows: $missing", emptyList<String>(), missing)
+        // The phone's own speaker and microphone are not routes any more: the page prints
+        // the fixed headset policy instead of offering SPEAKER / MIC HP.
+        assertTrue("speaker route must be gone", texts.none { it == "SPEAKER" || it == "MIC HP" })
+        assertTrue("input policy line missing", texts.any { it.contains("MIKROFON PONSEL DIMATIKAN") })
+        assertTrue("output policy line missing", texts.any { it.contains("SPEAKER PONSEL DIMATIKAN") })
         // The seven wiring steps are all there.
         (1..7).forEach { step ->
             assertTrue("guide step $step missing", texts.any { it.startsWith("$step. ") })

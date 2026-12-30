@@ -1,7 +1,7 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.49 (versionCode 70) - package `com.altomedia.altomagic`
+Aplikasi: ALTOMAGIC 1.5.50 (versionCode 71) - package `com.altomedia.altomagic`
 Tanggal pengujian: 30 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
@@ -11,9 +11,9 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 179 tes, 29 kelas | **179 lulus, 0 gagal** |
+| Tes unit + render | 183 tes, 29 kelas | **183 lulus, 0 gagal** |
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
-| Kontrak JNI | 23 fungsi native | **23 = 23, tidak ada yang hilang** |
+| Kontrak JNI | 24 fungsi native (termasuk `nativeSetHeadsetOnly`) | **24 = 24, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 26 pedal diukur | **semua dalam -2,5 .. +7,6 dB** |
 | Level 13 patch | RMS dan puncak | **-16,0 dBFS (satu level), puncak 0,368 .. 0,615** |
@@ -32,7 +32,7 @@ Seluruh keluaran asli tersimpan di folder `log/`:
 | `log/harness-dsp.txt` | keluaran `dspcheck` dan `modulelevel` |
 | `log/harness-preset.txt` | keluaran `presetcheck` untuk 13 patch |
 | `log/lint-release.txt` | laporan lint rilis lengkap |
-| `log/kontrak-jni.txt` | daftar 23 simbol JNI dan pembandingnya dengan Kotlin |
+| `log/kontrak-jni.txt` | daftar 24 simbol JNI dan pembandingnya dengan Kotlin |
 | `log/verifikasi-apk.txt` | `aapt2 badging`, izin, `apksigner`, sha256 APK dan AAB |
 
 ## 3. Pengujian fungsional antarmuka
@@ -48,6 +48,10 @@ Tes berikut menjalankan panel sungguhan di Robolectric dengan mode grafis native
 | Tombol POWER mematikan unit di tempat, panel tetap tampil | `ActivitySmokeTest.thePowerKeyTurnsTheUnitOffInPlace` |
 | POWER tetap hidup saat unit mati, kontrol lain mati | `LayoutTest.thePowerKeyIsLiveWhileTheUnitIsOff` |
 | LED POWER berputar RGB | `PanelRenderTest.thePowerLensCyclesThroughRedGreenAndBlue` |
+| Speaker dan mikrofon ponsel tidak pernah dipilih; headset menang atas Bluetooth/USB | `AudioRouteTest.theBuiltInSpeakerAndMicrophoneAreNeverChosen`, `theJackWinsOverEveryOtherEndpoint` |
+| Nilai rute SPEAKER / MIC HP dari versi lama dibaca AUTO | `AudioSettingsTest.aStoredSpeakerOrMicPreferenceFallsBackToAuto` |
+| Halaman SETING tidak menawarkan chip SPEAKER / MIC HP | `SheetsSmokeTest.settingsPageCarriesEveryRequiredSection` |
+| Pita merah "COLOK HEADSET TRRS" muncul saat jack kosong | `PanelRenderTest.anEmptyJackPaintsTheHeadsetBanner` |
 | Label dan peringatan rute perangkat (Bluetooth menyebut 0,2-2 detik) | `AudioRouteTest.awiredRouteIsNamedAndCarriesNoWarning`, `everyBluetoothRouteIsCalledOutWithItsDelay`, `theLabelLeadsWithTheDeviceType` |
 | Angka RT di kartu routing: format dan ambang kuning di atas 40 ms | `LatencyReadoutTest.theLineNamesEveryNumberTheDiagnosisNeeds`, `aLateRouteTurnsAmberAndAnIdleEngineGoesGrey` |
 | Semua tombol berukuran sama, POWER lebih tinggi | `LayoutTest.everyPanelKeyIsTheSameSize` |
@@ -101,7 +105,7 @@ silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 13)
 
 Setiap patch duduk di **-16,0 dBFS** (satu level), puncak **0,368 sampai 0,615**, sehingga limiter keluaran tidak bekerja terus-menerus. Lantai kebisingan mandiri setiap patch berada di bawah -135 dBFS; patch terendah -135,2 dBFS (TEXAS LEAD), terbaik -182,6 dBFS (RECT LEAD).
 
-### 5.4 Preamp tabung 12AX7 (baru di 1.5.49)
+### 5.4 Preamp tabung 12AX7 (baru di 1.5.50)
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -147,9 +151,9 @@ Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke s
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.49 / 70)
+- [x] Versi dan versionCode benar (1.5.50 / 70)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
-- [x] 179 tes dijalankan, 179 lulus
+- [x] 183 tes dijalankan, 183 lulus
 - [x] Lint 0 error
 - [x] Aset toko lengkap (ikon 512, feature graphic, 8 tangkapan layar)
 - [x] Kebijakan privasi tersedia

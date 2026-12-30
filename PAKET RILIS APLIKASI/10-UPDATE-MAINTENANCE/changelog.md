@@ -3,6 +3,39 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.50] - 2026-12-30
+
+### Diubah
+- **Mikrofon dan speaker ponsel dimatikan permanen.** Input dan output hanya lewat
+  jalur headset 3,5 mm 4-kontak (TRRS): mikrofon headset menjadi input, earphone
+  menjadi output. Mesin menolak menyala bila jack kosong, jadi tidak ada suara ruangan
+  yang ikut masuk dan tidak ada speaker ponsel yang berbunyi.
+- Rute `SPEAKER` dan `MIC HP` dihapus dari `AudioSettings.Route`; halaman SETING
+  menampilkan kebijakan tetap ("Headset TRRS (mikrofon ponsel dimatikan)" dan
+  "Headset (speaker ponsel dimatikan)"). Nilai lama di SharedPreferences dibaca
+  sebagai AUTO, jadi tidak ada yang crash saat pembaruan.
+- Pemilihan endpoint pindah ke `AudioRoute.pickOutput` / `pickInput`: headset kabel
+  lebih dulu, lalu adaptor USB audio. Speaker, earpiece, dan mikrofon bawaan tidak ada
+  dalam daftar, sehingga platform tidak bisa lagi memilihnya sebagai default.
+- Melepas jack saat bermain langsung mematikan output; mencolokkannya kembali
+  menyalakan mesin (dulu hanya unmute).
+
+### Ditambah
+- Pita merah di strip status: **"COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL
+  DIMATIKAN"**, tampil selama jack kosong.
+- Kunci ganda di mesin native: `AudioEngine::setHeadsetOnly(true)` menolak membuka
+  stream apa pun tanpa device id eksplisit, jadi kesalahan di sisi Java tidak bisa
+  diam-diam jatuh ke speaker atau mikrofon bawaan.
+
+### Penjaga
+- `AudioRouteTest.theBuiltInSpeakerAndMicrophoneAreNeverChosen` dan
+  `theJackWinsOverEveryOtherEndpoint` (pemilihan endpoint murni, tanpa perangkat).
+- `AudioSettingsTest.aStoredSpeakerOrMicPreferenceFallsBackToAuto`.
+- `SheetsSmokeTest.settingsPageCarriesEveryRequiredSection` kini juga menolak chip
+  SPEAKER / MIC HP dan menuntut kedua baris kebijakan.
+- `PanelRenderTest.anEmptyJackPaintsTheHeadsetBanner` menghitung tinta merah di strip.
+- 183 tes dijalankan, 183 lulus.
+
 ## [1.5.49] - 2026-12-30
 
 ### Ditambah

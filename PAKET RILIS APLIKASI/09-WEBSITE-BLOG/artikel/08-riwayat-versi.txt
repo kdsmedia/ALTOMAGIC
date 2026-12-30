@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.49: patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.50: patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
 
-Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
+Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
 
-Catatan perubahan dari versi awal sampai 1.5.49, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.50, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,7 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
-1.5.49 | 70 | CLEAN ROOM: posisi default bersih, pustaka 13 patch
+1.5.50 | 70 | CLEAN ROOM: posisi default bersih, pustaka 13 patch
 1.5.48 | 69 | preamp tabung 12AX7 fisik, level pustaka diukur ulang
 1.5.47 | 68 | pustaka preset baru: 12 patch amplifier hasil konversi, gate dBFS, DSP wah/drive/phaser
 1.5.46 | 67 | performa panel: alokasi per frame -38%, timer SETING, animasi berbasis waktu
@@ -25,7 +25,7 @@ Versi | Version code | Fokus
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
 
-Versi 1.5.49 - CLEAN ROOM, posisi default yang bersih
+Versi 1.5.50 - CLEAN ROOM, posisi default yang bersih
 
 Ditambah
 

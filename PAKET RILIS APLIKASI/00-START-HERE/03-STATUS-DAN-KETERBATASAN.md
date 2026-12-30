@@ -7,14 +7,14 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 | Butir | Bukti |
 |---|---|
-| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.49-release.apk`, 8.298.954 byte |
-| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.49-release.aab`, 7.091.310 byte |
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.50-release.apk`, 8.299.242 byte |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.50-release.aab`, 7.093.549 byte |
 | Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
-| Versi di dalam paket benar | `aapt2 badging` -> versionCode 70 / 1.5.49 |
+| Versi di dalam paket benar | `aapt2 badging` -> versionCode 71 / 1.5.50 |
 | Menargetkan Android 16 | `aapt2 badging` -> `targetSdkVersion 36`, `compileSdk 36` |
 | Pustaka native 16 KB | `zipalign -c -P 16` sah, `llvm-readelf` LOAD align `0x4000` di ketiga ABI |
 | Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |
-| 179 tes unit dijalankan, 179 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
+| 183 tes unit dijalankan, 183 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
 | Lint 0 error | `06-TESTING/log/lint-release.txt` |
 | Perf terukur: alokasi 26.416 -> 16.355 byte/frame, lapisan latar 0 alokasi baru | `05-DOKUMENTASI-TEKNIS/optimasi-performa.md`, `PanelPerfTest` |
 | DSP host lulus | `06-TESTING/log/harness-dsp.txt` |
@@ -41,7 +41,7 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 | Play App Signing | hanya dapat diaktifkan saat unggah pertama | buat kunci unggah baru, ikut serta |
 | Screenshot Play Console asli | tidak ada akses ke akun | tutorial memakai diagram berlabel; UI Google dapat berubah |
 | Dua tes unduhan langsung (`OtaDownloadLiveTest`) | sandbox JDK kadang gagal handshake TLS dengan jsDelivr (`Unknown authType: GENERIC`); pada jalannya yang terakhir keduanya lulus | bila merah, ulangi sekali sebelum menyimpulkan ada cacat |
-| Membuat halaman GitHub Release | token yang tersedia read-only untuk konten (HTTP 403) | saluran OTA utama tetap sah: `ALTOMEDIA/version.json` dan APK di `main` sudah terverifikasi hash-nya; buat Release v1.5.49 manual bila aset cadangan ingin aktif |
+| Membuat halaman GitHub Release | token yang tersedia read-only untuk konten (HTTP 403) | saluran OTA utama tetap sah: `ALTOMEDIA/version.json` dan APK di `main` sudah terverifikasi hash-nya; buat Release v1.5.50 manual bila aset cadangan ingin aktif |
 
 ## 3. Keterbatasan aplikasi yang jujur
 

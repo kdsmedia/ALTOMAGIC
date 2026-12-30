@@ -1,6 +1,6 @@
 # Konversi Preset AmpliTube ke ALTOMAGIC
 
-Dokumen ini menjelaskan bagaimana dua belas patch konversi bawaan ALTOMAGIC 1.5.49 dibuat, apa yang
+Dokumen ini menjelaskan bagaimana dua belas patch konversi bawaan ALTOMAGIC 1.5.50 dibuat, apa yang
 dipetakan, apa yang sengaja dibuang, dan bagaimana mengulang prosesnya bila pustaka perlu
 dibangun ulang.
 
@@ -100,7 +100,7 @@ Aturannya dua lapis:
    TEXAS (Twin dan VibroVerb) datang 1,0 .. 1,8 dB terlalu panas, jadi level preamp-nya
    diturunkan lewat `LEVEL_TRIM_DB` di dalam konverter, bukan dengan melebarkan batas trim.
 
-Hasil akhir 1.5.49: **-16,0 dBFS** (satu level) dan puncak
+Hasil akhir 1.5.50: **-16,0 dBFS** (satu level) dan puncak
 0,368 .. 0,615, jauh di bawah knee limiter 0,80. `presetcheck` melaporkan 0 senyap, 0 clip,
 0 berdering, 0 runaway, 0 berisik.
 

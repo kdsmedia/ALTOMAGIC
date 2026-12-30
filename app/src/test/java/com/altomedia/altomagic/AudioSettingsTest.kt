@@ -47,8 +47,8 @@ class AudioSettingsTest {
         settings.humMode = AudioSettings.HumMode.HZ60
         settings.rumbleFilter = false
         settings.outputLimiter = false
-        settings.inputRoute = AudioSettings.Route.MIC_HP
-        settings.outputRoute = AudioSettings.Route.SPEAKER
+        settings.inputRoute = AudioSettings.Route.HEADSET
+        settings.outputRoute = AudioSettings.Route.HEADSET
         settings.sampleRate = 44100
         settings.buffer = AudioSettings.Buffer.LOW
 
@@ -59,10 +59,21 @@ class AudioSettingsTest {
         assertEquals(AudioSettings.HumMode.HZ60, reloaded.humMode)
         assertFalse(reloaded.rumbleFilter)
         assertFalse(reloaded.outputLimiter)
-        assertEquals(AudioSettings.Route.MIC_HP, reloaded.inputRoute)
-        assertEquals(AudioSettings.Route.SPEAKER, reloaded.outputRoute)
+        assertEquals(AudioSettings.Route.HEADSET, reloaded.inputRoute)
+        assertEquals(AudioSettings.Route.HEADSET, reloaded.outputRoute)
         assertEquals(44100, reloaded.sampleRate)
         assertEquals(AudioSettings.Buffer.LOW, reloaded.buffer)
+    }
+
+    @Test
+    fun aStoredSpeakerOrMicPreferenceFallsBackToAuto() {
+        // Builds before 1.5.50 stored SPEAKER and MIC_HP; both routes are gone, and the
+        // value must read back as AUTO instead of crashing the settings page.
+        val prefs = context.getSharedPreferences("test.audio", Context.MODE_PRIVATE)
+        prefs.edit().putString("inRoute", "MIC_HP").putString("outRoute", "SPEAKER").commit()
+        val settings = AudioSettings(prefs)
+        assertEquals(AudioSettings.Route.AUTO, settings.inputRoute)
+        assertEquals(AudioSettings.Route.AUTO, settings.outputRoute)
     }
 
     @Test

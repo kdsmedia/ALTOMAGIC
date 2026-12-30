@@ -36,7 +36,7 @@ Folder ini berisi situs contoh ALTOMAGIC dan sepuluh artikel siap tayang. Artike
 | `07-faq` | FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan |
 | `08-riwayat-versi` | Riwayat Versi dan Pembaruan ALTOMAGIC |
 | `09-troubleshooting` | Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon |
-| `10-pengumuman-rilis` | Pengumuman Resmi: ALTOMAGIC 1.5.49 Dirilis |
+| `10-pengumuman-rilis` | Pengumuman Resmi: ALTOMAGIC 1.5.50 Dirilis |
 
 ## Membuat ulang berkas `.txt`
 
@@ -51,5 +51,5 @@ Skrip itu membuang navigasi dan daftar isi, mengubah tabel menjadi baris pipa, m
 
 ## Catatan
 
-- Angka di artikel mengikuti aplikasi 1.5.49 (version code 70, targetSdk 36).
+- Angka di artikel mengikuti aplikasi 1.5.50 (version code 71, targetSdk 36).
 - Alamat `https://kdsmedia.github.io/ALTOMAGIC/...` di dalam HTML adalah contoh; ganti dengan domain Anda saat situs dipublikasikan.

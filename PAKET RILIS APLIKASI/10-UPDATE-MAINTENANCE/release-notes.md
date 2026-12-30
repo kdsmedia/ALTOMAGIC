@@ -1,52 +1,60 @@
-# Release Notes 1.5.49
+# Release Notes 1.5.50
 
 Catatan rilis untuk pengguna (juga dipakai pada Play Console "Apa yang baru" dan manifes OTA).
 
 ## Untuk pengguna
 
 ```
-1.5.49
-- Posisi default kini bersih: slot 01-A diisi patch baru CLEAN ROOM,
-  preamp tipe CLEAN tanpa pedal drive, jadi yang pertama Anda dengar
-  adalah gitar dan amplifier, bukan patch lead yang menyala.
-- CLEAN ROOM diukur -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB:
-  bersih tanpa fizz dan tanpa kompresi yang memompa.
-- Pustaka menjadi 13 patch dalam dua bank. Dua belas patch konversi tetap
-  ada dan bergeser satu slot (DELUXE LEAD kini 01-B, DELUXE CLEAN 02-C).
-- Preset yang Anda simpan sendiri di 01-A tetap menang, tidak hilang.
-- Tampilan panel tidak berubah sama sekali.
-- 179 tes dijalankan, 179 lulus.
+1.5.50
+- Ponsel tidak lagi memakai speaker dan mikrofonnya sendiri. Suara hanya
+  lewat headset 3,5 mm 4-kontak (TRRS): mikrofon headset jadi input,
+  earphone jadi output.
+- Jack kosong = unit tidak menyala. Panel menampilkan pita merah
+  "COLOK HEADSET TRRS", jadi tidak ada suara ruangan yang ikut masuk dan
+  tidak ada speaker ponsel yang berbunyi.
+- Pilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING; yang
+  tersisa hanya headset (atau adaptor USB audio bila jack ponsel rusak).
+- Melepas jack saat bermain langsung mematikan output, mencolokkannya
+  lagi menyalakan mesin kembali.
+- Suara, preset, dan tampilan panel tidak berubah.
+- 183 tes dijalankan, 183 lulus.
 ```
 
 ## Untuk penguji
 
 | Item | Hasil |
 |---|---|
-| Tes unit | 179 dijalankan, 179 lulus, 0 gagal, 0 dilewati (29 kelas) |
-| Preset host (`presetcheck`) | 13 patch: 0 senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik |
-| Level patch | setiap patch -16,0 dBFS RMS (rentang 0,1 dB), puncak 0,368 .. 0,615 |
-| CLEAN ROOM | -16,0 dBFS RMS, puncak 0,426, THD2 -141 dB, lantai -139,9 dBFS, ekor 1,0 s |
-| Trim CLEAN ROOM | +7,7 dB (batas mesin -24 .. +12 dB) |
+| Tes unit | 183 dijalankan, 183 lulus, 0 gagal, 0 dilewati (29 kelas) |
+| Rute input | hanya `TYPE_WIRED_HEADSET` / USB audio; mikrofon bawaan tidak pernah dipilih |
+| Rute output | hanya headset kabel / USB audio; speaker dan earpiece tidak pernah dipilih |
+| Jack kosong | `AudioEngine.start` mengembalikan false dengan `failure = "HEADSET"`; panel menampilkan pita merah |
+| Kunci native | `setHeadsetOnly(true)` menolak stream tanpa device id eksplisit |
+| Preset host (`presetcheck`) | 13 patch: 0 senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik (pustaka tidak berubah) |
 | Pustaka | 13 patch dalam 2 bank; 02-D .. 02-J kosong untuk pemain |
-| DSP host (`dspcheck`/`modcheck`) | PASS, 0 kegagalan; `cpp/` tidak disentuh rilis ini |
 | targetSdk | 36 (Android 16) |
 | Halaman native | 16 KB pada ketiga ABI |
-| Ukuran APK | 8.298.954 byte |
-| Ukuran AAB | 7.091.310 byte |
-| SHA-256 APK | `d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9` |
-| SHA-256 AAB | `23cb70eabf5763cded8c97c3a9be66d035cfaff09674dcefc58a8f331d1ea198` |
+| Ukuran APK | 8.299.242 byte |
+| Ukuran AAB | 7.093.549 byte |
+| SHA-256 APK | `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99` |
+| SHA-256 AAB | `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0` |
 | Sertifikat | CN=ALTOMEDIA, SHA-256 `a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830` |
 
 ## Yang berubah di dalam kode
 
-- `model/CuratedPresets.kt`: patch pertama daftar `PATCHES` sekarang `CLEAN ROOM`,
-  ditulis di luar blok `<generated>` supaya konverter AmpliTube tidak menimpanya.
-  `build()` tetap memetakan indeks 0 ke bank 01 slot A, jadi slot boot otomatis bersih
-  tanpa mengubah `MainActivity`.
-- `model/PresetLevels.kt`: 12 -> 13 entri; seluruh nilai diukur ulang, CLEAN ROOM +7,7 dB.
-- `app/src/test/.../PresetBankTest.kt`: 13 patch, 10 di bank 01, 3 di bank 02.
-- `app/src/test/.../PanelRenderTest.kt`: slot boot dikunci ke CLEAN ROOM dengan tipe
-  preamp CLEAN dan pedal drive/distorsi mati.
+- `audio/AudioRoute.kt`: `pickOutput` / `pickInput` memilih endpoint headset (lalu USB
+  audio) dari daftar tipe yang ada; speaker, earpiece, dan mikrofon bawaan tidak pernah
+  masuk daftar. `POLICY_INPUT` / `POLICY_OUTPUT` adalah teks yang dicetak halaman SETING.
+- `audio/AudioEngine.kt`: `resolveDevices` memakai kedua fungsi itu, `start` menolak
+  berjalan tanpa endpoint output (field `failure = "HEADSET"`), dan capture hanya dibuka
+  bila ada mikrofon headset.
+- `audio/AudioSettings.kt`: `Route` tinggal AUTO dan HEADSET; nilai SPEAKER / MIC HP yang
+  tersimpan di perangkat lama dibaca sebagai AUTO.
+- `cpp/AudioEngine.h/.cpp` + `jni_bridge.cpp`: `setHeadsetOnly` / `nativeSetHeadsetOnly`
+  menolak membuka stream tanpa device id eksplisit, sebagai kunci kedua di sisi native.
+- `ui/PanelView.kt`: `headsetMissing` menggambar pita merah di strip status.
+- `MainActivity`: pesan "COLOK HEADSET TRRS" saat start ditolak, panel tetap tampil
+  (bukan splash), dan jack yang tercolok kembali menyalakan mesin.
+- `ui/SettingsSheet.kt`: kartu routing menampilkan kebijakan tetap, bukan chip rute.
 
 ## Migrasi
 

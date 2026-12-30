@@ -1,12 +1,12 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.49 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.50 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.49: unit kini menyala dalam keadaan bersih. Slot 01-A diisi patch CLEAN ROOM, preamp tipe CLEAN tanpa pedal drive, sehingga yang pertama terdengar adalah gitar dan amplifier.
+Pengumuman resmi rilis ALTOMAGIC 1.5.50: mikrofon dan speaker ponsel dimatikan. Input dan output hanya lewat headset 3,5 mm 4-kontak (TRRS); bila jack kosong, unit menampilkan pita merah dan tidak menyala.
 
-Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
+Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.49 (version code 70). Rilis ini mengubah posisi default unit: saat dinyalakan, ALTOMAGIC memuat slot 01-A yang kini berisi patch baru CLEAN ROOM - preamp AP-5 tipe CLEAN dengan gain rendah, tanpa pedal drive dan tanpa distorsi.
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.50 (version code 71). Rilis ini menutup satu masalah yang berulang di laporan pemain: ponsel ikut merekam suara ruangan dan ikut berbunyi lewat speaker bawaannya. Mulai versi ini unit hanya mengenal satu jalur audio, yaitu headset 3,5 mm 4-kontak (TRRS).
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -14,51 +14,43 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.49
-Version code | 70
+Versi | 1.5.50
+Version code | 71
 Target Android | 16 (API 36)
 Tanggal | 30 Desember 2026
-Ukuran APK | 8.298.954 byte
-SHA-256 APK | d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9
-Ukuran AAB | 7.091.310 byte
+Ukuran APK | 8.299.242 byte
+SHA-256 APK | d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99
+Ukuran AAB | 7.093.549 byte
 Minimum Android | 8.0 (API 26)
 
-Mengapa posisi default penting
+Mengapa speaker dan mikrofon ponsel dimatikan
 
-Prosesor yang menyala dengan patch lead yang sudah digeber membuat pemain langsung memutar gain dan mematikan pedal sebelum bisa menilai suaranya. Untuk alat yang dipakai latihan dan rekaman, posisi default seharusnya bersih: gitar, kabel, dan amplifier - tanpa apa pun yang menambahkan distorsi.
+Efek gitar butuh jalur yang bersih. Mikrofon bawaan ponsel menangkap suara ruangan, kipas, dan gesekan kabel, lalu semuanya masuk ke rantai efek dan keluar sebagai derau. Speaker bawaan ponsel, di sisi lain, tidak akan pernah cukup kuat untuk gitar dan justru memicu feedback karena mikrofonnya berada di kotak yang sama.
 
-Karena itu slot pertama pustaka sekarang diisi patch bersih, dan unit memuat slot itu setiap kali dinyalakan.
+Karena itu kedua endpoint itu sekarang tidak dipakai sama sekali. Yang tersisa hanya headset kabel TRRS (atau adaptor USB audio bila jack ponsel rusak). Mikrofon pada headset menjadi input, earphone menjadi output, dan keduanya berada di satu colokan sehingga tidak ada jalur lain yang bisa dipilih.
 
-Apa isi CLEAN ROOM
+Apa yang terjadi bila jack kosong
 
-- Preamp AP-5 pada tipe CLEAN: suplai 330 V dan resistor katoda 2,7 kohm, headroom paling lebar dari ketiga tipe.
-- Gain preamp 24 persen, jadi kedua triode 12AX7 bekerja jauh di bawah titik pecahnya.
-- Tanpa pedal drive, tanpa distorsi, tanpa tape echo. Hanya kompresor ringan (ambang -20 dB, rasio 2,6) sebagai pengikat dinamika.
-- Kabinet COMBO dengan potongan atas 6,5 kHz, ditutup reverb pendek 1,6 detik pada mix 16 persen supaya ada ruang, bukan gema.
+Unit tidak menyala. Panel tetap tampil dengan pita merah di strip status: "COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN". Begitu headset tercolok, mesin menyala sendiri tanpa perlu menekan apa pun lagi. Bila headset dilepas saat bermain, output langsung dimute dan pita merah kembali muncul; mencolokkannya lagi memulihkan suara.
 
-Hasil ukur
+Perubahan di halaman SETING
 
-Seluruh pustaka diukur lewat rantai DSP yang sama yang berjalan di ponsel:
+Dua pilihan rute dihapus: SPEAKER dan MIC HP. Kartu Routing & Latency kini mencetak kebijakan tetap untuk input dan output, dan yang masih bisa diatur hanya sample rate (44,1 atau 48 kHz) serta buffer (AUTO, LOW, AMAN). Nilai rute lama yang tersimpan di perangkat dari versi sebelumnya dibaca sebagai otomatis, jadi pembaruan tidak membuat aplikasi berhenti.
 
-- CLEAN ROOM: -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB, lantai derau -139,9 dBFS.
-- DELUXE LEAD sebagai pembanding: harmonisa kedua -79 dB. Selisih 62 dB itu yang membuat satu patch disebut bersih dan yang lain disebut lead.
-- Tiga belas patch: semuanya -16,0 dBFS dengan rentang 0,1 dB, puncak 0,368 sampai 0,615, tanpa clip, ringing, runaway, atau noise.
+Kunci ganda di mesin audio
 
-Pustaka menjadi tiga belas patch
+Pemilihan endpoint dilakukan di dua tempat. Di sisi Kotlin, daftar perangkat hanya berisi tipe headset kabel dan USB audio; speaker, earpiece, dan mikrofon bawaan tidak pernah masuk daftar. Di sisi C++, mesin menolak membuka stream apa pun tanpa device id eksplisit, sehingga kesalahan di sisi atas tidak bisa diam-diam jatuh ke perangkat bawaan.
 
-Dua belas patch konversi dari koleksi referensi AmpliTube tetap ada, hanya bergeser satu slot:
+Yang diukur dan diuji
 
-01-A CLEAN ROOM · 01-B DELUXE LEAD · 01-C BRIT LEAD · 01-D BRIT BLUES · 01-E RECT LEAD · 01-F RECT RHYTHM · 01-G 5150 LEAD · 01-H TEXAS LEAD · 01-I TEXAS VOX SCOOP · 01-J TEXAS VOX · 02-A TEXAS BLUES · 02-B AMBIENT FUZZ · 02-C DELUXE CLEAN
-
-Slot 02-D sampai 02-J tetap kosong untuk patch Anda sendiri. Preset yang sudah Anda simpan di 01-A tetap menang atas slot pustaka, jadi tidak ada patch pribadi yang hilang karena penambahan ini.
-
-Yang tidak berubah
-
-Tampilan panel tidak diubah sama sekali: tata letak 1920x1080, dua puluh tujuh pedal, layar LCD, konsol per pedal, dan warna yang sama seperti 1.5.48. Tidak ada perubahan izin, tidak ada perubahan format preset, dan tidak ada perubahan parameter DSP.
+- 183 tes dijalankan, 183 lulus, 0 gagal, 0 dilewati.
+- Pemilihan endpoint diuji sebagai fungsi murni: ponsel tanpa headset tidak menghasilkan endpoint output sama sekali, dan headset selalu menang atas Bluetooth maupun USB.
+- Panel diuji secara piksel: pita merah muncul saat jack kosong dan tidak muncul saat headset terpasang.
+- Suara, pustaka tiga belas patch, dan tata letak panel tidak berubah dari 1.5.49.
 
 Cara memperbarui
 
-Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.49 tersedia, lalu tekan UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem. Ukuran unduhan sekitar 8,3 MB.
+Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.50 tersedia, lalu tekan UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem. Ukuran unduhan sekitar 8,3 MB.
 
 Tentang ALTOMAGIC
 

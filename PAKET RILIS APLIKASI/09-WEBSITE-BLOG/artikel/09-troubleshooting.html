@@ -86,7 +86,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 </nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.49</p>
+<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.50</p>
 <h1 id="troubleshooting-altomagic-suara-krek-latensi-dan-izin-mikrofon">Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon</h1>
 <details class="card toc"><summary><strong>Isi artikel</strong> (14 bagian)</summary><div class="toc-list">
 <a href="#1-tidak-ada-suara-sama-sekali">1. Tidak ada suara sama sekali</a>
@@ -119,7 +119,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <p>Baca angkanya lebih dulu. SETING &gt; Routing &amp; latensi menampilkan RT n ms, yaitu jumlah latensi input, buffer, dan output. Bila angka RT kecil (di bawah 40 ms) tetapi telinga mendengar jauh lebih lambat, penyebabnya jalur perangkat, bukan aplikasi.</p>
 <p>Solusi berurutan:</p>
 <ul><li>Lihat baris OUTPUT. Bila tertulis Bluetooth, itu penyebabnya: jalur A2DP menambah 0,2-2 detik. Pilih OUTPUT SPEAKER atau colok headset kabel TRRS.</li><li>SETING &gt; Routing &amp; latensi &gt; buffer LOW (target buffer turun ke satu-dua burst).</li><li>Pastikan tidak ada aplikasi lain yang memakai mikrofon; aplikasi perekam atau panggilan menahan buffer input lebih lama.</li><li>Nonaktifkan penghemat baterai untuk ALTOMAGIC.</li><li>Gunakan adaptor USB audio (sering lebih rendah latensinya).</li><li>Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.</li></ul>
-<p>Sejak versi 1.5.49 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.</p>
+<p>Sejak versi 1.5.50 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.</p>
 <h2 id="4-suara-terputus-putus-atau-pecah">4. Suara terputus-putus atau pecah</h2>
 <ul><li>Naikkan buffer ke AMAN.</li><li>Pastikan penyimpanan tidak penuh.</li><li>Matikan mode hemat daya ekstrem.</li><li>Bila memakai adaptor USB, coba kabel lain (kabel data berkualitas rendah sering menyebabkan putus).</li></ul>
 <h2 id="5-aplikasi-menutup-sendiri">5. Aplikasi menutup sendiri</h2>
@@ -142,7 +142,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <h2 id="kapan-harus-melapor">Kapan harus melapor</h2>
 <p>Laporkan bila:</p>
 <ul><li>masalah terjadi pada versi terbaru dan dapat diulang,</li><li>ada pesan galat,</li><li>atau suara berubah tanpa sebab yang jelas.</li></ul>
-<p>Sertakan: model ponsel, versi Android, versi aplikasi (1.5.49), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.</p>
+<p>Sertakan: model ponsel, versi Android, versi aplikasi (1.5.50), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.</p>
 <h2 id="ringkasan-cepat">Ringkasan cepat</h2>
 <table><thead><tr><th>Masalah</th><th>Coba pertama</th></tr></thead><tbody><tr><td>Tidak ada suara</td><td>izin mikrofon, POWER, colokan TRRS</td></tr><tr><td>Krek/berkedip</td><td>threshold gate, buffer, INPUT gain</td></tr><tr><td>Latensi</td><td>buffer LOW, adaptor USB</td></tr><tr><td>Putus-putus</td><td>buffer AMAN, kabel USB lain</td></tr><tr><td>Menutup sendiri</td><td>kirim laporan galat</td></tr><tr><td>Pembaruan gagal</td><td>ulangi, izin instalasi</td></tr></tbody></table>
 </div></main>

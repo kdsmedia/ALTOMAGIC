@@ -1,13 +1,13 @@
 
 # Informasi Izin Aplikasi (Permissions)
 
-ALTOMAGIC 1.5.49 mendeklarasikan izin berikut di `AndroidManifest.xml`. Semua izin dipakai untuk fungsi yang dijelaskan di bawah; tidak ada izin yang diminta tanpa penggunaan.
+ALTOMAGIC 1.5.50 mendeklarasikan izin berikut di `AndroidManifest.xml`. Semua izin dipakai untuk fungsi yang dijelaskan di bawah; tidak ada izin yang diminta tanpa penggunaan.
 
 ## 1. Daftar izin
 
 | Izin | Jenis | Alasan teknis |
 |---|---|---|
-| `RECORD_AUDIO` | Berbahaya (diminta saat runtime) | Membaca sinyal gitar dari colokan headset 3,5 mm. Android menganggap jalur ini sebagai masukan mikrofon. |
+| `RECORD_AUDIO` | Berbahaya (diminta saat runtime) | Membaca sinyal gitar dari mikrofon headset pada colokan 3,5 mm 4-kontak (atau adaptor USB audio). Mikrofon bawaan ponsel tidak dipakai sejak 1.5.50. |
 | `MODIFY_AUDIO_SETTINGS` | Normal | Memilih jalur audio, mengatur buffer dan sample rate untuk latensi rendah. |
 | `INTERNET` | Normal | Membaca manifes pembaruan dan mengunduh pembaruan/paket preset. |
 | `ACCESS_NETWORK_STATE` | Normal | Mengetahui apakah ada koneksi sebelum memeriksa pembaruan, agar tidak menunggu sia-sia. |
@@ -22,7 +22,7 @@ ALTOMAGIC 1.5.49 mendeklarasikan izin berikut di `AndroidManifest.xml`. Semua iz
 
 | Fitur | Wajib? | Keterangan |
 |---|---|---|
-| `android.hardware.microphone` | Tidak | Tanpa mikrofon aplikasi tetap terpasang, hanya tidak ada masukan audio. |
+| `android.hardware.microphone` | Tidak | Tanpa mikrofon headset aplikasi tetap terpasang, hanya tidak ada masukan audio. |
 | `android.hardware.audio.low_latency` | Tidak | Bila tersedia, latensi turun. |
 | `android.hardware.audio.pro` | Tidak | Penanda perangkat audio profesional. |
 
@@ -45,4 +45,4 @@ Pengaturan Android > Aplikasi > ALTOMAGIC > Izin. Mencabut `RECORD_AUDIO` memati
 
 ## 5. Penjelasan untuk peninjau Google Play
 
-Izin mikrofon adalah inti fungsi aplikasi: tanpa izin itu tidak ada sinyal gitar yang bisa diproses. Tidak ada perekaman, tidak ada unggahan audio. Izin pemasangan paket dipakai untuk pembaruan mandiri karena aplikasi didistribusikan juga di luar Play Store; bila pengguna tidak mengizinkannya, aplikasi membuka layar pengaturan Android yang sesuai dan tidak memasang apa pun tanpa persetujuan.
+Izin mikrofon adalah inti fungsi aplikasi: tanpa izin itu tidak ada sinyal gitar yang bisa diproses. Yang dibaca hanya mikrofon headset pada colokan TRRS; mikrofon dan speaker bawaan ponsel tidak dipakai sama sekali sejak 1.5.50. Tidak ada perekaman, tidak ada unggahan audio. Izin pemasangan paket dipakai untuk pembaruan mandiri karena aplikasi didistribusikan juga di luar Play Store; bila pengguna tidak mengizinkannya, aplikasi membuka layar pengaturan Android yang sesuai dan tidak memasang apa pun tanpa persetujuan.

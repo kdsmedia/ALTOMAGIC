@@ -1,6 +1,5 @@
-=== presetcheck 13 patch (versi 1.5.49) ===
+=== presetcheck 13 patch (versi 1.5.50) ===
 dijalankan 30 Desember 2026, /tmp/presetcheck /tmp/altomagic-presets.json
-
 13 presets from /tmp/altomagic-presets.json
 
 CLEAN ROOM                   rms  -16.0 peak 0.426  t2 -141.0 t4 -240.0  rt60  1.00  floor -139.9

@@ -773,6 +773,37 @@ sha256 `eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9`. 179 t
   After a rebuild, check every `<a href="#…">` still resolves and that each `.txt` line
   appears in the HTML.
 
+## 1.5.50 release: headset only, the phone's own mic and speaker are off (2026-12-30)
+
+Owner request: "mic hp jangan berfungsi karena itu sangat mengganggu, input dan output hanya
+dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
+
+* `audio/AudioRoute.kt` is the only place that decides endpoints: `pickOutput` / `pickInput`
+  walk a candidate list of **types**, headset first (`TYPE_WIRED_HEADSET`,
+  `TYPE_WIRED_HEADPHONES`, `TYPE_USB_HEADSET`, `TYPE_USB_DEVICE`), and `isBuiltIn` names the
+  endpoints that must never be returned (speaker, earpiece, built-in mic). `POLICY_INPUT` /
+  `POLICY_OUTPUT` are the two lines the settings page prints.
+* `AudioEngine.start` returns false when `pickOutput` finds nothing and sets
+  `failure = "HEADSET"`; `MainActivity.launchEngine` then shows the panel (not the splash)
+  with `panel.headsetMissing = true` and the red strip. `AudioSettings.Route` keeps only
+  `AUTO` and `HEADSET`; a stored `SPEAKER` / `MIC_HP` reads back as AUTO.
+* `AudioEngine::setHeadsetOnly(true)` (JNI `nativeSetHeadsetOnly`) is the second lock: a
+  stream may only open with an explicit device id, so a Java-side mistake cannot quietly
+  land on the built-in devices.
+* `PanelView.drawHeadsetBanner` paints the live-layer red band
+  "COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN". The status strip is cached,
+  so the banner must stay on the dynamic layer.
+* A plug re-arms the engine (`MainActivity`'s `AudioManager.ACTION_HEADSET_PLUG` receiver
+  calls `launchEngine` when the engine is not running); an unplug mutes the output.
+* Guards: `AudioRouteTest.theBuiltInSpeakerAndMicrophoneAreNeverChosen`,
+  `theJackWinsOverEveryOtherEndpoint`, `AudioSettingsTest.
+  aStoredSpeakerOrMicPreferenceFallsBackToAuto`, `SheetsSmokeTest.
+  settingsPageCarriesEveryRequiredSection` (rejects SPEAKER / MIC HP chips),
+  `PanelRenderTest.anEmptyJackPaintsTheHeadsetBanner`. 183 tests pass.
+* versionCode 71, APK 8,299,242 bytes, sha256
+  `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
+  sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
+
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 
 Owner report: "Ukuran teks di dalam tobol tidak terlihat karena terlalu kecil, perbesar

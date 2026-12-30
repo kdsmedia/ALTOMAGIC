@@ -1,7 +1,7 @@
 
 # Disclaimer (Penafian) ALTOMAGIC
 
-Dokumen ini adalah bagian dari paket rilis ALTOMAGIC versi 1.5.49.
+Dokumen ini adalah bagian dari paket rilis ALTOMAGIC versi 1.5.50.
 
 ## 1. Bukan pengganti peralatan profesional
 
@@ -17,7 +17,7 @@ Kualitas audio bergantung pada colokan TRRS, kualitas ADC ponsel, adaptor USB au
 
 ## 4. Tidak ada jaminan bebas galat
 
-Walaupun aplikasi telah melalui 179 pengujian otomatis, pemeriksaan DSP host, dan pemeriksaan lint, tidak ada perangkat lunak yang bebas dari galat sepenuhnya. Laporkan masalah melalui https://github.com/kdsmedia/ALTOMAGIC/issues.
+Walaupun aplikasi telah melalui 183 pengujian otomatis, pemeriksaan DSP host, dan pemeriksaan lint, tidak ada perangkat lunak yang bebas dari galat sepenuhnya. Laporkan masalah melalui https://github.com/kdsmedia/ALTOMAGIC/issues.
 
 ## 5. Tanggung jawab pendengaran
 
@@ -29,4 +29,4 @@ Dokumen dan aplikasi dapat menyebut layanan pihak ketiga (GitHub, Google Play). 
 
 ## 7. Informasi dokumentasi
 
-Dokumentasi teknis dalam paket ini menggambarkan versi 1.5.49 (versionCode 70). Tampilan Google Play Console dan kebijakan Google dapat berubah setelah dokumen ini dibuat; selalu periksa tampilan terbaru di Play Console.
+Dokumentasi teknis dalam paket ini menggambarkan versi 1.5.50 (versionCode 71). Tampilan Google Play Console dan kebijakan Google dapat berubah setelah dokumen ini dibuat; selalu periksa tampilan terbaru di Play Console.

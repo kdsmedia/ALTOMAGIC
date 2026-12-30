@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.altomedia.altomagic.BuildConfig
 import com.altomedia.altomagic.audio.AudioEngine
+import com.altomedia.altomagic.audio.AudioRoute
 import com.altomedia.altomagic.audio.AudioSettings
 import com.altomedia.altomagic.audio.LatencyReadout
 import kotlin.math.roundToInt
@@ -63,16 +64,6 @@ class SettingsSheet(
 
     companion object {
         private val HUM_MODES = AudioSettings.HumMode.entries
-        private val INPUT_ROUTES = listOf(
-            AudioSettings.Route.AUTO,
-            AudioSettings.Route.HEADSET,
-            AudioSettings.Route.MIC_HP,
-        )
-        private val OUTPUT_ROUTES = listOf(
-            AudioSettings.Route.AUTO,
-            AudioSettings.Route.HEADSET,
-            AudioSettings.Route.SPEAKER,
-        )
         private val BUFFERS = AudioSettings.Buffer.entries
 
         private val GUIDE = listOf(
@@ -248,6 +239,9 @@ class SettingsSheet(
             return card
         }
 
+        private fun policyValue(ctx: Context, text: String): TextView =
+            UiKit.text(ctx, text, 12f, UiKit.TEXT, bold = true)
+
         private fun deviceRow(ctx: Context, name: String, value: TextView): View =
             LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -262,26 +256,22 @@ class SettingsSheet(
 
         private fun routingCard(ctx: Context, settings: AudioSettings, callback: Callback): View {
             val card = UiKit.card(ctx)
+            // The route is a rule now, not a choice: the built-in speaker and microphone
+            // are switched off so the room cannot be heard and nothing feeds back.
             card.addView(
-                UiKit.segmented(
-                    ctx,
-                    "Sumber input",
-                    INPUT_ROUTES.map { it.label },
-                    INPUT_ROUTES.indexOf(settings.inputRoute).coerceAtLeast(0),
-                ) { index ->
-                    callback.onRouting(INPUT_ROUTES[index], settings.outputRoute, settings.sampleRate, settings.buffer)
-                },
+                UiKit.text(ctx, "SUMBER INPUT & OUTPUT · TETAP", 11f, UiKit.MUTED, bold = true)
+                    .apply { letterSpacing = 0.14f },
             )
-            card.addView(spacer(ctx))
+            card.addView(deviceRow(ctx, "INPUT", policyValue(ctx, AudioRoute.POLICY_INPUT)))
+            card.addView(deviceRow(ctx, "OUTPUT", policyValue(ctx, AudioRoute.POLICY_OUTPUT)))
             card.addView(
-                UiKit.segmented(
+                UiKit.text(
                     ctx,
-                    "Output",
-                    OUTPUT_ROUTES.map { it.label },
-                    OUTPUT_ROUTES.indexOf(settings.outputRoute).coerceAtLeast(0),
-                ) { index ->
-                    callback.onRouting(settings.inputRoute, OUTPUT_ROUTES[index], settings.sampleRate, settings.buffer)
-                },
+                    "Jack 3,5 mm 4-kontak (TRRS). Bila belum tercolok, mesin tidak menyala: " +
+                        "speaker dan mikrofon ponsel sengaja dimatikan.",
+                    11f,
+                    UiKit.MUTED,
+                ).apply { setPadding(0, UiKit.dp(ctx, 6f), 0, 0) },
             )
             card.addView(spacer(ctx))
             card.addView(

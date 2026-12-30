@@ -1,35 +1,45 @@
-HASIL TES UNIT ALTOMAGIC 1.5.49 (versionCode 70)
+HASIL TES UNIT ALTOMAGIC 1.5.50 (versionCode 71)
 dijalankan 30 Desember 2026 - ./gradlew --no-daemon :app:testDebugUnitTest
 JDK 21, Robolectric 4.16.1, konfigurasi w1920dp-h1080dp-land-mdpi untuk tes render
 
-ActivitySmokeTest           11 tes    0 lompat    0 gagal    0 galat    6.41 s
-ApkDownloadTest              6 tes    0 lompat    0 gagal    0 galat    4.70 s
-ApkUpdaterTest               5 tes    0 lompat    0 gagal    0 galat    1.36 s
-AudioRouteTest               3 tes    0 lompat    0 gagal    0 galat    0.00 s
-AudioSettingsTest            4 tes    0 lompat    0 gagal    0 galat    0.14 s
-BrandingTest                 6 tes    0 lompat    0 gagal    0 galat    0.47 s
-ChainOrderTest               5 tes    0 lompat    0 gagal    0 galat    0.12 s
-CrashLogTest                 2 tes    0 lompat    0 gagal    0 galat    0.05 s
-CrashProbeTest               2 tes    0 lompat    0 gagal    0 galat    2.30 s
-DialogProbeTest              5 tes    0 lompat    0 gagal    0 galat    2.48 s
-LatencyReadoutTest           2 tes    0 lompat    0 gagal    0 galat    0.00 s
-LayoutTest                  20 tes    0 lompat    0 gagal    0 galat    1.27 s
-ModulePresetTest             4 tes    0 lompat    0 gagal    0 galat    0.09 s
-ModuleSheetFitTest           3 tes    0 lompat    0 gagal    0 galat    1.05 s
-ModulesTest                  9 tes    0 lompat    0 gagal    0 galat    0.15 s
-NativeContractTest           5 tes    0 lompat    0 gagal    0 galat    0.01 s
-OtaDownloadLiveTest          4 tes    0 lompat    0 gagal    0 galat    1.49 s
-OtaManifestTest              8 tes    0 lompat    0 gagal    0 galat    0.14 s
-OtaSheetFitTest              4 tes    0 lompat    0 gagal    0 galat    0.43 s
-OtaTest                      9 tes    0 lompat    0 gagal    0 galat    0.80 s
-PackInstallerTest            5 tes    0 lompat    0 gagal    0 galat    0.20 s
-PanelPerfTest                7 tes    0 lompat    0 gagal    0 galat    2.48 s
-PanelRenderTest             22 tes    0 lompat    0 gagal    0 galat    5.62 s
-PresetBankTest               9 tes    0 lompat    0 gagal    0 galat    0.03 s
-PresetDumpTest               1 tes    0 lompat    0 gagal    0 galat    0.00 s
-SettingsSheetLayoutTest      4 tes    0 lompat    0 gagal    0 galat    1.14 s
-SheetsSmokeTest              8 tes    0 lompat    0 gagal    0 galat    1.65 s
-UpdateManagerTest            5 tes    0 lompat    0 gagal    0 galat    0.27 s
-ViewSizeAuditTest            1 tes    0 lompat    0 gagal    0 galat    0.02 s
+ActivitySmokeTest            11 tes   0 lompat   0 gagal   0 galat  7.01 s
+ApkDownloadTest               6 tes   0 lompat   0 gagal   0 galat  4.97 s
+ApkUpdaterTest                5 tes   0 lompat   0 gagal   0 galat  1.57 s
+AudioRouteTest                5 tes   0 lompat   0 gagal   0 galat  0.00 s
+AudioSettingsTest             5 tes   0 lompat   0 gagal   0 galat  0.17 s
+BrandingTest                  6 tes   0 lompat   0 gagal   0 galat  0.49 s
+ChainOrderTest                5 tes   0 lompat   0 gagal   0 galat  0.11 s
+CrashLogTest                  2 tes   0 lompat   0 gagal   0 galat  0.05 s
+CrashProbeTest                2 tes   0 lompat   0 gagal   0 galat  2.48 s
+DialogProbeTest               5 tes   0 lompat   0 gagal   0 galat  2.90 s
+LatencyReadoutTest            2 tes   0 lompat   0 gagal   0 galat  0.00 s
+LayoutTest                   20 tes   0 lompat   0 gagal   0 galat  1.11 s
+ModulePresetTest              4 tes   0 lompat   0 gagal   0 galat  0.09 s
+ModuleSheetFitTest            3 tes   0 lompat   0 gagal   0 galat  1.10 s
+ModulesTest                   9 tes   0 lompat   0 gagal   0 galat  0.16 s
+NativeContractTest            5 tes   0 lompat   0 gagal   0 galat  0.01 s
+OtaDownloadLiveTest           4 tes   0 lompat   0 gagal   0 galat  1.58 s
+OtaManifestTest               8 tes   0 lompat   0 gagal   0 galat  0.14 s
+OtaSheetFitTest               4 tes   0 lompat   0 gagal   0 galat  0.46 s
+OtaTest                       9 tes   0 lompat   0 gagal   0 galat  0.82 s
+PackInstallerTest             5 tes   0 lompat   0 gagal   0 galat  0.21 s
+PanelPerfTest                 7 tes   0 lompat   0 gagal   0 galat  2.70 s
+PanelRenderTest              23 tes   0 lompat   0 gagal   0 galat  6.16 s
+PresetBankTest                9 tes   0 lompat   0 gagal   0 galat  0.03 s
+PresetDumpTest                1 tes   0 lompat   0 gagal   0 galat  0.01 s
+SettingsSheetLayoutTest       4 tes   0 lompat   0 gagal   0 galat  1.22 s
+SheetsSmokeTest               8 tes   0 lompat   0 gagal   0 galat  1.77 s
+UpdateManagerTest             5 tes   0 lompat   0 gagal   0 galat  0.29 s
+ViewSizeAuditTest             1 tes   0 lompat   0 gagal   0 galat  0.02 s
+TOTAL: 183 tes, 0 lompat, 0 gagal, 0 galat (29 kelas)
 
-TOTAL 179 tes, 179 lulus, 0 gagal, 0 lompat, 29 kelas
+Fokus rilis 1.5.50:
+- AudioRouteTest: ponsel tanpa headset tidak menghasilkan endpoint output; headset menang
+  atas Bluetooth dan USB; speaker, earpiece, dan mikrofon bawaan tidak pernah dipilih.
+- AudioSettingsTest: nilai rute SPEAKER / MIC HP yang tersimpan di perangkat lama dibaca
+  sebagai AUTO.
+- SheetsSmokeTest: halaman SETING tidak lagi menawarkan chip SPEAKER / MIC HP dan mencetak
+  kedua baris kebijakan headset.
+- PanelRenderTest: pita merah "COLOK HEADSET TRRS" muncul saat jack kosong.
+- NativeContractTest: setiap external fun Kotlin punya entri JNI, termasuk
+  nativeSetHeadsetOnly.

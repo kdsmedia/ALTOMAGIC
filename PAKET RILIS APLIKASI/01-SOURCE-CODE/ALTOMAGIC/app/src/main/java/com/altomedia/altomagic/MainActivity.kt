@@ -94,12 +94,22 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private val headsetReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val plugged = intent?.getIntExtra("state", 0) == 1
-            if (!plugged && AudioEngine.running) {
-                AudioEngine.setMute(true)
-                toast("JACK LEPAS · OUTPUT DIMUTE")
-            } else if (plugged) {
-                AudioEngine.setMute(false)
-                toast("JACK TRRS TERDETEKSI · INPUT AKTIF")
+            if (!plugged) {
+                if (AudioEngine.running) AudioEngine.setMute(true)
+                panel.headsetMissing = true
+                panel.invalidate()
+                toast("JACK LEPAS · SPEAKER PONSEL TETAP MATI")
+            } else {
+                // The engine will not run without the jack, so a plug is the moment to
+                // bring it up - not just to unmute a stream that was already open.
+                if (AudioEngine.running) {
+                    AudioEngine.setMute(false)
+                } else if (started || panel.powered) {
+                    launchEngine(wantInput = true)
+                }
+                panel.headsetMissing = false
+                panel.invalidate()
+                toast("JACK TRRS TERDETEKSI · INPUT & OUTPUT HEADSET")
             }
         }
     }
@@ -302,10 +312,21 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         Trail.line("engine ok=$ok sr=${AudioEngine.sampleRate} in=${AudioEngine.hasInput} xruns=${AudioEngine.xruns}")
         applyGainStaging()
         if (!ok) {
-            toast("ENGINE GAGAL DIBUKA · COBA LAGI")
             started = false
+            if (AudioEngine.failure == "HEADSET") {
+                // The jack is empty: show the panel anyway, with the red strip that says
+                // why it is silent. The splash would hide the one message that matters.
+                panel.powered = false
+                panel.headsetMissing = true
+                panel.visibility = View.VISIBLE
+                splash.visibility = View.GONE
+                toast("COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN")
+            } else {
+                toast("ENGINE GAGAL DIBUKA · COBA LAGI")
+            }
             return
         }
+        panel.headsetMissing = false
         panel.powered = true
         panel.presetActive = presetActive
         panel.visibility = View.VISIBLE
@@ -789,7 +810,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 audioSettings.outputRoute = output
                 audioSettings.sampleRate = sampleRate
                 audioSettings.buffer = buffer
-                AudioEngine.setOutputRoute(output == AudioSettings.Route.SPEAKER)
                 if (AudioEngine.running) {
                     AudioEngine.stop()
                     launchEngine(wantInput = true)

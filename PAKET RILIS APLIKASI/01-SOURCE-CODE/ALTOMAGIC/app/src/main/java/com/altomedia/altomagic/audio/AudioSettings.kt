@@ -18,11 +18,14 @@ class AudioSettings(private val prefs: SharedPreferences) {
         AUTO("AUTO", 0f),
     }
 
+    /**
+     * Where the sound may travel. There is no speaker and no "mic HP" option: the phone's
+     * own loudspeaker and microphone are switched off for good, because the room mic and
+     * the speaker fed back and made the unit unusable without a headset.
+     */
     enum class Route(val label: String) {
         AUTO("AUTO"),
         HEADSET("HEADSET"),
-        MIC_HP("MIC HP"),
-        SPEAKER("SPEAKER"),
     }
 
     enum class Buffer(val label: String) {
@@ -98,7 +101,6 @@ class AudioSettings(private val prefs: SharedPreferences) {
         engine.setHumNotch(humEnabled(), resolvedHumHz(), notchDepth)
         engine.setRumbleFilter(rumbleFilter)
         engine.setLimiter(outputLimiter)
-        engine.setOutputRoute(outputRoute == Route.SPEAKER)
     }
 
     companion object {

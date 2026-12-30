@@ -4,7 +4,7 @@ Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon
 Ringkasan untuk kolom deskripsi/meta:
 Solusi masalah ALTOMAGIC: tidak ada suara, suara krek, latensi tinggi, aplikasi menutup, dan pembaruan gagal.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.49
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
 
 Daftar masalah yang paling sering dilaporkan beserta penyebab dan solusinya. Urutannya dari yang paling sering terjadi.
 
@@ -41,14 +41,14 @@ Baca angkanya lebih dulu. SETING > Routing & latensi menampilkan RT n ms, yaitu 
 
 Solusi berurutan:
 
-- Lihat baris OUTPUT. Bila tertulis Bluetooth, itu penyebabnya: jalur A2DP menambah 0,2-2 detik. Pilih OUTPUT SPEAKER atau colok headset kabel TRRS.
+- Lihat baris OUTPUT. Bila tertulis Bluetooth, itu penyebabnya: jalur A2DP menambah 0,2-2 detik. Colok headset kabel TRRS atau adaptor USB audio; speaker ponsel sudah dimatikan sejak 1.5.50.
 - SETING > Routing & latensi > buffer LOW (target buffer turun ke satu-dua burst).
 - Pastikan tidak ada aplikasi lain yang memakai mikrofon; aplikasi perekam atau panggilan menahan buffer input lebih lama.
 - Nonaktifkan penghemat baterai untuk ALTOMAGIC.
 - Gunakan adaptor USB audio (sering lebih rendah latensinya).
 - Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.
 
-Sejak versi 1.5.49 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
+Sejak versi 1.5.50 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.
 
 4. Suara terputus-putus atau pecah
 
@@ -117,7 +117,7 @@ Laporkan bila:
 - ada pesan galat,
 - atau suara berubah tanpa sebab yang jelas.
 
-Sertakan: model ponsel, versi Android, versi aplikasi (1.5.49), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
+Sertakan: model ponsel, versi Android, versi aplikasi (1.5.50), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
 
 Ringkasan cepat
 
@@ -129,3 +129,9 @@ Latensi | buffer LOW, adaptor USB
 Putus-putus | buffer AMAN, kabel USB lain
 Menutup sendiri | kirim laporan galat
 Pembaruan gagal | ulangi, izin instalasi
+
+Tidak ada suara sama sekali dan panel menampilkan pita merah
+Sejak 1.5.50 unit hanya memakai jalur headset. Pita merah "COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN" berarti jack masih kosong, atau yang tercolok bukan colokan 4-kontak. Colok headset TRRS; mesin menyala sendiri. Bila pita merah tetap ada dengan headset tercolok, coba adaptor USB audio - sebagian ponsel tidak mendeteksi mikrofon headset dengan benar.
+
+Speaker ponsel berbunyi padahal headset tercolok
+Itu bukan aplikasi: Android memindahkan suara ke speaker ketika colokan dianggap bukan headset (misalnya kabel TRS tiga kontak). Aplikasi hanya membuka stream ke endpoint headset; bila endpoint itu tidak ada, mesin menolak menyala. Periksa kabel dan coba headset lain.

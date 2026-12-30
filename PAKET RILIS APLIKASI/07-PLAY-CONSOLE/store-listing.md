@@ -68,15 +68,16 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.49
-- Posisi default kini bersih: slot 01-A diisi patch baru CLEAN ROOM, preamp tipe CLEAN tanpa pedal drive.
-- CLEAN ROOM diukur -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB.
-- Pustaka menjadi 13 patch; dua belas patch konversi bergeser satu slot.
-- Tampilan panel tidak berubah.
-- 179 pengujian otomatis lulus.
+1.5.50
+- Speaker dan mikrofon ponsel dimatikan: input dan output hanya lewat headset 3,5 mm 4-kontak (TRRS).
+- Jack kosong = unit tidak menyala, dan panel menampilkan pita merah "COLOK HEADSET TRRS".
+- Pilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING.
+- Melepas jack saat bermain langsung mematikan output; mencolokkannya lagi memulihkan suara.
+- Suara, preset, dan tampilan panel tidak berubah.
+- 183 pengujian otomatis lulus.
 ```
 
-Panjang: 352 karakter.
+Panjang: 438 karakter.
 
 ## 5. Kategori dan tag
 

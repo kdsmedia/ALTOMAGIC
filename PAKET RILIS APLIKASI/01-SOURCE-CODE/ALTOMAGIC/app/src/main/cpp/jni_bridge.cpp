@@ -190,6 +190,13 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
   e->setDeviceIds(inDevice, outDevice);
 }
 
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHeadsetOnly(
+    JNIEnv*, jobject, jlong handle, jboolean on) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->setHeadsetOnly(on == JNI_TRUE);
+}
+
 JNIEXPORT jint JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGetSpectrum(
     JNIEnv* env, jobject, jlong handle, jfloatArray out) {
   AudioEngine* e = engine(handle);

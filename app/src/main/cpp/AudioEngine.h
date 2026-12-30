@@ -66,6 +66,9 @@ class AudioEngine {
   void stop();
   /** Physical endpoints to open on (Java AudioDeviceInfo ids); 0 = system default. */
   void setDeviceIds(int32_t inDevice, int32_t outDevice);
+  /** Refuses any stream that would land on the phone's own speaker or microphone: with
+   *  this on, a stream without an explicit device id is an error, not a default. */
+  void setHeadsetOnly(bool on) { headsetOnly_.store(on, std::memory_order_relaxed); }
 
   ParamStore params;
   Chain chain;
@@ -134,6 +137,8 @@ class AudioEngine {
   bool openInput();
   void closeStreams();
   void updateLatency();
+
+  std::atomic<bool> headsetOnly_{true};
 
   std::mutex mutex_;
   /** Restart requests never run on an Oboe thread: closing and reopening a stream from

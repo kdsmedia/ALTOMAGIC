@@ -1,7 +1,7 @@
 
 # Kebijakan Privasi ALTOMAGIC
 
-Berlaku sejak 30 Desember 2026 - versi aplikasi 1.5.49 (versionCode 70)
+Berlaku sejak 30 Desember 2026 - versi aplikasi 1.5.50 (versionCode 71)
 
 Kebijakan Privasi ini menjelaskan bagaimana aplikasi **ALTOMAGIC** (`com.altomedia.altomagic`) menangani informasi ketika Anda memasang dan memakainya. Kami menulisnya berdasarkan apa yang benar-benar dilakukan kode aplikasi, bukan berdasarkan kebiasaan umum aplikasi lain.
 

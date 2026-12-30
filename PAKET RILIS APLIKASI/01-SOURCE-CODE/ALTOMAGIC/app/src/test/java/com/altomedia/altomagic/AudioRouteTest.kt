@@ -42,6 +42,41 @@ class AudioRouteTest {
     }
 
     @Test
+    fun theBuiltInSpeakerAndMicrophoneAreNeverChosen() {
+        // A bare phone offers exactly these two endpoints; the unit must refuse both.
+        val outputs = listOf(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, AudioDeviceInfo.TYPE_BUILTIN_EARPIECE)
+        val inputs = listOf(AudioDeviceInfo.TYPE_BUILTIN_MIC)
+        assertNull(AudioRoute.pickOutput(outputs))
+        assertNull(AudioRoute.pickInput(inputs))
+        assertTrue(AudioRoute.isBuiltIn(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER))
+        assertTrue(AudioRoute.isBuiltIn(AudioDeviceInfo.TYPE_BUILTIN_MIC))
+        assertFalse(AudioRoute.isBuiltIn(AudioDeviceInfo.TYPE_WIRED_HEADSET))
+    }
+
+    @Test
+    fun theJackWinsOverEveryOtherEndpoint() {
+        val outputs = listOf(
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            AudioDeviceInfo.TYPE_USB_HEADSET,
+            AudioDeviceInfo.TYPE_WIRED_HEADPHONES,
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+        )
+        assertEquals(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioRoute.pickOutput(outputs))
+        // Plain headphones carry no microphone, so capture stays off until a 4-pole
+        // headset is plugged; the built-in mic is not a fallback.
+        val headphoneOnly = listOf(AudioDeviceInfo.TYPE_BUILTIN_MIC, AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
+        assertNull(AudioRoute.pickInput(headphoneOnly))
+        assertEquals(
+            AudioDeviceInfo.TYPE_WIRED_HEADSET,
+            AudioRoute.pickInput(listOf(AudioDeviceInfo.TYPE_BUILTIN_MIC, AudioDeviceInfo.TYPE_WIRED_HEADSET)),
+        )
+        // A USB adapter still works when the phone's jack is dead.
+        assertEquals(AudioDeviceInfo.TYPE_USB_HEADSET, AudioRoute.pickOutput(listOf(AudioDeviceInfo.TYPE_USB_HEADSET)))
+        assertEquals(AudioDeviceInfo.TYPE_USB_HEADSET, AudioRoute.pickInput(listOf(AudioDeviceInfo.TYPE_USB_HEADSET)))
+    }
+
+    @Test
     fun theLabelLeadsWithTheDeviceType() {
         assertEquals("Bluetooth (A2DP) · JBL Flip 5",
             AudioRoute.describe(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP, "JBL Flip 5"))

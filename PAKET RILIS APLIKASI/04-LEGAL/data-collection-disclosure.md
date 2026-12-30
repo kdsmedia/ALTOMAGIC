@@ -1,7 +1,7 @@
 
 # Pengungkapan Pengumpulan Data (Data Collection Disclosure)
 
-Dokumen ini menjelaskan secara rinci data apa yang **disentuh** aplikasi ALTOMAGIC 1.5.49, untuk melengkapi bagian Data Safety pada Google Play Console dan untuk transparansi kepada pengguna.
+Dokumen ini menjelaskan secara rinci data apa yang **disentuh** aplikasi ALTOMAGIC 1.5.50, untuk melengkapi bagian Data Safety pada Google Play Console dan untuk transparansi kepada pengguna.
 
 ## 1. Prinsip
 
@@ -13,7 +13,7 @@ ALTOMAGIC dirancang **offline-first**. Efek gitar diproses sepenuhnya di perangk
 |---|---|---|---|
 | Nama / email / telepon | Tidak | Tidak | Tidak ada formulir pendaftaran |
 | Lokasi | Tidak | Tidak | Izin lokasi tidak diminta |
-| Audio (rekaman) | Tidak | Tidak | Sinyal mikrofon diproses real time, tidak disimpan |
+| Audio (rekaman) | Tidak | Tidak | Sinyal mikrofon headset (bukan mikrofon ponsel) diproses real time, tidak disimpan |
 | Aktivitas dalam aplikasi | Tidak | Tidak | Tidak ada SDK analitik |
 | Riwayat penelusuran | Tidak | Tidak | Tidak ada peramban di dalam aplikasi |
 | Info perangkat (model, versi Android) | Hanya lokal | Tidak | Ditulis di catatan galat lokal untuk diagnosis |

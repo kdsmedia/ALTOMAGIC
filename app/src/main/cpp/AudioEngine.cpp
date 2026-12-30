@@ -108,6 +108,14 @@ int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool want
 }
 
 bool AudioEngine::openOutput() {
+  const int32_t wantOut = wantOutDevice_.load();
+  // The phone's own speaker is never a valid output: the jack carries the guitar and
+  // the amp, and a loudspeaker playing the dry signal is the noise the owner complained
+  // about. A headset-only engine therefore needs an explicit endpoint.
+  if (headsetOnly_.load(std::memory_order_relaxed) && wantOut <= 0) {
+    LOGW("output refused: no headset endpoint (speaker is disabled)");
+    return false;
+  }
   oboe::AudioStreamBuilder builder;
   builder.setDirection(oboe::Direction::Output)
       ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
@@ -119,11 +127,10 @@ bool AudioEngine::openOutput() {
       ->setFramesPerDataCallback(requestedFramesPerBurst_)
       ->setDataCallback(&outputCallback_)
       ->setErrorCallback(&errorCallback_);
-  // A device id pins the stream to one endpoint, which is how SPEAKER wins over a
+  // A device id pins the stream to one endpoint, which is how the jack wins over a
   // paired Bluetooth speaker: A2DP buffers 0.2-2 s, a guitar played through it answers
   // late. Verified after opening, because the device may refuse the request.
-  const int32_t wantOut = wantOutDevice_.load();
-  if (wantOut > 0) builder.setDeviceId(wantOut);
+  builder.setDeviceId(wantOut);
 
   oboe::Result result = builder.openStream(outputStream_);
   if (result != oboe::Result::OK) {
@@ -156,6 +163,13 @@ bool AudioEngine::openOutput() {
 }
 
 bool AudioEngine::openInput() {
+  const int32_t wantIn = wantInDevice_.load();
+  // Same rule for the capture side: the built-in microphone picks up the room, not the
+  // guitar, so it is never opened.
+  if (headsetOnly_.load(std::memory_order_relaxed) && wantIn <= 0) {
+    LOGW("input refused: no headset microphone (built-in mic is disabled)");
+    return false;
+  }
   oboe::AudioStreamBuilder builder;
   builder.setDirection(oboe::Direction::Input)
       ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
@@ -168,8 +182,7 @@ bool AudioEngine::openInput() {
       ->setInputPreset(oboe::InputPreset::Unprocessed)
       ->setDataCallback(&inputCallback_)
       ->setErrorCallback(&errorCallback_);
-  const int32_t wantIn = wantInDevice_.load();
-  if (wantIn > 0) builder.setDeviceId(wantIn);
+  builder.setDeviceId(wantIn);
 
   oboe::Result result = builder.openStream(inputStream_);
   if (result != oboe::Result::OK) {

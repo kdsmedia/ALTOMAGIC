@@ -1,11 +1,11 @@
 package com.altomedia.altomagic.audio
 
 import android.content.Context
-import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import com.altomedia.altomagic.Trail
 import com.altomedia.altomagic.model.Modules
 import com.altomedia.altomagic.model.Preset
 import kotlin.math.max
@@ -67,7 +67,6 @@ object AudioEngine {
     private var limiter = true
     private var crosstalk = false
     private var demoMode = false
-    private var speakerOut = false
 
     var inputName: String = "–"
         private set
@@ -80,6 +79,9 @@ object AudioEngine {
         private set
     /** Set when the output route delays the signal (Bluetooth); null when it is wired. */
     var outputWarning: String? = null
+        private set
+    /** Why the last [start] failed: "HEADSET" when the jack is empty, null otherwise. */
+    var failure: String? = null
         private set
 
     private var appContext: Context? = null
@@ -102,9 +104,18 @@ object AudioEngine {
         val deviceBurst = audioManager.getProperty(AudioManager.PROPERTY_OUTPUT_FRAMES_PER_BUFFER)?.toIntOrNull() ?: 192
         val rate = settings?.sampleRate?.takeIf { it > 0 } ?: nativeRate
         val burst = settings?.bufferFrames(deviceBurst) ?: deviceBurst
-        resolveDevices(context, settings)
+        resolveDevices(context)
+        failure = if (outDeviceId <= 0) "HEADSET" else null
+        if (failure != null) {
+            running = false
+            Trail.line("engine ditolak · jack headset kosong")
+            return false
+        }
+        NativeEngine.nativeSetHeadsetOnly(handle, true)
         NativeEngine.nativeSetDevices(handle, inDeviceId, outDeviceId)
-        val result = NativeEngine.nativeStart(handle, rate, burst, wantInput)
+        // No headset microphone means no capture at all: the built-in mic is never opened,
+        // so the engine runs output-only and the panel says DEMO.
+        val result = NativeEngine.nativeStart(handle, rate, burst, wantInput && inDeviceId > 0)
         running = result == 0
         if (running) {
             settings?.applyTo(this)
@@ -136,10 +147,8 @@ object AudioEngine {
         val inputs = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
         val output = outputs.firstOrNull { it.id == liveOutputId }
             ?: outputs.firstOrNull { it.id == outDeviceId && outDeviceId > 0 }
-            ?: outputs.firstOrNull { it.isSink }
         val input = inputs.firstOrNull { it.id == liveInputId }
             ?: inputs.firstOrNull { it.id == inDeviceId && inDeviceId > 0 }
-            ?: inputs.firstOrNull { it.isSource }
         outputType = output?.type ?: 0
         inputType = input?.type ?: 0
         outputName = output?.let { AudioRoute.describe(it.type, it.productName?.toString()) } ?: "–"
@@ -149,44 +158,23 @@ object AudioEngine {
         outputWarning = output?.let { AudioRoute.warning(it.type) }
     }
 
-    /** SPEAKER forces the loudspeaker, HEADSET/AUTO follow whatever is plugged in. */
-    fun setOutputRoute(speaker: Boolean) {
-        if (speakerOut == speaker) return
-        speakerOut = speaker
-        // A device id only binds when a stream opens, so the change lands on the next
-        // engine start; the routing page restarts the engine right after calling this.
-        appContext?.let {
-            resolveDevices(it, null)
-            refreshDevices(it)
-        }
-    }
-
     /**
-     * Chooses the physical endpoints from the routing settings.
+     * Binds both streams to the headset path, and to nothing else.
      *
-     * The id is handed to Oboe, which opens the stream on that endpoint; that is the
-     * only way SPEAKER can beat a paired Bluetooth speaker, because A2DP buffers
-     * 0.2-2 s and the player hears the guitar answering late. Zero means "let the
-     * platform decide", which is what AUTO asks for.
+     * The id is handed to Oboe, which opens the stream on that endpoint. The phone's own
+     * speaker and microphone are never candidates ([AudioRoute.pickOutput] /
+     * [AudioRoute.pickInput] do not list them), so an empty jack leaves the id at zero -
+     * which [start] treats as "no unit", instead of letting the platform fall back to the
+     * loudspeaker and the room microphone.
      */
-    private fun resolveDevices(context: Context, settings: AudioSettings?) {
+    private fun resolveDevices(context: Context) {
         val manager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
         val outputs = manager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         val inputs = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
-        val wired = listOf(AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES)
-        val outputRoute = settings?.outputRoute
-        outDeviceId = when {
-            speakerOut || outputRoute == AudioSettings.Route.SPEAKER ->
-                outputs.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }?.id ?: 0
-            outputRoute == AudioSettings.Route.HEADSET ->
-                outputs.firstOrNull { it.type in wired }?.id ?: 0
-            else -> 0
-        }
-        inDeviceId = when (settings?.inputRoute) {
-            AudioSettings.Route.HEADSET, AudioSettings.Route.MIC_HP ->
-                inputs.firstOrNull { it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET }?.id ?: 0
-            else -> 0
-        }
+        val outType = AudioRoute.pickOutput(outputs.map { it.type })
+        val inType = AudioRoute.pickInput(inputs.map { it.type })
+        outDeviceId = outputs.firstOrNull { it.type == outType }?.id ?: 0
+        inDeviceId = inputs.firstOrNull { it.type == inType }?.id ?: 0
     }
 
     fun stop() {

@@ -6,6 +6,8 @@ internal object NativeEngine {
 
     external fun nativeCreate(): Long
     external fun nativeDestroy(handle: Long)
+    external fun nativeSetHeadsetOnly(handle: Long, on: Boolean)
+
     external fun nativeSetDevices(handle: Long, inDeviceId: Int, outDeviceId: Int)
     external fun nativeStart(handle: Long, sampleRate: Int, framesPerBurst: Int, wantInput: Boolean): Int
     external fun nativeStop(handle: Long)
