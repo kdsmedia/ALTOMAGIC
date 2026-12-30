@@ -186,6 +186,14 @@ class ToneStack {
     presence_.setPeaking(sr_, 3600.0f, 1.1f, (clampf(presence, 0.0f, 1.0f) - 0.5f) * 18.0f);
   }
 
+  /** Same stack with the three bands in dB, which is what the DIST console prints. */
+  void setDb(float bassDb, float midDb, float trebleDb, float presence) {
+    bass_.setLowShelf(sr_, 110.0f, clampf(bassDb, -12.0f, 12.0f));
+    mid_.setPeaking(sr_, 650.0f, 0.9f, clampf(midDb, -12.0f, 12.0f));
+    treble_.setHighShelf(sr_, 3000.0f, clampf(trebleDb, -12.0f, 12.0f));
+    presence_.setPeaking(sr_, 3600.0f, 1.1f, (clampf(presence, 0.0f, 1.0f) - 0.5f) * 18.0f);
+  }
+
   inline float process(float x) {
     return presence_.process(treble_.process(mid_.process(bass_.process(x))));
   }

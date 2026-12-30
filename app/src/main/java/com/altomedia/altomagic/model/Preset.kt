@@ -25,7 +25,9 @@ class Preset(
 
     fun value(moduleId: String, index: Int): Float {
         val def = Modules.byId(moduleId)
-        return values[moduleId]?.getOrNull(index) ?: def.params[index].default
+        val param = def.params[index]
+        val stored = values[moduleId]?.getOrNull(index) ?: return param.default
+        return param.migrate(stored)
     }
 
     fun setValue(moduleId: String, index: Int, value: Float) {

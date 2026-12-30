@@ -88,6 +88,34 @@ class MixerSpecTest {
         }
     }
 
+    /**
+     * The DIST console is drawn from the owner's artwork: ten pots in this order, and the
+     * three tone bands in dB. BITE and MIX stay in the popup, just not on the plate.
+     */
+    @Test
+    fun theDistConsolePrintsTheArtworkOrder() {
+        val dist = Modules.byId("dist")
+        assertEquals(
+            listOf(
+                "DISTORTION", "GAIN", "TONE", "BASS", "MID", "TREBLE",
+                "PRESENCE", "SUSTAIN", "GATE", "LEVEL",
+            ),
+            dist.primaryParams.map { it.label },
+        )
+        assertEquals(listOf("BITE", "MIX"), dist.params.filter { !it.primary }.map { it.label })
+        dist.params.filter { it.id in setOf("bass", "mid", "treble") }.forEach { band ->
+            assertEquals("${band.id} prints dB", -12f, band.min)
+            assertEquals("${band.id} prints dB", 12f, band.max)
+            assertEquals("${band.id} unit", "dB", band.unit.trim())
+        }
+        // A preset saved when BASS was 0..100 % must land on 0 dB, not on full boost; a
+        // stored 0 is already a legal dB value, so it stays where it is.
+        val bass = dist.params.first { it.id == "bass" }
+        assertEquals(0f, bass.migrate(50f))
+        assertEquals(12f, bass.migrate(100f))
+        assertEquals(0f, bass.migrate(0f))
+    }
+
     /** The pedals whose spec list is not complete yet: they keep their shipped knobs. */
     @Test
     fun thePendingPedalsAreNamed() {

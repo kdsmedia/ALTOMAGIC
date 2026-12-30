@@ -1419,6 +1419,33 @@ void knobMoves(const char* name, double db) {
 }
 }  // namespace
 
+// CHARACTERS: every mode of the four modulation pedals must really change the signal.
+static void characterSweep() {
+  for (int t = 0; t < 4; ++t) {
+    const double ch = rmsOf(renderTone(220.0, 0.3, [t](float* b, int n) {
+      am::Chorus c; c.prepare(48000.0f);
+      c.process(b, n, 0.9f, 0.6f, 0.7f, 1.0f, 8.0f, 6.0f, 0.1f, t);
+    }).tail);
+    const double fl = rmsOf(renderTone(220.0, 0.3, [t](float* b, int n) {
+      am::Flanger f; f.prepare(48000.0f);
+      f.process(b, n, 0.3f, 0.6f, 0.5f, 0.5f, 1.0f, 2.0f, 0.5f, 0.6f, 0.2f, t);
+    }).tail);
+    const double ph = rmsOf(renderTone(220.0, 0.3, [t](float* b, int n) {
+      am::Phaser p; p.prepare(48000.0f);
+      p.process(b, n, 0.5f, 0.6f, 0.4f, 4.0f, 1.0f, 300.0f, 0.4f, 0.6f, 0.0f, t);
+    }).tail);
+    const double tr = rmsOf(renderTone(220.0, 0.3, [t](float* b, int n) {
+      am::Tremolo m; m.prepare(48000.0f);
+      m.process(b, n, 4.0f, 0.8f, 0.4f, 0.0f, 1.0f, 0.5f, 0.0f, 0.0f, t);
+    }).tail);
+    check(std::isfinite(ch) && ch > 0.0, "chorus character is silent");
+    check(std::isfinite(fl) && fl > 0.0, "flanger character is silent");
+    check(std::isfinite(ph) && ph > 0.0, "phaser character is silent");
+    check(std::isfinite(tr) && tr > 0.0, "tremolo character is silent");
+  }
+}
+
+
 static void mixerKnobsPass() {
   std::printf("== mixer knobs move the sound (1.6.0)\n");
   // COMP: SUSTAIN drives the detector harder
@@ -1491,7 +1518,7 @@ static void mixerKnobsPass() {
       return [delay, reso, width, wave](float* b, int n) {
         am::Flanger f;
         f.prepare(48000.0f);
-        f.process(b, n, 0.25f, 0.5f, 0.35f, 0.45f, 1.0f, delay, reso, width, wave);
+        f.process(b, n, 0.25f, 0.5f, 0.35f, 0.45f, 1.0f, delay, reso, width, wave, 0);
       };
     };
     knobMoves("flanger delay", deltaDb(renderTone(220.0, 0.3, run(0.2f, 0.35f, 0.6f, 0.0f)),
@@ -1509,7 +1536,7 @@ static void mixerKnobsPass() {
       return [center, reso, width, stereo](float* b, int n) {
         am::Phaser ph;
         ph.prepare(48000.0f);
-        ph.process(b, n, 0.4f, 0.6f, 0.3f, 4.0f, 1.0f, center, reso, width, stereo);
+        ph.process(b, n, 0.4f, 0.6f, 0.3f, 4.0f, 1.0f, center, reso, width, stereo, 0);
       };
     };
     knobMoves("phaser centre", deltaDb(renderTone(220.0, 0.3, run(100.0f, 0.4f, 0.6f, 0.0f)),
@@ -1527,7 +1554,7 @@ static void mixerKnobsPass() {
       return [sym, phase, offset](float* b, int n) {
         am::Tremolo t;
         t.prepare(48000.0f);
-        t.process(b, n, 4.0f, 0.8f, 0.3f, 0.4f, 1.0f, sym, phase, offset);
+        t.process(b, n, 4.0f, 0.8f, 0.3f, 0.4f, 1.0f, sym, phase, offset, 0);
       };
     };
     knobMoves("tremolo symmetry", deltaDb(renderTone(220.0, 0.3, run(0.0f, 0.0f, 0.0f)),
@@ -1555,13 +1582,14 @@ static void mixerKnobsPass() {
     knobMoves("ringmod resonance", deltaDb(renderTone(220.0, 0.3, run(2.0f, 0.5f, 0.7f, 0.0f)),
                                            renderTone(220.0, 0.3, run(2.0f, 0.5f, 0.7f, 1.0f))));
   }
-  // CHORUS: delay time, detune and feedback
+  
+// CHORUS: delay time, detune and feedback
   {
     auto run = [](float delayMs, float detune, float fb) {
       return [delayMs, detune, fb](float* b, int n) {
         am::Chorus ch;
         ch.prepare(48000.0f);
-        ch.process(b, n, 0.8f, 0.55f, 0.6f, 1.0f, delayMs, detune, fb);
+        ch.process(b, n, 0.8f, 0.55f, 0.6f, 1.0f, delayMs, detune, fb, 0);
       };
     };
     knobMoves("chorus delay", deltaDb(renderTone(220.0, 0.3, run(1.0f, 0.0f, 0.0f)),
@@ -1571,6 +1599,7 @@ static void mixerKnobsPass() {
     knobMoves("chorus feedback", deltaDb(renderTone(220.0, 0.3, run(12.0f, 0.0f, 0.0f)),
                                          renderTone(220.0, 0.3, run(12.0f, 0.0f, 0.9f))));
   }
+  characterSweep();
 }
 
 static void gateKnobsPass() {

@@ -48,7 +48,7 @@ class Distortion {
     const float gain = gainBase[t] * (0.3f + gainNorm * 2.4f) * drive * sustain;
     const float level = (0.45f + levelNorm * 1.05f) / sustain;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
-    stack_.set(bassNorm, midNorm, trebleNorm, presenceNorm);
+    stack_.setDb(bassNorm, midNorm, trebleNorm, presenceNorm);
     const float gateAmt = clampf(gateNorm, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {

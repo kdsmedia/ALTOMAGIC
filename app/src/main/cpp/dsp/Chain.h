@@ -531,8 +531,8 @@ class Chain {
       dist_.updateTone(params_->get(DistTone), params_->get(DistBite));
       dist_.process(buf, n, params_->getType(kTypeDist), params_->get(DistGain) / 100.0f,
                     params_->get(DistLevel) / 100.0f, params_->get(DistMix) / 100.0f,
-                    params_->get(DistDrive) / 100.0f, params_->get(DistBass) / 100.0f,
-                    params_->get(DistMid) / 100.0f, params_->get(DistTreble) / 100.0f,
+                    params_->get(DistDrive) / 100.0f, params_->get(DistBass),
+                    params_->get(DistMid), params_->get(DistTreble),
                     params_->get(DistPresence) / 100.0f, params_->get(DistSustain) / 100.0f,
                     params_->get(DistGate) / 100.0f);
           });
@@ -582,7 +582,8 @@ class Chain {
       chorus_.process(buf, n, params_->get(ChorusRate), params_->get(ChorusDepth) / 100.0f,
                       params_->get(ChorusWidth) / 100.0f, params_->get(ChorusMix) / 100.0f,
                       params_->get(ChorusDelay), params_->get(ChorusDetune),
-                      params_->get(ChorusFeedback) / 100.0f);
+                      params_->get(ChorusFeedback) / 100.0f,
+                      params_->getType(kTypeChorus));
           });
           break;
         case kFlanger:
@@ -591,7 +592,8 @@ class Chain {
                        params_->get(FlangerFeedback) / 100.0f,
                        params_->get(FlangerManual) / 100.0f, params_->get(FlangerMix) / 100.0f,
                        params_->get(FlangerDelay), params_->get(FlangerReso) / 100.0f,
-                       params_->get(FlangerWidth) / 100.0f, params_->get(FlangerWave) / 100.0f);
+                       params_->get(FlangerWidth) / 100.0f, params_->get(FlangerWave) / 100.0f,
+                       params_->getType(kTypeFlanger));
           });
           break;
         case kPhaser:
@@ -600,7 +602,7 @@ class Chain {
                       params_->get(PhaserFeedback) / 100.0f, params_->get(PhaserStages),
                       params_->get(PhaserMix) / 100.0f, params_->get(PhaserCenter),
                       params_->get(PhaserReso) / 100.0f, params_->get(PhaserWidth) / 100.0f,
-                      params_->get(PhaserStereo) / 100.0f);
+                      params_->get(PhaserStereo) / 100.0f, params_->getType(kTypePhaser));
           });
           break;
         case kTremolo:
@@ -608,7 +610,8 @@ class Chain {
       tremolo_.process(buf, n, params_->get(TremoloRate), params_->get(TremoloDepth) / 100.0f,
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
                        params_->get(TremoloMix) / 100.0f, params_->get(TremoSymmetry) / 100.0f,
-                       params_->get(TremoPhase), params_->get(TremoOffset) / 100.0f);
+                       params_->get(TremoPhase), params_->get(TremoOffset) / 100.0f,
+                       params_->getType(kTypeTrem));
           });
           break;
         case kAcoustic:

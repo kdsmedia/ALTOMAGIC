@@ -65,6 +65,10 @@ enum TypeSlot : int {
   kTypeCrush,
   kTypeMaximizer,
   kTypeRotary,
+  kTypeChorus,
+  kTypeFlanger,
+  kTypePhaser,
+  kTypeTrem,
   kTypeCount
 };
 

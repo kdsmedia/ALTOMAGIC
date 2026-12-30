@@ -19,6 +19,12 @@ data class ParamDef(
     val primary: Boolean = true,
     /** Names of the positions of a stepped parameter (speaker size, mic type, ...). */
     val options: List<String>? = null,
+    /**
+     * Display rank. -1 keeps the declaration order, which is also the storage order; a
+     * pedal whose console prints its pots in another order than the DSP indexes them
+     * numbers this instead of moving the parameter (moving it would shift every preset).
+     */
+    val order: Int = -1,
 ) {
     /** 0..1 position of [value] inside the knob travel. */
     fun toNorm(value: Float): Float {
@@ -39,6 +45,14 @@ data class ParamDef(
         }
         return if (decimals == 0) Math.round(raw).toFloat() else raw
     }
+
+    /**
+     * A knob that changed scale keeps the sound of old presets: a stored value above
+     * [max] is read as the old 0..100 percentage and mapped by travel, so DIST BASS 50
+     * (the old flat setting) lands on 0 dB instead of jumping to +12 dB.
+     */
+    fun migrate(value: Float): Float =
+        if (value > max) min + (max - min) * (value.coerceIn(0f, 100f) / 100f) else value
 
     fun format(value: Float): String {
         options?.let { names ->
@@ -83,10 +97,20 @@ data class ModuleDef(
      */
     val mixIds: List<String> = emptyList(),
 ) {
-    val primaryParams: List<ParamDef> get() = params.filter { it.primary }
+    /** The pots in the order the console prints them; storage keeps [params] order. */
+    val ordered: List<ParamDef>
+        get() = if (params.none { it.order >= 0 }) {
+            params
+        } else {
+            params.withIndex()
+                .sortedBy { (i, p) -> if (p.order >= 0) p.order.toFloat() else 1000f + i }
+                .map { it.value }
+        }
+
+    val primaryParams: List<ParamDef> get() = ordered.filter { it.primary }
     val mixIndex: Int get() = params.indexOfFirst { it.id == "mix" }
-    val mixParams: List<ParamDef> get() = params.filter { it.id in mixIds }
-    val otherParams: List<ParamDef> get() = params.filter { it.id !in mixIds }
+    val mixParams: List<ParamDef> get() = ordered.filter { it.id in mixIds }
+    val otherParams: List<ParamDef> get() = ordered.filter { it.id !in mixIds }
     fun indexOfParam(param: ParamDef): Int = params.indexOf(param)
 }
 
@@ -120,7 +144,8 @@ object Modules {
         decimals: Int = 0,
         primary: Boolean = true,
         options: List<String>? = null,
-    ) = ParamDef(id, label, min, max, default, unit, log, decimals, primary, options)
+        order: Int = -1,
+    ) = ParamDef(id, label, min, max, default, unit, log, decimals, primary, options, order)
 
     /** Module order == C++ ModuleIndex order in dsp/Params.h. */
     val ALL: List<ModuleDef> = listOf(
@@ -213,18 +238,18 @@ object Modules {
         ModuleDef(
             id = "dist", title = "HI-GAIN DIST", short = "DIST", code = "DS-3", accent = ORANGE, cols = 3, weight = 0.96f,
             params = listOf(
-                p("gain", "DISTORTION", 0f, 100f, 60f, "%"),
-                p("tone", "TONE", 0f, 100f, 55f, "%"),
-                p("bite", "BITE", 0f, 100f, 45f, "%"),
-                p("level", "LEVEL", 0f, 100f, 55f, "%"),
-                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
-                p("drive", "GAIN", 0f, 100f, 50f, "%"),
-                p("bass", "BASS", 0f, 100f, 50f, "%"),
-                p("mid", "MID", 0f, 100f, 50f, "%"),
-                p("treble", "TREBLE", 0f, 100f, 50f, "%"),
-                p("presence", "PRESENCE", 0f, 100f, 50f, "%"),
-                p("sustain", "SUSTAIN", 0f, 100f, 0f, "%"),
-                p("gate", "GATE", 0f, 100f, 0f, "%"),
+                p("gain", "DISTORTION", 0f, 100f, 60f, "%", order = 0),
+                p("tone", "TONE", 0f, 100f, 55f, "%", order = 2),
+                p("bite", "BITE", 0f, 100f, 45f, "%", primary = false, order = 10),
+                p("level", "LEVEL", 0f, 100f, 55f, "%", order = 9),
+                p("mix", "MIX", 0f, 100f, 100f, "%", primary = false, order = 11),
+                p("drive", "GAIN", 0f, 100f, 50f, "%", order = 1),
+                p("bass", "BASS", -12f, 12f, 0f, " dB", order = 3),
+                p("mid", "MID", -12f, 12f, 0f, " dB", order = 4),
+                p("treble", "TREBLE", -12f, 12f, 0f, " dB", order = 5),
+                p("presence", "PRESENCE", 0f, 100f, 50f, "%", order = 6),
+                p("sustain", "SUSTAIN", 0f, 100f, 0f, "%", order = 7),
+                p("gate", "GATE", 0f, 100f, 0f, "%", order = 8),
             ),
             // TUBE OD is appended so presets written against the three 1.5.x characters
             // keep the sound they were saved with (the type is stored by index).
@@ -349,6 +374,11 @@ object Modules {
                 p("detune", "DETUNE", 0f, 50f, 0f, "ct"),
                 p("feedback", "FEEDBACK", 0f, 95f, 0f, "%"),
             ),
+            // VINTAGE / ANALOG / DIGITAL / DIMENSION drive the bandwidth ceiling, the tap
+            // drift, the feedback and, for DIMENSION, a static two-tap comb.
+            types = listOf("VINTAGE", "ANALOG", "DIGITAL", "DIMENSION"),
+            typeColors = listOf(GREEN, AMBER, CYAN, VIOLET),
+            typeSlot = 15,
             mixIds = listOf("mix"),
         ),
         ModuleDef(
@@ -364,6 +394,9 @@ object Modules {
                 p("width", "WIDTH", 0f, 100f, 0f, "%"),
                 p("wave", "WAVEFORM", 0f, 100f, 0f, "%"),
             ),
+            types = listOf("CLASSIC", "JET", "THRU-ZERO", "METALLIC"),
+            typeColors = listOf(VIOLET, CYAN, AMBER, RED),
+            typeSlot = 16,
             mixIds = listOf("mix"),
         ),
         ModuleDef(
@@ -379,6 +412,9 @@ object Modules {
                 p("width", "WIDTH", 0f, 100f, 60f, "%"),
                 p("stereo", "STEREO", 0f, 100f, 0f, "%"),
             ),
+            types = listOf("VINTAGE 4", "CLASSIC 6", "MODERN 8", "DEEP 12"),
+            typeColors = listOf(CYAN, GREEN, AMBER, VIOLET),
+            typeSlot = 17,
             mixIds = listOf("mix"),
         ),
         ModuleDef(
@@ -393,6 +429,9 @@ object Modules {
                 p("phase", "PHASE", 0f, 360f, 0f, "deg"),
                 p("offset", "OFFSET", 0f, 100f, 0f, "%"),
             ),
+            types = listOf("VINTAGE", "OPTICAL", "BIAS", "HARMONIC"),
+            typeColors = listOf(YELLOW, AMBER, ORANGE, GREEN),
+            typeSlot = 18,
             mixIds = listOf("mix"),
         ),
         ModuleDef(
