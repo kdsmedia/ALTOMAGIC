@@ -12,6 +12,15 @@ import argparse
 import os
 import re
 import sys
+import zipfile
+from datetime import datetime
+
+from reportlab import rl_config
+
+# Fixed metadata and document ID: without this every render stamps the current time, so a
+# PDF changes bytes on each run and the archive hashes recorded in MANIFEST-BACKUP.md can
+# never settle.
+rl_config.invariant = 1
 
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
@@ -292,6 +301,17 @@ def build_pdf(md_path, out_path, subtitle, cover=False):
     return out_path
 
 
+def normalise_docx(path):
+    """Rewrite the .docx zip with fixed entry timestamps so a render is reproducible."""
+    with zipfile.ZipFile(path) as src:
+        items = [(i.filename, src.read(i.filename)) for i in src.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as dst:
+        for name, data in items:
+            info = zipfile.ZipInfo(name, date_time=(2026, 12, 31, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            dst.writestr(info, data)
+
+
 def build_docx(md_path, out_path, subtitle, cover=False):
     from docx import Document
     from docx.shared import Pt, RGBColor
@@ -355,7 +375,14 @@ def build_docx(md_path, out_path, subtitle, cover=False):
                 for n in range(len(header)):
                     cells[n].text = re.sub(r"[`*]", "", row[n]) if n < len(row) else ""
 
+    stamp = datetime(2026, 12, 31, 0, 0, 0)
+    core = doc.core_properties
+    core.created = stamp
+    core.modified = stamp
+    core.last_printed = stamp
+    core.revision = 1
     doc.save(out_path)
+    normalise_docx(out_path)
     return out_path
 
 

@@ -1,7 +1,7 @@
 
 # Informasi Keamanan dan Perlindungan Data
 
-Dokumen ini menjelaskan kendali keamanan yang benar-benar diterapkan pada ALTOMAGIC 1.5.54.
+Dokumen ini menjelaskan kendali keamanan yang benar-benar diterapkan pada ALTOMAGIC 1.5.55.
 
 ## 1. Prinsip desain
 

@@ -1,8 +1,8 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.54 (versionCode 75) - package `com.altomedia.altomagic`
-Tanggal pengujian: 30 Desember 2026
+Aplikasi: ALTOMAGIC 1.5.55 (versionCode 76) - package `com.altomedia.altomagic`
+Tanggal pengujian: 31 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
@@ -12,7 +12,7 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
 | Tes unit + render | 196 tes, 31 kelas | **196 lulus, 0 gagal** (dua tes unduh langsung dijalankan setelah unggahan) |
-| Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
+| Lint rilis | seluruh modul | **0 error**, 108 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 30 fungsi native (termasuk `nativeSetNoiseMode`, `nativeSetWindMode`, `nativeNoiseFloorDb`) | **30 = 30, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 27 modul diukur | **non-gain -3,1 .. +3,4 dB; gain +7,6 .. +19,1 dB** |
@@ -215,6 +215,20 @@ ekor; (2) membersihkan DC blocker dan bank notch di tengah sinyal menyisakan lon
 fade-in. Peredam kini menahan nilainya 150 ms setelah soft reset diminta; tanpa penahan itu
 `clickPass` mengukur 0,027 dan gagal.
 
+### 5.9 Keterangan pustaka preset (1.5.55)
+
+Rilis ini tidak menyentuh DSP. Yang diperiksa adalah teks yang dibaca pengguna, karena
+pustaka bawaan sudah berisi 13 patch amplifier dalam dua bank sejak 1.5.49 tetapi sejumlah
+dokumen masih menyebut 200 preset.
+
+| Pemeriksaan | Cara | Hasil |
+|---|---|---|
+| Tidak ada lagi sebutan 200 preset | `grep -rn "200 preset"` pada paket, `README.md`, `app/src/main`, dan manifes OTA | **0 temuan** |
+| Jumlah patch di dokumen | hitung entri `PATCHES` di `CuratedPresets.kt` dan bandingkan dengan teks toko, situs, dan dokumen teknis | **13 patch, 01-A .. 02-C** |
+| Slot kosong untuk pemain | `Modules.SLOTS` (A-J) x `Modules.BANK_COUNT` (2) dikurangi 13 patch | **7 slot, 02-D .. 02-J** |
+| Manifes OTA dan APK | `tools/publish_release.py --check` | **cocok** |
+| Suara tidak berubah | `presetcheck` pada pustaka 13 patch | **-15,6 .. -16,0 dBFS RMS, 0 senyap/clip** |
+
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
 | # | Cacat | Dampak | Perbaikan | Bukti |
@@ -251,7 +265,7 @@ fade-in. Peredam kini menahan nilainya 150 ms setelah soft reset diminta; tanpa 
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.54 / 75)
+- [x] Versi dan versionCode benar (1.5.55 / 76)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 196 tes dijalankan, 196 lulus
 - [x] Lint 0 error

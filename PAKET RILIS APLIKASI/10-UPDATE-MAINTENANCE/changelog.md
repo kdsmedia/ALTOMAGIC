@@ -3,6 +3,21 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.55] - 2026-12-31
+
+### Diperbaiki
+- **Keterangan pustaka preset diselaraskan.** Sejak 1.5.47 pustaka bawaan berisi tiga belas
+  patch amplifier dalam dua bank (01-A sampai 02-C), tetapi deskripsi toko, artikel situs,
+  laporan pengujian, dokumen teknis, dan catatan pembaruan masih menyebut dua ratus slot
+  hasil generate. Semua tempat itu kini menyebut 13 patch amplifier dalam dua bank, dengan
+  02-D sampai 02-J kosong untuk patch pemain.
+- Komentar kode di `CuratedPresets`, `Modules`, `PresetRepository`, dan `MainActivity` ikut
+  diperbaiki, termasuk jumlah patch yang tertulis dua belas padahal sudah tiga belas.
+
+### Catatan
+- Tidak ada perubahan bunyi maupun perilaku: DSP, kalibrasi level, dan trim preset sama
+  dengan 1.5.54. Rilis ini hanya merapikan keterangan yang dibaca pengguna.
+
 ## [1.5.54] - 2026-12-30
 
 ### Ditambahkan
@@ -30,8 +45,8 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
   pengaturan awal sesuai spesifikasi.
 
 ### Catatan
-- Tingkat 200 preset tidak berubah (-15,3 sampai -15,7 dBFS), jadi tidak ada trim yang
-  perlu diukur ulang.
+- Tingkat seluruh patch bawaan tidak berubah (-15,3 sampai -15,7 dBFS), jadi tidak ada
+  trim yang perlu diukur ulang.
 - Biaya DSP 8,4 % dari satu inti desktop (anggaran 15 %).
 
 ## [1.5.53] - 2026-12-30
@@ -65,8 +80,8 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
   sebagai titik ukur untuk halaman diagnostik dan harness.
 
 ### Catatan
-- Level 200 preset tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada patch yang
-  perlu di-trim ulang.
+- Level seluruh patch bawaan tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada
+  patch yang perlu di-trim ulang.
 - Harness `dspcheck` bertambah empat gerbang yang gagal pada DSP 1.5.52: `tailPass`,
   `windPass`, `quietNotePass`, `humGatePass`. Gerbang klik kini mengukur **turunan kedua**
   (kekikian) relatif puncak blok, sehingga derau amplitudo tidak lagi menyamar jadi klik.
@@ -204,8 +219,8 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 ## [1.5.47] - 2026-12-27
 
 ### Diubah (pustaka preset)
-- **Seluruh pustaka preset bawaan diganti.** Sebelas bank tema lama (200 slot hasil
-  generate) dihapus dan diganti **12 patch amplifier** yang dikonversi dari koleksi
+- **Seluruh pustaka preset bawaan diganti.** Sebelas bank tema lama hasil generate
+  dihapus dan diganti **12 patch amplifier** yang dikonversi dari koleksi
   referensi AmpliTube dengan `tools/import_amplitube.py`. Pustaka kini dua bank:
   01-A sampai 02-B, sedangkan 02-C sampai 02-J dibiarkan kosong untuk patch pemain.
 - **Konversi membaca model amp dan kanal yang aktif**, bukan hanya kanal pertama. Patch
@@ -342,7 +357,7 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
 ### Diubah
 - Level keluaran chorus 1,6x -> 2,0x, flanger 1,42x -> 1,7x, harmonist 1,5x -> 1,85x, ring modulator 1,7x -> 2,1x.
-- Seluruh 200 preset dikalibrasi ulang: rentang RMS 9,1 dB -> 1,4 dB, puncak maksimum 0,792 -> 0,712.
+- Seluruh pustaka preset dikalibrasi ulang: rentang RMS 9,1 dB -> 1,4 dB, puncak maksimum 0,792 -> 0,712.
 
 ### Ditambahkan
 - `tools/modulelevel.cpp`: alat ukur level per pedal.
@@ -406,7 +421,7 @@ Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 ## [1.4.0] - 2026-12-24
 
 ### Ditambahkan
-- 30 modul, 200 preset (20 bank x 10 slot), IR kabinet 192 tap.
+- 30 modul, pustaka preset 20 bank, IR kabinet 192 tap.
 - Anti-derau: high-pass 75 Hz, notch 50/60 Hz, limiter 0,92.
 
 ## [1.0] - 2026-12

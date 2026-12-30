@@ -58,18 +58,18 @@ DESCRIPTION = {
 
 
 def add_path(z, path, counter):
-    if os.path.isfile(path):
-        z.write(path, os.path.relpath(path, ROOT))
+    files = [path] if os.path.isfile(path) else [
+        os.path.join(root, name)
+        for root, dirs, names in os.walk(path) for name in names
+        if not os.path.join(root, name).endswith((".apk", ".aab", ".zip", ".jks"))]
+    for full in sorted(files):
+        # Fixed entry timestamps keep the archive hash reproducible: re-rendering an
+        # unchanged PDF would otherwise change the zip without changing a byte of content.
+        info = zipfile.ZipInfo(os.path.relpath(full, ROOT), date_time=(2026, 12, 31, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        info.external_attr = 0o644 << 16
+        z.writestr(info, open(full, "rb").read())
         counter[0] += 1
-        return
-    for root, dirs, files in os.walk(path):
-        dirs.sort()
-        for name in sorted(files):
-            full = os.path.join(root, name)
-            if full.endswith((".apk", ".aab", ".zip", ".jks")):
-                continue
-            z.write(full, os.path.relpath(full, ROOT))
-            counter[0] += 1
 
 
 def build(name, paths):
@@ -141,6 +141,9 @@ Kunci wajib dicadangkan terpisah dan terenkripsi. Lihat `PANDUAN-PEMULIHAN.md`.
     guide = os.path.join(BACKUP, "PANDUAN-PEMULIHAN.md")
     text = open(guide).read()
     for name in ("source", "aset-dokumen", "konfigurasi"):
+        # Both the file names in the prose and the checksum block follow the release, so a
+        # guide left over from an older version cannot survive a rebuild.
+        text = re.sub(r"ALTOMAGIC-%s-[0-9.]+\.zip" % re.escape(name), info[name][0], text)
         text = re.sub(r"[0-9a-f]{64}(  %s)" % re.escape(info[name][0]),
                       info[name][2] + r"\1", text)
     open(guide, "w").write(text)

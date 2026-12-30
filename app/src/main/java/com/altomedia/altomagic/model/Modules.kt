@@ -586,7 +586,7 @@ object Modules {
     fun deck(pedal: Int): List<ModuleDef> =
         listOf(PEDALS[pedal.coerceIn(0, PEDALS.lastIndex)], GLOBAL)
 
-    /** Ten presets per bank, so the shipped library is 20 banks x 10 = 200. */
+    /** Ten presets per bank; the shipped library fills 01-A .. 02-C. */
     val SLOTS = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")
 
     const val BANK_COUNT = 2

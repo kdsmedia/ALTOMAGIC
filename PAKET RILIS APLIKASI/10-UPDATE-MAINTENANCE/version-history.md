@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.55 | 76 | 31 Des 2026 | keterangan pustaka preset dirapikan: 13 patch amplifier dalam dua bank, sebutan 200 preset dihapus dari toko, situs, dan dokumen |
 | 1.5.54 | 75 | 30 Des 2026 | peredam desis per pita frekuensi: desis 16-20 dB turun saat nada berbunyi, nada bergeser < 1 dB, mode LIGHT/NORMAL/STRONG |
 | 1.5.53 | 74 | 30 Des 2026 | dengung, desis, angin dan ekor suara hilang: ekor 640 -> 129 ms, desis -114 dBFS, dengung -164 dBFS, gemuruh 45 Hz -89 dBFS |
 | 1.5.52 | 73 | 30 Des 2026 | penguat input pindah ke belakang pembersih (derau +24 dB turun 24 dB), serangan pick utuh, IR kabinet .wav |
@@ -58,7 +59,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 | 1.5.2 | 23 | 25 Des 2026 | preamp dan kabinet diperbaiki |
 | 1.5.1 | 22 | 25 Des 2026 | perbaikan crash saat POWER |
 | 1.4.1 | 21 | 24 Des 2026 | tombol UPDATE selalu tampil |
-| 1.4.0 | 20 | 24 Des 2026 | 30 modul, 200 preset, anti-derau |
+| 1.4.0 | 20 | 24 Des 2026 | 30 modul, 20 bank preset, anti-derau |
 | 1.3.6 | 19 | 24 Des 2026 | tombol panel dan preset |
 | 1.3.5 | 18 | 24 Des 2026 | gate strip dan demo string |
 | 1.3.1 | 17 | 24 Des 2026 | perbaikan suara dan OTA |

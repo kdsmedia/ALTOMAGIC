@@ -123,7 +123,7 @@ class PanelPerfTest {
         val repo = ms { PresetRepository(context) }
         val one = ms { com.altomedia.altomagic.model.CuratedPresets.preset(1, 0, com.altomedia.altomagic.model.CuratedPresets.PATCHES[0]) }
         val all = ms { com.altomedia.altomagic.model.CuratedPresets.build() }
-        println("STARTUP: repository %.1f ms, one preset %.2f ms, 200 presets %.1f ms".format(repo, one, all))
+        println("STARTUP: repository %.1f ms, one preset %.2f ms, whole library %.1f ms".format(repo, one, all))
         assertTrue("repository construction %.1f ms is too slow for onCreate".format(repo), repo < 150.0)
         assertTrue("one preset %.2f ms is too slow for onCreate".format(one), one < 25.0)
     }
@@ -214,7 +214,7 @@ class PanelPerfTest {
         controller.destroy()
         println("STARTUP: MainActivity.onCreate %.1f ms".format(ms))
         // Robolectric pays for framework class loading here, so the bound is loose: it
-        // catches work moved into onCreate (a 200-preset build, a file read), not a few ms.
+        // catches work moved into onCreate (a library build, a file read), not a few ms.
         assertTrue("onCreate took %.1f ms".format(ms), ms < 1_500.0)
     }
 

@@ -60,7 +60,7 @@ Yang **tidak** menjadi masalah dan sengaja dibiarkan:
 - `LevelMeters` dan `TunerView` sudah menghentikan timer di `onDetachedFromWindow`.
 - Bitmap grain 96x96 hanya dibuat sekali di `init`.
 - Pembuatan pustaka preset saat start sudah malas (`preset(bank, slot)` per permintaan):
-  diukur 0,03 ms untuk satu preset dan 2-4 ms untuk seluruh 200.
+  diukur 0,03 ms untuk satu preset dan 0,2 ms untuk seluruh pustaka.
 
 ## 4. Perubahan
 

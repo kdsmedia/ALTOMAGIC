@@ -985,7 +985,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private fun writePatchFile(uri: Uri) {
         var exported = 0
         runCatching {
-            // One pass over the library: the old code rebuilt all 200 presets a second
+            // One pass over the library: the old code rebuilt every preset a second
             // time just to count them.
             val library = repo.all()
             exported = library.size

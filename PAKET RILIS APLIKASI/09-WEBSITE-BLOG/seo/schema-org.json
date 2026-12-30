@@ -32,7 +32,7 @@
       "softwareVersion": "1.5.45",
       "url": "https://kdsmedia.github.io/ALTOMAGIC/",
       "image": "https://kdsmedia.github.io/ALTOMAGIC/aset/ikon-512.png",
-      "description": "Prosesor gitar multi-efek 27 pedal untuk Android dengan 200 preset terkalibrasi, tuner kromatis, dan pembaruan OTA. Tanpa iklan dan tanpa akun.",
+      "description": "Prosesor gitar multi-efek 27 pedal untuk Android dengan 13 patch amplifier terkalibrasi, tuner kromatis, dan pembaruan OTA. Tanpa iklan dan tanpa akun.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -82,7 +82,7 @@
           "name": "Berapa jumlah pedal dan preset ALTOMAGIC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Ada 27 pedal efek, 20 di antaranya memiliki tombol di papan, ditambah noise gate. Preset bawaan berjumlah 200 (20 bank x 10 slot)."
+            "text": "Ada 27 pedal efek, 20 di antaranya memiliki tombol di papan, ditambah noise gate. Preset bawaan berjumlah 13 patch amplifier dalam dua bank, 01-A sampai 02-C."
           }
         },
         {

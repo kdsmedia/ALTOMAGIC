@@ -1,6 +1,3 @@
-LINT RILIS ALTOMAGIC 1.5.45 - ./gradlew :app:lintRelease
-Lingkungan: AGP 8.10.1, compileSdk 36
-
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/Modules.kt:44: Warning: Implicitly using the default locale is a common source of bugs: Use String.format(Locale, ...) instead [DefaultLocale]
             1 -> String.format("%.1f", value)
                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -217,7 +214,7 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.11.1-bin.zip
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioService.kt:58: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:967: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:1079: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/res/mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
@@ -326,19 +323,28 @@ class KnobView @JvmOverloads constructor(
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/InfoSheets.kt:272: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
             Uri.parse("https://play.google.com/store/apps/details?id=$PACKAGE"),
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:730: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/IrStore.kt:73: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/IrStore.kt:83: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/IrStore.kt:91: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:828: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit().putFloat("a4", a4).apply()
         ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:762: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:860: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit()
                 ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:798: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:905: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit().putBoolean("crosstalk", enabled).apply()
                 ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:802: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:909: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 prefs.edit().putBoolean("backgroundAudio", enabled).apply()
                 ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:820: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt:927: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                         prefs.edit().putBoolean("crosstalk", crosstalk).apply()
                         ~~~~~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/ModulePresets.kt:80: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
@@ -353,34 +359,43 @@ class KnobView @JvmOverloads constructor(
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ota/PackInstaller.kt:61: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
             context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:539: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:602: Warning: Use the KTX function createBitmap instead? [UseKtx]
         val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:557: Warning: Use the KTX function createBitmap instead? [UseKtx]
-        val bitmap = Bitmap.createBitmap(designW.toInt(), DESIGN_H.toInt(), Bitmap.Config.ARGB_8888)
-                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:926: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:648: Warning: Use the KTX function createBitmap instead? [UseKtx]
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:1018: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
         c.save()
         ~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:1166: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:1269: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
         c.save()
         ~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2237: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2389: Warning: Use the KTX function createBitmap instead? [UseKtx]
         switchOn = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2240: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2392: Warning: Use the KTX function createBitmap instead? [UseKtx]
         switchOff = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2245: Warning: Use the KTX function createBitmap instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2397: Warning: Use the KTX function createBitmap instead? [UseKtx]
         glowArt = Bitmap.createBitmap(glowSize, glowSize, Bitmap.Config.ARGB_8888).also { bmp ->
                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2536: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2418: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        ledOn = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2421: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        ledOff = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also {
+                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2435: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        powerHalo = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888).also { bmp ->
+                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt:2732: Warning: Use the KTX extension function Canvas.withClip instead? [UseKtx]
         val saved = c.save()
                     ~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/PresetRepository.kt:40: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
         prefs.edit().putString("userPresets", arr.toString()).apply()
         ~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SettingsSheet.kt:430: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SettingsSheet.kt:484: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
                 ) { prefs.edit().putBoolean("haptics", it).apply() },
                     ~~~~~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SplashView.kt:52: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
@@ -476,7 +491,7 @@ class KnobView @JvmOverloads constructor(
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/CalibrationSheet.kt:176: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
                     readout.text = "SELESAI · GATE %.0f dB · TRIM %+.1f dB · CROSSTALK ON".format(gateThreshold, inputTrim)
                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:300: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
+/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt:390: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
                         text = "ALWAYS ON"
                                 ~~~~~~~~~
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:282: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
@@ -548,9 +563,6 @@ class KnobView @JvmOverloads constructor(
 /workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt:401: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
                     status.text = "BERKAS UNDUHAN BUKAN APK · PERIKSA ALAMAT RILIS"
                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-/workspace/project/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SettingsSheet.kt:211: Warning: String literal in setText can not be translated. Use Android resources instead. [SetTextI18n]
-                    engineLine.text = "%.1f kHz · buffer %s · %d ms · XRUN %d".format(
-                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
    Explanation for issues of type "SetTextI18n":
    When calling TextView#setText
@@ -565,4 +577,4 @@ class KnobView @JvmOverloads constructor(
 
    https://developer.android.com/guide/topics/resources/localization.html
 
-0 errors, 103 warnings
+0 errors, 108 warnings

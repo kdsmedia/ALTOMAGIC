@@ -68,15 +68,14 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.54
-- Desis diredam per pita frekuensi, jadi desis ikut turun walaupun nada sedang berbunyi.
-- Desis di atas nada 220 Hz turun 16-20 dB; nada dan harmoniknya bergeser kurang dari 1 dB.
-- Mode Redam desis LIGHT/NORMAL/STRONG kini berbeda kedalaman; LIGHT jadi pengaturan awal.
-- Tidak ada klik saat mengganti preset.
-- 196 pengujian otomatis lulus.
+1.5.55
+- Keterangan pustaka preset dirapikan: 13 patch amplifier dalam dua bank, 01-A sampai 02-C.
+- Sebutan "200 preset" sudah tidak dipakai lagi di mana pun.
+- Tujuh slot bank 02 (02-D sampai 02-J) tetap kosong untuk patch Anda sendiri.
+- Suara tidak berubah: DSP dan trim preset sama dengan 1.5.55.
 ```
 
-Panjang: 350 karakter.
+Panjang: 310 karakter.
 
 ## 5. Kategori dan tag
 

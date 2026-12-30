@@ -35,8 +35,8 @@ Hasil:
 
 | Berkas | Ukuran | SHA-256 |
 |---|---|---|
-| `ALTOMAGIC-1.5.54-release.apk` | 8.380.926 byte | `a96a0e34fb705b5d2e24f8de72725fca0160af181403f4e8384d064d63ba6ade` |
-| `ALTOMAGIC-1.5.54-release.aab` | 7.194.202 byte | `fc96bba630783dd15fe678b9d35b1e64da5cd15aa509eeab0a01fec40e9c56588f9880f24808f6d380ef5632512e8` |
+| `ALTOMAGIC-1.5.55-release.apk` | 8.380.681 byte | `3d1bd67279b2bd4e07127b8f70678133cd2f6faa91cd885eb545adee36f7ab25` |
+| `ALTOMAGIC-1.5.55-release.aab` | 7.194.202 byte | `fc96bba630783dd15fe678b9d35b1e64da5cd15aa509eeab0a01fec40e9c56588f9880f24808f6d380ef5632512e8` |
 
 ## 3. Penandatanganan saat build
 

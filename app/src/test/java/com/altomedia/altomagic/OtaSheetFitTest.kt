@@ -33,7 +33,7 @@ class OtaSheetFitTest {
         versionName = "1.4.0",
         notes = listOf(
             "20 pedal, 10 tombol per baris: comp, wah, swell, boost, drive, dist, fuzz, preamp, cab, eq, pitch, harm, chorus, flanger, phaser, trem, delay, tape, reverb, spring",
-            "200 preset kurasi: 20 bank x 10 slot, 01-A sampai 20-J",
+            "13 patch amplifier kurasi: dua bank, 01-A sampai 02-C",
             "High-pass 75 Hz dan DC blocker permanen: dengung dan gemuruh hilang",
             "Oversampling 4x: drive, dist, fuzz dan preamp tidak pecah lagi",
             "Limiter output -0,7 dBFS: tidak clipping walau input dipaksa",

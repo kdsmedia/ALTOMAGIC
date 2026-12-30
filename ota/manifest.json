@@ -1,24 +1,27 @@
 {
   "channel": "stable",
-  "latest": "1.5.54",
+  "latest": "1.5.55",
   "mode": "flexible",
-  "version_name": "1.5.54",
-  "version_code": 75,
+  "version_name": "1.5.55",
+  "version_code": 76,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "a96a0e34fb705b5d2e24f8de72725fca0160af181403f4e8384d064d63ba6ade",
-  "title": "ALTOMAGIC 1.5.54 - Desis dipangkas per pita frekuensi",
-  "description": "Dua belas notch dengung dulu selalu aktif, jadi setiap nada yang berhenti mendadak membuatnya berdering sampai 300 ms, dan expander penekan desis memakai selubung 250 ms sehingga desis preamp ponsel kembali terdengar seperempat detik setelah petikan. Keduanya diganti. Expander sekarang mengukur daya sinyal, melacak lantai derau ruangan dengan pelacak minimum yang mengendap naik 1 dB per detik (jadi nada tidak pernah mengangkat ambang di bawahnya sendiri), menahan 40 ms lalu menutup dalam 8 ms: desis -60 dBFS turun ke -114 dBFS dan ekor setelah nada berhenti 640 ms menjadi 129 ms, sisa keluaran -122 dBFS. Notch dengung hanya menyala saat detektor benar-benar melihat listrik 50/60 Hz dan bertahan 5 detik sesudahnya, dengan Q 16 supaya tidak berdering: dengung 50 Hz turun dari -103 menjadi -164 dBFS tanpa dering saat tidak ada dengung. Band di bawah 150 Hz kini punya expander sendiri yang dipisah komplementer, jadi gemuruh 45 Hz turun dari -71 menjadi -89 dBFS sementara gitar tetap utuh (0,8 dB di 220 Hz, itu pun dari filter 75 Hz yang memang selalu ada). Di SETING ada dua kontrol baru: Redam desis (OFF/RINGAN/NORMAL/KUAT) dan Filter angin (OFF/RENDAH/TINGGI), plus bacaan lantai derau langsung.",
+  "sha256": "3d1bd67279b2bd4e07127b8f70678133cd2f6faa91cd885eb545adee36f7ab25",
+  "title": "ALTOMAGIC 1.5.55 - Keterangan pustaka preset dirapikan",
+  "description": "Sejak 1.5.47 pustaka bawaan berisi tiga belas patch amplifier dalam dua bank, bukan lagi dua ratus slot hasil generate, tetapi sejumlah dokumen, deskripsi toko, dan catatan pembaruan masih menyebut angka lama. Versi ini merapikan keterangan itu di seluruh tempat: layar pembaruan, deskripsi Play Store, situs, laporan pengujian, dan dokumen teknis kini menyebut 13 patch amplifier dalam dua bank, 01-A sampai 02-C, dengan 02-D sampai 02-J kosong untuk patch pemain. Tidak ada perubahan bunyi: DSP, kalibrasi level, dan trim preset sama persis dengan 1.5.54.",
   "notes": [
-    "Peredam desis kini bekerja per pita frekuensi (di bawah 500 Hz, 500 Hz-2 kHz, 2-6 kHz, dan di atas 6 kHz), masing-masing dengan lantai derau sendiri.",
-    "Desis -45 dBFS yang menempel pada nada 220 Hz turun 16-20 dB, sedangkan nada dasar dan harmoniknya bergerak kurang dari 1 dB.",
-    "Mode LIGHT, NORMAL dan STRONG kini benar-benar berbeda kedalamannya; LIGHT menjadi pengaturan awal sesuai spesifikasi.",
-    "Mengganti preset tidak lagi membuka-tutup pita peredam, jadi tidak ada klik saat patch berubah."
+    "Pustaka bawaan kini disebut apa adanya: 13 patch amplifier dalam dua bank, 01-A sampai 02-C.",
+    "Sebutan '200 preset' sudah dihapus dari layar pembaruan, deskripsi toko, situs, dan dokumen.",
+    "Tujuh slot bank 02 (02-D sampai 02-J) tetap kosong untuk patch pemain.",
+    "Suara tidak berubah: DSP, kalibrasi level, dan trim preset sama dengan 1.5.54."
   ],
   "changelog": [
+    "Pustaka bawaan disebut 13 patch amplifier dalam dua bank; sebutan '200 preset' dihapus.",
+    "Layar pembaruan, deskripsi toko, situs, laporan pengujian, dan dokumen teknis ikut diselaraskan.",
+    "Tidak ada perubahan bunyi maupun perilaku: DSP dan trim preset sama dengan 1.5.54.",
     "Ekor setelah nada berhenti 640 ms menjadi 129 ms; sisa keluaran -122 dBFS (dulu -69 dBFS).",
     "Desis preamp -60 dBFS turun ke -114 dBFS, dan turun 40 dB juga saat tidak ada nada.",
     "Dengung 50 Hz: -103 menjadi -164 dBFS, dan notch tidak lagi berdering saat tidak ada dengung.",
@@ -27,7 +30,7 @@
     "Deteksi dengung bertahan 5 detik, jadi notch tidak mati saat nada menutupi detektor.",
     "Kontrol baru di SETING: Redam desis OFF/RINGAN/NORMAL/KUAT dan Filter angin OFF/RENDAH/TINGGI.",
     "Bacaan lantai derau langsung di kartu Noise & hum control.",
-    "Level 200 preset tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada patch yang perlu di-trim ulang."
+    "Level seluruh patch bawaan tidak berubah (selisih di bawah 0,5 dB), jadi tidak ada patch yang perlu di-trim ulang."
   ],
   "packs": [
     {
@@ -41,6 +44,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8380926,
+  "size_bytes": 8380681,
   "release_date": "2026-12-30"
 }

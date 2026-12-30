@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import textwrap
+from datetime import datetime
 import glob
 import os
 import re
@@ -155,6 +156,12 @@ def write_docx(blocks, path: str) -> None:
                 if code:
                     run.font.name = "Courier New"
                     run.font.size = Pt(9)
+    stamp = datetime(2026, 12, 31, 0, 0, 0)
+    core = doc.core_properties
+    core.created = stamp
+    core.modified = stamp
+    core.last_printed = stamp
+    core.revision = 1
     doc.save(path)
 
 
@@ -170,6 +177,7 @@ class Pdf(FPDF):
 
 def write_pdf(blocks, path: str, title: str) -> None:
     pdf = Pdf(format="A4")
+    pdf.set_creation_date(datetime(2026, 12, 31, 0, 0, 0))
     pdf.set_auto_page_break(True, margin=16)
     pdf.set_margins(16, 16, 16)
     pdf.add_page()

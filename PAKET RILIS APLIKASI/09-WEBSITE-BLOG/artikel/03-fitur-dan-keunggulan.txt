@@ -19,7 +19,7 @@ Potensio pedal | 144
 Potensio gate dan global | 6 + 5
 Slot tipe (mode) | 15
 Preset bawaan | 13 patch amplifier (2 bank; 02-D sampai 02-J kosong untuk pemain)
-Bank | 20 tematik
+Bank | 2 bank (01-A sampai 02-C)
 Ukuran APK | sekitar 8,3 MB
 Android minimum | 8.0 (API 26)
 

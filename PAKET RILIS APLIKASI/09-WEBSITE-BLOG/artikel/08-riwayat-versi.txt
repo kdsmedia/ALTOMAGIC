@@ -14,6 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.55 | 76 | keterangan pustaka preset dirapikan: 13 patch dalam dua bank, sebutan 200 preset dihapus
 1.5.51 | 72 | dengung, desis, dan kretek dibersihkan di depan rantai
 1.5.50 | 70 | CLEAN ROOM: posisi default bersih, pustaka 13 patch
 1.5.48 | 69 | preamp tabung 12AX7 fisik, level pustaka diukur ulang
@@ -107,7 +108,7 @@ Versi 1.5.47 - pustaka preset amplifier
 
 Diubah
 
-- Seluruh pustaka preset bawaan diganti. Sebelas bank tema lama (200 slot hasil generate) dihapus dan diganti 12 patch amplifier yang dikonversi dari koleksi referensi AmpliTube. Pustaka kini dua bank: 01-A sampai 02-B, dan 02-C sampai 02-J dibiarkan kosong untuk patch pemain.
+- Seluruh pustaka preset bawaan diganti. Sebelas bank tema lama hasil generate dihapus dan diganti 12 patch amplifier yang dikonversi dari koleksi referensi AmpliTube. Pustaka kini dua bank: 01-A sampai 02-B, dan 02-C sampai 02-J dibiarkan kosong untuk patch pemain.
 - Konversi membaca model amplifier dan kanal yang sedang aktif, bukan hanya kanal pertama. Patch Rectifier memakai Ch 3, patch Marshall memakai kanal OD1, dan amplifier dua jalur dirata-ratakan tone-nya.
 - Setiap pedal dan unit rack yang menyala ikut dipetakan: kompresor, overdrive, distorsi, chorus, EQ grafis 8 band, parametric EQ rack, delay, tape echo, dan reverb.
 - Nama patch memakai karakter suara, bukan nama pemain atau lagu: DELUXE LEAD, BRIT LEAD, BRIT BLUES, RECT LEAD, RECT RHYTHM, 5150 LEAD, TEXAS LEAD, TEXAS VOX, TEXAS VOX SCOOP, TEXAS BLUES, AMBIENT FUZZ, DELUXE CLEAN.
@@ -135,7 +136,7 @@ Diubah
 Diperbaiki
 
 - Timer 400 ms di halaman SETING tidak pernah berhenti setelah dialog ditutup, sehingga tampilan dialog tertahan di memori dan status mesin dibaca tanpa henti.
-- Ekspor preset membangun pustaka 200 preset dua kali; sekarang satu kali.
+- Ekspor preset membangun seluruh pustaka preset dua kali; sekarang satu kali.
 
 Kualitas
 
@@ -172,7 +173,7 @@ Perbaikan
 
 Kalibrasi
 
-- Seluruh 200 preset diukur ulang setelah perbaikan gate. Rentang level kini 1,4 dB (-17,4 sampai -16,0 dBFS), puncak maksimum 0,712.
+- Seluruh pustaka preset diukur ulang setelah perbaikan gate. Rentang level kini 1,4 dB (-17,4 sampai -16,0 dBFS), puncak maksimum 0,712.
 
 Kualitas
 
@@ -236,7 +237,7 @@ Versi 1.5.14 - pelaporan galat
 
 Versi 1.4.0 - papan audit
 
-- 30 modul, 200 preset, IR kabinet nyata, anti-derau lengkap.
+- 30 modul, pustaka preset 20 bank, IR kabinet nyata, anti-derau lengkap.
 
 Versi 1.3.x - fondasi
 

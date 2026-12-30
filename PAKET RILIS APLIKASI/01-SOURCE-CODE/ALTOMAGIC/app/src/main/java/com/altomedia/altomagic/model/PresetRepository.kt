@@ -4,7 +4,7 @@ import android.content.Context
 import org.json.JSONArray
 
 /**
- * Serves the 200 shipped presets ([CuratedPresets]) and keeps user edits and
+ * Serves the shipped presets ([CuratedPresets]) and keeps user edits and
  * favourites on disk. A user preset overrides the shipped one in its slot; the
  * shipped bank is never mutated, so "reset" is just dropping the override.
  */

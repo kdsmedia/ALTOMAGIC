@@ -68,9 +68,10 @@ poll the log (`nohup ... > /tmp/build.log 2>&1 &`).
   `onSizeChanged`. Touch coordinates must be converted back with `(x - offX) / scale`.
 * `model/Modules.kt` — single source of truth for knobs (min/max/default/unit/log curve)
   and the 26 footswitches. `model/Preset.kt` stores per-module `FloatArray`s.
-* `model/CuratedPresets.kt` — the shipped library: 20 themed banks x 10 slots = 200
-  presets, built from ten chain recipes with knobs written as 0..1 travel and converted by
-  `ParamDef.fromNorm`. There is no preset asset any more.
+* `model/CuratedPresets.kt` — the shipped library: **13 amplifier patches in two banks**
+  (01-A .. 02-C, the rest of the 2 x 10 grid empty for the player), converted from the
+  reference AmpliTube collection by `tools/import_amplitube.py`. There is no preset asset
+  any more.
 * `model/PresetRepository.kt` — serves `CuratedPresets` (user saves override a slot) and
   keeps user presets and favourites in `SharedPreferences("altomagic")`.
 * Overlays are plain `Dialog`s styled by `ui/UiKit.kt` (`UiKit.sheet(...)`, trailing lambda
@@ -180,8 +181,8 @@ Inspect those after any layout change.
 * The panel must letterbox on non-16:9 screens; never assume the view size equals 1920x1080.
 * `Preset.fromJson` accepts both array and object shaped `params` (the web prototype wrote
   objects keyed by param id).
-* The bank layout is code now (`CuratedPresets`): 20 banks x 10 slots, ten recipes. Keep
-  the recipe list and `Modules.SLOTS` in step with `Modules.BANK_COUNT`.
+* The bank layout is code now (`CuratedPresets`): 2 banks x 10 slots, 13 patches. Keep the
+  patch list and `Modules.SLOTS` in step with `Modules.BANK_COUNT`.
 * Presets are shipped as code, not as an asset: `assets/presets.json` was deleted in 1.4.0
   (it was 574 KB of 594 procedurally generated slots).
 * Robolectric render tests use `w1920dp-h1080dp-land-mdpi` so 1 dp = 1 px and the
@@ -272,7 +273,7 @@ quiet, and playing produced "kretek-kretek".
   instead of buzzy, and its level follows the envelope. A four-tap granular shifter was tried
   first and rejected: every multi-tap variant pulled the pitch (110 Hz came out as 120), which
   is worse than the buzz.
-* **The crackle was the limiter.** `presetcheck` showed every one of the 200 presets peaking
+* **The crackle was the limiter.** `presetcheck` showed every preset in the library peaking
   at 0.919, i.e. sitting on the 0.92 ceiling: the soft limiter was compressing every note.
   `PresetLevels` is now measured against two rules, RMS -16 dBFS **and** peak under -3 dBFS,
   so the median patch peaks around 0.5 and the highest is 0.78. The engine trim window is
@@ -527,7 +528,7 @@ first of the parameter gaps to close, and it is closed without moving a single p
 
 The 20-pedal spec (section H) asks for individual presets next to the combined ones, and
 it was the next open item after the three missing pedals. It is implemented as a bank of
-four consoles per pedal; the combined preset (200 slots) is untouched.
+four consoles per pedal; the combined preset library is untouched.
 
 * `model/ModulePresets.kt` holds `ModulePreset` (name, type, `FloatArray` of knobs) and
   `ModulePresetStore`, which keeps `SLOTS = 4` consoles per pedal in
@@ -587,8 +588,8 @@ Owner request: an audit of the real code for performance, not a checklist.
 * **`SettingsSheet`'s 400 ms loop** re-posted itself forever after the dialog closed, which
   kept the whole sheet hierarchy alive and polled the engine 2,5 times a second. It now
   stops in `onViewDetachedFromWindow` and only re-posts while `isAttachedToWindow`.
-* **`writePatchFile`** built the 200-preset library twice (once for the data, once for the
-  count); it builds it once.
+* **`writePatchFile`** built the whole preset library twice (once for the data, once for
+  the count); it builds it once.
 * Measured by `PanelPerfTest` (reflective `com.sun.management.ThreadMXBean`,
   `getThreadAllocatedBytes`, 120 frames): **26.416 -> 16.355 byte/frame (-38%)**, static
   layer allocations 8 -> 0 over eight rebuilds. The software-raster frame times in the same
@@ -670,6 +671,39 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.55 release: the preset library is described as it is (2026-12-31)
+
+Owner report: "Hapus keterangan 200 preset, karena kita sudah tidak menggunakan 200
+preset". The claim was stale by two years of releases: 1.5.47 replaced the 200-slot
+generated library with 12 converted AmpliTube patches, 1.5.49 added CLEAN ROOM for 13,
+and `Modules.BANK_COUNT` has been 2 since then. The number survived in the store
+description, two website articles, the schema.org FAQ, the performance doc, the OTA
+changelog line, `README.md`, and four Kotlin comments.
+
+* Every current-facing statement now reads **13 patches in two banks, 01-A .. 02-C**,
+  with 02-D .. 02-J empty for the player. Historical changelog lines keep their date but
+  drop the count ("seluruh pustaka preset"), because the number only ever described a
+  library that no longer ships.
+* The comment in `CuratedPresets` said "twelve patches ... 01-A .. 02-B", which had been
+  wrong since CLEAN ROOM landed; it is thirteen and 02-C now.
+* No DSP, level or trim changed. The APK differs only in its bundled
+  `assets/ota_manifest.json` text, so the version moved to 1.5.55 / 76 and the OTA notes
+  say exactly that: sound identical to 1.5.54.
+* When the library changes again, grep for the count in `PAKET RILIS APLIKASI`,
+  `README.md` and `app/src/main` before building: the audit script checks placeholders
+  and links, not prose.
+* The release tooling is reproducible now, and that was a real fix rather than tidying:
+  `tools/docrender.py` writes PDFs with `rl_config.invariant = 1`, DOCX zip entries and
+  core properties carry a fixed date, and `tools/build_archives.py` writes every archive
+  entry with the same fixed timestamp. Before that, each render stamped the current time,
+  so `ALTOMAGIC-aset-dokumen-<ver>.zip` changed hash on every run and the numbers in
+  `MANIFEST-BACKUP.md` could never settle. `build_archives.py` also rewrites the file names
+  in `PANDUAN-PEMULIHAN.md` (they were stuck at 1.5.52) instead of only the checksums.
+* Build of record: versionCode 76, APK 8,380,681 bytes, sha256
+  `3d1bd67279b2bd4e07127b8f70678133cd2f6faa91cd885eb545adee36f7ab25`, AAB 7,193,968
+  bytes. 196 tests pass, audit 436 files / 44.6 MB, 0 empty, 0 placeholders,
+  0 broken links.
+
 ## 1.5.54 release: the hiss is cut per band (2026-12-30)
 
 Owner report: the hiss is still audible while a note is sounding. It was true, and the
@@ -742,7 +776,7 @@ into a hiss. Four separate faults in the input conditioner, all measured on the 
   block peak ("kink"), because the old first-difference metric let an amplitude step pass as
   a click; a one-sample soft-reset fade (deliberate regression) scores 10.1 % and fails,
   1 % passes.
-* Level: the 200 presets did not move (measured -15.1..-15.9 dBFS before and after), so no
+* Level: the shipped presets did not move (measured -15.1..-15.9 dBFS before and after), so no
   trim was re-fitted. Cost 8.2 -> 8.3 % of one core.
 * 196 tests pass. versionCode 74, 8,380,720 bytes, sha256
   `2bf2471980a3d38ad29e175ed34d62cf3438534ca555b322c59aba7c05134211`.
@@ -933,7 +967,7 @@ sha256 `eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9`. 179 t
 * **The preset library is the AmpliTube conversion now.** `tools/import_amplitube.py` reads
   the reference collection and writes `model/CuratedPresets.kt` + `model/PresetLevels.kt`:
   twelve patches in banks 01-A..02-B, `BANK_COUNT` stays 10 so 02-C..02-J are the player's
-  own slots. The eleven generated theme banks (200 slots) are gone; nothing else about
+  own slots. The eleven generated theme banks are gone; nothing else about
   preset storage changed, so saved patches still load.
 * **The gate reads dBFS.** `Modules.kt` gives the gate `threshold` the real range -70..-20
   dBFS with default -55 and drops the third knob to two; the importer maps the reference
@@ -1854,7 +1888,7 @@ drag-and-drop reorder and per-pedal presets are not implemented yet.
   the old layout. `OtaTest.manualCheckReportsWhenTheBuildIsCurrent` pins the null answer.
 * Rule: a dialog that wraps its height must keep its action row out of the scrolling body.
 
-## 1.4.0 the audit board: 30 modules, 200 presets, no hum (2026-12-24)
+## 1.4.0 the audit board: 30 modules, 20 preset banks, no hum (2026-12-24)
 * `ALTOMAGIC_AUDIT_FINAL_30_MODUL_200_PRESET(1).txt` is now the product spec. The board
   carries exactly 30 blocks / 151 knobs / 18 mode slots; four of the old blocks left to
   make room (`exciter`, `vibrato`, `rotary`, `doubler`) and `amp` became `preamp` (AP-5).
@@ -1863,7 +1897,7 @@ drag-and-drop reorder and per-pedal presets are not implemented yet.
   gate..sendret, then the stereo time section (delay, tape echo, ping-pong, reverb).
   `kTypeCount` grew to 18 — a module with modes **must** declare `typeSlot` or the mode
   chips write nowhere (that bit the ring mod and the bit crusher first time round).
-* Presets: `model/CuratedPresets.kt` builds 200 presets (20 themed banks x 10 slots) from
+* Presets: `model/CuratedPresets.kt` builds the library (20 themed banks x 10 slots) from
   ten chain recipes; `assets/presets.json` is gone. `Modules.SLOTS` is A..J and
   `BANK_COUNT` is 20, so `MainActivity.loadPreset` clamps slot to `SLOTS.size - 1`.
 * Decks are `chunked(7)` -> [7,7,7,7] with GLOBAL pinned, so every page and foot row has

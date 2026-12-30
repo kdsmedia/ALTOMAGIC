@@ -1,7 +1,7 @@
 package com.altomedia.altomagic.model
 
 /**
- * The shipped library: **twelve patches in two banks** (01-A .. 02-B), converted from
+ * The shipped library: **thirteen patches in two banks** (01-A .. 02-C), converted from
  * the reference AmpliTube collection with [tools/import_amplitube.py].
  *
  * Each patch is a real amplifier chain: the amp family decides the preamp mode, the

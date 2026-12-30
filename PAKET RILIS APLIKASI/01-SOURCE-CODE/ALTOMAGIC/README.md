@@ -3,16 +3,16 @@
 ALTOMAGIC is a **native Android app** (`com.altomedia.altomagic`, API 26+, fixed landscape
 16:9) that turns a phone plus a **TRRS 3.5 mm headset jack** into a guitar multi-FX
 processor: **20 pedals** (plus a noise gate and a global mixer that are always in the
-chain), 116 knobs, 20 footswitches in two rows of ten, **200 curated presets** (20 banks
-x 10 slots), a per-module console popup, chromatic tuner, TRRS calibration and OTA
-updates. The whole hardware
+chain), 116 knobs, 20 footswitches in two rows of ten, **13 curated amplifier patches**
+in two banks (01-A .. 02-C), a per-module console popup, chromatic tuner, TRRS
+calibration and OTA updates. The whole hardware
 panel is drawn on a canvas that matches the reference artwork (`tampilan aplikasi.jpg`).
 
 ## Panel controls
 
 * **Preset transport** — `◀ OFF ▶` in its own bay at the right of the bottom row is the
-  only place a preset is chosen. `◀`/`▶` scroll the six slots of the current bank
-  (A→F→A); `OFF` drops the preset and leaves every FX block dark. Presets never share a
+  only place a preset is chosen. `◀`/`▶` scroll the ten slots of the current bank
+  (A→J→A); `OFF` drops the preset and leaves every FX block dark. Presets never share a
   switch with an effect, so an FX switch can no longer be mistaken for a preset.
 * **Preset vs manual** — only one source drives the chain at a time. Tapping any FX
   switch releases the preset first, and loading a preset re-arms it.
@@ -198,9 +198,9 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
   drag + double-tap-to-reset knobs, RESET and DONE.
 * **One knob deck**: the selected pedal's console plus the pinned global block, with
   PREV/NEXT stepping through the 20 pedals; every pedal has its switch on the board.
-* **12 amplifier patches** converted from the reference AmpliTube collection, in two
-  banks (01-A .. 02-B); 02-C .. 02-J stay empty for the player's own patches, and user
-  saves plus favourites live beside them.
+* **13 amplifier patches** converted from the reference AmpliTube collection plus the
+  CLEAN ROOM default, in two banks (01-A .. 02-C); 02-D .. 02-J stay empty for the
+  player's own patches, and user saves plus favourites live beside them.
 * **Chromatic tuner** (autocorrelation pitch detection, A4 435-445 Hz, auto-mute).
 * **TRRS auto-calibration**: measures noise floor, sets input gain, enables crosstalk
   cancellation.
@@ -238,8 +238,9 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 
 * `app/src/test/.../PanelRenderTest.kt` renders the panel, every deck page and the LCD
   pages to PNG with Robolectric native graphics.
-* `app/src/test/.../PresetBankTest.kt` checks the 200-slot bank: unique labels, knobs
-  inside their travel, valid mode indices, every preset switching blocks on.
+* `app/src/test/.../PresetBankTest.kt` checks the shipped bank: 13 patches in the right
+  slots, unique labels, knobs inside their travel, valid mode indices, every patch
+  switching its blocks on.
 * `app/src/test/.../NativeContractTest.kt` parses `dsp/Params.h` and proves the Kotlin
   board matches the native module order, knob counts, mode slots and defaults.
 * `app/src/test/.../ActivitySmokeTest.kt` launches the activity in standby and renders the
