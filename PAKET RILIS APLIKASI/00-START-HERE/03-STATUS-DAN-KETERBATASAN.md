@@ -7,14 +7,14 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 | Butir | Bukti |
 |---|---|
-| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.58-release.apk`, 8.380.926 byte |
-| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.5.58-release.aab`, 7.194.202 byte |
+| APK rilis dibangun | `02-BUILD/ALTOMAGIC-1.6.0-release.apk`. 8.429.673 byte. sha256 `00d026aa7e99f017836ea8bf4f1728b071d2a5847d7391f40643a21a0b0f1476` |
+| AAB rilis dibangun | `02-BUILD/ALTOMAGIC-1.6.0-release.aab`. 7.221.716 byte. sha256 `42f6ad9b4b38b32808b3fed1d9ccea1298417ad612c34cbcfd67687dca49c0fc` |
 | Tanda tangan sah | `apksigner verify` -> v2, sertifikat ALTOMEDIA |
-| Versi di dalam paket benar | `aapt2 badging` -> versionCode 77 / 1.5.56 |
+| Versi di dalam paket benar | `aapt2 badging` -> versionCode 80 / 1.6.0 |
 | Menargetkan Android 16 | `aapt2 badging` -> `targetSdkVersion 36`, `compileSdk 36` |
 | Pustaka native 16 KB | `zipalign -c -P 16` sah, `llvm-readelf` LOAD align `0x4000` di ketiga ABI |
 | Izin sesuai dokumentasi | `aapt2 dump permissions` -> 9 izin |
-| 202 tes unit dijalankan, 202 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
+| 209 tes unit dijalankan, 209 lulus, 0 gagal | `06-TESTING/log/hasil-tes-unit.txt` |
 | Lint 0 error | `06-TESTING/log/lint-release.txt` |
 | Perf terukur: alokasi 26.416 -> 16.355 byte/frame, lapisan latar 0 alokasi baru | `05-DOKUMENTASI-TEKNIS/optimasi-performa.md`, `PanelPerfTest` |
 | DSP host lulus | `06-TESTING/log/harness-dsp.txt` |
@@ -45,6 +45,8 @@ Dokumen ini menyatakan apa yang sudah selesai, apa yang belum, dan mengapa. Tuju
 
 ## 3. Keterbatasan aplikasi yang jujur
 
+- Konsol mixer 20 pedal sudah memakai tampilan baru untuk **semua** pedal, tetapi daftar parameter lengkap dari spesifikasi baru tersambung di **9 pedal**: COMP, WAH, CAB, EQ, CHORUS, FLANGER, PHASER, TREMOLO, ZENM. Sebelas pedal (SHELL, BORVE, DRST, DIST, FUZZ, PREAMP, PITCH, HARM, DELAY, TAPE, REV) masih memakai knob lamanya; `MixerSpecTest.thePendingPedalsAreNamed` mencatat daftarnya di dalam kode.
+- Parameter baru yang ditambahkan pada 1.6.0 netral pada nilai bawaannya, jadi 200 preset bawaan tidak berubah bunyinya; memutar knob baru mengubah bunyi sesuai fungsinya.
 - Tiga pedal (vibrato, rotary, acoustic) ada di rantai DSP tetapi belum memiliki tombol di papan.
 - Tidak ada pemuatan IR kabinet eksternal.
 - Tidak ada perekaman audio di dalam aplikasi.

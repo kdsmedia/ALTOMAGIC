@@ -31,21 +31,30 @@ class Chorus {
     tone_.setLowpass(sr_, 1500.0f + clampf(toneNorm, 0.0f, 1.0f) * 11000.0f, 0.7f);
   }
 
-  void process(float* b, int n, float rateHz, float depthNorm, float widthNorm, float mixNorm) {
+  void process(float* b, int n, float rateHz, float depthNorm, float widthNorm, float mixNorm,
+               float delayMs, float detuneCents, float feedbackNorm) {
     lfoA_.setRate(rateHz, sr_);
     lfoB_.setRate(rateHz * 1.02f, sr_);
     const float depth = 0.0006f + depthNorm * 0.0042f;
     const float spread = 0.25f + widthNorm * 0.9f;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
+    // DELAY TIME is the centre of the sweep, DETUNE pulls the two taps apart by a fixed
+    // few cents, and FEEDBACK re-injects the last wet sample so the chorus thickens.
+    const float base = clampf(delayMs, 1.0f, 30.0f) * 0.001f;
+    const float detune = clampf(detuneCents, 0.0f, 50.0f) * 0.000018f;
+    const float fb = clampf(feedbackNorm, 0.0f, 0.95f);
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
-      lineL_.write(dry);
-      lineR_.write(dry);
-      const float modA = 0.008f + depth * (0.5f + 0.5f * lfoA_.next());
-      const float modB = 0.008f + depth * (0.5f + 0.5f * lfoB_.next()) * spread;
+      lineL_.write(clampf(dry + fb * lastL_, -1.5f, 1.5f));
+      lineR_.write(clampf(dry + fb * lastR_, -1.5f, 1.5f));
+      const float modA = base + depth * (0.5f + 0.5f * lfoA_.next());
+      const float modB = base * (1.0f + detune * 120.0f) +
+                         depth * (0.5f + 0.5f * lfoB_.next()) * spread;
       const float wetA = lineL_.readInterp(modA * sr_);
       const float wetB = lineR_.readInterp(modB * sr_);
+      lastL_ = wetA;
+      lastR_ = wetB;
       const float wet = tone_.process((wetA + wetB) * 0.5f);
       // A delayed copy summed with the dry signal loses ~2 dB to comb filtering, so
       // the wet tap carries the make-up that keeps the pedal at unity.
@@ -55,6 +64,7 @@ class Chorus {
 
  private:
   float sr_ = 48000.0f;
+  float lastL_ = 0.0f, lastR_ = 0.0f;
   DelayLine lineL_, lineR_;
   Lfo lfoA_, lfoB_;
   Biquad tone_;
@@ -76,19 +86,41 @@ class Flanger {
   }
 
   void process(float* b, int n, float rateHz, float depthNorm, float feedbackNorm,
-               float manualNorm, float mixNorm) {
+               float manualNorm, float mixNorm, float delayMs, float resoNorm,
+               float widthNorm, float waveNorm) {
     lfo_.setRate(rateHz, sr_);
-    const float base = (0.4f + manualNorm * 4.6f) * 0.001f;
+    // DELAY TIME is the centre of the comb, MANUAL offsets it, DEPTH is the sweep.
+    const float centre = clampf(delayMs, 0.2f, 8.0f) * 0.001f;
+    const float base = centre * (0.55f + manualNorm * 1.6f);
     const float sweep = (0.2f + depthNorm * 4.0f) * 0.001f;
     const float fb = clampf(feedbackNorm, 0.0f, 0.95f) * 0.92f;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
+    // WIDTH is the second tap: a wider flange is two combs a few tenths of a millisecond
+    // apart, which is what the stereo version of the pedal does with its two delay lines.
+    const float width = clampf(widthNorm, 0.0f, 1.0f);
+    // RESONANCE lifts the band the comb feeds back, so the flange whistles instead of
+    // just combing; the shape knob morphs the LFO from sine through triangle to square.
+    const float reso = clampf(resoNorm, 0.0f, 1.0f);
+    reso_.setPeaking(sr_, 900.0f, 1.4f, reso * 9.0f);
+    const float wave = clampf(waveNorm, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
-      const float lfo = lfo_.next();
-      const float delay = clampf((base + sweep * (0.5f + 0.5f * lfo)) * sr_, 1.0f, line_.size() - 3);
-      const float wet = line_.readInterp(delay);
-      line_.write(dry + wet * fb);
+      const float s = lfo_.next();
+      const float tri = 2.0f * std::fabs(2.0f * (lfo_.value() * 0.5f + 0.5f) - 1.0f) - 1.0f;
+      const float square = s >= 0.0f ? 1.0f : -1.0f;
+      float shape = s;
+      if (wave < 0.5f) {
+        shape = lerpf(s, tri, wave * 2.0f);
+      } else {
+        shape = lerpf(tri, square, (wave - 0.5f) * 2.0f);
+      }
+      const float d1 = clampf((base + sweep * (0.5f + 0.5f * shape)) * sr_, 1.0f, line_.size() - 3);
+      const float d2 = clampf(d1 * (1.0f + 0.14f * width), 1.0f, line_.size() - 3);
+      const float wetA = line_.readInterp(d1);
+      const float wetB = line_.readInterp(d2);
+      const float wet = wetA * (1.0f - 0.5f * width) + wetB * (0.5f * width);
+      line_.write(clampf(dry + reso_.process(wet) * fb, -1.5f, 1.5f));
       feedback_ = wet;
       b[i] = dry * (1.0f - mix * 0.5f) + wet * mix * 1.7f;
     }
@@ -99,6 +131,7 @@ class Flanger {
   float feedback_ = 0.0f;
   DelayLine line_;
   Lfo lfo_;
+  Biquad reso_;
 };
 
 // 4/6/8-stage phaser built from first-order allpass sections.
@@ -112,16 +145,26 @@ class Phaser {
 
   void reset() {
     for (int i = 0; i < 8; ++i) z_[i] = 0.0f;
+    for (int i = 0; i < 8; ++i) z2_[i] = 0.0f;
     fb_ = 0.0f;
+    lfoPhase_ = 0.0f;
   }
 
   void process(float* b, int n, float rateHz, float depthNorm, float feedbackNorm,
-               float stagesNorm, float mixNorm) {
+               float stagesNorm, float mixNorm, float centerHz, float resoNorm,
+               float widthNorm, float stereoNorm) {
     lfo_.setRate(rateHz, sr_);
     const int stages = stagesNorm < 33.0f ? 4 : (stagesNorm < 66.0f ? 6 : 8);
     const float fb = clampf(feedbackNorm, 0.0f, 1.0f) * 0.82f;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
     const float depth = 0.35f + depthNorm * 0.65f;
+    // CENTER FREQUENCY is where the sweep starts, WIDTH how far it climbs, RESONANCE how
+    // hard the feedback path rings, and STEREO runs a second chain a quarter cycle behind
+    // the first so the two notch sets interleave.
+    const float centreHz = clampf(centerHz, 100.0f, 1200.0f);
+    const float span = 4.0f + clampf(widthNorm, 0.0f, 1.0f) * 13.3f;
+    const float ring = 0.72f - clampf(resoNorm, 0.0f, 1.0f) * 0.22f;
+    const float stereo = clampf(stereoNorm, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
@@ -129,7 +172,7 @@ class Phaser {
       // An MXR-style sweep is exponential, not linear: the notches glide at a constant
       // musical rate instead of racing through the top octave.
       const float pos = (0.5f + 0.5f * lfo) * depth;
-      const float centre = 170.0f * std::pow(12.0f, pos);
+      const float centre = centreHz * std::pow(span, pos);
       float x = dry + fb * fb_;
       for (int s = 0; s < stages; ++s) {
         // Each JFET stage sits a few percent above the last, which is why the real
@@ -143,15 +186,32 @@ class Phaser {
       }
       // Damp the feedback path: without it the loop rings at the top of the sweep and
       // the pedal self-oscillates at maximum feedback.
-      fb_ = flushDenorm(0.72f * fb_ + 0.28f * x);
-      b[i] = dry * (1.0f - 0.5f * mix) + x * (0.5f * mix);
+      fb_ = flushDenorm(ring * fb_ + (1.0f - ring) * x);
+      // the second chain, a quarter cycle behind: at STEREO 0 it is not heard at all
+      float x2 = dry;
+      const float pos2 = (0.5f + 0.5f * std::sin(2.0f * kPi * (lfoPhase_ + 0.25f))) * depth;
+      const float centre2 = centreHz * std::pow(span, pos2);
+      for (int s2 = 0; s2 < stages; ++s2) {
+        const float hz2 = clampf(centre2 * (1.0f + 0.055f * static_cast<float>(s2)), 60.0f, sr_ * 0.42f);
+        const float a2 = std::tan(kPi * hz2 / sr_);
+        const float coef2 = (a2 - 1.0f) / (a2 + 1.0f);
+        const float y2 = coef2 * x2 + z2_[s2];
+        z2_[s2] = flushDenorm(x2 - coef2 * y2);
+        x2 = y2;
+      }
+      lfoPhase_ += lfo_.inc();
+      if (lfoPhase_ >= 1.0f) lfoPhase_ -= 1.0f;
+      const float wet = x * (1.0f - 0.5f * stereo) + x2 * (0.5f * stereo);
+      b[i] = dry * (1.0f - 0.5f * mix) + wet * (0.5f * mix);
     }
   }
 
  private:
   float sr_ = 48000.0f;
   float z_[8] = {0.0f};
+  float z2_[8] = {0.0f};
   float fb_ = 0.0f;
+  float lfoPhase_ = 0.0f;
   Lfo lfo_;
 };
 
@@ -164,11 +224,16 @@ class Tremolo {
   }
 
   void process(float* b, int n, float rateHz, float depthNorm, float shapeNorm, float stereoNorm,
-               float mixNorm) {
+               float mixNorm, float symmetryNorm, float phaseDeg, float offsetNorm) {
     lfo_.setRate(rateHz, sr_);
+    lfo_.setPhase(clampf(phaseDeg, 0.0f, 360.0f) / 360.0f);
     const float depth = clampf(depthNorm, 0.0f, 1.0f);
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
     const float shape = clampf(shapeNorm, 0.0f, 1.0f);
+    // SYMMETRY moves the peak through the cycle (50 % is the symmetric swing), OFFSET
+    // lifts the whole modulation above or below unity, PHASE starts the cycle elsewhere.
+    const float skew = 0.25f + clampf(symmetryNorm, 0.0f, 1.0f) * 1.5f;
+    const float offset = clampf(offsetNorm, 0.0f, 1.0f) * 0.5f;
     // Stereo phase offset widens the pulse between channels.
     const float phaseOffset = stereoNorm * 0.5f;
     (void)phaseOffset;
@@ -182,7 +247,9 @@ class Tremolo {
       } else {
         wave = lerpf(tri, square, (shape - 0.5f) * 2.0f);
       }
-      const float gain = 1.0f - depth * (0.5f - 0.5f * wave);
+      // symmetry warps the cycle: below 1 the peak comes early, above it the trough does
+      const float warped = wave >= 0.0f ? std::pow(wave, skew) : -std::pow(-wave, 1.0f / skew);
+      const float gain = (1.0f - depth * (0.5f - 0.5f * warped)) * (1.0f - offset) + offset;
       const float dry = b[i];
       // The average of the swing is 1 - depth / 2, so a tremolo without this make-up
       // always arrived quieter than the pedal it replaced.

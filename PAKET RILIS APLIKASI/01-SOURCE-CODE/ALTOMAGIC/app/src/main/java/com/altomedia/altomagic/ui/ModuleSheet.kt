@@ -5,6 +5,7 @@ import android.app.Dialog
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.RectF
@@ -67,10 +68,10 @@ class KnobView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val size = UiKit.dp(context, 104f)
+        val size = UiKit.dp(context, 112f)
         setMeasuredDimension(
             resolveSize(size, widthMeasureSpec),
-            resolveSize(size + UiKit.dp(context, 4f), heightMeasureSpec),
+            resolveSize(size, heightMeasureSpec),
         )
     }
 
@@ -80,11 +81,13 @@ class KnobView @JvmOverloads constructor(
         if (width < 9 || height < 9) return
         val cx = width / 2f
         val cy = height / 2f
-        val r = minOf(width, height) * 0.40f
+        // The ring needs room for its min/max labels under the travel.
+        val r = minOf(width, height) * 0.34f
         val norm = param.toNorm(value).coerceIn(0f, 1f)
+        val ringR = r * 1.30f
 
         if (highlighted) {
-            val glow = minOf(r * 1.9f, minOf(cx, cy) - 2f).coerceAtLeast(1f)
+            val glow = minOf(r * 2.0f, minOf(cx, cy) - 2f).coerceAtLeast(1f)
             body.shader = RadialGradient(
                 cx, cy, glow,
                 intArrayOf(alpha(accent, 80), alpha(accent, 12), alpha(accent, 0)),
@@ -95,47 +98,89 @@ class KnobView @JvmOverloads constructor(
             body.shader = null
         }
 
-        body.shader = RadialGradient(
-            cx - r * 0.35f, cy - r * 0.45f, (r * 1.7f).coerceAtLeast(1f),
-            intArrayOf(0xFFE6ECF2.toInt(), 0xFF9AA2AA.toInt(), 0xFF3C4249.toInt(), 0xFF14171B.toInt()),
-            floatArrayOf(0f, 0.42f, 0.8f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(cx, cy, r, body)
-        body.shader = null
-
-        body.shader = RadialGradient(
-            cx, cy - r * 0.3f, (r * 0.95f).coerceAtLeast(1f),
-            intArrayOf(0xFF2A2E34.toInt(), 0xFF0E1114.toInt()),
+        // ---- travel ring: a dark socket, then a cyan -> magenta light pipe
+        rect.set(cx - ringR, cy - ringR, cx + ringR, cy + ringR)
+        arc.strokeCap = Paint.Cap.ROUND
+        arc.strokeWidth = 6f
+        arc.shader = null
+        arc.color = 0xFF101B28.toInt()
+        canvas.drawArc(rect, 135f, 270f, false, arc)
+        arc.shader = LinearGradient(
+            cx - ringR, cy + ringR, cx + ringR, cy - ringR,
+            intArrayOf(ConsoleSkin.CYAN, 0xFF3FA9FF.toInt(), ConsoleSkin.VIOLET, ConsoleSkin.MAGENTA),
             null,
             Shader.TileMode.CLAMP,
         )
-        canvas.drawCircle(cx, cy, r * 0.76f, body)
-        body.shader = null
-
-        rect.set(cx - r - 6f, cy - r - 6f, cx + r + 6f, cy + r + 6f)
-        arc.strokeWidth = 4f
-        arc.color = 0xFF2A3037.toInt()
-        arc.strokeCap = Paint.Cap.ROUND
-        canvas.drawArc(rect, 135f, 270f, false, arc)
-        arc.color = accent
+        arc.alpha = 255
         canvas.drawArc(rect, 135f, 270f * norm, false, arc)
-
-        val angle = Math.toRadians((135f + 270f * norm).toDouble())
-        arc.strokeWidth = 3f
+        arc.shader = null
+        arc.alpha = 92
         arc.color = 0xFFFFFFFF.toInt()
+        arc.strokeWidth = 1.4f
+        canvas.drawArc(rect, 135f, 270f * norm, false, arc)
+        arc.alpha = 255
+
+        // ---- the knob itself: a turned aluminium dome in a dark collar
+        body.color = 0xFF060A10.toInt()
+        canvas.drawCircle(cx, cy, r * 1.06f, body)
+        body.shader = RadialGradient(
+            cx - r * 0.34f, cy - r * 0.42f, (r * 1.65f).coerceAtLeast(1f),
+            intArrayOf(0xFFFBFDFF.toInt(), 0xFFC8D2DC.toInt(), 0xFF7C8894.toInt(), 0xFF2B323A.toInt()),
+            floatArrayOf(0f, 0.36f, 0.72f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+        body.alpha = 255
+        canvas.drawCircle(cx, cy, r, body)
+        body.shader = null
+        // spun-metal turns, the detail that reads as machined
+        body.style = Paint.Style.STROKE
+        body.strokeWidth = 0.9f
+        var ring = r * 0.24f
+        while (ring < r * 0.94f) {
+            body.color = if (ring / r < 0.6f) 0x18FFFFFF else 0x22000000
+            canvas.drawCircle(cx, cy, ring, body)
+            ring += 2.6f
+        }
+        body.style = Paint.Style.FILL
+        // top specular and bottom seat
+        body.shader = RadialGradient(
+            cx, cy - r * 0.52f, (r * 0.75f).coerceAtLeast(1f),
+            intArrayOf(0x8AFFFFFF.toInt(), 0x00FFFFFF),
+            null,
+            Shader.TileMode.CLAMP,
+        )
+        body.alpha = 255
+        canvas.drawCircle(cx, cy, r, body)
+        body.shader = null
+        body.color = 0x33000000
+        canvas.drawCircle(cx, cy + r * 0.34f, r * 0.86f, body)
+
+        // ---- cyan pointer
+        val angle = Math.toRadians((135f + 270f * norm).toDouble())
+        arc.strokeWidth = 3.4f
+        arc.strokeCap = Paint.Cap.ROUND
+        arc.color = ConsoleSkin.CYAN
         canvas.drawLine(
-            cx + (cos(angle) * (r * 0.28f)).toFloat(),
-            cy + (sin(angle) * (r * 0.28f)).toFloat(),
-            cx + (cos(angle) * (r * 0.78f)).toFloat(),
-            cy + (sin(angle) * (r * 0.78f)).toFloat(),
+            cx + (cos(angle) * (r * 0.24f)).toFloat(),
+            cy + (sin(angle) * (r * 0.24f)).toFloat(),
+            cx + (cos(angle) * (r * 0.86f)).toFloat(),
+            cy + (sin(angle) * (r * 0.86f)).toFloat(),
             arc,
         )
 
-        text.color = 0xFFF2F6FA.toInt()
-        text.textSize = r * 0.32f
-        canvas.drawText(param.format(value), cx, cy + r * 0.14f, text)
+        // ---- the two ends of the travel, printed where the arc starts and stops
+        text.color = ConsoleSkin.MUTED
+        text.textSize = r * 0.27f
+        text.textAlign = Paint.Align.LEFT
+        canvas.drawText(short(param.min), cx - ringR * 0.98f, cy + ringR * 0.86f, text)
+        text.textAlign = Paint.Align.RIGHT
+        canvas.drawText(short(param.max), cx + ringR * 0.98f, cy + ringR * 0.86f, text)
+        text.textAlign = Paint.Align.CENTER
     }
+
+    /** The travel ends are printed without decimals: 0.5 Q beside 12 Q would not fit. */
+    private fun short(v: Float): String =
+        if (abs(v) >= 100f || v == Math.round(v).toFloat()) Math.round(v).toString() else "%.1f".format(v)
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -336,60 +381,84 @@ class ModuleSheet(
         ): View {
             val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
-            // Everything but the footer lives in this body. The console is laid out in dp,
-            // so a landscape phone is shorter than a console with the preset bank: the
-            // body scrolls and RESET/DONE stay pinned.
+            // Everything but the footer lives in this body: a landscape phone is shorter
+            // than a ten-knob console plus its preset bank, so the grid scrolls and the
+            // footer stays pinned.
             val body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
-            // ---- hero header
+            // ---- header: code in machined metal, the pedal's own name in cyan, then the
+            // three keys the reference prints: RESET, ON/OFF and CLOSE.
             val hero = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, UiKit.dp(context, 2f), 0, UiKit.dp(context, 8f))
+            }
+            // A phone sheet is ~340 dp wide, so the code and the name take one row and the
+            // three keys take the next: the reference prints them on a single line, which
+            // only a tablet can hold.
+            val titleRow = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
             }
-            val badge = TextView(context).apply {
-                text = module.short.take(2)
-                setTextColor(android.graphics.Color.BLACK)
-                textSize = 16f
-                typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
-                gravity = Gravity.CENTER
-                background = UiKit.rounded(module.accent, UiKit.dp(context, 12f).toFloat())
-            }
-            hero.addView(badge, LinearLayout.LayoutParams(UiKit.dp(context, 46f), UiKit.dp(context, 46f)))
-            val titles = LinearLayout(context).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(UiKit.dp(context, 14f), 0, 0, 0)
-            }
-            titles.addView(UiKit.text(context, module.title, 22f, UiKit.TEXT, bold = true))
-            titles.addView(
-                UiKit.text(
-                    context,
-                    "${module.params.size} POT · ${module.mixParams.size} MIX · " +
-                        if (module.alwaysOn) "ALWAYS ON" else "STOMPABLE",
-                    11f,
-                    UiKit.MUTED,
-                ),
+            titleRow.addView(
+                MetalLabel(context).apply { label = module.short },
+                LinearLayout.LayoutParams(UiKit.dp(context, 104f), UiKit.dp(context, 40f)),
             )
-            hero.addView(titles, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            titleRow.addView(
+                View(context).apply { setBackgroundColor(ConsoleSkin.CYAN) },
+                LinearLayout.LayoutParams(UiKit.dp(context, 2f), UiKit.dp(context, 30f)).apply {
+                    marginStart = UiKit.dp(context, 10f)
+                    marginEnd = UiKit.dp(context, 12f)
+                },
+            )
+            titleRow.addView(
+                UiKit.text(context, module.title, 17f, ConsoleSkin.CYAN, bold = true).apply {
+                    letterSpacing = 0.08f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    typeface = Typeface.create("sans-serif-condensed", Typeface.ITALIC or Typeface.BOLD)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            hero.addView(titleRow)
+            val keyRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
+                setPadding(0, UiKit.dp(context, 6f), 0, 0)
+            }
 
-            if (!module.alwaysOn) {
-                val state = UiKit.text(
-                    context,
-                    if (preset.isOn(module.id)) "ON" else "BYPASS",
-                    12f,
-                    if (preset.isOn(module.id)) android.graphics.Color.BLACK else UiKit.MUTED,
-                    bold = true,
-                ).apply {
-                    gravity = Gravity.CENTER
-                    setPadding(UiKit.dp(context, 18f), UiKit.dp(context, 9f), UiKit.dp(context, 18f), UiKit.dp(context, 9f))
-                    background = if (preset.isOn(module.id)) {
-                        UiKit.rounded(module.accent, UiKit.dp(context, 18f).toFloat())
-                    } else {
-                        UiKit.rounded(0xFF2C343D.toInt(), UiKit.dp(context, 18f).toFloat(), UiKit.STROKE)
+            val cells = ArrayList<KnobCell>()
+            fun resetEverything() {
+                cells.forEach { cell ->
+                    val param = module.params[cell.index]
+                    preset.setValue(module.id, cell.index, param.default)
+                    cell.setValue(param.default)
+                    callback.onParam(module.id, cell.index, param.default)
+                    callback.onParamCommit(module.id, cell.index)
+                }
+            }
+
+            keyRow.addView(
+                GlossPill(context).apply {
+                    text = "RESET"
+                    style = GlossPill.Style.NEUTRAL
+                    setOnClickListener {
+                        resetEverything()
+                        performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
                     }
+                },
+                LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    UiKit.dp(context, 38f),
+                ).apply { marginEnd = UiKit.dp(context, 8f) },
+            )
+
+            keyRow.addView(
+                GlossPill(context).apply {
+                    style = if (preset.isOn(module.id)) GlossPill.Style.ON else GlossPill.Style.DANGER
+                    text = if (preset.isOn(module.id)) "ON" else "OFF"
                     if (Modules.isAlwaysOn(module.id)) {
-                        text = "ALWAYS ON"
-                        setTextColor(android.graphics.Color.BLACK)
-                        background = UiKit.rounded(module.accent, UiKit.dp(context, 18f).toFloat())
+                        text = "ON"
+                        style = GlossPill.Style.ON
                     }
                     setOnClickListener {
                         if (Modules.isAlwaysOn(module.id)) {
@@ -399,24 +468,30 @@ class ModuleSheet(
                         val next = !preset.isOn(module.id)
                         preset.setOn(module.id, next)
                         callback.onToggle(module.id, next)
+                        text = if (next) "ON" else "OFF"
+                        style = if (next) GlossPill.Style.ON else GlossPill.Style.DANGER
                         if (!next) {
-                            // Its pots disappear with the bypass, so there is nothing left
-                            // to mix: the console closes instead of hanging over nothing.
+                            // A bypassed pedal has no pots on the board, so the console
+                            // closes instead of hanging over nothing.
                             onClose()
-                            return@setOnClickListener
-                        }
-                        text = if (next) "ON" else "BYPASS"
-                        setTextColor(if (next) android.graphics.Color.BLACK else UiKit.MUTED)
-                        background = if (next) {
-                            UiKit.rounded(module.accent, UiKit.dp(context, 18f).toFloat())
-                        } else {
-                            UiKit.rounded(0xFF2C343D.toInt(), UiKit.dp(context, 18f).toFloat(), UiKit.STROKE)
                         }
                     }
-                }
-                hero.addView(state)
-            }
-            body.addView(hero)
+                },
+                LinearLayout.LayoutParams(UiKit.dp(context, 74f), UiKit.dp(context, 38f)).apply {
+                    marginEnd = UiKit.dp(context, 8f)
+                },
+            )
+            keyRow.addView(
+                GlossPill(context).apply {
+                    text = "✕"
+                    textSize = 16f
+                    style = GlossPill.Style.DANGER
+                    setOnClickListener { onClose() }
+                },
+                LinearLayout.LayoutParams(UiKit.dp(context, 46f), UiKit.dp(context, 38f)),
+            )
+            hero.addView(keyRow)
+            column.addView(hero)
 
             // ---- cabinet impulse. An IR replaces the analog speaker curve, so it belongs
             // at the top of the console: the LOW/HIGH CUT knobs below it stay in front.
@@ -424,52 +499,33 @@ class ModuleSheet(
                 body.addView(irCard(context, ir.name, ir.on, callback, module.id))
             }
 
-            // ---- type selector
+            // ---- character selector: a lit cyan pill when active, dark navy with a neon
+            // rim when not. The click writes the type into the preset and into the engine.
             module.types?.let { types ->
                 val chips = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    setPadding(0, UiKit.dp(context, 14f), 0, 0)
+                    setPadding(0, 0, 0, UiKit.dp(context, 10f))
                 }
                 val active = preset.type(module.id)
                 types.forEachIndexed { index, name ->
-                    val chip = TextView(context).apply {
-                        text = name
-                        textSize = 11f
-                        typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
-                        letterSpacing = 0.10f
-                        gravity = Gravity.CENTER
-                        setPadding(
-                            UiKit.dp(context, 14f), UiKit.dp(context, 8f),
-                            UiKit.dp(context, 14f), UiKit.dp(context, 8f),
-                        )
-                        val color = module.typeColors?.getOrNull(index) ?: module.accent
-                        setTextColor(if (index == active) android.graphics.Color.BLACK else UiKit.MUTED)
-                        background = if (index == active) {
-                            UiKit.rounded(color, UiKit.dp(context, 16f).toFloat())
-                        } else {
-                            UiKit.rounded(0xFF151A20.toInt(), UiKit.dp(context, 16f).toFloat(), UiKit.STROKE)
-                        }
-                        setOnClickListener {
-                            preset.setType(module.id, index)
-                            callback.onType(module.id, index)
-                            for (i in 0 until chips.childCount) {
-                                val child = chips.getChildAt(i) as TextView
-                                val c = module.typeColors?.getOrNull(i) ?: module.accent
-                                child.setTextColor(if (i == index) android.graphics.Color.BLACK else UiKit.MUTED)
-                                child.background = if (i == index) {
-                                    UiKit.rounded(c, UiKit.dp(context, 16f).toFloat())
-                                } else {
-                                    UiKit.rounded(0xFF151A20.toInt(), UiKit.dp(context, 16f).toFloat(), UiKit.STROKE)
-                                }
-                            }
+                    // The character key is cyan when it is in charge, whatever the pedal's
+                    // own accent is: the reference lights the active key in cyan.
+                    val chip = consoleChip(context, name, index == active, ConsoleSkin.CYAN)
+                    chip.setOnClickListener {
+                        preset.setType(module.id, index)
+                        callback.onType(module.id, index)
+                        for (i in 0 until chips.childCount) {
+                            paintChip(chips.getChildAt(i) as TextView, i == index, ConsoleSkin.CYAN)
                         }
                     }
-                    chips.addView(chip, LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ).apply { marginEnd = UiKit.dp(context, 8f) })
+                    chips.addView(
+                        chip,
+                        LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ).apply { marginEnd = UiKit.dp(context, 8f) },
+                    )
                 }
-                // A narrow sheet cannot hold four mode chips side by side.
                 body.addView(
                     android.widget.HorizontalScrollView(context).apply {
                         isHorizontalScrollBarEnabled = false
@@ -478,55 +534,65 @@ class ModuleSheet(
                 )
             }
 
-            // ---- knob sections: the MIX group first, then the rest
-            class Cell(val index: Int, val knob: KnobView, val slider: android.widget.SeekBar)
-            val cells = ArrayList<Cell>()
-            val cellWidth = UiKit.dp(context, 126f)
+            // ---- the mixer grid: one bevelled cell per parameter
+            val cellWidth = UiKit.dp(context, 150f)
             fun availableWidth(): Int =
                 (context.resources.displayMetrics.widthPixels * SHEET_WIDTH_SHARE).toInt() -
-                    UiKit.dp(context, 60f)
-
-            fun sectionHeader(title: String, count: Int, accent: Boolean): View =
-                LinearLayout(context).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(0, UiKit.dp(context, 16f), 0, UiKit.dp(context, 6f))
-                    addView(
-                        UiKit.text(context, title, 11f, if (accent) module.accent else UiKit.MUTED, bold = true)
-                            .apply { letterSpacing = 0.16f },
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-                    )
-                    addView(UiKit.text(context, "$count POT", 10f, UiKit.MUTED, bold = true))
-                }
+                    UiKit.dp(context, 76f)
 
             fun knobCell(param: ParamDef, index: Int, highlighted: Boolean): View {
                 val cell = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER_HORIZONTAL
                     setPadding(
-                        UiKit.dp(context, 4f), UiKit.dp(context, 6f),
+                        UiKit.dp(context, 4f), UiKit.dp(context, 8f),
                         UiKit.dp(context, 4f), UiKit.dp(context, 8f),
                     )
+                    background = ConsoleCell(context, highlighted)
                 }
-                val knob = KnobView(context, param, module.accent, highlighted = highlighted).apply {
-                    value = preset.value(module.id, index)
-                    onCommit = { callback.onParamCommit(module.id, index) }
-                }
-                cell.addView(knob, LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT))
                 cell.addView(
                     UiKit.text(
                         context,
                         param.label,
                         11f,
-                        if (highlighted) module.accent else UiKit.TEXT,
-                        bold = highlighted,
+                        if (highlighted) ConsoleSkin.CYAN else ConsoleSkin.TEXT,
+                        bold = true,
                     ).apply {
                         gravity = Gravity.CENTER
-                        setPadding(0, UiKit.dp(context, 4f), 0, 0)
+                        letterSpacing = 0.08f
+                        maxLines = 1
                     },
-                    LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+                    LinearLayout.LayoutParams(
+                        cellWidth - UiKit.dp(context, 10f),
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ),
                 )
-                // Precision alternative to the knob: same parameter, one-pixel steps.
+                val knob = KnobView(context, param, ConsoleSkin.CYAN, highlighted = highlighted).apply {
+                    value = preset.value(module.id, index)
+                    onCommit = { callback.onParamCommit(module.id, index) }
+                }
+                cell.addView(
+                    knob,
+                    LinearLayout.LayoutParams(cellWidth - UiKit.dp(context, 10f), ViewGroup.LayoutParams.WRAP_CONTENT),
+                )
+                // value window: the number the player reads
+                val valueChip = UiKit.text(context, param.format(knob.value), 13f, ConsoleSkin.TEXT, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    typeface = Typeface.create("monospace", Typeface.BOLD)
+                    setPadding(
+                        UiKit.dp(context, 10f), UiKit.dp(context, 4f),
+                        UiKit.dp(context, 10f), UiKit.dp(context, 4f),
+                    )
+                    background = ConsoleValueChip(context)
+                }
+                cell.addView(
+                    valueChip,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ).apply { topMargin = UiKit.dp(context, 2f) },
+                )
+                // Precision track under the chip: same parameter, 1000 steps.
                 val slider = android.widget.SeekBar(context).apply {
                     max = KnobView.SLIDER_STEPS
                     progress = Math.round(param.toNorm(preset.value(module.id, index)) * KnobView.SLIDER_STEPS).toInt()
@@ -536,12 +602,12 @@ class ModuleSheet(
                             if (!fromUser) return
                             val v = param.fromNorm(value.toFloat() / KnobView.SLIDER_STEPS)
                             knob.syncFromSlider(v)
+                            valueChip.text = param.format(v)
                             preset.setValue(module.id, index, v)
                             callback.onParam(module.id, index, v)
                         }
 
                         override fun onStartTrackingTouch(bar: android.widget.SeekBar?) = Unit
-
                         override fun onStopTrackingTouch(bar: android.widget.SeekBar?) {
                             callback.onParamCommit(module.id, index)
                         }
@@ -550,49 +616,41 @@ class ModuleSheet(
                 knob.onValueChange = { newValue ->
                     preset.setValue(module.id, index, newValue)
                     callback.onParam(module.id, index, newValue)
+                    valueChip.text = param.format(newValue)
                     slider.syncFromKnob(param, newValue)
                 }
                 cell.addView(
                     slider,
-                    LinearLayout.LayoutParams(cellWidth - UiKit.dp(context, 12f), UiKit.dp(context, 26f)),
+                    LinearLayout.LayoutParams(cellWidth - UiKit.dp(context, 16f), UiKit.dp(context, 22f)),
                 )
-                cells.add(Cell(index, knob, slider))
+                cells.add(KnobCell(index, knob, slider, valueChip, param))
                 return cell
             }
 
             fun addGroup(params: List<ParamDef>, mixGroup: Boolean) {
                 if (params.isEmpty()) return
-                body.addView(
-                    sectionHeader(
-                        if (mixGroup) "MIX / OUTPUT" else "PARAMETER",
-                        params.size,
-                        mixGroup,
-                    ),
-                )
                 val card = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    background = if (mixGroup) {
-                        UiKit.rounded(0xFF10161C.toInt(), UiKit.dp(context, 12f).toFloat(), module.accent)
-                    } else {
-                        UiKit.rounded(0xFF10161C.toInt(), UiKit.dp(context, 12f).toFloat(), UiKit.STROKE)
-                    }
                     setPadding(
-                        UiKit.dp(context, 8f), UiKit.dp(context, 2f),
-                        UiKit.dp(context, 8f), UiKit.dp(context, 6f),
+                        UiKit.dp(context, 6f), UiKit.dp(context, 4f),
+                        UiKit.dp(context, 6f), UiKit.dp(context, 6f),
                     )
                 }
                 // The console is dp sized: a phone sheet holds fewer pots per row than a
                 // tablet one, and a row wider than the sheet would be clipped.
-                val perRow = (availableWidth() / cellWidth).coerceIn(1, params.size.coerceAtMost(8))
+                val perRow = (availableWidth() / cellWidth).coerceIn(1, params.size.coerceAtMost(5))
                 params.chunked(perRow).forEach { rowParams ->
                     val row = LinearLayout(context).apply {
                         orientation = LinearLayout.HORIZONTAL
-                        gravity = Gravity.CENTER
+                        gravity = Gravity.START
                     }
                     rowParams.forEach { param ->
                         row.addView(
                             knobCell(param, module.indexOfParam(param), mixGroup),
-                            LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT),
+                            LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                                marginEnd = UiKit.dp(context, 6f)
+                                bottomMargin = UiKit.dp(context, 6f)
+                            },
                         )
                     }
                     card.addView(row)
@@ -606,8 +664,10 @@ class ModuleSheet(
                 )
             }
 
-            addGroup(module.mixParams, mixGroup = true)
+            // The grid runs in the pedal's own order and the MIX / OUTPUT pots close it,
+            // so the first cell is the pedal's main control, the way the reference prints it.
             addGroup(module.otherParams, mixGroup = false)
+            addGroup(module.mixParams, mixGroup = true)
 
             // ---- per-pedal preset bank: the console of this pedal alone
             val store = ModulePresetStore(context)
@@ -615,52 +675,31 @@ class ModuleSheet(
             fun applyStoredConsole(index: Int) {
                 val saved = store.slot(module.id, index) ?: return
                 cells.forEach { cell ->
-                    val param = module.params[cell.index]
                     val value = preset.value(module.id, cell.index)
-                    cell.knob.value = value
-                    cell.slider.progress =
-                        Math.round(param.toNorm(value) * KnobView.SLIDER_STEPS).toInt()
+                    cell.setValue(value)
                     callback.onParam(module.id, cell.index, value)
                     callback.onParamCommit(module.id, cell.index)
                 }
                 if (module.types != null) callback.onType(module.id, saved.type)
             }
 
-            val presetHeader = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, UiKit.dp(context, 16f), 0, UiKit.dp(context, 6f))
-            }
-            presetHeader.addView(
-                UiKit.text(context, "PEDAL PRESET", 11f, module.accent, bold = true)
-                    .apply { letterSpacing = 0.16f },
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-            )
-            presetHeader.addView(
-                UiKit.text(context, "KETUK MUAT · TAHAN SIMPAN", 10f, UiKit.MUTED, bold = true),
-            )
-            body.addView(presetHeader)
-
             val slotRow = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
-                setPadding(0, 0, 0, UiKit.dp(context, 4f))
+                setPadding(0, UiKit.dp(context, 6f), 0, 0)
             }
-            val slotButtons = ArrayList<Button>()
+            val slotButtons = ArrayList<GlossPill>()
             fun paintSlot(index: Int) {
                 val button = slotButtons[index]
                 val used = store.slot(module.id, index) != null
                 button.text = if (used) "${ModulePresetStore.SLOT_LABELS[index]} ●" else ModulePresetStore.SLOT_LABELS[index]
-                button.setTextColor(if (used) Color.BLACK else UiKit.TEXT)
-                button.background = if (used) {
-                    UiKit.rounded(module.accent, UiKit.dp(context, 8f).toFloat())
-                } else {
-                    UiKit.rounded(0xFF2C343D.toInt(), UiKit.dp(context, 8f).toFloat(), UiKit.STROKE)
-                }
+                button.style = if (used) GlossPill.Style.PRIMARY else GlossPill.Style.NEUTRAL
             }
             for (index in 0 until ModulePresetStore.SLOTS) {
                 val label = ModulePresetStore.SLOT_LABELS[index]
-                val button = UiKit.button(context, label).apply {
+                val button = GlossPill(context).apply {
+                    text = label
+                    style = GlossPill.Style.NEUTRAL
                     setOnClickListener {
                         if (!store.load(module.id, index, preset)) {
                             Toast.makeText(context, "SLOT $label KOSONG", Toast.LENGTH_SHORT).show()
@@ -680,7 +719,7 @@ class ModuleSheet(
                 paintSlot(index)
                 slotRow.addView(
                     button,
-                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    LinearLayout.LayoutParams(0, UiKit.dp(context, 38f), 1f).apply {
                         marginEnd = UiKit.dp(context, 8f)
                     },
                 )
@@ -699,34 +738,24 @@ class ModuleSheet(
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
             )
 
-            // ---- footer
+            // ---- footer: the hint, then the close key
             val footer = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, UiKit.dp(context, 8f), 0, 0)
             }
             footer.addView(
-                UiKit.text(context, "Drag · ketuk 2x = reset", 10f, UiKit.MUTED),
+                UiKit.text(context, "Drag · ketuk 2x = reset", 10f, ConsoleSkin.MUTED),
                 LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
             )
-            footer.addView(UiKit.button(context, "RESET").apply {
-                setOnClickListener {
-                    cells.forEach { cell ->
-                        val param = module.params[cell.index]
-                        preset.setValue(module.id, cell.index, param.default)
-                        cell.knob.value = param.default
-                        cell.slider.progress = Math.round(param.toNorm(param.default) * KnobView.SLIDER_STEPS).toInt()
-                        callback.onParam(module.id, cell.index, param.default)
-                        callback.onParamCommit(module.id, cell.index)
-                    }
-                }
-            })
-            footer.addView(UiKit.button(context, "DONE", primary = true).apply {
-                setOnClickListener { onClose() }
-            }, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-            ).apply { marginStart = UiKit.dp(context, 8f) })
+            footer.addView(
+                GlossPill(context).apply {
+                    text = "CLOSE"
+                    style = GlossPill.Style.PRIMARY
+                    setOnClickListener { onClose() }
+                },
+                LinearLayout.LayoutParams(UiKit.dp(context, 120f), UiKit.dp(context, 40f)),
+            )
             column.addView(footer)
 
             return UiKit.sheet(
@@ -735,7 +764,23 @@ class ModuleSheet(
                 column,
                 widthFraction = SHEET_WIDTH_SHARE,
                 heightFraction = sheetHeightFraction(context),
+                console = true,
             ) { onClose() }
         }
+    }
+}
+
+/** One potentiometer of the console grid: the knob, its track and the value window. */
+private class KnobCell(
+    val index: Int,
+    private val knob: KnobView,
+    private val slider: android.widget.SeekBar,
+    private val chip: TextView,
+    private val param: ParamDef,
+) {
+    fun setValue(value: Float) {
+        knob.value = value
+        chip.text = param.format(value)
+        slider.progress = Math.round(param.toNorm(value) * KnobView.SLIDER_STEPS).toInt()
     }
 }

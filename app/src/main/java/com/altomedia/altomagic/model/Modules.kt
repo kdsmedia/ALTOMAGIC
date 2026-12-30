@@ -17,6 +17,8 @@ data class ParamDef(
     val log: Boolean = false,
     val decimals: Int = 0,
     val primary: Boolean = true,
+    /** Names of the positions of a stepped parameter (speaker size, mic type, ...). */
+    val options: List<String>? = null,
 ) {
     /** 0..1 position of [value] inside the knob travel. */
     fun toNorm(value: Float): Float {
@@ -39,6 +41,9 @@ data class ParamDef(
     }
 
     fun format(value: Float): String {
+        options?.let { names ->
+            return names[Math.round(value).coerceIn(0, names.size - 1)]
+        }
         val body = when (decimals) {
             0 -> Math.round(value).toString()
             1 -> String.format("%.1f", value)
@@ -114,7 +119,8 @@ object Modules {
         log: Boolean = false,
         decimals: Int = 0,
         primary: Boolean = true,
-    ) = ParamDef(id, label, min, max, default, unit, log, decimals, primary)
+        options: List<String>? = null,
+    ) = ParamDef(id, label, min, max, default, unit, log, decimals, primary, options)
 
     /** Module order == C++ ModuleIndex order in dsp/Params.h. */
     val ALL: List<ModuleDef> = listOf(
@@ -144,21 +150,24 @@ object Modules {
                 p("ratio", "RATIO", 1f, 20f, 4f, ":1", decimals = 1),
                 p("attack", "ATTACK", 0.1f, 100f, 8f, "ms", log = true, decimals = 1),
                 p("release", "RELEASE", 10f, 1000f, 180f, "ms", log = true),
-                p("level", "LEVEL", 0f, 100f, 50f, "%"),
+                p("level", "MAKEUP GAIN", 0f, 100f, 50f, "%"),
                 p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
                 p("knee", "KNEE", 0f, 24f, 0f, "dB", primary = false),
+                p("sustain", "SUSTAIN", 0f, 100f, 0f, "%"),
             ),
             mixIds = listOf("level", "mix"),
         ),
         ModuleDef(
             id = "wah", title = "AUTO WAH", short = "WAH", code = "AW-1", accent = ORANGE, cols = 3, weight = 1.04f,
             params = listOf(
-                p("sens", "SENS", 0f, 100f, 55f, "%"),
+                p("sens", "SENSITIVITY", 0f, 100f, 55f, "%"),
                 p("attack", "ATTACK", 1f, 200f, 12f, "ms", log = true),
-                p("decay", "DECAY", 20f, 800f, 220f, "ms", log = true),
-                p("freq", "FREQ", 200f, 2000f, 600f, "Hz", log = true),
-                p("reso", "RESO", 0.5f, 12f, 4.5f, "Q", decimals = 1),
+                p("decay", "RELEASE", 20f, 800f, 220f, "ms", log = true),
+                p("freq", "FREQUENCY", 200f, 2000f, 600f, "Hz", log = true),
+                p("reso", "RESONANCE", 0f, 100f, 0f, "%"),
                 p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+                p("range", "RANGE", 0f, 100f, 55f, "%"),
+                p("q", "Q", 0.5f, 12f, 4.5f, "Q", decimals = 1),
             ),
             mixIds = listOf("mix"),
         ),
@@ -251,9 +260,13 @@ object Modules {
                 p("highcut", "HIGH CUT", 2000f, 12000f, 6500f, "Hz", log = true),
                 p("presence", "PRESENCE", 0f, 100f, 45f, "%"),
                 p("reso", "RESO", 0f, 100f, 40f, "%"),
-                p("mic", "MIC POS", 0f, 100f, 35f, "%"),
+                p("mic", "MIC POSITION", 0f, 100f, 35f, "%"),
                 p("level", "LEVEL", 0f, 100f, 55f, "%"),
                 p("mix", "MIX", 0f, 100f, 100f, "%", primary = false),
+                p("size", "SPEAKER SIZE", 0f, 2f, 2f, "", options = listOf("1x12", "2x12", "4x12")),
+                p("mictype", "MIC TYPE", 0f, 2f, 0f, "", options = listOf("DYN", "COND", "RIBBON")),
+                p("micdist", "MIC DISTANCE", 0f, 100f, 30f, "%"),
+                p("room", "ROOM", 0f, 100f, 20f, "%"),
             ),
             types = listOf("4x12", "2x12", "1x12", "COMBO"),
             typeColors = listOf(AMBER, ORANGE, CYAN, GREEN),
@@ -266,11 +279,14 @@ object Modules {
                 p("bass", "BASS", 0f, 100f, 50f, "%"),
                 p("lowmid", "LOW MID", 0f, 100f, 50f, "%"),
                 p("mid", "MID", 0f, 100f, 50f, "%"),
-                p("highmid", "HI MID", 0f, 100f, 50f, "%"),
+                p("highmid", "HIGH MID", 0f, 100f, 50f, "%"),
                 p("treble", "TREBLE", 0f, 100f, 50f, "%"),
                 p("freq", "MID FREQ", 200f, 4000f, 1000f, "Hz", log = true),
-                p("q", "MID Q", 0.3f, 8f, 0.9f, "Q", decimals = 1, primary = false),
-                p("level", "LEVEL", 0f, 100f, 50f, "%", primary = false),
+                p("q", "Q", 0.3f, 8f, 0.9f, "Q", decimals = 1, primary = false),
+                p("level", "OUTPUT", 0f, 100f, 50f, "%", primary = false),
+                p("sub", "SUB BASS", 0f, 100f, 50f, "%"),
+                p("presence", "PRESENCE", 0f, 100f, 50f, "%"),
+                p("air", "AIR", 0f, 100f, 50f, "%"),
             ),
             mixIds = listOf("level"),
         ),
@@ -311,6 +327,9 @@ object Modules {
                 p("width", "WIDTH", 0f, 100f, 60f, "%"),
                 p("tone", "TONE", 0f, 100f, 55f, "%"),
                 p("mix", "MIX", 0f, 100f, 45f, "%"),
+                p("delay", "DELAY TIME", 1f, 30f, 8f, "ms", decimals = 1),
+                p("detune", "DETUNE", 0f, 50f, 0f, "ct"),
+                p("feedback", "FEEDBACK", 0f, 95f, 0f, "%"),
             ),
             mixIds = listOf("mix"),
         ),
@@ -322,6 +341,10 @@ object Modules {
                 p("feedback", "FEEDBACK", 0f, 95f, 35f, "%"),
                 p("manual", "MANUAL", 0f, 100f, 45f, "%"),
                 p("mix", "MIX", 0f, 100f, 45f, "%"),
+                p("delay", "DELAY TIME", 0.2f, 8f, 2f, "ms", log = true, decimals = 2),
+                p("reso", "RESONANCE", 0f, 100f, 0f, "%"),
+                p("width", "WIDTH", 0f, 100f, 0f, "%"),
+                p("wave", "WAVEFORM", 0f, 100f, 0f, "%"),
             ),
             mixIds = listOf("mix"),
         ),
@@ -333,6 +356,10 @@ object Modules {
                 p("feedback", "FEEDBACK", 0f, 90f, 30f, "%"),
                 p("stages", "STAGES", 4f, 8f, 4f, "ST"),
                 p("mix", "MIX", 0f, 100f, 50f, "%"),
+                p("center", "CENTER FREQUENCY", 100f, 1200f, 170f, "Hz", log = true),
+                p("reso", "RESONANCE", 0f, 100f, 0f, "%"),
+                p("width", "WIDTH", 0f, 100f, 60f, "%"),
+                p("stereo", "STEREO", 0f, 100f, 0f, "%"),
             ),
             mixIds = listOf("mix"),
         ),
@@ -341,9 +368,12 @@ object Modules {
             params = listOf(
                 p("rate", "RATE", 0.1f, 14f, 4f, "Hz", log = true, decimals = 1),
                 p("depth", "DEPTH", 0f, 100f, 55f, "%"),
-                p("shape", "SHAPE", 0f, 100f, 30f, "%"),
-                p("stereo", "STEREO", 0f, 100f, 40f, "%"),
+                p("shape", "WAVEFORM", 0f, 100f, 30f, "%"),
+                p("stereo", "STEREO WIDTH", 0f, 100f, 40f, "%"),
                 p("mix", "MIX", 0f, 100f, 100f, "%"),
+                p("symmetry", "SYMMETRY", 0f, 100f, 50f, "%"),
+                p("phase", "PHASE", 0f, 360f, 0f, "deg"),
+                p("offset", "OFFSET", 0f, 100f, 0f, "%"),
             ),
             mixIds = listOf("mix"),
         ),
@@ -405,9 +435,13 @@ object Modules {
             id = "ringmod", title = "ZENM", short = "ZENM", code = "ZM-3", accent = VIOLET,
             cols = 3, weight = 0.98f,
             params = listOf(
-                p("freq", "CHARACTER", 20f, 4000f, 440f, "Hz", log = true),
+                p("freq", "FREQUENCY", 20f, 4000f, 440f, "Hz", log = true),
                 p("mix", "MIX", 0f, 100f, 40f, "%"),
                 p("tone", "TONE", 0f, 100f, 55f, "%"),
+                p("rate", "RATE", 0.1f, 20f, 0.5f, "Hz", log = true, decimals = 1),
+                p("depth", "DEPTH", 0f, 100f, 0f, "%"),
+                p("intensity", "INTENSITY", 0f, 100f, 0f, "%"),
+                p("reso", "RESONANCE", 0f, 100f, 0f, "%"),
             ),
             types = listOf("SINE", "TRIANGLE", "SQUARE"),
             typeColors = listOf(GREEN, CYAN, VIOLET),

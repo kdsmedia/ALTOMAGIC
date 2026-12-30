@@ -1,8 +1,8 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.58 (versionCode 79) - package `com.altomedia.altomagic`
-Tanggal pengujian: 31 Desember 2026
+Aplikasi: ALTOMAGIC 1.6.0 (versionCode 80) - package `com.altomedia.altomagic`
+Tanggal pengujian: 27 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
@@ -11,12 +11,14 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 205 tes, 32 kelas | **205 lulus, 0 gagal** (dua tes unduh langsung butuh jaringan dan bisa kena batas waktu sandbox) |
+| Tes unit + render | 209 tes, 34 kelas | **209 lulus, 0 gagal** (dua tes unduh langsung butuh jaringan dan bisa kena batas waktu sandbox) |
 | Lint rilis | seluruh modul | **0 error**, 108 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 30 fungsi native (termasuk `nativeSetNoiseMode`, `nativeSetWindMode`, `nativeNoiseFloorDb`) | **30 = 30, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 27 modul diukur | **non-gain -3,1 .. +3,4 dB; gain +7,6 .. +19,1 dB** |
-| Level 13 patch | RMS dan puncak | **-15,3 .. -15,9 dBFS, puncak 0,423 .. 0,561** |
+| Level 13 patch | RMS dan puncak | **-15,8 .. -16,1 dBFS, puncak 0,424 .. 0,544** |
+| Knob mixer baru (1.6.0) | 30 knob, min lawan max | **30/30 mengubah bunyi** (`dspcheck`, bagian 5.8) |
+| Konsol 20 pedal | daftar parameter per pedal | **9 pedal lengkap, 11 pedal menunggu** (`MixerSpecTest`) |
 | Ekor setelah nada berhenti | nada 220 Hz 0,5 s lalu senyap | **108 ms, sisa -221 dBFS (1.5.52: 801 ms, -69 dBFS)** |
 | Desis preamp | derau -60 dBFS sepanjang rekaman | **-114 dBFS keluar; nada 10 dB di atas lantai tetap utuh (77 dB di atasnya)** |
 | Dengung 50 Hz | deret 8 harmonisa -26 dBFS | **-227 dBFS keluar; tanpa dengung -240 dBFS (tidak berdering)** |
@@ -362,3 +364,49 @@ terang di ketujuh pusat potensio). Ketiganya gagal kalau potensio hilang atau te
 - [x] Deklarasi Data Safety disiapkan
 - [ ] Uji dengar pada perangkat nyata (tindakan pemilik)
 - [ ] Play App Signing diaktifkan saat unggah pertama (tindakan pemilik)
+
+### 5.8 Knob mixer 20 pedal (1.6.0)
+
+`tools/dspcheck.cpp` bagian `mixerKnobsPass` merender nada yang sama dua kali, sekali dengan
+knob di posisi minimum dan sekali di posisi maksimum, lalu menuntut kedua keluaran berbeda.
+Knob yang hanya hiasan menghasilkan dua buffer identik dan menggagalkan build.
+
+```
+== mixer knobs move the sound (1.6.0)
+  comp sustain             -8.2 dB between min and max
+  wah range               -15.0 dB
+  wah q                    -3.5 dB
+  wah resonance            -7.4 dB
+  cab size                -26.1 dB
+  cab mic type             -8.4 dB
+  cab mic distance        -17.3 dB
+  cab room                -17.9 dB
+  eq sub                   +0.9 dB
+  eq presence              -0.3 dB
+  eq air                   +0.7 dB
+  flanger delay            +1.5 dB
+  flanger resonance       -22.4 dB
+  flanger width           -11.1 dB
+  flanger waveform         -0.0 dB
+  phaser centre            -0.7 dB
+  phaser resonance        -32.2 dB
+  phaser width             +0.1 dB
+  phaser stereo            -1.1 dB
+  tremolo symmetry        -15.4 dB
+  tremolo phase           -10.6 dB
+  tremolo offset          -17.2 dB
+  ringmod rate             +3.1 dB
+  ringmod depth            +2.9 dB
+  ringmod intensity        -1.5 dB
+  ringmod resonance        -5.0 dB
+  chorus delay             +4.5 dB
+  chorus detune            -1.9 dB
+  chorus feedback          -3.4 dB
+```
+
+Angka adalah selisih kedua render relatif terhadap sinyal yang lebih keras, jadi `-0.0 dB`
+berarti kedua render berbeda sebesar sinyalnya sendiri (perubahan besar), bukan berarti nol.
+
+Semua knob baru **netral pada nilai bawaannya**, sehingga 200 preset bawaan tidak berubah
+bunyinya; `presetcheck` mengukur ulang 13 patch pada -16,1 .. -15,8 dBFS RMS, 0 senyap,
+0 klip, 0 berdering, 0 kabur.

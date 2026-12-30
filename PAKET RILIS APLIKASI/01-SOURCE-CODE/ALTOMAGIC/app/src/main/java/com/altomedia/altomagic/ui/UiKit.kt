@@ -254,20 +254,32 @@ object UiKit {
         widthFraction: Float = 0.88f,
         wrapHeight: Boolean = false,
         heightFraction: Float = 0.9f,
+        console: Boolean = false,
         onClose: () -> Unit,
     ): View {
         val root = SheetRoot(context, widthFraction, heightFraction, wrapHeight).apply {
             setBackgroundColor(0xD9050709.toInt())
             setPadding(dp(context, 24f), dp(context, 18f), dp(context, 24f), dp(context, 18f))
         }
+        // The pedal console wears its own frame: one chamfered plate with the neon rail,
+        // and it prints its own header, so the sheet adds neither the card nor the title.
         val sheet = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = rounded(BG, dp(context, 14f).toFloat(), STROKE, 1.5f)
-            setPadding(dp(context, 22f), dp(context, 18f), dp(context, 22f), dp(context, 18f))
+            background = if (console) {
+                ConsoleFrameDrawable()
+            } else {
+                rounded(BG, dp(context, 14f).toFloat(), STROKE, 1.5f)
+            }
+            if (console) {
+                setPadding(dp(context, 26f), dp(context, 20f), dp(context, 26f), dp(context, 18f))
+            } else {
+                setPadding(dp(context, 22f), dp(context, 18f), dp(context, 22f), dp(context, 18f))
+            }
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            if (console) visibility = View.GONE
         }
         header.addView(
             ImageView(context).apply {

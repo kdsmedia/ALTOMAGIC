@@ -475,14 +475,17 @@ class Chain {
           runMono(kComp, [&](float* buf) {
       comp_.process(buf, n, params_->get(CompThreshold), params_->get(CompRatio),
                     params_->get(CompAttack), params_->get(CompRelease),
-                    params_->get(CompLevel) / 100.0f, params_->get(CompKnee));
+                    params_->get(CompLevel) / 100.0f, params_->get(CompKnee),
+                    params_->get(CompSustain) / 100.0f);
       blendWet(buf, n, params_->get(CompMix) / 100.0f);
           });
           break;
         case kWah:
           runMono(kWah, [&](float* buf) {
       wah_.process(buf, n, params_->get(WahSens) / 100.0f, params_->get(WahAttack),
-                   params_->get(WahDecay), params_->get(WahFreq), params_->get(WahReso));
+                   params_->get(WahDecay), params_->get(WahFreq),
+                   params_->get(WahReso) / 100.0f, params_->get(WahQ),
+                   params_->get(WahRange) / 100.0f);
       blendWet(buf, n, params_->get(WahMix) / 100.0f);
           });
           break;
@@ -550,7 +553,8 @@ class Chain {
           runMono(kEq, [&](float* buf) {
       eq_.update(params_->get(EqBass), params_->get(EqLowMid), params_->get(EqMid),
                  params_->get(EqHighMid), params_->get(EqTreble), params_->get(EqFreq),
-                 params_->get(EqQ));
+                 params_->get(EqQ), params_->get(EqSub), params_->get(EqPresence),
+                 params_->get(EqAir));
       eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
           });
           break;
@@ -558,7 +562,8 @@ class Chain {
           runMono(kCab, [&](float* buf) {
       cab_.update(params_->get(CabLowCut), params_->get(CabHighCut),
                   params_->get(CabPresence) / 100.0f, params_->get(CabReso) / 100.0f,
-                  params_->get(CabMic) / 100.0f);
+                  params_->get(CabMic) / 100.0f, params_->get(CabSize),
+                  params_->get(CabMicType), params_->get(CabMicDist), params_->get(CabRoom));
       cab_.process(buf, n, params_->getType(kTypeCab), params_->get(CabLevel) / 100.0f,
                    params_->get(CabMix) / 100.0f);
           });
@@ -567,28 +572,35 @@ class Chain {
           runMono(kChorus, [&](float* buf) {
       chorus_.updateTone(params_->get(ChorusTone) / 100.0f);
       chorus_.process(buf, n, params_->get(ChorusRate), params_->get(ChorusDepth) / 100.0f,
-                      params_->get(ChorusWidth) / 100.0f, params_->get(ChorusMix) / 100.0f);
+                      params_->get(ChorusWidth) / 100.0f, params_->get(ChorusMix) / 100.0f,
+                      params_->get(ChorusDelay), params_->get(ChorusDetune),
+                      params_->get(ChorusFeedback) / 100.0f);
           });
           break;
         case kFlanger:
           runMono(kFlanger, [&](float* buf) {
       flanger_.process(buf, n, params_->get(FlangerRate), params_->get(FlangerDepth) / 100.0f,
                        params_->get(FlangerFeedback) / 100.0f,
-                       params_->get(FlangerManual) / 100.0f, params_->get(FlangerMix) / 100.0f);
+                       params_->get(FlangerManual) / 100.0f, params_->get(FlangerMix) / 100.0f,
+                       params_->get(FlangerDelay), params_->get(FlangerReso) / 100.0f,
+                       params_->get(FlangerWidth) / 100.0f, params_->get(FlangerWave) / 100.0f);
           });
           break;
         case kPhaser:
           runMono(kPhaser, [&](float* buf) {
       phaser_.process(buf, n, params_->get(PhaserRate), params_->get(PhaserDepth) / 100.0f,
                       params_->get(PhaserFeedback) / 100.0f, params_->get(PhaserStages),
-                      params_->get(PhaserMix) / 100.0f);
+                      params_->get(PhaserMix) / 100.0f, params_->get(PhaserCenter),
+                      params_->get(PhaserReso) / 100.0f, params_->get(PhaserWidth) / 100.0f,
+                      params_->get(PhaserStereo) / 100.0f);
           });
           break;
         case kTremolo:
           runMono(kTremolo, [&](float* buf) {
       tremolo_.process(buf, n, params_->get(TremoloRate), params_->get(TremoloDepth) / 100.0f,
                        params_->get(TremoloShape) / 100.0f, params_->get(TremoloStereo) / 100.0f,
-                       params_->get(TremoloMix) / 100.0f);
+                       params_->get(TremoloMix) / 100.0f, params_->get(TremoSymmetry) / 100.0f,
+                       params_->get(TremoPhase), params_->get(TremoOffset) / 100.0f);
           });
           break;
         case kAcoustic:
@@ -603,7 +615,9 @@ class Chain {
           runMono(kRingMod, [&](float* buf) {
       ringMod_.updateTone(params_->get(RingTone) / 100.0f);
       ringMod_.process(buf, n, params_->getType(kTypeRing), params_->get(RingFreq),
-                       params_->get(RingMix) / 100.0f);
+                       params_->get(RingMix) / 100.0f, params_->get(RingRate),
+                       params_->get(RingDepth) / 100.0f, params_->get(RingIntensity) / 100.0f,
+                       params_->get(RingReso) / 100.0f);
           });
           break;
         case kBitcrush:

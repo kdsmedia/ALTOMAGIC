@@ -169,6 +169,8 @@ class Lfo {
   }
   inline float value() const { return std::sin(2.0f * kPi * phase_); }
   void setPhase(float p) { phase_ = p; }
+  /** Phase advance per sample, so a block can run a second LFO in step with this one. */
+  inline float inc() const { return inc_; }
 
  private:
   float phase_ = 0.0f, inc_ = 0.0f;

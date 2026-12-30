@@ -139,18 +139,22 @@ class Compressor {
    * ease the ratio in over that many dB so the compression starts inaudibly.
    */
   void process(float* b, int n, float thresholdDb, float ratio, float attackMs, float releaseMs,
-               float levelNorm, float kneeDb) {
+               float levelNorm, float kneeDb, float sustainNorm) {
     const float thr = dbToLin(thresholdDb);
     const float knee = clampf(kneeDb, 0.0f, 36.0f);
     const float halfKnee = knee * 0.5f;
     const float atk = std::exp(-1.0f / (std::max(0.05f, attackMs) * 0.001f * sr_));
     const float rel = std::exp(-1.0f / (std::max(1.0f, releaseMs) * 0.001f * sr_));
     const float slope = 1.0f - 1.0f / std::max(1.0f, ratio);
-    const float makeup = 0.6f + levelNorm * 1.5f;
+    // SUSTAIN drives the detector harder, the way the pedal's own pot does. The output is
+    // trimmed back by the same amount (to the 0.55 power, so it stays a little louder), and
+    // the pedal gets denser instead of just louder.
+    const float pre = 1.0f + clampf(sustainNorm, 0.0f, 1.0f) * 2.6f;
+    const float makeup = (0.6f + levelNorm * 1.5f) / pre;
     const float grCoef = std::exp(-1.0f / (0.06f * sr_));
 
     for (int i = 0; i < n; ++i) {
-      const float x = b[i];
+      const float x = b[i] * pre;
       const float rect = std::fabs(x);
       env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
       float reductionDb = 0.0f;
@@ -208,8 +212,12 @@ class Wah {
   }
 
   void process(float* b, int n, float sensNorm, float attackMs, float decayMs, float freqHz,
-               float q) {
+               float resoNorm, float q, float rangeNorm) {
     const float sens = 1.0f + sensNorm * 5.0f;
+    // RANGE is the width of the sweep in octaves and RESONANCE is how much the peak stands
+    // out of the throat; Q is the width of that peak. Three knobs, three jobs.
+    const float span = 0.8f + clampf(rangeNorm, 0.0f, 1.0f) * 3.4f;
+    const float emphasis = clampf(resoNorm, 0.0f, 1.0f) * 2.2f;
     const float atk = std::exp(-1.0f / (std::max(0.1f, attackMs) * 0.001f * sr_));
     const float rel = std::exp(-1.0f / (std::max(5.0f, decayMs) * 0.001f * sr_));
     const float base = clampf(freqHz, 180.0f, 2400.0f);
@@ -224,7 +232,7 @@ class Wah {
       const float rect = std::fabs(x) * sens;
       env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
       const float pos = clampf(env_, 0.0f, 1.0f);
-      const float fcTarget = clampf(base * std::pow(2.0f, (pos - 0.5f) * 2.2f), 150.0f, 3400.0f);
+      const float fcTarget = clampf(base * std::pow(2.0f, (pos - 0.5f) * span), 150.0f, 3400.0f);
       const float qTarget = qUser * (0.62f + 0.85f * pos);
 
       if ((counter_++ & 15) == 0) {
@@ -239,7 +247,9 @@ class Wah {
 
       const float throat = throat_.high(x);
       const float peak = peak_.low(throat);
-      b[i] = air_.lp(peak) * makeup_;
+      // the band-pass output is the coil's own resonance: mixing it back is what makes the
+      // wah talk instead of just sweeping a filter
+      b[i] = air_.lp(peak + peak_.band_ * emphasis) * makeup_;
     }
   }
 

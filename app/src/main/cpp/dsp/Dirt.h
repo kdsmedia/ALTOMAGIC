@@ -148,7 +148,7 @@ class Cab {
     dry_.assign(8192, 0.0f);
     ir_.prepareQueued(sr);
     reset();
-    update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f);
+    update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f, 2.0f, 0.0f, 30.0f, 20.0f);
   }
 
   /** Hands a user impulse to the block; the spectra are built at the next block boundary. */
@@ -174,12 +174,17 @@ class Cab {
     reflection_ = 0.0f;
   }
 
-  void update(float lowCutHz, float highCutHz, float presenceNorm, float resoNorm, float micNorm) {
+  void update(float lowCutHz, float highCutHz, float presenceNorm, float resoNorm, float micNorm,
+              float sizeNorm, float micTypeNorm, float micDistNorm, float roomNorm) {
     lowCut_ = lowCutHz;
     highCut_ = highCutHz;
     presenceNorm_ = presenceNorm;
     resoNorm_ = resoNorm;
     micNorm_ = micNorm;
+    sizeNorm_ = sizeNorm;
+    micTypeNorm_ = micTypeNorm;
+    micDistNorm_ = micDistNorm;
+    roomNorm_ = roomNorm;
   }
 
   void process(float* b, int n, int type, float levelNorm, float mixNorm) {
@@ -193,7 +198,20 @@ class Cab {
     const float mic = clampf(micNorm_, 0.0f, 100.0f);
     const float reso = clampf(resoNorm_, 0.0f, 100.0f);
     const float presence = clampf(presenceNorm_, 0.0f, 100.0f);
-    const float micSamples = (0.35f + mic * 0.011f) * 0.001f * sr_;
+    // SPEAKER SIZE is the box, not the speaker: a bigger box lowers every resonance and
+    // takes a little top off. MIC TYPE moves the presence band and the air shelf, and MIC
+    // DISTANCE moves the baffle reflection away from the cone.
+    // 1.00 is the 4x12 the block shipped with, so the default patch keeps its voicing;
+    // a smaller box lifts every resonance and a bigger one lowers it.
+    const float sizeScale = 1.0f - (2.0f - clampf(sizeNorm_, 0.0f, 2.0f)) * 0.07f;
+    const int micType = clampf(micTypeNorm_, 0.0f, 2.0f) < 0.5f
+                            ? 0
+                            : (micTypeNorm_ < 1.5f ? 1 : 2);
+    static const float kMicTop[3] = {1.00f, 0.97f, 0.88f};
+    static const float kMicAirDb[3] = {0.0f, -1.2f, -3.0f};
+    const float micDist = clampf(micDistNorm_, 0.0f, 100.0f) / 100.0f;
+    const float roomAmt = clampf(roomNorm_, 0.0f, 100.0f) / 100.0f;
+    const float micSamples = ((0.35f + mic * 0.011f) + micDist * 1.4f) * 0.001f * sr_;
 
     if (ir_.pending()) ir_.prepareQueued(sr_);
     if (irOn_ && ir_.ready()) {
@@ -215,12 +233,13 @@ class Cab {
 
     hp_.setHighpass(sr_, clampf(lowCut_, 30.0f, 300.0f), 0.72f);
     thump_.setLowShelf(sr_, 130.0f, kProxDb[t] * (0.15f + mic * 0.007f));
-    reso_.setPeaking(sr_, kResoHz[t], 1.25f, 0.6f + reso * 0.016f);
-    box_.setPeaking(sr_, 190.0f, 1.1f, 0.8f);
-    dip_.setPeaking(sr_, 430.0f, 0.85f, kDipDb[t]);
-    cone_.setPeaking(sr_, kConeHz[t], 1.05f, 1.2f + presence * 0.018f);
-    air_.setPeaking(sr_, 4200.0f, 1.2f, 0.5f + (mic - 35.0f) * 0.012f);
-    lp_.setLowpass(sr_, std::min(clampf(highCut_, 1500.0f, 12000.0f), kTopHz[t]), 0.62f);
+    reso_.setPeaking(sr_, kResoHz[t] / sizeScale, 1.25f, 0.6f + reso * 0.016f);
+    box_.setPeaking(sr_, 190.0f / sizeScale, 1.1f, 0.8f);
+    dip_.setPeaking(sr_, 430.0f / sizeScale, 0.85f, kDipDb[t]);
+    cone_.setPeaking(sr_, kConeHz[t] * sizeScale, 1.05f, 1.2f + presence * 0.018f);
+    air_.setPeaking(sr_, 4200.0f, 1.2f, 0.5f + (mic - 35.0f) * 0.012f + kMicAirDb[micType]);
+    lp_.setLowpass(sr_, std::min(clampf(highCut_, 1500.0f, 12000.0f),
+                                 kTopHz[t] * sizeScale * kMicTop[micType]), 0.62f);
 
     // The speaker curve carries more low mid than the old one-pole pair, so the
     // block is trimmed to leave the preset library where it was measured.
@@ -231,7 +250,10 @@ class Cab {
       line_.write(dry);
       // The baffle reflection is duller than the direct wave: 2.5 kHz one-pole.
       reflection_ = 0.985f * reflection_ + 0.015f * line_.readInterp(micSamples);
-      const float room = dry + 0.16f * reflection_;
+      // ROOM is the second reflection off the back wall, a duller and later tap
+      room2_ = 0.985f * room2_ + 0.015f * line_.readInterp(micSamples * 2.2f);
+      const float room = dry + (0.16f + roomAmt * 0.10f) * reflection_ +
+                         roomAmt * 0.22f * room2_;
       float y = hp_.process(room);
       y = thump_.process(y);
       y = reso_.process(y);
@@ -251,12 +273,13 @@ class Cab {
   static constexpr float kMakeup = 0.90f;
   float lowCut_ = 80.0f, highCut_ = 6500.0f;
   float presenceNorm_ = 45.0f, resoNorm_ = 40.0f, micNorm_ = 35.0f;
+  float sizeNorm_ = 2.0f, micTypeNorm_ = 0.0f, micDistNorm_ = 30.0f, roomNorm_ = 20.0f;
   Biquad hp_, thump_, reso_, box_, dip_, cone_, air_, lp_;
   DelayLine line_;
   CabinetIr ir_;
   std::vector<float> dry_;
   bool irOn_ = false;
-  float reflection_ = 0.0f;
+  float reflection_ = 0.0f, room2_ = 0.0f;
 };
 
 // Five-band tone stack with a sweepable parametric mid and output level.
@@ -265,7 +288,7 @@ class Eq {
   void prepare(float sr) {
     sr_ = sr;
     reset();
-    update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f);
+    update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, 50.0f, 50.0f, 50.0f);
   }
 
   void reset() {
@@ -274,33 +297,43 @@ class Eq {
     mid_.reset();
     highMid_.reset();
     high_.reset();
+    sub_.reset();
+    presence_.reset();
+    air_.reset();
   }
 
-  void update(float low, float lowMid, float mid, float highMid, float high, float freqHz, float q) {
+  void update(float low, float lowMid, float mid, float highMid, float high, float freqHz, float q,
+              float sub, float presence, float air) {
     const float scale = 0.30f;
+    sub_.setLowShelf(sr_, 60.0f, (sub - 50.0f) * scale);
     low_.setLowShelf(sr_, 110.0f, (low - 50.0f) * scale);
     lowMid_.setPeaking(sr_, 320.0f, 0.9f, (lowMid - 50.0f) * scale);
     mid_.setPeaking(sr_, clampf(freqHz, 200.0f, 4000.0f), clampf(q, 0.3f, 8.0f),
                     (mid - 50.0f) * scale);
     highMid_.setPeaking(sr_, 2600.0f, 0.9f, (highMid - 50.0f) * scale);
+    presence_.setPeaking(sr_, 3200.0f, 1.1f, (presence - 50.0f) * scale);
     high_.setHighShelf(sr_, 6800.0f, (high - 50.0f) * scale);
+    air_.setHighShelf(sr_, 11000.0f, (air - 50.0f) * scale);
   }
 
   void process(float* b, int n, float levelNorm) {
     const float level = 0.5f + levelNorm;
     for (int i = 0; i < n; ++i) {
-      float y = low_.process(b[i]);
+      float y = sub_.process(b[i]);
+      y = low_.process(y);
       y = lowMid_.process(y);
       y = mid_.process(y);
       y = highMid_.process(y);
+      y = presence_.process(y);
       y = high_.process(y);
+      y = air_.process(y);
       b[i] = y * level;
     }
   }
 
  private:
   float sr_ = 48000.0f;
-  Biquad low_, lowMid_, mid_, highMid_, high_;
+  Biquad low_, lowMid_, mid_, highMid_, high_, sub_, presence_, air_;
 };
 
 }  // namespace am

@@ -25,18 +25,32 @@ class RingMod {
     updateTone(55.0f);
   }
 
-  void reset() { tone_.reset(); }
+  void reset() {
+    tone_.reset();
+    reso_.reset();
+  }
 
   void updateTone(float toneNorm) {
     const float hz = 400.0f * std::pow(30.0f, clampf(toneNorm, 0.0f, 1.0f));
     tone_.setLowpass(sr_, clampf(hz, 400.0f, 12000.0f), 0.7f);
   }
 
-  void process(float* b, int n, int wave, float freqHz, float mixNorm) {
+  void process(float* b, int n, int wave, float freqHz, float mixNorm, float rateHz,
+               float depthNorm, float intensityNorm, float resoNorm) {
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
-    const float inc = clampf(freqHz, 20.0f, 4000.0f) / sr_;
+    // RATE and DEPTH move the carrier itself, which is what turns the static ring mod
+    // into a siren; INTENSITY drives the multiplier harder and RESONANCE rings the
+    // carrier's own band, so the metallic tone has a pitch instead of a hiss.
+    const float base = clampf(freqHz, 20.0f, 4000.0f);
+    const float depth = clampf(depthNorm, 0.0f, 1.0f);
+    const float intensity = 1.0f + clampf(intensityNorm, 0.0f, 1.0f) * 1.6f;
+    const float reso = clampf(resoNorm, 0.0f, 1.0f);
+    lfo_.setRate(clampf(rateHz, 0.1f, 20.0f), sr_);
+    reso_.setPeaking(sr_, base, 2.4f, reso * 10.0f);
 
     for (int i = 0; i < n; ++i) {
+      const float sweep = std::pow(2.0f, lfo_.next() * depth * 2.0f);
+      const float inc = clampf(base * sweep, 20.0f, 6000.0f) / sr_;
       phase_ += inc;
       if (phase_ >= 1.0f) phase_ -= 1.0f;
       float carrier;
@@ -54,7 +68,7 @@ class RingMod {
       const float dry = b[i];
       // Multiplying by a carrier halves the energy of a two-tone product; without the
       // make-up the ring mod always sounded like a volume drop.
-      const float wet = tone_.process(dry * carrier) * 2.1f;
+      const float wet = reso_.process(tone_.process(dry * carrier * intensity)) * 2.1f;
       b[i] = dry * (1.0f - mix) + wet * mix;
     }
   }
@@ -63,6 +77,8 @@ class RingMod {
   float sr_ = 48000.0f;
   float phase_ = 0.0f;
   Biquad tone_;
+  Biquad reso_;
+  Lfo lfo_;
 };
 
 /**

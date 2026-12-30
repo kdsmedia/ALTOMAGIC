@@ -4,15 +4,15 @@
 
 | Skenario | Arsip yang dipakai |
 |---|---|
-| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.5.58.zip` + `ALTOMAGIC-konfigurasi-1.5.58.zip` |
-| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.5.58.zip` |
+| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.6.0.zip` + `ALTOMAGIC-konfigurasi-1.6.0.zip` |
+| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.6.0.zip` |
 | Ingin membangun ulang APK yang sama | source + konfigurasi + keystore (terpisah) |
-| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.5.58.zip` bagian `09-WEBSITE-BLOG` |
+| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.6.0.zip` bagian `09-WEBSITE-BLOG` |
 
 ## 2. Langkah pemulihan lengkap
 
-1. Ekstrak `ALTOMAGIC-source-1.5.58.zip` sehingga terbentuk folder `ALTOMAGIC/`.
-2. Ekstrak `ALTOMAGIC-konfigurasi-1.5.58.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
+1. Ekstrak `ALTOMAGIC-source-1.6.0.zip` sehingga terbentuk folder `ALTOMAGIC/`.
+2. Ekstrak `ALTOMAGIC-konfigurasi-1.6.0.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
 3. Pasang JDK 21, Android SDK platform 36, build-tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1.
 4. Set `ANDROID_HOME` dan `JAVA_HOME`.
 5. Pulihkan keystore dari cadangan terenkripsi, letakkan di `ALTOMEDIA/ALTOMAGIC-keystore.jks`.
@@ -44,8 +44,8 @@ Lakukan sekali per kuartal. Pemulihan yang belum pernah diuji tidak dapat dianda
 
 ```bash
 sha256sum -c <<'EOF'
-59f8e35866cc697509263ca07e0500df9713e7efe58bcb37d52f977c2cdced5b  ALTOMAGIC-source-1.5.58.zip
-d6b1e49ea5d2a9d2e15f5f34518fb7382fca33ada79918cd21646423f082d236  ALTOMAGIC-aset-dokumen-1.5.58.zip
-2a4f175854dbc519b908485940cebee57527978e73c261e08706c3fc4c9c27b9  ALTOMAGIC-konfigurasi-1.5.58.zip
+59f8e35866cc697509263ca07e0500df9713e7efe58bcb37d52f977c2cdced5b  ALTOMAGIC-source-1.6.0.zip
+f7b32da2bc558af94390c61d4b28fad6f819c18b949034a69f1bf82307afe438  ALTOMAGIC-aset-dokumen-1.6.0.zip
+2a4f175854dbc519b908485940cebee57527978e73c261e08706c3fc4c9c27b9  ALTOMAGIC-konfigurasi-1.6.0.zip
 EOF
 ```

@@ -1069,6 +1069,57 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.0 release: the 20-pedal mixer console, and 30 new knobs that do something (2026-12-27)
+
+Owner request (the master prompt): a mixer system for the 20 pedals with 178 parameters, built
+on the existing chain without removing anything, matching the reference console artwork.
+
+* **`ui/ConsoleSkin.kt`** (new) holds the console hardware: `consoleChamfer` (45 degree
+  corners), `consoleFrame` (dark body, the neon light pipe in three passes on a
+  blue -> cyan -> indigo -> violet -> magenta gradient, then a gunmetal collar), `ConsolePanel`,
+  `MetalLabel` (extruded silver code block), `GlossPill` (RESET / ON / CLOSE), `ConsoleCell`
+  (bevelled bay with a lit top lip and a dark seat) and `ConsoleKnob`.
+* **`ui/ModuleSheet.kt`** is now the reference console: one outer frame, a two-row header
+  (code + cyan title, then RESET / ON-OFF / CLOSE), the character chips as cyan pills inside a
+  horizontal scroll, then a **5-column grid of cells** that scrolls inside the sheet, and the
+  A-D preset slots plus CLOSE pinned at the bottom. The header is two rows because a phone
+  sheet is ~340 dp wide; on one row the title and the keys overflowed.
+* `ConsoleKnob` is the reference pot: brushed silver dome with spun turns, a cyan pointer, a
+  cyan -> magenta travel arc, the minimum and maximum printed at the arc ends, and the value
+  in a dark chip under the dome.
+* **30 new parameters are wired to the DSP**, not stubs:
+  `COMP SUSTAIN` (pre-gain into the detector, output trimmed by the same factor),
+  `WAH RANGE` (sweep span in octaves), `WAH Q` (filter width) and `WAH RESONANCE` (the SVF
+  band-pass output mixed back, which is what makes the wah talk),
+  `CAB SPEAKER SIZE` (scales every resonance), `MIC TYPE` (DYN / COND / RIBBON), `MIC DISTANCE`
+  (moves the baffle reflection) and `ROOM` (a second, later reflection),
+  `EQ SUB BASS`, `PRESENCE` and `AIR` (three more biquads),
+  `CHORUS DELAY TIME`, `DETUNE` and `FEEDBACK`,
+  `FLANGER DELAY TIME`, `RESONANCE`, `WIDTH` (a second tap) and `WAVEFORM`,
+  `PHASER CENTER FREQUENCY`, `RESONANCE`, `WIDTH` and `STEREO` (a second allpass chain a
+  quarter cycle behind),
+  `TREMOLO SYMMETRY`, `PHASE` and `OFFSET`,
+  `ZENM RATE`, `DEPTH`, `INTENSITY` and `RESONANCE`.
+* **Every new knob is neutral at its default**, so the 200 shipped presets keep the sound they
+  were measured with (`presetcheck`: -16.1 .. -15.8 dBFS RMS, 0 silent / clipping / ringing).
+  A default that moved the sound was the first thing this pass got wrong: `SUSTAIN 35 %`,
+  `RESONANCE 45 %`, `INTENSITY 70 %` and the chorus base delay all shifted the library.
+* `ParamDef.options` is new: a stepped parameter prints the name of its position
+  (`1x12` / `2x12` / `4x12`, `DYN` / `COND` / `RIBBON`) instead of a bare number.
+* Guards: `tools/dspcheck.cpp` gained `mixerKnobsPass`, which renders the same tone at the
+  minimum and the maximum of **each** new knob and fails when the two buffers are identical
+  (30/30 move the sound). `MixerSpecTest` pins the spec parameter list of the nine finished
+  pedals, and `thePendingPedalsAreNamed` records the eleven that still keep their old knobs.
+* **Still pending against the brief** (the honest list): the full spec parameter set for
+  SHELL, BORVE, DRST, DIST, FUZZ, PREAMP, PITCH, HARM, DELAY, TAPE and REV; DIST's four
+  characters (TUBE OD / CLASSIC / FUZZ / HIGH-GAIN); a mixer cell sized for a tablet; true
+  left/right placement for PHASER STEREO and the flanger, which needs those pedals moved onto
+  the stereo bus; and the 178-parameter count (this release ships 184 knobs in total, with 30
+  of them new).
+* 209 tests pass. versionCode 80, 8,429,673 bytes, sha256
+  `00d026aa7e99f017836e...`; AAB 7,221,716 bytes.
+  Snapshots: `/tmp/console-drive.png`, `/tmp/console-eq.png`, `/tmp/console-phone-eq7.png`.
+
 ## 1.5.58 release: NG-9 is a seven-knob gate on the main panel (2026-12-31)
 
 Owner spec: "Lakukan perubahan khusus pada modul NOISE GATE yang berada di PANEL UTAMA...

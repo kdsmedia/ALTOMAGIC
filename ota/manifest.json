@@ -1,24 +1,25 @@
 {
   "channel": "stable",
-  "latest": "1.5.58",
+  "latest": "1.6.0",
   "mode": "flexible",
-  "version_name": "1.5.58",
-  "version_code": 79,
+  "version_name": "1.6.0",
+  "version_code": 80,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "3841f21d7cd9e9789c985f2d9801602848c86262689cc864983d30393f55a3eb",
-  "title": "ALTOMAGIC 1.5.58 - NOISE GATE tujuh potensio di panel utama",
+  "sha256": "00d026aa7e99f017836ea8bf4f1728b071d2a5847d7391f40643a21a0b0f1476",
+  "title": "ALTOMAGIC 1.6.0 - Konsol mixer 20 pedal: bingkai neon, knob silver 3D, 30 parameter baru",
   "description": "Noise gate NG-9 sekarang punya tujuh potensio lengkap di panel utama - threshold, release, attack, hold, range, sensitivity, hysteresis - tersusun empat di atas dan tiga di tengah, semuanya tersambung ke DSP.",
   "notes": [
-    "NOISE GATE di panel utama kini punya tujuh potensio: THRESHOLD, RELEASE, ATTACK, HOLD, RANGE, SENSITIVITY, HYSTERESIS.",
-    "Empat potensio di baris pertama dan tiga di baris kedua, tersusun simetris; blok gate ikut diperbesar.",
-    "HYSTERESIS baru: jarak ambang buka dan tutup 0-24 dB, jadi gate tidak lagi berkedip saat nada meluruh.",
-    "RANGE mengatur seberapa dalam gate meredam saat tertutup (100 % senyap, 0 % tembus).",
-    "Label DECAY menjadi RELEASE, SENS menjadi SENSITIVITY, DEPTH menjadi RANGE; nilainya tidak berubah, preset lama tetap sama bunyinya.",
-    "Ketujuh potensio terhubung langsung ke DSP dan bekerja seketika."
+    "Konsol pedal baru: satu bingkai luar dengan empat sudut terpotong miring, garis neon cyan ke magenta, panel navy gelap, dan sel ber-bevel untuk setiap potensio.",
+    "Header konsol: kode pedal dalam logam timbul, nama efek cyan, lalu tombol RESET, ON/OFF dan CLOSE yang glossy 3D.",
+    "Knob baru: aluminium silver 3D dengan busur cyan ke magenta, penunjuk cyan, nilai minimum dan maksimum di ujung busur, serta kotak nilai di bawah knob.",
+    "Pemilih karakter (DIST, CAB, ZENM, dan lainnya) memakai pil cyan saat aktif dan navy bergaris neon saat tidak.",
+    "Parameter mixer baru yang tersambung ke DSP: COMP SUSTAIN, WAH RANGE + Q + RESONANCE, CAB SPEAKER SIZE + MIC TYPE + MIC DISTANCE + ROOM, EQ SUB BASS + PRESENCE + AIR, CHORUS DELAY TIME + DETUNE + FEEDBACK, FLANGER DELAY TIME + RESONANCE + WIDTH + WAVEFORM, PHASER CENTER FREQUENCY + RESONANCE + WIDTH + STEREO, TREMOLO SYMMETRY + PHASE + OFFSET, ZENM RATE + DEPTH + INTENSITY + RESONANCE.",
+    "Semua knob baru netral pada nilai bawaannya, jadi 200 preset bawaan tidak berubah bunyinya.",
+    "Preset, noise gate, tuner, spectrum analyzer, dan OTA tetap seperti sebelumnya."
   ],
   "changelog": [
     "NOISE GATE di panel utama kini punya tujuh potensio: THRESHOLD, RELEASE, ATTACK, HOLD, RANGE, SENSITIVITY, HYSTERESIS.",
@@ -40,6 +41,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8380483,
+  "size_bytes": 8429673,
   "release_date": "2026-12-30"
 }

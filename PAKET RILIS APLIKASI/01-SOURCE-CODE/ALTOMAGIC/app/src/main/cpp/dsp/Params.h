@@ -75,8 +75,9 @@ enum ParamId : int {
   GateThreshold, GateDecay, GateSens, GateAttack, GateHold, GateDepth, GateHysteresis,
   // comp
   CompThreshold, CompRatio, CompAttack, CompRelease, CompLevel, CompMix, CompKnee,
+  CompSustain,
   // wah
-  WahSens, WahAttack, WahDecay, WahFreq, WahReso, WahMix,
+  WahSens, WahAttack, WahDecay, WahFreq, WahReso, WahMix, WahRange, WahQ,
   // swell
   SwellSens, SwellAttack, SwellCurve, SwellLevel, SwellMix,
   // booster
@@ -92,20 +93,26 @@ enum ParamId : int {
   PreampGain, PreampBass, PreampMiddle, PreampTreble, PreampLevel, PreampMix,
   // cab
   CabLowCut, CabHighCut, CabPresence, CabReso, CabMic, CabLevel, CabMix,
+  CabSize, CabMicType, CabMicDist, CabRoom,
   // eq
   EqBass, EqLowMid, EqMid, EqHighMid, EqTreble, EqFreq, EqQ, EqLevel,
+  EqSub, EqPresence, EqAir,
   // pitch
   PitchOct1, PitchOct2, PitchDry, PitchTone, PitchMix,
   // harmonist
   HarmShift, HarmMix, HarmFeedback, HarmVoice,
   // chorus
   ChorusRate, ChorusDepth, ChorusWidth, ChorusTone, ChorusMix,
+  ChorusDelay, ChorusDetune, ChorusFeedback,
   // flanger
   FlangerRate, FlangerDepth, FlangerFeedback, FlangerManual, FlangerMix,
+  FlangerDelay, FlangerReso, FlangerWidth, FlangerWave,
   // phaser
   PhaserRate, PhaserDepth, PhaserFeedback, PhaserStages, PhaserMix,
+  PhaserCenter, PhaserReso, PhaserWidth, PhaserStereo,
   // tremolo
   TremoloRate, TremoloDepth, TremoloShape, TremoloStereo, TremoloMix,
+  TremoSymmetry, TremoPhase, TremoOffset,
   // delay
   DelayTime, DelayFeedback, DelayTone, DelayMod, DelayMix,
   // tape echo
@@ -116,6 +123,7 @@ enum ParamId : int {
   SpringDwell, SpringTone, SpringMix, SpringSplash,
   // ring mod
   RingFreq, RingMix, RingTone,
+  RingRate, RingDepth, RingIntensity, RingReso,
   // bitcrush
   CrushBits, CrushRate, CrushMix, CrushFilter,
   // seven-band graphic eq
@@ -145,27 +153,27 @@ constexpr int kBase[kModuleCount] = {
 
 constexpr int kParamCount[kModuleCount] = {
     7,  // gate
-    7,  // comp
-    6,  // wah
+    8,  // comp
+    8,  // wah
     5,  // swell
     4,  // booster
     7,  // drive
     5,  // dist
     5,  // fuzz
     6,  // preamp
-    7,  // cab
-    8,  // eq
+    11, // cab
+    11, // eq
     5,  // pitch
     4,  // harmonist
-    5,  // chorus
-    5,  // flanger
-    5,  // phaser
-    5,  // tremolo
+    8,  // chorus
+    9,  // flanger
+    9,  // phaser
+    8,  // tremolo
     5,  // delay
     4,  // tape echo
     4,  // reverb
     4,  // spring
-    3,  // ring mod
+    7,  // ring mod
     4,  // bitcrush
     8,  // seven-band graphic eq
     4,  // maximizer
@@ -257,8 +265,8 @@ struct ParamStore {
     }
     static const float kDefaults[ParamCount] = {
         -55.0f, 120.0f, 55.0f, 5.0f, 60.0f, 100.0f, 5.0f,  // gate
-        -24.0f, 4.0f, 8.0f, 180.0f, 50.0f, 100.0f, 0.0f,  // comp
-        55.0f, 12.0f, 220.0f, 600.0f, 4.5f, 100.0f,  // wah
+        -24.0f, 4.0f, 8.0f, 180.0f, 50.0f, 100.0f, 0.0f, 0.0f,  // comp
+        55.0f, 12.0f, 220.0f, 600.0f, 0.0f, 100.0f, 55.0f, 4.5f,  // wah
         55.0f, 120.0f, 40.0f, 60.0f, 100.0f,  // swell
         12.0f, 50.0f, 60.0f, 100.0f,  // booster
         45.0f, 50.0f, 52.0f, 55.0f, 40.0f, 60.0f, 100.0f,  // drive
@@ -266,18 +274,24 @@ struct ParamStore {
         62.0f, 45.0f, 55.0f, 50.0f, 100.0f,  // fuzz
         48.0f, 50.0f, 50.0f, 55.0f, 62.0f, 100.0f,  // preamp
         80.0f, 6500.0f, 45.0f, 40.0f, 35.0f, 55.0f, 100.0f,  // cab
+        2.0f, 0.0f, 30.0f, 20.0f,  // cab: size, mic type, mic distance, room
         50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, 50.0f,  // eq
+        50.0f, 50.0f, 50.0f,  // eq: sub, presence, air
         55.0f, 0.0f, 70.0f, 50.0f, 40.0f,  // pitch
         0.0f, 35.0f, 0.0f, 50.0f,  // harmonist
-        0.8f, 55.0f, 60.0f, 55.0f, 45.0f,  // chorus
+        0.8f, 55.0f, 60.0f, 55.0f, 45.0f, 8.0f, 0.0f, 0.0f,  // chorus
         0.25f, 50.0f, 35.0f, 45.0f, 45.0f,  // flanger
+        2.0f, 0.0f, 0.0f, 0.0f,  // flanger: delay, reso, width, wave
         0.4f, 60.0f, 30.0f, 4.0f, 50.0f,  // phaser
+        170.0f, 0.0f, 60.0f, 0.0f,  // phaser: centre, reso, width, stereo
         4.0f, 55.0f, 30.0f, 40.0f, 100.0f,  // tremolo
+        50.0f, 0.0f, 0.0f,  // tremolo: symmetry, phase, offset
         380.0f, 38.0f, 55.0f, 20.0f, 32.0f,  // delay
         420.0f, 25.0f, 38.0f, 30.0f,  // tape echo
         2.6f, 24.0f, 55.0f, 28.0f,  // reverb
         45.0f, 55.0f, 28.0f, 30.0f,  // spring
         440.0f, 40.0f, 55.0f,  // ring mod
+        0.5f, 0.0f, 0.0f, 0.0f,  // ring mod: rate, depth, intensity, reso
         8.0f, 55.0f, 40.0f, 50.0f,  // bitcrush
         50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 50.0f,  // seven-band graphic eq
         -6.0f, -0.5f, 80.0f, 0.0f,  // maximizer

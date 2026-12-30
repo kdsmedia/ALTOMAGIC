@@ -598,7 +598,7 @@ static void cabTonePass() {
   for (int type = 0; type < 4; ++type) {
     am::Cab cab;
     cab.prepare(48000.0f);
-    cab.update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f);
+    cab.update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f, 2.0f, 0.0f, 30.0f, 20.0f);
     auto at = [&](double hz) {
       cab.reset();
       return toneDb([&](float* b, int n) { cab.process(b, n, type, 0.5f, 1.0f); }, hz);
@@ -628,7 +628,7 @@ static double compRms(float kneeDb, float amp) {
       const double t = (blk * 4800 + i) / 48000.0;
       b[i] = amp * static_cast<float>(std::sin(2.0 * M_PI * 220.0 * t));
     }
-    comp.process(b.data(), 4800, -24.0f, 4.0f, 8.0f, 180.0f, 0.5f, kneeDb);
+    comp.process(b.data(), 4800, -24.0f, 4.0f, 8.0f, 180.0f, 0.5f, kneeDb, 0.0f);
     if (blk >= 2) for (int i = 0; i < 4800; ++i) acc += b[i] * b[i];
   }
   return std::sqrt(acc / (2.0 * 4800.0));
@@ -1364,6 +1364,215 @@ static void humGatePass() {
  * behaviour the gate shipped with before the knobs existed: 5 dB of hysteresis is the
  * 0.55 factor of 1.5.57, so an old preset sounds the same.
  */
+
+// ---------------------------------------------------------------------------
+// Active pedal mixer: every knob of a console must move the sound
+//
+// The owner's rule is that no control may exist without a job in the DSP. This
+// pass renders the same tone twice, once with the knob at its minimum and once at
+// its maximum, and demands that the two outputs differ. A knob that is only
+// decoration leaves the two buffers identical and fails the build.
+// ---------------------------------------------------------------------------
+namespace {
+struct Render {
+  std::vector<float> tail;
+};
+
+template <typename Fn>
+Render renderTone(double hz, double amp, Fn fn) {
+  const int block = 4800;
+  std::vector<float> b(block);
+  Render out;
+  for (int blk = 0; blk < 6; ++blk) {
+    for (int i = 0; i < block; ++i) {
+      const double t = (blk * block + i) / 48000.0;
+      b[i] = static_cast<float>(amp * std::sin(2.0 * M_PI * hz * t));
+    }
+    fn(b.data(), block);
+  }
+  out.tail = b;
+  return out;
+}
+
+double rmsOf(const std::vector<float>& b) {
+  double acc = 0.0;
+  for (float v : b) acc += static_cast<double>(v) * v;
+  return std::sqrt(acc / std::max<size_t>(1, b.size()));
+}
+
+// Difference of two renders, in dB relative to the louder of the two.
+double deltaDb(const Render& a, const Render& b) {
+  double acc = 0.0;
+  for (size_t i = 0; i < a.tail.size(); ++i) {
+    const double d = static_cast<double>(a.tail[i]) - b.tail[i];
+    acc += d * d;
+  }
+  const double diff = std::sqrt(acc / std::max<size_t>(1, a.tail.size()));
+  const double ref = std::max(rmsOf(a.tail), rmsOf(b.tail));
+  if (ref < 1e-9) return -120.0;
+  return 20.0 * std::log10(std::max(diff, 1e-9) / ref);
+}
+
+void knobMoves(const char* name, double db) {
+  std::printf("  %-22s %+6.1f dB between min and max\n", name, db);
+  check(db > -40.0, "the knob does nothing to the sound");
+}
+}  // namespace
+
+static void mixerKnobsPass() {
+  std::printf("== mixer knobs move the sound (1.6.0)\n");
+  // COMP: SUSTAIN drives the detector harder
+  {
+    auto run = [](float s) {
+      return [s](float* b, int n) {
+        am::Compressor c;
+        c.prepare(48000.0f);
+        c.process(b, n, -30.0f, 6.0f, 5.0f, 120.0f, 0.5f, 6.0f, s);
+      };
+    };
+    knobMoves("comp sustain", deltaDb(renderTone(220.0, 0.35, run(0.0f)),
+                                     renderTone(220.0, 0.35, run(1.0f))));
+  }
+  // WAH: RANGE widens the sweep, Q narrows the peak, RESONANCE lifts it
+  {
+    auto run = [](float reso, float q, float range) {
+      return [reso, q, range](float* b, int n) {
+        am::Wah w;
+        w.prepare(48000.0f);
+        w.process(b, n, 0.8f, 5.0f, 200.0f, 600.0f, reso, q, range);
+      };
+    };
+    knobMoves("wah range", deltaDb(renderTone(220.0, 0.3, run(0.45f, 4.5f, 0.0f)),
+                                  renderTone(220.0, 0.3, run(0.45f, 4.5f, 1.0f))));
+    knobMoves("wah q", deltaDb(renderTone(220.0, 0.3, run(0.45f, 0.5f, 0.55f)),
+                               renderTone(220.0, 0.3, run(0.45f, 12.0f, 0.55f))));
+    knobMoves("wah resonance", deltaDb(renderTone(220.0, 0.3, run(0.0f, 4.5f, 0.55f)),
+                                      renderTone(220.0, 0.3, run(1.0f, 4.5f, 0.55f))));
+  }
+  // CAB: size, mic type, distance and room
+  {
+    auto run = [](float size, float micType, float dist, float room) {
+      return [size, micType, dist, room](float* b, int n) {
+        am::Cab cab;
+        cab.prepare(48000.0f);
+        cab.update(80.0f, 6500.0f, 0.45f, 0.4f, 0.35f, size, micType, dist, room);
+        cab.process(b, n, 0, 0.55f, 1.0f);
+      };
+    };
+    knobMoves("cab size", deltaDb(renderTone(220.0, 0.3, run(0.0f, 0.0f, 30.0f, 20.0f)),
+                                  renderTone(220.0, 0.3, run(2.0f, 0.0f, 30.0f, 20.0f))));
+    knobMoves("cab mic type", deltaDb(renderTone(3000.0, 0.3, run(2.0f, 0.0f, 30.0f, 20.0f)),
+                                      renderTone(3000.0, 0.3, run(2.0f, 2.0f, 30.0f, 20.0f))));
+    knobMoves("cab mic distance", deltaDb(renderTone(220.0, 0.3, run(2.0f, 0.0f, 0.0f, 20.0f)),
+                                          renderTone(220.0, 0.3, run(2.0f, 0.0f, 100.0f, 20.0f))));
+    knobMoves("cab room", deltaDb(renderTone(220.0, 0.3, run(2.0f, 0.0f, 30.0f, 0.0f)),
+                                  renderTone(220.0, 0.3, run(2.0f, 0.0f, 30.0f, 100.0f))));
+  }
+  // EQ: sub, presence and air are three more bands
+  {
+    auto run = [](float sub, float presence, float air) {
+      return [sub, presence, air](float* b, int n) {
+        am::Eq eq;
+        eq.prepare(48000.0f);
+        eq.update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, sub, presence, air);
+        eq.process(b, n, 0.5f);
+      };
+    };
+    knobMoves("eq sub", deltaDb(renderTone(60.0, 0.3, run(0.0f, 50.0f, 50.0f)),
+                                renderTone(60.0, 0.3, run(100.0f, 50.0f, 50.0f))));
+    knobMoves("eq presence", deltaDb(renderTone(3200.0, 0.3, run(50.0f, 0.0f, 50.0f)),
+                                     renderTone(3200.0, 0.3, run(50.0f, 100.0f, 50.0f))));
+    knobMoves("eq air", deltaDb(renderTone(12000.0, 0.3, run(50.0f, 50.0f, 0.0f)),
+                                renderTone(12000.0, 0.3, run(50.0f, 50.0f, 100.0f))));
+  }
+  // FLANGER: delay, resonance, width and waveform
+  {
+    auto run = [](float delay, float reso, float width, float wave) {
+      return [delay, reso, width, wave](float* b, int n) {
+        am::Flanger f;
+        f.prepare(48000.0f);
+        f.process(b, n, 0.25f, 0.5f, 0.35f, 0.45f, 1.0f, delay, reso, width, wave);
+      };
+    };
+    knobMoves("flanger delay", deltaDb(renderTone(220.0, 0.3, run(0.2f, 0.35f, 0.6f, 0.0f)),
+                                       renderTone(220.0, 0.3, run(8.0f, 0.35f, 0.6f, 0.0f))));
+    knobMoves("flanger resonance", deltaDb(renderTone(220.0, 0.3, run(1.0f, 0.0f, 0.6f, 0.0f)),
+                                           renderTone(220.0, 0.3, run(1.0f, 1.0f, 0.6f, 0.0f))));
+    knobMoves("flanger width", deltaDb(renderTone(220.0, 0.3, run(1.0f, 0.35f, 0.0f, 0.0f)),
+                                       renderTone(220.0, 0.3, run(1.0f, 0.35f, 1.0f, 0.0f))));
+    knobMoves("flanger waveform", deltaDb(renderTone(220.0, 0.3, run(1.0f, 0.35f, 0.6f, 0.0f)),
+                                          renderTone(220.0, 0.3, run(1.0f, 0.35f, 0.6f, 1.0f))));
+  }
+  // PHASER: centre, resonance, width and the second chain
+  {
+    auto run = [](float center, float reso, float width, float stereo) {
+      return [center, reso, width, stereo](float* b, int n) {
+        am::Phaser ph;
+        ph.prepare(48000.0f);
+        ph.process(b, n, 0.4f, 0.6f, 0.3f, 4.0f, 1.0f, center, reso, width, stereo);
+      };
+    };
+    knobMoves("phaser centre", deltaDb(renderTone(220.0, 0.3, run(100.0f, 0.4f, 0.6f, 0.0f)),
+                                       renderTone(220.0, 0.3, run(1200.0f, 0.4f, 0.6f, 0.0f))));
+    knobMoves("phaser resonance", deltaDb(renderTone(220.0, 0.3, run(170.0f, 0.0f, 0.6f, 0.0f)),
+                                          renderTone(220.0, 0.3, run(170.0f, 1.0f, 0.6f, 0.0f))));
+    knobMoves("phaser width", deltaDb(renderTone(220.0, 0.3, run(170.0f, 0.4f, 0.0f, 0.0f)),
+                                      renderTone(220.0, 0.3, run(170.0f, 0.4f, 1.0f, 0.0f))));
+    knobMoves("phaser stereo", deltaDb(renderTone(220.0, 0.3, run(170.0f, 0.4f, 0.6f, 0.0f)),
+                                       renderTone(220.0, 0.3, run(170.0f, 0.4f, 0.6f, 1.0f))));
+  }
+  // TREMOLO: symmetry, phase and offset
+  {
+    auto run = [](float sym, float phase, float offset) {
+      return [sym, phase, offset](float* b, int n) {
+        am::Tremolo t;
+        t.prepare(48000.0f);
+        t.process(b, n, 4.0f, 0.8f, 0.3f, 0.4f, 1.0f, sym, phase, offset);
+      };
+    };
+    knobMoves("tremolo symmetry", deltaDb(renderTone(220.0, 0.3, run(0.0f, 0.0f, 0.0f)),
+                                          renderTone(220.0, 0.3, run(100.0f, 0.0f, 0.0f))));
+    knobMoves("tremolo phase", deltaDb(renderTone(220.0, 0.3, run(0.5f, 0.0f, 0.0f)),
+                                       renderTone(220.0, 0.3, run(0.5f, 180.0f, 0.0f))));
+    knobMoves("tremolo offset", deltaDb(renderTone(220.0, 0.3, run(0.5f, 0.0f, 0.0f)),
+                                        renderTone(220.0, 0.3, run(0.5f, 0.0f, 100.0f))));
+  }
+  // RING MOD: rate, depth, intensity and resonance
+  {
+    auto run = [](float rate, float depth, float intensity, float reso) {
+      return [rate, depth, intensity, reso](float* b, int n) {
+        am::RingMod r;
+        r.prepare(48000.0f);
+        r.process(b, n, 0, 440.0f, 1.0f, rate, depth, intensity, reso);
+      };
+    };
+    knobMoves("ringmod rate", deltaDb(renderTone(220.0, 0.3, run(0.1f, 1.0f, 0.7f, 0.3f)),
+                                      renderTone(220.0, 0.3, run(12.0f, 1.0f, 0.7f, 0.3f))));
+    knobMoves("ringmod depth", deltaDb(renderTone(220.0, 0.3, run(2.0f, 0.0f, 0.7f, 0.3f)),
+                                       renderTone(220.0, 0.3, run(2.0f, 1.0f, 0.7f, 0.3f))));
+    knobMoves("ringmod intensity", deltaDb(renderTone(220.0, 0.3, run(2.0f, 0.5f, 0.0f, 0.3f)),
+                                           renderTone(220.0, 0.3, run(2.0f, 0.5f, 1.0f, 0.3f))));
+    knobMoves("ringmod resonance", deltaDb(renderTone(220.0, 0.3, run(2.0f, 0.5f, 0.7f, 0.0f)),
+                                           renderTone(220.0, 0.3, run(2.0f, 0.5f, 0.7f, 1.0f))));
+  }
+  // CHORUS: delay time, detune and feedback
+  {
+    auto run = [](float delayMs, float detune, float fb) {
+      return [delayMs, detune, fb](float* b, int n) {
+        am::Chorus ch;
+        ch.prepare(48000.0f);
+        ch.process(b, n, 0.8f, 0.55f, 0.6f, 1.0f, delayMs, detune, fb);
+      };
+    };
+    knobMoves("chorus delay", deltaDb(renderTone(220.0, 0.3, run(1.0f, 0.0f, 0.0f)),
+                                      renderTone(220.0, 0.3, run(30.0f, 0.0f, 0.0f))));
+    knobMoves("chorus detune", deltaDb(renderTone(220.0, 0.3, run(12.0f, 0.0f, 0.0f)),
+                                       renderTone(220.0, 0.3, run(12.0f, 50.0f, 0.0f))));
+    knobMoves("chorus feedback", deltaDb(renderTone(220.0, 0.3, run(12.0f, 0.0f, 0.0f)),
+                                         renderTone(220.0, 0.3, run(12.0f, 0.0f, 0.9f))));
+  }
+}
+
 static void gateKnobsPass() {
   const float sr = 48000.0f;
   const int block = 512;
@@ -1632,6 +1841,7 @@ int main() {
   quietNotePass();
   humGatePass();
   gateKnobsPass();
+  mixerKnobsPass();
   denoisePass();
 
   std::printf("== input ring resampler\n");
