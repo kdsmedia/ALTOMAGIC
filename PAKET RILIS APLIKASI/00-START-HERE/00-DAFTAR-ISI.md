@@ -22,7 +22,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `00-START-HERE/02-LAPORAN-AKHIR-PAKET.pdf` | 5 |
 | `00-START-HERE/03-STATUS-DAN-KETERBATASAN.docx` | 38 |
 | `00-START-HERE/03-STATUS-DAN-KETERBATASAN.md` | 4 |
-| `00-START-HERE/03-STATUS-DAN-KETERBATASAN.pdf` | 7 |
+| `00-START-HERE/03-STATUS-DAN-KETERBATASAN.pdf` | 8 |
 
 ## 01-SOURCE-CODE
 
@@ -373,6 +373,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `06-TESTING/log/kontrak-jni.txt` | 1 |
 | `06-TESTING/log/lint-release.txt` | 40 |
 | `06-TESTING/log/verifikasi-apk.txt` | 61 |
+| `06-TESTING/log/verifikasi-ota-live.txt` | 3 |
 
 ## 07-PLAY-CONSOLE
 
@@ -474,10 +475,10 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `09-WEBSITE-BLOG/halaman/terms.html` | 11 |
 | `09-WEBSITE-BLOG/seo/alt-text.docx` | 37 |
 | `09-WEBSITE-BLOG/seo/alt-text.md` | 2 |
-| `09-WEBSITE-BLOG/seo/alt-text.pdf` | 3 |
+| `09-WEBSITE-BLOG/seo/alt-text.pdf` | 4 |
 | `09-WEBSITE-BLOG/seo/meta-seo.docx` | 38 |
 | `09-WEBSITE-BLOG/seo/meta-seo.md` | 5 |
-| `09-WEBSITE-BLOG/seo/meta-seo.pdf` | 6 |
+| `09-WEBSITE-BLOG/seo/meta-seo.pdf` | 9 |
 | `09-WEBSITE-BLOG/seo/robots.txt` | 1 |
 | `09-WEBSITE-BLOG/seo/schema-org.json` | 4 |
 | `09-WEBSITE-BLOG/seo/sitemap.xml` | 4 |
@@ -493,8 +494,8 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `10-UPDATE-MAINTENANCE/panduan-backup.md` | 3 |
 | `10-UPDATE-MAINTENANCE/panduan-backup.pdf` | 6 |
 | `10-UPDATE-MAINTENANCE/prosedur-update.docx` | 39 |
-| `10-UPDATE-MAINTENANCE/prosedur-update.md` | 5 |
-| `10-UPDATE-MAINTENANCE/prosedur-update.pdf` | 9 |
+| `10-UPDATE-MAINTENANCE/prosedur-update.md` | 7 |
+| `10-UPDATE-MAINTENANCE/prosedur-update.pdf` | 10 |
 | `10-UPDATE-MAINTENANCE/release-notes.docx` | 38 |
 | `10-UPDATE-MAINTENANCE/release-notes.md` | 4 |
 | `10-UPDATE-MAINTENANCE/release-notes.pdf` | 7 |
@@ -506,7 +507,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.48.zip` | 11223 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.48.zip` | 11228 |
 | `11-BACKUP-ARSIP/ALTOMAGIC-konfigurasi-1.5.48.zip` | 52 |
 | `11-BACKUP-ARSIP/ALTOMAGIC-source-1.5.48.zip` | 2803 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.docx` | 37 |
@@ -518,4 +519,4 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 ---
 
-Jumlah berkas: **449** · Ukuran total: **44.6 MB**.
+Jumlah berkas: **450** · Ukuran total: **44.6 MB**.

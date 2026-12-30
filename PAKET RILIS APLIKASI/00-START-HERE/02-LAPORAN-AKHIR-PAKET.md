@@ -9,7 +9,7 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Jumlah berkas dalam paket | **449** |
+| Jumlah berkas dalam paket | **450** |
 | Ukuran total | **44.6 MB** |
 | Berkas kosong | **0** |
 | Placeholder teks yang belum diisi | **0** |
@@ -31,7 +31,7 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 | `03-PLAY-STORE-ASSETS` | 26 |
 | `04-LEGAL` | 36 |
 | `05-DOKUMENTASI-TEKNIS` | 48 |
-| `06-TESTING` | 9 |
+| `06-TESTING` | 10 |
 | `07-PLAY-CONSOLE` | 15 |
 | `08-TUTORIAL-PUBLIKASI` | 15 |
 | `09-WEBSITE-BLOG` | 63 |

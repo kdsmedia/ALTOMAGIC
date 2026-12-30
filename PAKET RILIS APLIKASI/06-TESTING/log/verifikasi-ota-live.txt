@@ -1,0 +1,61 @@
+VERIFIKASI SALURAN OTA LANGSUNG
+ALTOMAGIC 1.5.48 (versionCode 69) - diperiksa 30 Desember 2026 dari jaringan publik
+
+Tujuan: memastikan perangkat yang masih memakai build lama benar-benar menerima
+tawaran pembaruan 1.5.48, bukan hanya bahwa berkasnya ada di repositori.
+
+Manifes yang dipakai aplikasi (urutan UpdateManager.MANIFEST_URLS)
+--------------------------------------------------------------
+1. api.github.com  .../contents/ALTOMEDIA/version.json?ref=main   (tanpa cache)
+2. raw.githubusercontent.com .../main/ALTOMEDIA/version.json
+3. cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/version.json
+4. api.github.com  .../contents/ota/manifest.json?ref=main
+5. raw.githubusercontent.com .../main/ota/manifest.json
+6. cdn.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json
+
+Hasil
+-----
+api.github.com   version.json   1.5.48 / 69   sha256 ad55579f9367385c...   8.299.487 byte
+raw              version.json   1.5.48 / 69   sha256 ad55579f9367385c...   8.299.487 byte
+cdn.jsdelivr.net version.json   1.5.48 / 69   sha256 ad55579f9367385c...   8.299.487 byte
+api.github.com   manifest.json  1.5.48        sha256 ad55579f9367385c...
+raw              manifest.json  1.5.48        sha256 ad55579f9367385c...
+cdn.jsdelivr.net manifest.json  1.5.48        sha256 ad55579f9367385c...
+
+Ketiga host menyajikan angka yang sama, jadi cabang mana pun yang dipakai aplikasi
+(termasuk saat api.github.com kena batas 60 permintaan/jam) tetap melihat 1.5.48.
+
+Paket yang benar-benar terunduh
+-------------------------------
+api.github.com (Accept: application/vnd.github.raw, seperti ApkUpdater)
+  8.299.487 byte   sha256 ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b
+raw.githubusercontent.com
+  8.299.487 byte   sha256 ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b
+cdn.jsdelivr.net
+  8.299.487 byte   sha256 ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b
+
+Ketiganya sama dengan nilai "sha256" di ALTOMEDIA/version.json dan ota/manifest.json,
+jadi pemeriksaan hash di ApkUpdater lolos dan unduhan tidak ditolak.
+
+Catatan penting: jsDelivr sempat menyajikan version.json 1.5.46 (sha 36242890...)
+karena cache tepi 12 jam untuk ref @main. Cache dibersihkan dengan
+  https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/version.json
+  https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json
+  https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/altomagic.apk
+  https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/ALTOMAGIC-release.apk
+dan setelah itu ketiga host sepakat. Lakukan purge ini pada setiap rilis baru:
+tanpa purge, host jsDelivr bisa menjawab versi lama sampai 12 jam.
+
+Paket preset (tombol GET di lembar pembaruan)
+---------------------------------------------
+raw              ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch   42.530 byte  sha256 1cb01b37e78d3ddf...
+cdn.jsdelivr.net ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch   42.530 byte  sha256 1cb01b37e78d3ddf...
+
+Hash tersebut sama dengan entri "packs" di kedua manifes, jadi unduhan paket lolos
+verifikasi dan PackInstaller menulis enam preset ke bank 99.
+
+Kesimpulan
+----------
+Saluran OTA aktif: manifest 1.5.48 terbaca dari tiga host, paket 8.299.487 byte cocok
+hash di ketiga host, dan paket preset cocok hash. Perangkat pada 1.5.46/1.5.47 akan
+mendapat tawaran 1.5.48 pada peluncuran berikutnya.
