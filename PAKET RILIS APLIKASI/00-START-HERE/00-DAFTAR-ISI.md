@@ -1,6 +1,6 @@
 # Daftar Isi Paket Rilis ALTOMAGIC
 
-Aplikasi: **ALTOMAGIC** versi **1.5.50** (version code **70**, targetSdk 36)
+Aplikasi: **ALTOMAGIC** versi **1.5.50** (version code **71**, targetSdk 36)
 
 Dibuat: 30 Desember 2026 oleh ALTOMEDIA.
 
@@ -35,7 +35,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/-6154354755971519592_121.jpg` | 50 |
 | `01-SOURCE-CODE/ALTOMAGIC/-6154354755971519594_121.jpg` | 52 |
 | `01-SOURCE-CODE/ALTOMAGIC/.gitignore` | 1 |
-| `01-SOURCE-CODE/ALTOMAGIC/AGENTS.md` | 130 |
+| `01-SOURCE-CODE/ALTOMAGIC/AGENTS.md` | 134 |
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMAGIC_AUDIT_FINAL_30_MODUL_200_PRESET(1).txt` | 51 |
 | `01-SOURCE-CODE/ALTOMAGIC/Brief.txt` | 13 |
 | `01-SOURCE-CODE/ALTOMAGIC/IMG_20261224_203843_558.jpg` | 117 |
@@ -63,7 +63,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/README.md` | 2 |
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/play-store-feature-graphic-1024x500.png` | 109 |
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/play-store-icon-512.png` | 134 |
-| `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/version.json` | 7 |
+| `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/version.json` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/branding/README.md` | 1 |
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/branding/altomagic-icon-source.png` | 227 |
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/packs/preset-metal-lead-vol1.altopatch` | 42 |
@@ -72,9 +72,9 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/ALTOMEDIA/symbols/libaltomagic-x86_64.so` | 180 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/build.gradle.kts` | 3 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/AndroidManifest.xml` | 3 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/assets/ota_manifest.json` | 7 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/AudioEngine.cpp` | 14 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/AudioEngine.h` | 6 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/assets/ota_manifest.json` | 4 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/AudioEngine.cpp` | 15 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/AudioEngine.h` | 7 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/CMakeLists.txt` | 1 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/CrashHandler.cpp` | 5 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/jni_bridge.cpp` | 8 |
@@ -93,15 +93,15 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/dsp/TimeFx.h` | 9 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/cpp/dsp/Triode.h` | 7 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/CrashLog.kt` | 5 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt` | 39 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/MainActivity.kt` | 40 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/Trail.kt` | 5 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioEngine.kt` | 14 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioRoute.kt` | 3 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioRoute.kt` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioService.kt` | 2 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioSettings.kt` | 4 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/AudioSettings.kt` | 5 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/LatencyReadout.kt` | 1 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/audio/NativeEngine.kt` | 2 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/CuratedPresets.kt` | 13 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/CuratedPresets.kt` | 14 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/ModulePresets.kt` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/Modules.kt` | 27 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/model/Preset.kt` | 8 |
@@ -118,7 +118,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/ModuleSheet.kt` | 28 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/OtaSheet.kt` | 15 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/Palette.kt` | 3 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt` | 126 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PanelView.kt` | 127 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/PedalPickerSheet.kt` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SettingsSheet.kt` | 24 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/main/java/com/altomedia/altomagic/ui/SplashView.kt` | 4 |
@@ -159,7 +159,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/ActivitySmokeTest.kt` | 10 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/ApkDownloadTest.kt` | 9 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/ApkUpdaterTest.kt` | 4 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/AudioRouteTest.kt` | 2 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/AudioRouteTest.kt` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/AudioSettingsTest.kt` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/BrandingTest.kt` | 8 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/ChainOrderTest.kt` | 4 |
@@ -178,7 +178,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/OtaTest.kt` | 11 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/PackInstallerTest.kt` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/PanelPerfTest.kt` | 10 |
-| `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/PanelRenderTest.kt` | 43 |
+| `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/PanelRenderTest.kt` | 44 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/PresetBankTest.kt` | 5 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/PresetDumpTest.kt` | 2 |
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/SettingsSheetLayoutTest.kt` | 6 |
@@ -187,7 +187,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `01-SOURCE-CODE/ALTOMAGIC/app/src/test/java/com/altomedia/altomagic/ViewSizeAuditTest.kt` | 2 |
 | `01-SOURCE-CODE/ALTOMAGIC/gradle/wrapper/gradle-wrapper.jar` | 42 |
 | `01-SOURCE-CODE/ALTOMAGIC/gradle/wrapper/gradle-wrapper.properties` | 1 |
-| `01-SOURCE-CODE/ALTOMAGIC/ota/manifest.json` | 7 |
+| `01-SOURCE-CODE/ALTOMAGIC/ota/manifest.json` | 4 |
 | `01-SOURCE-CODE/ALTOMAGIC/prototype-web/index.html` | 12 |
 | `01-SOURCE-CODE/ALTOMAGIC/prototype-web/manifest.webmanifest` | 1 |
 | `01-SOURCE-CODE/ALTOMAGIC/prototype-web/package.json` | 1 |
@@ -222,7 +222,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `02-BUILD/ALTOMAGIC-1.5.50-release.aab` | 6926 |
+| `02-BUILD/ALTOMAGIC-1.5.50-release.aab` | 6927 |
 | `02-BUILD/ALTOMAGIC-1.5.50-release.apk` | 8105 |
 | `02-BUILD/BUILD-INFO.txt` | 2 |
 | `02-BUILD/DOKUMENTASI-BUILD.docx` | 38 |
@@ -290,7 +290,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `04-LEGAL/disclaimer.html` | 8 |
 | `04-LEGAL/disclaimer.md` | 2 |
 | `04-LEGAL/disclaimer.pdf` | 3 |
-| `04-LEGAL/permissions.docx` | 37 |
+| `04-LEGAL/permissions.docx` | 38 |
 | `04-LEGAL/permissions.html` | 9 |
 | `04-LEGAL/permissions.md` | 3 |
 | `04-LEGAL/permissions.pdf` | 6 |
@@ -354,7 +354,7 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `05-DOKUMENTASI-TEKNIS/sistem-pembaruan.md` | 2 |
 | `05-DOKUMENTASI-TEKNIS/sistem-pembaruan.pdf` | 5 |
 | `05-DOKUMENTASI-TEKNIS/spesifikasi-teknis.docx` | 39 |
-| `05-DOKUMENTASI-TEKNIS/spesifikasi-teknis.md` | 5 |
+| `05-DOKUMENTASI-TEKNIS/spesifikasi-teknis.md` | 6 |
 | `05-DOKUMENTASI-TEKNIS/spesifikasi-teknis.pdf` | 10 |
 | `05-DOKUMENTASI-TEKNIS/struktur-proyek.docx` | 38 |
 | `05-DOKUMENTASI-TEKNIS/struktur-proyek.md` | 5 |
@@ -364,16 +364,16 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `06-TESTING/laporan-pengujian.docx` | 41 |
-| `06-TESTING/laporan-pengujian.md` | 10 |
-| `06-TESTING/laporan-pengujian.pdf` | 17 |
-| `06-TESTING/log/harness-dsp.txt` | 5 |
+| `06-TESTING/laporan-pengujian.docx` | 42 |
+| `06-TESTING/laporan-pengujian.md` | 11 |
+| `06-TESTING/laporan-pengujian.pdf` | 18 |
+| `06-TESTING/log/harness-dsp.txt` | 2 |
 | `06-TESTING/log/harness-preset.txt` | 1 |
-| `06-TESTING/log/hasil-tes-unit.txt` | 2 |
+| `06-TESTING/log/hasil-tes-unit.txt` | 3 |
 | `06-TESTING/log/kontrak-jni.txt` | 1 |
 | `06-TESTING/log/lint-release.txt` | 40 |
-| `06-TESTING/log/verifikasi-apk.txt` | 61 |
-| `06-TESTING/log/verifikasi-ota-live.txt` | 3 |
+| `06-TESTING/log/verifikasi-apk.txt` | 2 |
+| `06-TESTING/log/verifikasi-ota-live.txt` | 2 |
 
 ## 07-PLAY-CONSOLE
 
@@ -435,12 +435,12 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `09-WEBSITE-BLOG/artikel/06-panduan-setiap-pedal.txt` | 8 |
 | `09-WEBSITE-BLOG/artikel/07-faq.html` | 15 |
 | `09-WEBSITE-BLOG/artikel/07-faq.txt` | 6 |
-| `09-WEBSITE-BLOG/artikel/08-riwayat-versi.html` | 21 |
-| `09-WEBSITE-BLOG/artikel/08-riwayat-versi.txt` | 10 |
+| `09-WEBSITE-BLOG/artikel/08-riwayat-versi.html` | 23 |
+| `09-WEBSITE-BLOG/artikel/08-riwayat-versi.txt` | 11 |
 | `09-WEBSITE-BLOG/artikel/09-troubleshooting.html` | 15 |
 | `09-WEBSITE-BLOG/artikel/09-troubleshooting.txt` | 6 |
-| `09-WEBSITE-BLOG/artikel/10-pengumuman-rilis.html` | 14 |
-| `09-WEBSITE-BLOG/artikel/10-pengumuman-rilis.txt` | 5 |
+| `09-WEBSITE-BLOG/artikel/10-pengumuman-rilis.html` | 12 |
+| `09-WEBSITE-BLOG/artikel/10-pengumuman-rilis.txt` | 4 |
 | `09-WEBSITE-BLOG/aset/01-pengenalan.png` | 178 |
 | `09-WEBSITE-BLOG/aset/02-latar-belakang.png` | 63 |
 | `09-WEBSITE-BLOG/aset/03-fitur-keunggulan.png` | 176 |
@@ -487,9 +487,9 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `10-UPDATE-MAINTENANCE/changelog.docx` | 42 |
-| `10-UPDATE-MAINTENANCE/changelog.md` | 13 |
-| `10-UPDATE-MAINTENANCE/changelog.pdf` | 17 |
+| `10-UPDATE-MAINTENANCE/changelog.docx` | 43 |
+| `10-UPDATE-MAINTENANCE/changelog.md` | 16 |
+| `10-UPDATE-MAINTENANCE/changelog.pdf` | 20 |
 | `10-UPDATE-MAINTENANCE/panduan-backup.docx` | 37 |
 | `10-UPDATE-MAINTENANCE/panduan-backup.md` | 3 |
 | `10-UPDATE-MAINTENANCE/panduan-backup.pdf` | 6 |
@@ -497,19 +497,19 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 | `10-UPDATE-MAINTENANCE/prosedur-update.md` | 7 |
 | `10-UPDATE-MAINTENANCE/prosedur-update.pdf` | 10 |
 | `10-UPDATE-MAINTENANCE/release-notes.docx` | 38 |
-| `10-UPDATE-MAINTENANCE/release-notes.md` | 4 |
-| `10-UPDATE-MAINTENANCE/release-notes.pdf` | 7 |
+| `10-UPDATE-MAINTENANCE/release-notes.md` | 3 |
+| `10-UPDATE-MAINTENANCE/release-notes.pdf` | 6 |
 | `10-UPDATE-MAINTENANCE/version-history.docx` | 38 |
 | `10-UPDATE-MAINTENANCE/version-history.md` | 4 |
-| `10-UPDATE-MAINTENANCE/version-history.pdf` | 7 |
+| `10-UPDATE-MAINTENANCE/version-history.pdf` | 8 |
 
 ## 11-BACKUP-ARSIP
 
 | Berkas | KB |
 |---|---|
-| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.50.zip` | 11228 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.50.zip` | 11230 |
 | `11-BACKUP-ARSIP/ALTOMAGIC-konfigurasi-1.5.50.zip` | 52 |
-| `11-BACKUP-ARSIP/ALTOMAGIC-source-1.5.50.zip` | 2803 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-source-1.5.50.zip` | 2807 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.docx` | 37 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.md` | 1 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.pdf` | 3 |
