@@ -1,24 +1,22 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.6.4",
-  "version_code": 84,
+  "version_name": "1.6.5",
+  "version_code": 85,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "75ed0f69b0e9a5eb37e851ff2895690381229bbbc5fccb20a8f5a90a8009f209",
-  "size_bytes": 8445961,
+  "sha256": "62a4697b1e09c23ae6b2bcf8ede9fb8d0a0e27efbf039d43e42d4e4b2507f8f5",
+  "size_bytes": 8445717,
   "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.6.4 - Audio lebih jernih, latensi turun, hum hilang",
-  "description": "Perbaikan kualitas audio: latensi lebih rendah (buffer LOW, laju asli perangkat), notch hum 50/60 Hz selalu aktif saat dipilih, detektor hum lebih peka, denoise tidak lagi meredam serangan pick, dan gate tidak lagi berkretek di atas desis.",
+  "title": "ALTOMAGIC 1.6.5 - SAVE dan PEDAL dihapus, TEMPO jadi tombol < >",
+  "description": "Tiga tombol panel diubah sesuai permintaan: SAVE dan PEDAL dihapus (fungsinya pindah ke halaman SETING), dan TEMPO menjadi tombol ◀ ▶ untuk memilih pedal. Tap tempo tetap ada di footswitch TAP.",
   "changelog": [
-    "Latensi turun: buffer bawaan sekarang LOW (AMAN menggandakan burst perangkat), dan stream dibuka pada laju asli perangkat sehingga tidak ada konversi laju yang menambah tunda.",
-    "Gitar lebih responsif: buffer yang membesar karena xrun dikembalikan ke dua burst setelah 10 detik tanpa xrun, dengan batas atas empat burst.",
-    "Hum grounding: frekuensi 50/60 Hz yang Anda pilih kini selalu di-notch (tidak menunggu detektor), dan detektor tidak lagi menimpa pilihan itu dengan tebakannya sendiri.",
-    "Detektor hum lebih peka: ambang -60 dBFS (dulu -58) dan margin 3 dB (dulu 4), jadi buzz yang terdengar tidak lagi lolos.",
-    "Serangan pick tidak lagi keredam: band atas denoise membuka 30-45 ms (dulu 80-150 ms) dengan duck lebih dangkal, jadi tidak ada lagi suara yang 'berekor' setelah petikan.",
-    "Kretek-kretek: gate kini 9 dB hysteresis (dulu 5), hold 90 ms (dulu 60), ambang -52 dB, sehingga gate tidak membuka-tutup sendiri di atas desis pickup.",
-    "Kualitas konversi laju dinaikkan ke High bila perangkat memaksa konversi."
+    "Tombol SAVE dihapus. Menyimpan patch sekarang lewat SETING > SIMPAN PRESET INI.",
+    "Tombol PEDAL dihapus. Daftar pedal sekarang lewat SETING > PILIH PEDAL.",
+    "Tombol TEMPO diganti menjadi tombol ◀ ▶: setengah kiri memilih pedal sebelumnya, setengah kanan pedal berikutnya, dan pilihan pedal di papan langsung mengikuti.",
+    "Tap tempo tetap tersedia di footswitch TAP, jadi tidak ada fungsi yang hilang.",
+    "Baris kosong pada kedua kolom tombol tetap dicadangkan untuk tombol berikutnya."
   ],
   "packs": [
     {
@@ -32,15 +30,13 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.6.4",
+  "latest": "1.6.5",
   "notes": [
-    "Latensi turun: buffer bawaan sekarang LOW (AMAN menggandakan burst perangkat), dan stream dibuka pada laju asli perangkat sehingga tidak ada konversi laju yang menambah tunda.",
-    "Gitar lebih responsif: buffer yang membesar karena xrun dikembalikan ke dua burst setelah 10 detik tanpa xrun, dengan batas atas empat burst.",
-    "Hum grounding: frekuensi 50/60 Hz yang Anda pilih kini selalu di-notch (tidak menunggu detektor), dan detektor tidak lagi menimpa pilihan itu dengan tebakannya sendiri.",
-    "Detektor hum lebih peka: ambang -60 dBFS (dulu -58) dan margin 3 dB (dulu 4), jadi buzz yang terdengar tidak lagi lolos.",
-    "Serangan pick tidak lagi keredam: band atas denoise membuka 30-45 ms (dulu 80-150 ms) dengan duck lebih dangkal, jadi tidak ada lagi suara yang 'berekor' setelah petikan.",
-    "Kretek-kretek: gate kini 9 dB hysteresis (dulu 5), hold 90 ms (dulu 60), ambang -52 dB, sehingga gate tidak membuka-tutup sendiri di atas desis pickup.",
-    "Kualitas konversi laju dinaikkan ke High bila perangkat memaksa konversi."
+    "Tombol SAVE dihapus. Menyimpan patch sekarang lewat SETING > SIMPAN PRESET INI.",
+    "Tombol PEDAL dihapus. Daftar pedal sekarang lewat SETING > PILIH PEDAL.",
+    "Tombol TEMPO diganti menjadi tombol ◀ ▶: setengah kiri memilih pedal sebelumnya, setengah kanan pedal berikutnya, dan pilihan pedal di papan langsung mengikuti.",
+    "Tap tempo tetap tersedia di footswitch TAP, jadi tidak ada fungsi yang hilang.",
+    "Baris kosong pada kedua kolom tombol tetap dicadangkan untuk tombol berikutnya."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

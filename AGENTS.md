@@ -1069,6 +1069,32 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.5 release: SAVE and PEDAL are gone, TEMPO is the arrow pair (2026-12-31)
+
+Owner instruction: "Hapus tombol SAVE. Hapus tombol PEDAL. Ubah tombol TEMPO menjadi
+◀ ▶".
+
+* The left stack is TUNER (row 0) and MENU (row 1); rows 2 and 3 are held empty. The
+  right stack is POWER (row 0) and the arrow key (row 1); rows 2 and 3 are held. Both
+  stacks keep the same 200 x 74 part and 26 gap, so the next keys drop straight in.
+* `save` and `pedals` left `buildGeometry`, `navLabel`, `NAV_ACTIONS` and the touch path.
+  Nothing was lost: SETING's app card now carries **SIMPAN PRESET INI**
+  (`Callback.onSavePreset`) and **PILIH PEDAL** (`Callback.onPickPedal`), and
+  `MainActivity.onNav("pedals")` is kept as the branch the second button calls.
+* The TEMPO key is `deckStep`: one keycap, "◀" on the left half and "▶" on the right
+  (`drawDeckStepKey`), a hairline down the middle, amber accent. The touch handler picks
+  the half from the touch x, so a tap on the left steps the selected pedal back and a tap
+  on the right steps it on (`stepPedal(±1)`, wrap-around over `Modules.PEDALS`).
+* Tap tempo did not go with the key: it is still the TAP footswitch (`FootKind.TAP` ->
+  `tapTempo()`), which `ActivitySmokeTest.tunerAndTempoKeysAnswerOnThePanel` now drives.
+* Guards: `LayoutTest.theSavePedalAndTempoKeysAreGoneAndTheArrowsStepTheDeck` (the three
+  `keyRect`s are null, the right half steps forward, the left half steps back, and the
+  key sends no nav action), plus updated `everyPanelKeyIsTheSameSize`,
+  `menuKeysFlankTheLcdOnBothSides`, `thePageKeysAreGoneAndTheirSlotsAreEmpty`,
+  `theEditKeyIsGone` and `thePowerSwitchSitsAboveTheArrowKey`. 213 tests pass.
+* versionCode 85, 8,445,717 bytes, sha256
+  `62a4697b1e09c23ae6b2bcf8ede9fb8d0a0e27efbf039d43e42d4e4b2507f8f5`.
+
 ## 1.6.4 release: the audio path is cleaner, quieter and quicker (2026-12-31)
 
 Owner report: "Audio kurang jernih. Nois. Desis. Berekor. Grounding. Telat dengan gitar."

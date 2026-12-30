@@ -45,6 +45,8 @@ class SettingsSheetLayoutTest {
         override fun onExportPresets() = Unit
         override fun onImportPresets() = Unit
         override fun onClearPresets() = Unit
+        override fun onSavePreset() = Unit
+        override fun onPickPedal() = Unit
         override fun onAbout() = Unit
         override fun onPrivacy() = Unit
         override fun onDisclaimer() = Unit

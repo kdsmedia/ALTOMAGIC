@@ -91,6 +91,8 @@ class SheetsSmokeTest {
             buffer: AudioSettings.Buffer,
         ) = Unit
         override fun onClearPresets() = Unit
+        override fun onSavePreset() = Unit
+        override fun onPickPedal() = Unit
         override fun onCrosstalk(enabled: Boolean) = Unit
         override fun onBackgroundAudio(enabled: Boolean) = Unit
         override fun onCalibration() = Unit

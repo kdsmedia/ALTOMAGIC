@@ -567,13 +567,15 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         when (action) {
             "menu" -> showSettings()
             "power" -> togglePower()
-            "save" -> savePreset()
+            // No key sends this any more; SETING's PILIH PEDAL row does.
+            "pedals" -> showPedalPicker()
+
             "presetPrev" -> stepPreset(-1)
             "presetNext" -> stepPreset(1)
             "presetOff" -> presetOff()
-            "pedals" -> showPedalPicker()
+
             "tuner" -> toggleTuner()
-            "tap" -> tapTempo()
+
         }
     }
 
@@ -1003,6 +1005,10 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                 prefs.edit().putBoolean("backgroundAudio", enabled).apply()
                 if (enabled) AudioService.start(this@MainActivity) else AudioService.stop(this@MainActivity)
             }
+
+            override fun onSavePreset() = savePreset()
+
+            override fun onPickPedal() = showPedalPicker()
 
             override fun onClearPresets() {
                 val removed = repo.clearUserPresets()

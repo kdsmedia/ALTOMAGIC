@@ -131,10 +131,10 @@ class LayoutTest {
     @Test
     fun everyPanelKeyIsTheSameSize() {
         val (view, _) = panel()
-        // Owner report: the keys did not match. TUNER/MENU/SAVE and TEMPO/PEDAL are one
+        // Owner report: the keys did not match. TUNER/MENU and the arrow pair are one
         // part now, and the transport row shares their height. The round POWER switch is
         // the deliberate exception: it stands proud of its row because it is a mains switch.
-        val sideKeys = listOf("tuner", "menu", "save", "tap", "pedals")
+        val sideKeys = listOf("tuner", "menu", "deckStep")
         val rects = sideKeys.map { action ->
             requireNotNull(view.keyRect(action)) { "$action has no hit rect" }
         }
@@ -172,15 +172,14 @@ class LayoutTest {
     @Test
     fun menuKeysFlankTheLcdOnBothSides() {
         val (view, recorder) = panel()
-        // Left: TUNER / MENU / SAVE with the third row free. Right: POWER on top, TEMPO
-        // under it, the third row free, PEDAL last. Both freed rows stay reserved.
+        // Left: TUNER / MENU, rows 2 and 3 free. Right: POWER on top, the arrow pair under
+        // it, rows 2 and 3 free. Every freed row stays reserved and dead.
         tap(view, menuX, rowY[0])
         tap(view, menuX, rowY[1])
         tap(view, menuX, rowY[3])
         tap(view, pageX, rowY[0])
-        tap(view, pageX, rowY[1])
         tap(view, pageX, rowY[3])
-        assertEquals(listOf("tuner", "menu", "save", "power", "tap", "pedals"), recorder.navs)
+        assertEquals(listOf("tuner", "menu", "power"), recorder.navs)
     }
 
     @Test
@@ -195,10 +194,9 @@ class LayoutTest {
         tap(view, menuX, rowY[2])
         assertEquals("the free rows must send nothing", 0, recorder.navs.size)
         assertEquals("the free rows must not step the deck", before, view.pedalIndex)
-        // POWER, TEMPO and PEDAL are the three keys of that column now.
+        // POWER and the arrow pair are the two keys of that column now.
         assertNotNull(view.keyRect("power"))
-        assertNotNull(view.keyRect("tap"))
-        assertNotNull(view.keyRect("pedals"))
+        assertNotNull(view.keyRect("deckStep"))
     }
 
     /**
@@ -212,10 +210,9 @@ class LayoutTest {
         tap(view, menuX, rowY[2])
         assertEquals("the freed row must send nothing", 0, recorder.navs.size)
         assertFalse("no action may still be called edit", "edit" in recorder.navs)
-        // MENU and SAVE stay, TUNER stays on top.
+        // MENU stays under TUNER.
         assertNotNull(view.keyRect("tuner"))
         assertNotNull(view.keyRect("menu"))
-        assertNotNull(view.keyRect("save"))
     }
 
     /**
@@ -472,13 +469,37 @@ class LayoutTest {
         assertTrue(loaded.isOn("gate"))
     }
 
+    /**
+     * Owner request: "Hapus tombol SAVE. Hapus tombol PEDAL. Ubah tombol TEMPO menjadi
+     * ◀ ▶". The three keys are gone and the arrow key steps the deck by half.
+     */
+    @Test
+    fun theSavePedalAndTempoKeysAreGoneAndTheArrowsStepTheDeck() {
+        val (view, recorder) = panel()
+        assertNull(view.keyRect("save"))
+        assertNull(view.keyRect("pedals"))
+        assertNull(view.keyRect("tap"))
+        val arrows = requireNotNull(view.keyRect("deckStep")) { "the arrow key has no hit rect" }
+        val start = view.pedalIndex
+        val y = arrows.centerY()
+        tap(view, arrows.centerX() + arrows.width() * 0.3f, y)
+        assertEquals(
+            "the right half steps forward",
+            (start + 1) % Modules.PEDALS.size,
+            view.pedalIndex,
+        )
+        tap(view, arrows.centerX() - arrows.width() * 0.3f, y)
+        assertEquals("the left half steps back", start, view.pedalIndex)
+        assertTrue("the arrow key must not send a nav action", recorder.navs.isEmpty())
+    }
+
     /** Owner request: the POWER switch sits at the top of the right column. */
     @Test
-    fun thePowerSwitchSitsAboveTempo() {
+    fun thePowerSwitchSitsAboveTheArrowKey() {
         val (view, _) = panel()
         val power = requireNotNull(view.keyRect("power"))
-        val tempo = requireNotNull(view.keyRect("tap"))
-        assertTrue("the switch must be above TEMPO", power.bottom <= tempo.top)
+        val arrows = requireNotNull(view.keyRect("deckStep"))
+        assertTrue("the switch must be above the arrows", power.bottom <= arrows.top)
         // Centred on the top row, level with TUNER on the other side.
         val tuner = requireNotNull(view.keyRect("tuner"))
         assertEquals("the switch must share the top row", tuner.centerY(), power.centerY(), 0.01f)

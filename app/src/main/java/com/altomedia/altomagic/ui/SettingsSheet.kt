@@ -53,6 +53,12 @@ class SettingsSheet(
         fun onExportPresets()
         fun onImportPresets()
         fun onClearPresets()
+
+        /** The SAVE key is gone: saving a patch lives here now. */
+        fun onSavePreset()
+
+        /** The PEDAL key is gone: the jump list lives here now. */
+        fun onPickPedal()
         fun onAbout()
         fun onPrivacy()
         fun onDisclaimer()
@@ -506,6 +512,16 @@ class SettingsSheet(
                     12f,
                     UiKit.MUTED,
                 ).apply { setPadding(0, UiKit.dp(ctx, 8f), 0, UiKit.dp(ctx, 10f)) },
+            )
+            card.addView(
+                UiKit.button(ctx, "PILIH PEDAL").apply {
+                    setOnClickListener { callback.onPickPedal() }
+                },
+            )
+            card.addView(
+                UiKit.button(ctx, "SIMPAN PRESET INI").apply {
+                    setOnClickListener { callback.onSavePreset() }
+                },
             )
             card.addView(
                 UiKit.button(ctx, "HAPUS SEMUA PRESET SIMPANAN").apply {

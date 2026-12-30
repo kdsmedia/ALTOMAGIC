@@ -496,16 +496,17 @@ class PanelView @JvmOverloads constructor(
             navs.add(NavHit(action, RectF(left + 4f, transportTop, left + tW - 4f, transportTop + keyH)))
         }
 
-        // TUNER, MENU, SAVE on the left of the screen; POWER, TEMPO and PEDAL on the
+        // TUNER and MENU on the left of the screen; POWER and the arrow pair on the
         // right - the switch sits at the top of the column, where a hardware unit puts it.
-        // Both stacks sit on the same four rows and both keep row 2 empty.
+        // SAVE and PEDAL are gone by the owner's instruction, so rows 2 and 3 of the left
+        // stack and row 3 of the right stack are held empty.
         val menuCx = (navLeft + navRight) / 2f
         val pageEdge = pageRight - 10f
-        listOf(0 to "tuner", 1 to "menu", 3 to "save").forEach { (row, action) ->
+        listOf(0 to "tuner", 1 to "menu").forEach { (row, action) ->
             val top = 40f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
-        listOf(0 to "power", 1 to "tap", 3 to "pedals").forEach { (row, action) ->
+        listOf(0 to "power", 1 to "deckStep").forEach { (row, action) ->
             val top = 40f + row * (keyH + keyGap)
             // The mains switch is the one key that is bigger than a key: it stands proud
             // of its row by POWER_OVERHANG on both sides, and its hit rect follows.
@@ -1068,7 +1069,7 @@ class PanelView @JvmOverloads constructor(
                 )
                 "presetNext" -> drawTransport(c, nav.rect, "▶")
                 "tuner" -> drawButton(c, nav.rect, "TUNER", accent = Palette.CYAN)
-                "tap" -> drawButton(c, nav.rect, "TEMPO", accent = Palette.AMBER)
+                "deckStep" -> drawDeckStepKey(c, nav.rect)
                 else -> drawButton(c, nav.rect, navLabel(nav.action))
             }
         }
@@ -1377,10 +1378,26 @@ class PanelView @JvmOverloads constructor(
     private fun navLabel(action: String): String = when (action) {
         "menu" -> "MENU"
         "tuner" -> "TUNER"
-        "tap" -> "TEMPO"
-        "pedals" -> "PEDAL"
-        "save" -> "SAVE"
         else -> action.uppercase()
+    }
+
+    /**
+     * The arrow pair: one keycap, a left arrow on its left half and a right arrow on its
+     * right half. Tapping either half steps the selected pedal, which is what the owner
+     * asked for in place of TEMPO - tap tempo is still on the TAP footswitch.
+     */
+    private fun drawDeckStepKey(c: Canvas, r: RectF) {
+        drawKeycap(c, r, "", Palette.AMBER)
+        textPaint.color = Palette.LABEL
+        textPaint.textAlign = Paint.Align.CENTER
+        textPaint.textSize = 30f
+        val baseline = r.centerY() + 11f
+        c.drawText("\u25C0", r.left + r.width() * 0.27f, baseline, textPaint)
+        c.drawText("\u25B6", r.left + r.width() * 0.73f, baseline, textPaint)
+        // A hairline between the halves says which half a finger is on.
+        fill.color = 0x66102A3C
+        c.drawRect(r.centerX() - 0.6f, r.top + 12f, r.centerX() + 0.6f, r.bottom - 12f, fill)
+        fill.color = 0
     }
 
     private fun drawButton(c: Canvas, r: RectF, label: String, accent: Int? = null) {
@@ -3003,6 +3020,8 @@ class PanelView @JvmOverloads constructor(
                             listener?.onSettings(nav.action.removePrefix("settings:"))
                         nav.action == "deckPrev" -> stepPedal(-1)
                         nav.action == "deckNext" -> stepPedal(1)
+                        nav.action == "deckStep" ->
+                            stepPedal(if (x < nav.rect.centerX()) -1 else 1)
                         // A held arrow already stepped on its own.
                         repeated && nav.action == heldAction -> Unit
                         else -> listener?.onNav(nav.action)
@@ -3114,8 +3133,8 @@ class PanelView @JvmOverloads constructor(
         private const val REPEAT_DELAY_MS = 420L
         private const val REPEAT_MS = 70L
         private val NAV_ACTIONS = setOf(
-            "menu", "power", "tuner", "tap", "save",
-            "presetPrev", "presetOff", "presetNext", "pedals",
+            "menu", "power", "tuner", "deckStep",
+            "presetPrev", "presetOff", "presetNext",
         )
     }
 }

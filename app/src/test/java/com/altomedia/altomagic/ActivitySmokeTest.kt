@@ -210,8 +210,8 @@ class ActivitySmokeTest {
         val activity = controller.get()
         activity.onNav("tuner")
         activity.onNav("tuner")
-        activity.onNav("tap")
-        activity.onNav("tap")
+        // TEMPO left the panel; tap tempo still answers on the TAP footswitch.
+        activity.onFoot(FootDef("tap", FootKind.TAP, "TAP"))
         controller.pause().stop().destroy()
     }
 
