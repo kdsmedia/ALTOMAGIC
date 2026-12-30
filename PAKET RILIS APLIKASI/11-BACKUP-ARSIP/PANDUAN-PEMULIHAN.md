@@ -45,7 +45,7 @@ Lakukan sekali per kuartal. Pemulihan yang belum pernah diuji tidak dapat dianda
 ```bash
 sha256sum -c <<'EOF'
 c52f2956cd3239c8ae54987e0fc0a5ae676abf5813d0b8bc355053ddae19a3f3  ALTOMAGIC-source-1.6.2.zip
-f3d9a3686f7a56d69b7e653d6fd1a8c7b599f8d6171a78b6e5eebf69de25b7ed  ALTOMAGIC-aset-dokumen-1.6.2.zip
+fb0e6624f32d2a295a538e51c9bcbe40ce7ba293a527a6dcf2466a4d8bf04794  ALTOMAGIC-aset-dokumen-1.6.2.zip
 49ca4a5e578c9249de50f1e0353251c6ba31439ae6cbe37cf3326657518892ba  ALTOMAGIC-konfigurasi-1.6.2.zip
 EOF
 ```

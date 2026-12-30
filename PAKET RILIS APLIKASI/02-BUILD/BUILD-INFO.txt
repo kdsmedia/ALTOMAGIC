@@ -14,14 +14,14 @@ ABI                : arm64-v8a, armeabi-v7a, x86_64
 BERKAS
 ------
 ALTOMAGIC-1.6.2-release.apk
-  ukuran  : 8,429,957 byte
-  sha256  : 56b31744018a84fd7a429d3073721b51c01b400eb5b852f69726a9a115f95fb3
+  ukuran  : 8,446,226 byte
+  sha256  : e2add7eef7269a9255efd5f94d5c3ca8cc594d30408000a4fd5573546a497f84
   tanda tangan : v2, sertifikat ALTOMEDIA
   halaman : 16 KB (zipalign -c -P 16 sah, LOAD align 0x4000)
 
 ALTOMAGIC-1.6.2-release.aab
-  ukuran  : 7,251,040 byte
-  sha256  : 4b87f5f7bafdb3eb00e1cd0be1f1a4e0cb62f8816ae35947d0ab2f4f9348af42
+  ukuran  : 7,251,246 byte
+  sha256  : 2559869bdf6f1499e1ce0887779102d9cc9d1a00d742b4f1e1e6dca531fab080
   tanda tangan : JAR signing, sertifikat ALTOMEDIA
   salinan di repo : ALTOMEDIA/ALTOMAGIC-release.aab (berkas yang diunggah ke Play Console)
 
