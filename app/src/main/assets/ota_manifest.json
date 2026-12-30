@@ -1,29 +1,29 @@
 {
   "channel": "stable",
-  "latest": "1.5.56",
+  "latest": "1.5.57",
   "mode": "flexible",
-  "version_name": "1.5.56",
-  "version_code": 77,
+  "version_name": "1.5.57",
+  "version_code": 78,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.56 - Unit hanya menyala dengan headset terpasang",
-  "description": "Mulai versi ini unit tidak menyala tanpa headset. Menekan POWER saat jack 3,5 mm kosong membuka popup HUBUNGKAN HEADSET, panel tetap tampil, dan unit tetap standby. Popup menutup sendiri begitu headset TRRS terdeteksi, dan unit baru menyala setelah POWER ditekan lagi. Bila headset dicabut saat unit menyala, unit kembali standby tanpa menutup aplikasi.",
+  "title": "ALTOMAGIC 1.5.57 - Derau grounding di pedal drive dihilangkan",
+  "description": "Tingkat drive kini membersihkan dirinya sendiri: derau dan dengung yang dikuatkan fuzz, dist, drive, dan preamp dimatikan tepat setelah nada berhenti, sementara nada, sustain, dan peluruhan alami tidak tersentuh.",
   "notes": [
-    "POWER tidak menyalakan unit selama jack 3,5 mm kosong: popup HUBUNGKAN HEADSET muncul dan unit tetap standby.",
-    "Popup menutup sendiri begitu headset TRRS terdeteksi; unit menunggu tombol POWER, tidak menyala sendiri.",
-    "Headset dicabut saat unit menyala: unit kembali standby, panel tetap tampil, aplikasi tidak menutup.",
-    "Tanpa headset seluruh panel tetap bisa dibuka dan diperiksa; hanya POWER yang menunggu jack.",
-    "Tidak ada perubahan suara: DSP dan trim preset sama dengan 1.5.55."
+    "Derau grounding di fuzz, dist, drive, dan preamp dimatikan setelah pedal, bukan hanya di depan rantai.",
+    "Ekor dengung dan desis setelah nada berhenti turun dari -46 dBFS ke bawah -200 dBFS pada fuzz.",
+    "Nada, sustain, dan peluruhan alami tidak berubah: level nada bergeser 0,3 dB, peluruhan 0,4 dB.",
+    "Batas bawah tetap aman: tidak ada gating yang memotong nada pelan atau ekor reverb/delay.",
+    "POWER tetap menunggu headset TRRS seperti 1.5.56."
   ],
   "changelog": [
-    "POWER tidak menyalakan unit selama jack 3,5 mm kosong: popup HUBUNGKAN HEADSET muncul dan unit tetap standby.",
-    "Popup menutup sendiri begitu headset TRRS terdeteksi; unit menunggu tombol POWER, tidak menyala sendiri.",
-    "Headset dicabut saat unit menyala: unit kembali standby, panel tetap tampil, aplikasi tidak menutup.",
-    "Tanpa headset seluruh panel tetap bisa dibuka dan diperiksa; hanya POWER yang menunggu jack.",
-    "Tidak ada perubahan suara: DSP dan trim preset sama dengan 1.5.55."
+    "Derau grounding di fuzz, dist, drive, dan preamp dimatikan setelah pedal, bukan hanya di depan rantai.",
+    "Ekor dengung dan desis setelah nada berhenti turun dari -46 dBFS ke bawah -200 dBFS pada fuzz.",
+    "Nada, sustain, dan peluruhan alami tidak berubah: level nada bergeser 0,3 dB, peluruhan 0,4 dB.",
+    "Batas bawah tetap aman: tidak ada gating yang memotong nada pelan atau ekor reverb/delay.",
+    "POWER tetap menunggu headset TRRS seperti 1.5.56."
   ],
   "packs": [
     {
@@ -37,6 +37,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "release_date": "2026-12-30",
+  "release_date": "2026-12-31",
   "sha256": ""
 }

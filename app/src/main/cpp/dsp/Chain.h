@@ -284,6 +284,7 @@ class Chain {
     windLp_.setLowpass(sr, 150.0f, 0.707f);
     windLp_.reset();
     lowFloor_.prepare(sr);
+    driveFloorMix_ = 1.0f;
     denoise_.prepare(sr, maxBlock);
     dc_.setHighpass(sr, 16.0f, 0.707f);
     dc_.reset();
@@ -316,6 +317,7 @@ class Chain {
       // which is measurable as a click on the way back in. It therefore holds its gains
       // until the transient has died away.
       denoiseFreeze_ = static_cast<int>(0.15f * sr_);
+      driveFloorFreeze_ = static_cast<int>(0.15f * sr_);
       resetState_ = kResetFadeOut;
       resetFade_ = kResetFadeSamples;
     }
@@ -631,6 +633,29 @@ class Chain {
       }
     }
 
+    // ---- the noise the shapers made
+    //
+    // Every expander before this point works at the level the ADC handed us, so it can only
+    // clean what arrives. A fuzz with 40 dB of gain lifts that residual straight back into
+    // the room: measured with a -40 dBFS mains hum and -55 dBFS hiss, the tail after a note
+    // sat at -39 dBFS behind the fuzz and -41 dBFS behind the distortion, while the clean
+    // chain held -62 dBFS. No output-side floor tracker can tell that residual from a quiet
+    // passage - a ceiling low enough to catch it also ducks a softly played note - so the
+    // stage is keyed from the *guitar* instead: it follows the gain the input expander is
+    // holding, and mutes the pedal lane exactly while the input is silent. Nothing about a
+    // note changes, because the input expander is open for as long as a note sounds.
+    if (noiseMode > 0) {
+      const float keyDb = linToDb(floor_.gain());
+      const float keyTarget = clampf((keyDb + 30.0f) / 24.0f, 0.0f, 1.0f);
+      const float keyCoef = std::exp(-static_cast<float>(n) / (0.030f * sr_));
+      if (driveFloorFreeze_ > 0) {
+        driveFloorFreeze_ -= n;
+      } else {
+        driveFloorMix_ = flushDenorm(keyTarget + keyCoef * (driveFloorMix_ - keyTarget));
+      }
+      for (int i = 0; i < n; ++i) a_[i] = flushDenorm(a_[i] * driveFloorMix_);
+    }
+
     // ---- stereo time-based effects (dry always passes, wet trails out on bypass)
     mixDelay_.setTarget(params_->isOn(kDelay) ? params_->get(DelayMix) / 100.0f : 0.0f,
                         params_->isOn(kDelay) ? 0.25f : 1.2f, sr_);
@@ -812,6 +837,8 @@ class Chain {
   float humMix() const { return humMix_; }
   /** The floor the low-band (wind) expander is holding, in dBFS. */
   float lowFloorDb() const { return lowFloor_.floorDb(); }
+  /** How far the post-drive stage has faded the pedal lane: 1.0 open, 0 with it muted. */
+  float driveFloorGain() const { return driveFloorMix_; }
   float denoiseGain(int band) const { return denoise_.bandGain(band); }
   float denoiseFloorDb(int band) const { return denoise_.bandFloorDb(band); }
   float lowGain() const { return lowFloor_.gain(); }
@@ -896,6 +923,10 @@ class Chain {
   AdaptiveFloor lowFloor_;
   MultibandDenoise denoise_;
   int denoiseFreeze_ = 0;
+  // Post-drive mute, keyed from the input expander: the high-gain pedals amplify whatever
+  // the input stage left, and only the guitar's own level can tell that from a quiet note.
+  float driveFloorMix_ = 1.0f;
+  int driveFloorFreeze_ = 0;
   std::vector<float> low_;
   HumDetector humDetect_;
   ClickGuard clicks_;

@@ -233,7 +233,7 @@ class AdaptiveFloor {
    * [maxDuckDb] the deepest duck.
    */
   void process(float* b, int n, float ceilingDb, float openDb, float maxDuckDb,
-               float strength = 1.0f, float openMs = 0.008f) {
+               float strength = 1.0f, float openMs = 0.008f, bool updateGains = true) {
     const float atk = std::exp(-1.0f / (0.002f * sr_));
     const float rel = std::exp(-1.0f / (0.250f * sr_));
     const float floorDown = std::exp(-1.0f / (0.030f * sr_));
@@ -254,6 +254,12 @@ class AdaptiveFloor {
     const float thrSqScale = openLin * openLin;
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
+      if (!updateGains) {
+        // Held: a soft reset is fading the block out, and a step in the conditioner must
+        // not be read as signal - the gain simply stays where it was.
+        b[i] = x * gain_;
+        continue;
+      }
       const float rect = std::fabs(x);
       env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
       // Power, not peak: a hiss is random, so its peak wanders several dB above its

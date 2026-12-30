@@ -1,7 +1,7 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.56 (versionCode 77) - package `com.altomedia.altomagic`
+Aplikasi: ALTOMAGIC 1.5.57 (versionCode 78) - package `com.altomedia.altomagic`
 Tanggal pengujian: 31 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
@@ -247,6 +247,42 @@ tanpa perangkat kabel menjawab "jack kosong" - persis keadaan yang harus ditanga
 | Tampilan popup | render 1920x1080, `HeadsetGuardTest.thePromptRendersInTheAppStyle` | **> 800 piksel terang, pelat lebih terang dari latar, snapshot `/tmp/headset-prompt.png`** |
 | Suara | seluruh rantai DSP tidak disentuh | **trim dan kalibrasi sama dengan 1.5.55** |
 
+### 5.11 Derau grounding di pedal drive dihilangkan (1.5.57)
+
+Laporan pemilik: "Hilangkan suara grounding yang berisik di (fuzz, dist, dan lainnya)".
+Penyebabnya diukur di host: hum 50 Hz enam harmonisa pada -40 dBFS plus desis -55 dBFS,
+nada -20 dBFS. Sesudah nada berhenti, sisa kebisingan adalah:
+
+| Rantai | Ekor 210-400 ms sesudah nada | Sisa 50 Hz |
+|---|---|---|
+| tanpa pedal | -62,4 dBFS | -111 dBFS |
+| drive | -52,9 dBFS | -85 dBFS |
+| preamp | -45,7 dBFS | -80 dBFS |
+| dist | -40,9 dBFS | -74 dBFS |
+| fuzz | -39,5 dBFS | -68 dBFS |
+
+Sisa 50 Hz sudah ditekan notch, jadi yang terdengar adalah sisa lebar pita: semua expander
+bekerja pada level ADC, lalu fuzz dengan gain 40 dB mengangkatnya kembali. Karena itu
+`Chain` kini mematikan lane mono **sesudah pedal dan sebelum efek waktu** (ekor delay/reverb
+tidak terpotong), dikunci dari gitar: faktor ikut gain expander masukan (1,0 pada -6 dB, 0 pada
+-30 dB, smoothing 30 ms). Selama nada berbunyi expander masukan terbuka sehingga tidak ada yang
+berubah; begitu gitar berhenti, lane pedal ikut padam bersama deraunya.
+
+Hasil sesudah perbaikan:
+
+| Rantai | Ekor 210-400 ms | Perubahan level nada |
+|---|---|---|
+| drive | -200,6 dBFS | 0,0 dB |
+| preamp | -182,5 dBFS | 0,0 dB |
+| dist | -144,7 dBFS | 0,0 dB |
+| fuzz | -191,4 dBFS | 0,0 dB |
+
+Penjaga di `tools/dspcheck.cpp` (`driveNoisePass`): ekor fuzz dan dist di bawah -100 dBFS,
+nada tidak boleh bergeser lebih dari 1 dB, dan peluruhan 1,1/s tidak boleh bergeser lebih dari
+1,5 dB. Percobaan pertama (pelacak floor di keluaran pedal) gagal tepat pada dua penjaga
+terakhir: nada pelan ikut teredam dan peluruhan bersih kehilangan 15 dB. Perpustakaan preset
+tidak berubah (-15,3 sampai -15,9 dBFS RMS, 0 silent / clipping / ringing / runaway / noisy).
+
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
 | # | Cacat | Dampak | Perbaikan | Bukti |
@@ -283,7 +319,7 @@ tanpa perangkat kabel menjawab "jack kosong" - persis keadaan yang harus ditanga
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.56 / 76)
+- [x] Versi dan versionCode benar (1.5.57 / 78)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 202 tes dijalankan, 202 lulus
 - [x] Lint 0 error
