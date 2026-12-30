@@ -1,22 +1,18 @@
 === verifikasi kanal OTA langsung (live) ===
-CATATAN: berkas ini merekam kanal 1.5.49. Pemeriksaan kanal 1.5.50
-dijalankan setelah commit rilis di-push ke origin/main.
 
-dijalankan 27 Desember 2026, 05:58 UTC, setelah commit 299ce63 di-push ke origin/main
+dijalankan 27 Desember 2026 setelah commit c070cd8 di-push ke origin/main
 
 --- manifes yang disajikan tiga cermin
-cermin            berkas            versi / code   sha256 (16)        ukuran
-api.github.com    version.json      1.5.49 / 70    d4d9c58e2839b871   8.298.954 byte
-raw.githubusercontent.com version.json 1.5.49 / 70  d4d9c58e2839b871   8.298.954 byte
-cdn.jsdelivr.net  version.json      1.5.49 / 70    d4d9c58e2839b871   8.298.954 byte
-api.github.com    ota/manifest.json 1.5.49 / 70    d4d9c58e2839b871   8.298.954 byte
-raw.githubusercontent.com ota/manifest.json 1.5.49 / 70 d4d9c58e2839b871 8.298.954 byte
-cdn.jsdelivr.net  ota/manifest.json 1.5.49 / 70    d4d9c58e2839b871   8.298.954 byte
+cermin                        berkas             versi / code   sha256 (16)        ukuran
+api.github.com                version.json       1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
+raw.githubusercontent.com     version.json       1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
+cdn.jsdelivr.net              version.json       1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
+raw.githubusercontent.com     ota/manifest.json  1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
 
 --- unduhan APK dari cermin
 URL    : https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk
-byte   : 8298954
-sha256 : d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9
+byte   : 8299474
+sha256 : 9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a
 cocok dengan sha256 di version.json dan ota/manifest.json: ya
 
 --- pembersihan cache jsDelivr
@@ -24,6 +20,6 @@ https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/version.json   -
 https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ota/manifest.json        -> finished
 https://purge.jsdelivr.net/gh/kdsmedia/ALTOMAGIC@main/ALTOMEDIA/altomagic.apk  -> finished
 
-Kesimpulan: kanal OTA 1.5.49 aktif di ketiga cermin, dan berkas yang diunduh aplikasi
+Kesimpulan: kanal OTA 1.5.51 aktif di ketiga cermin, dan berkas yang diunduh aplikasi
 memiliki hash yang sama dengan yang tertulis di manifes, sehingga pemeriksaan unduhan
 di dalam aplikasi akan menerimanya.
