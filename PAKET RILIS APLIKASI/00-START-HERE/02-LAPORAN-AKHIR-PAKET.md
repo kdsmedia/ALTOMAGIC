@@ -2,7 +2,7 @@
 # Laporan Akhir Paket Rilis
 
 Tanggal: 30 Desember 2026
-Aplikasi: ALTOMAGIC 1.5.51 (version code 72)
+Aplikasi: ALTOMAGIC 1.5.52 (version code 72)
 Lokasi paket: `PAKET RILIS APLIKASI/`
 
 ## 1. Hasil pemeriksaan otomatis

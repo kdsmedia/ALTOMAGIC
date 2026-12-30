@@ -130,6 +130,9 @@ static double aliasPercent(int module, int slot, int type, float gain) {
     if (b >= 60) for (int i = 0; i < n; ++i) buf.push_back(l[i]);
   }
   const int N = 16384;
+  // The window needs N samples; the loop above keeps 60 blocks of 256 = 15360, which used
+  // to read 1024 samples before the vector and only survived by heap luck.
+  if (static_cast<int>(buf.size()) < N) buf.insert(buf.begin(), N - buf.size(), 0.0);
   std::vector<double> re(N), im(N, 0.0);
   for (int i = 0; i < N; ++i) {
     const double win = 0.5 - 0.5 * std::cos(2.0 * M_PI * i / (N - 1));
@@ -766,7 +769,13 @@ static void hissPass() {
   check(noteOut > cleanOut - 1.0, "the expander is ducking a real note");
 }
 
-/** A pickup that drives the input past full scale must be pulled back, not clipped. */
+/**
+ * A pickup that drives the ADC past full scale must be pulled back, not clipped.
+ *
+ * The guard works on what the converter hands us, so the waveform is flat-topped: a
+ * sine that merely passes through the rail is not an overload, and the trim no longer
+ * sits in front of this stage (it is clean gain added after the conditioning).
+ */
 static void clipGuardPass() {
   am::ParamStore p;
   am::Chain chain;
@@ -781,7 +790,8 @@ static void clipGuardPass() {
   long nan = 0;
   for (int b = 0; b < 300; ++b) {
     for (int i = 0; i < n; ++i) {
-      in[i] = static_cast<float>(1.4 * std::sin(ph));    // far past the rail
+      const double s = 1.6 * std::sin(ph);                // the converter clips this
+      in[i] = static_cast<float>(std::max(-1.0, std::min(1.0, s)));
       ph += 2.0 * M_PI * 220.0 / 48000.0;
     }
     chain.process(in.data(), n, l.data(), r.data());
@@ -794,6 +804,126 @@ static void clipGuardPass() {
   check(nan == 0, "a hot pickup produced NaN");
   check(chain.inputTrimGuardDb() < -2.0, "the clip guard never pulled the gain back");
   check(peak <= 0.9201, "the hot pickup broke the output ceiling");
+
+  // A normal pickup must never be pulled back: the guard belongs to the overload only.
+  am::ParamStore q;
+  am::Chain clean;
+  clean.params_ = &q;
+  clean.prepare(48000.0f, 256);
+  q.value[am::MixBlend].store(100.0f);
+  q.value[am::MasterVol].store(72.0f);
+  double cph = 0.0;
+  for (int b = 0; b < 300; ++b) {
+    for (int i = 0; i < n; ++i) {
+      in[i] = static_cast<float>(0.5 * std::sin(cph));    // -6 dBFS, a loud but clean note
+      cph += 2.0 * M_PI * 220.0 / 48000.0;
+    }
+    clean.process(in.data(), n, l.data(), r.data());
+  }
+  std::printf("clean -6 dBFS pickup: guard %5.1f dB\n", clean.inputTrimGuardDb());
+  check(clean.inputTrimGuardDb() > -0.1, "the clip guard is ducking a clean pickup");
+}
+
+/**
+ * The owner's report: "input raised, always noisy, and the sound is short".
+ *
+ * The trim used to sit in front of every cleaner, so it multiplied the phone's own
+ * hiss before the adaptive expander could measure it; the floor tracking then hit its
+ * -50 dBFS ceiling and stopped ducking, and +18 dB of input bought +42 dB of noise.
+ * The contract now: the trim raises the note by exactly its own dB and the noise by no
+ * more, so the gap between them never shrinks.
+ */
+static void inputGainPass() {
+  struct Measure { double noise; double note; };
+  auto measure = [](float trimDb) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 512);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MasterVol].store(72.0f);
+    p.humNotch.store(true);
+    p.humFreq.store(50.0f);
+    p.value[am::InputTrim].store(trimDb);
+    const int n = 512;
+    std::vector<float> in(n), l(n), r(n);
+    unsigned seed = 4242u;
+    double sum = 0.0;
+    long counted = 0;
+    for (int b = 0; b < 300; ++b) {
+      for (int i = 0; i < n; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        in[i] = (static_cast<float>((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.00178f;  // -55 dBFS
+      }
+      chain.process(in.data(), n, l.data(), r.data());
+      if (b > 200) for (int i = 0; i < n; ++i) { sum += static_cast<double>(l[i]) * l[i]; ++counted; }
+    }
+    const double noise = 10.0 * std::log10(sum / counted + 1e-24);
+
+    am::ParamStore q;
+    am::Chain tone;
+    tone.params_ = &q;
+    tone.prepare(48000.0f, 512);
+    q.enabled[am::kGlobal].store(true);
+    q.value[am::MasterVol].store(72.0f);
+    q.humNotch.store(true);
+    q.humFreq.store(50.0f);
+    q.value[am::InputTrim].store(trimDb);
+    double ph = 0.0, peak = 0.0;
+    for (int b = 0; b < 120; ++b) {
+      for (int i = 0; i < n; ++i) {
+        in[i] = static_cast<float>(0.0316 * std::sin(ph));   // -30 dBFS
+        ph += 2.0 * M_PI * 220.0 / 48000.0;
+      }
+      tone.process(in.data(), n, l.data(), r.data());
+      if (b > 60) for (int i = 0; i < n; ++i) peak = std::max(peak, static_cast<double>(std::fabs(l[i])));
+    }
+    return Measure{noise, 20.0 * std::log10(peak + 1e-12)};
+  };
+
+  const Measure base = measure(0.0f);
+  const Measure hot = measure(18.0f);
+  const double noiseRise = hot.noise - base.noise;
+  const double noteRise = hot.note - base.note;
+  const double snr = hot.note - hot.noise;
+  std::printf("input +18 dB: note %+.1f dB, noise %+.1f dB, gap %.1f dB (at 0 dB: %.1f dB)\n",
+              noteRise, noiseRise, snr, base.note - base.noise);
+  check(noteRise > 16.5 && noteRise < 19.5, "the input trim does not deliver its own dB");
+  check(noiseRise <= noteRise + 1.5, "raising the input raises the noise more than the note");
+  // The bed is only 25 dB under the note at the converter; the expander has to buy the
+  // rest. Before the fix this gap collapsed to about 11 dB at +18 dB of input.
+  check(snr >= 50.0, "the noise sits less than 50 dB under the note at full input gain");
+
+  // The same order bug ate the attack: the click repair judges a spike against an
+  // absolute 0.05 limit, so a pick attack that had been multiplied by the trim looked
+  // like a click and was replaced by a straight line - the note started late and read
+  // as "short". The repair now sees the converter's own level, so the trim cannot
+  // trigger it.
+  auto repairs = [](float trimDb) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 512);
+    p.enabled[am::kGlobal].store(true);
+    p.value[am::MasterVol].store(72.0f);
+    p.value[am::InputTrim].store(trimDb);
+    const int n = 512;
+    std::vector<float> in(n), l(n), r(n);
+    double t = 0.0, ph = 0.0;
+    for (int b = 0; b < 40; ++b) {
+      for (int i = 0; i < n; ++i, t += 1.0 / 48000.0) {
+        const double atk = t < 0.003 ? t / 0.003 : std::exp(-(t - 0.003) / 0.25);
+        in[i] = static_cast<float>(0.1 * atk * (std::sin(ph) + 0.5 * std::sin(2.0 * ph)));
+        ph += 2.0 * M_PI * 110.0 / 48000.0;
+      }
+      chain.process(in.data(), n, l.data(), r.data());
+    }
+    return chain.clickRepairs();
+  };
+  const int flatRepairs = repairs(0.0f);
+  const int hotRepairs = repairs(18.0f);
+  std::printf("pick attack repairs: %d at 0 dB, %d at +18 dB\n", flatRepairs, hotRepairs);
+  check(hotRepairs == 0 && flatRepairs == 0, "the click repair ate a pick attack");
 }
 
 /**
@@ -829,6 +959,119 @@ static void ringPass() {
   std::printf("ring resample at 0.2 %% drift: linear %5.2f %%, cubic %5.3f %% error\n", lin, cub);
   check(cub < lin * 0.5, "the cubic resampler is not cleaner than the linear one");
   check(cub < 0.05, "the ring resampler error is above 0.05 %");
+}
+
+/**
+ * The IR cabinet: the partitioned convolution must equal a brute-force FIR, must keep the
+ * level at 1 kHz whatever the impulse, and must refuse a hostile one.
+ */
+static void irPass() {
+  am::CabinetIr ir;
+  const int taps = 2000;
+  std::vector<float> h(taps);
+  float lp = 0.0f;
+  unsigned seed = 12345u;
+  for (int i = 0; i < taps; ++i) {
+    seed = seed * 1664525u + 1013904223u;
+    const float noise = static_cast<float>((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f;
+    lp += 0.25f * (noise - lp);
+    h[i] = lp * std::exp(-static_cast<float>(i) / 260.0f);
+  }
+  check(ir.queue(h.data(), taps, 48000.0f), "a normal impulse was refused");
+  check(ir.prepareQueued(48000.0f), "the impulse did not prepare");
+  check(ir.taps() >= taps, "the prepared impulse is shorter than the source");
+
+  const int total = 8192;
+  std::vector<float> in(total), out(total);
+  for (int i = 0; i < total; ++i) {
+    in[i] = 0.3f * static_cast<float>(std::sin(2.0 * M_PI * 220.0 * i / 48000.0)) + 0.05f * h[i % taps];
+  }
+  out = in;
+  for (int i = 0; i < total; i += am::CabinetIr::kBlock) {
+    ir.process(&out[i], std::min(am::CabinetIr::kBlock, total - i), 1.0f);
+  }
+
+  // Reference: direct convolution with the same 1 kHz normalisation, shifted by the
+  // documented block latency.
+  float re = 0.0f, im = 0.0f;
+  for (int i = 0; i < taps; ++i) {
+    const float w = 2.0f * am::kPi * 1000.0f * static_cast<float>(i) / 48000.0f;
+    re += h[i] * std::cos(w);
+    im -= h[i] * std::sin(w);
+  }
+  const float g = 1.0f / std::sqrt(re * re + im * im);
+  const int lat = am::CabinetIr::kBlock;
+  double err = 0.0, sig = 0.0;
+  for (int i = lat + 256; i < total; ++i) {
+    float acc = 0.0f;
+    for (int k = 0; k < taps && k <= i - lat; ++k) acc += in[i - lat - k] * h[k] * g;
+    err += (out[i] - acc) * (out[i] - acc);
+    sig += acc * acc;
+  }
+  const double rel = std::sqrt(err / sig) * 100.0;
+  std::printf("cabinet IR %d taps, latency %d samples (%.2f ms), error %.5f %%\n", ir.taps(), lat,
+              1000.0 * lat / 48000.0, rel);
+  check(rel < 0.5, "the partitioned convolution does not match a direct FIR");
+  check(lat * 1000.0 / 48000.0 < 4.0, "the IR latency is above 4 ms");
+
+  // Level at 1 kHz is the contract between impulses: swapping one for another must not
+  // move the patch's volume.
+  std::vector<float> tone(24000), wet(24000);
+  for (int i = 0; i < 24000; ++i) tone[i] = 0.5f * static_cast<float>(std::sin(2.0 * M_PI * 1000.0 * i / 48000.0));
+  wet = tone;
+  for (int i = 0; i < 24000; i += am::CabinetIr::kBlock) {
+    ir.process(&wet[i], std::min(am::CabinetIr::kBlock, 24000 - i), 1.0f);
+  }
+  double a = 0.0, b = 0.0;
+  for (int i = 12000; i < 24000; ++i) {
+    a += static_cast<double>(tone[i]) * tone[i];
+    b += static_cast<double>(wet[i]) * wet[i];
+  }
+  const double db = 10.0 * std::log10(b / a);
+  std::printf("1 kHz through the IR: %+.2f dB\n", db);
+  check(std::fabs(db) < 0.5, "the IR normalisation does not hold the level at 1 kHz");
+
+  // The tail must die: a cab IR is 40 ms, not a reverb.
+  std::vector<float> quiet(8192, 0.0f);
+  for (int i = 0; i < 8192; i += am::CabinetIr::kBlock) ir.process(&quiet[i], am::CabinetIr::kBlock, 1.0f);
+  // Past the impulse length plus the block latency the output must be silent.
+  float tail = 0.0f;
+  for (int i = 4096; i < 8192; ++i) tail = std::max(tail, std::fabs(quiet[i]));
+  std::printf("tail 42 ms after the input stops: %.2e\n", tail);
+  check(tail < 1.0e-4f, "the IR rings after its own length");
+
+  // Hostile impulses are refused instead of being convolved.
+  am::CabinetIr bad;
+  std::vector<float> nan(64, 0.1f);
+  nan[10] = std::nanf("");
+  check(!bad.queue(nan.data(), 64, 48000.0f), "an impulse with NaN was accepted");
+  std::vector<float> zero(64, 0.0f);
+  check(!bad.queue(zero.data(), 64, 48000.0f), "an all-zero impulse was accepted");
+
+  // And the block itself: a loaded cab must still be bounded at extreme settings.
+  am::ParamStore store;
+  am::Chain chain;
+  chain.params_ = &store;
+  chain.prepare(48000.0f, 512);
+  store.enabled[am::kCab].store(true);
+  store.enabled[am::kGlobal].store(true);
+  store.value[am::CabLevel].store(55.0f);
+  store.value[am::CabMix].store(100.0f);
+  chain.setCabIr(h.data(), taps, 48000.0f);
+  chain.useCabIr(true);
+  check(chain.cabHasIr(), "the chain did not keep the impulse");
+  std::vector<float> buf(512), left(512), right(512);
+  float peak = 0.0f;
+  for (int blk = 0; blk < 200; ++blk) {
+    for (int i = 0; i < 512; ++i) buf[i] = 0.9f * static_cast<float>(std::sin(2.0 * M_PI * 82.0 * (blk * 512 + i) / 48000.0));
+    chain.process(buf.data(), 512, left.data(), right.data());
+    for (int i = 0; i < 512; ++i) {
+      check(std::isfinite(left[i]) && std::isfinite(right[i]), "the IR cab produced a non-finite sample");
+      peak = std::max(peak, std::fabs(left[i]));
+    }
+  }
+  std::printf("cab with an impulse, 0.9 full-scale in: peak %.3f\n", peak);
+  check(peak <= 0.9201f, "the IR cab pushed the output past the ceiling");
 }
 
 int main() {
@@ -875,6 +1118,8 @@ int main() {
 
   std::printf("== input ring resampler\n");
   ringPass();
+  irPass();
+  inputGainPass();
 
   std::printf("== stability at extreme settings\n");
   stabilityPass();

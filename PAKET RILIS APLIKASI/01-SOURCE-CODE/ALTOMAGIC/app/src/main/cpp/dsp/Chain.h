@@ -310,10 +310,14 @@ class Chain {
     const float humDepth = clampf(params_->humDepth.load(std::memory_order_relaxed), 0.0f, 1.0f);
 
     // ---- capture conditioning
-    // The clip guard and the click repair work on the raw waveform: once a filter has
-    // smeared a spike, nothing can tell it from a pick attack any more.
+    // Everything below runs at the level the ADC handed us, never at the user's trim:
+    // the hum notches, the rumble filter and the adaptive expander all measure the
+    // room, and the trim is clean gain added afterwards. Applying it first used to
+    // multiply the phone's own hiss by up to 24 dB *before* the expander saw it, and
+    // the floor tracking then saturated at its -50 dBFS ceiling and stopped ducking
+    // anything - the "input raised, always noisy" report.
     for (int i = 0; i < n; ++i) {
-      float x = in[i] * trim;
+      float x = in[i];
       if (params_->demoSource.load(std::memory_order_relaxed)) x += demo_.next();
       // A bad frame from the driver must never poison the chain with NaN/inf.
       a_[i] = std::isfinite(x) ? x : 0.0f;
@@ -367,6 +371,13 @@ class Chain {
     // Always-on expander: it tracks the room's own noise floor, so hiss from a phone
     // preamp sitting at -55 dBFS is pushed down as well, and a note is never touched.
     floor_.process(a_.data(), n, -50.0f, 12.0f, 30.0f);
+
+    // ---- input gain, after the conditioning
+    // One multiplication for the whole block: the expander has already pushed the noise
+    // down, so what the trim amplifies is the note, not the hiss.
+    if (trim != 1.0f) {
+      for (int i = 0; i < n; ++i) a_[i] = flushDenorm(a_[i] * trim);
+    }
 
     for (int i = 0; i < n; ++i) {
       dry_[i] = a_[i];
@@ -708,6 +719,19 @@ class Chain {
    * clear from the UI thread - it would tear a block in half.
    */
   void requestSoftReset() { softResetPending_.store(true, std::memory_order_release); }
+
+  /**
+   * Installs a user cabinet impulse. Called from the audio thread only, at a block
+   * boundary: the partition spectra are built here (a few hundred microseconds) and the
+   * pending copy is never touched again, so the UI thread cannot tear it.
+   */
+  bool setCabIr(const float* taps, int count, float sourceRate) {
+    return cab_.setImpulse(taps, count, sourceRate);
+  }
+  void clearCabIr() { cab_.clearImpulse(); }
+  void useCabIr(bool on) { cab_.useImpulse(on); }
+  bool cabHasIr() const { return cab_.hasImpulse(); }
+  bool cabUsesIr() const { return cab_.usesImpulse(); }
 
   void resetMeters() {
     inputPeak_ = 0.0f;

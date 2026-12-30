@@ -1,65 +1,78 @@
-# Release Notes 1.5.51
+# Release Notes 1.5.52
 
 Catatan rilis untuk pengguna (juga dipakai pada Play Console "Apa yang baru" dan manifes OTA).
 
 ## Untuk pengguna
 
 ```
-1.5.51
-- Dengung listrik dibersihkan. Unit kini membaca sinyal gitar dan menentukan
-  sendiri apakah jaringan listrik di tempat Anda 50 Hz atau 60 Hz, lalu
-  menurunkan dua belas harmonisanya. Dulu pilihannya mengikuti wilayah
-  ponsel, sehingga dengung 60 Hz lolos utuh di ponsel yang disetel 50 Hz.
-- Desis preamp ponsel turun sampai 24 dB. Ambang pembersih tidak lagi angka
-  tetap, tetapi mengikuti lantai derau ruangan, dan tidak pernah naik ke atas
-  nada yang sedang berbunyi.
-- Kretek jack diperbaiki tanpa mengubah serangan pick. Pickup yang terlalu
-  panas tidak lagi pecah: gain ditarik lebih dulu sebelum filter.
-- Suara tidak lagi berdecit saat buffer telat: sampel terakhir ditahan lalu
-  meluruh, bukan langsung nol.
-- Tampilan panel dan isi 13 patch tidak berubah.
-- 183 tes dijalankan, 183 lulus.
+1.5.52
+- Berisik saat input dinaikkan sudah hilang. Dulu penguat input berada di
+  depan seluruh pembersih, jadi desis dan gemuruh ponsel ikut dikalikan
+  sebelum sempat dibersihkan: pada +18 dB derau keluar naik 42 dB, bukan 18.
+  Sekarang pembersih bekerja pada level asli mikrofon, dan penguat input
+  menambah gain bersih sesudahnya. Pada +24 dB derau keluar turun 24 dB.
+- Suara tidak lagi terasa pendek. Serangan pick tidak lagi dianggap kretek
+  dan diganti garis lurus, jadi nada berbunyi penuh sejak petikan pertama.
+  Pickup yang terlalu panas juga tidak lagi menekan seluruh patch.
+- IR kabinet: pedal CAB kini bisa memuat berkas .wav hasil capture kabinet
+  Anda sendiri (16/24/32-bit atau float, mono/stereo). Tombol MUAT .WAV ada
+  di konsol CAB; GANTI, MATIKAN/NYALAKAN dan HAPUS tersedia di sana. Impulse
+  dinormalisasi pada 1 kHz, jadi mengganti IR tidak mengubah kenyaringan patch.
+- Tampilan panel dan isi patch tidak berubah.
 ```
 
 ## Untuk penguji
 
 | Item | Hasil |
 |---|---|
-| Tes unit | 183 dijalankan, 183 lulus, 0 gagal, 0 dilewati (29 kelas) |
-| Dengung 50 Hz | -26,0 dBFS masuk, -73,1 dBFS keluar (49 dB di bawah nada) |
-| Deteksi frekuensi | uji 60 Hz dengan setelan 50 Hz: detektor memilih 60 Hz, sisa -96,6 dBFS |
-| Desis | -59,7 dBFS masuk, -83,3 dBFS keluar; nada -20 dBFS tidak berubah 0,1 dB |
-| Kretek jack | 9 lonjakan diperbaiki, puncak keluaran tetap 0,11 |
-| Pickup panas | masukan 1,4x skala penuh: -12,0 dB, puncak 0,920, tanpa NaN |
-| Ring input | galat interpolasi 0,003 % pada drift 0,2 % (linear 0,15 %) |
-| Preset host (`presetcheck`) | 13 patch: -15,6..-16,0 dBFS RMS, puncak maks 0,632, 0 senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik |
-| Biaya DSP | 8,3 % satu inti desktop, 29/29 modul terbatas pada setelan ekstrem |
-| targetSdk | 36 (Android 16) |
-| Halaman native | 16 KB pada ketiga ABI |
-| Ukuran APK | 8.299.474 byte |
-| Ukuran AAB | 7.102.993 byte |
-| SHA-256 APK | `9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a` |
-| SHA-256 AAB | `f6811764f135ab79099de551e490f3bc66b8f9880f24808f6d380ef5632512e8` |
-| Sertifikat | CN=ALTOMEDIA, SHA-256 `a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830` |
+| Tes unit | dijalankan penuh, lihat laporan pengujian |
+| Input +18 dB | nada +18,0 dB, derau +18,0 dB, jarak nada-derau 53,7 dB (sebelumnya jatuh ke 11 dB) |
+| Input +24 dB | derau keluar -63,8 dBFS (sebelumnya -39,4 dBFS, 24 dB lebih berisik) |
+| Serangan pick | 0 perbaikan kretek pada 0 dB dan +18 dB |
+| Pickup panas | masukan ter-clip 1,6x: guard -11,9 dB, puncak 0,920, tanpa NaN |
+| Pickup bersih -6 dBFS | guard 0,0 dB (tidak pernah ditekan) |
+| Dengung 50 Hz | -26,0 dBFS masuk, -73,1 dBFS keluar |
+| Desis | -59,7 dBFS masuk, -83,3 dBFS keluar; nada tidak berubah |
+| IR kabinet | 2048 tap, latensi 128 sampel (2,67 ms), galat 0,0001 % lawan FIR langsung, level 1 kHz +0,00 dB |
+| Preset host (`presetcheck`) | 13 patch: -15,6..-16,0 dBFS RMS, 0 senyap/clip/bering/runaway/berisik |
+| Biaya DSP | 8,3 % satu inti desktop, 29/29 modul terbatas |
+| Ukuran APK | lihat `00-START-HERE` |
+
+## Untuk penguji
+
 
 ## Yang berubah di dalam kode
 
-- `cpp/dsp/Clean.h`: `HumDetector` baru (Goertzel 40..70 Hz, resolusi 4 Hz, riwayat
-  8192 sampel, latch 50/60 Hz), `AdaptiveFloor` menggantikan `NoiseFloor` (lantai turun
-  30 ms, naik 2 s, kurva duck akar kuadrat), `ClickGuard` (uji garis antar-tetangga,
-  lookahead 1 sampel), dan `ClipGuard` (tarik gain sebelum biquad pertama).
-- `cpp/dsp/Chain.h`: notch bank menjadi 12 harmonisa pada Q 24 mengikuti hasil detektor,
-  expander memakai `AdaptiveFloor` (-50 / +12 / 30), dan kedua penjaga dipasang di depan
-  rantai.
-- `cpp/dsp/Ring.h`: pembacaan ring input memakai interpolasi Hermite empat titik, dengan
-  koreksi drift dibatasi 0,2 %.
-- `cpp/AudioEngine.cpp`: jalur underrun menahan sampel terakhir dan meluruhkannya, bukan
-  mengisi nol.
-- `tools/dspcheck.cpp`: gerbang baru `humAutoPass`, `jackClickPass`, `hissPass`,
-  `clipGuardPass`, dan `ringPass`.
+- `cpp/dsp/Chain.h`: **penguat input dipindah ke belakang tahap pembersihan.** Dulu
+  `in[i] * trim` dikerjakan paling depan, sehingga `ClipGuard`, `ClickGuard`, notch
+  dengung, filter rumble, dan `AdaptiveFloor` semuanya menerima sinyal yang sudah
+  dikalikan. Expander melacak lantai derau dengan batas atas -50 dBFS; pada trim +18 dB
+  lantai yang dilacak mentok di batas itu dan duck 30 dB berhenti bekerja, jadi derau
+  ikut naik 42 dB. Kini pembersihan berjalan pada level ADC, lalu satu perkalian trim
+  menambah gain bersih sebelum gerbang dan rantai efek.
+- `cpp/dsp/Ir.h` (baru): `CabinetIr`, konvolusi FFT overlap-save berpartisi 128 sampel,
+  keluaran satu blok di belakang masukan (latensi 2,67 ms pada 48 kHz), normalisasi
+  energi ke 1 kHz, dan MIX basah/kering.
+- `cpp/dsp/Dirt.h`: `Cab` memakai `CabinetIr` bila ada impulse; tanpa IR ia kembali ke
+  model speaker analog.
+- `cpp/dsp/Chain.h`: `setCabIr()` / `useCabIr()` / `cabHasIr()`.
+- `cpp/AudioEngine.*`: antrean IR (`irMutex_`, `irTaps_`, `irWanted_`, `irDirty_`)
+  dipasang di awal blok audio, jadi berkas besar tidak pernah dialokasikan di tengah
+  callback yang sedang berbunyi.
+- `jni_bridge.cpp`: `nativeSetCabIr`, `nativeClearCabIr`, `nativeSetCabIrEnabled`.
+- `audio/WavFile.kt` (baru): pembaca RIFF/WAVE 8/16/24/32-bit dan float 32/64,
+  WAVE_FORMAT_EXTENSIBLE, mono/stereo turun ke mono, batas 30 detik.
+- `audio/IrStore.kt` (baru): menyimpan impulse terdekode di `filesDir`, menandai nama,
+  laju sampel, dan status aktif; dipasang ulang setiap mesin dinyalakan.
+- `ui/ModuleSheet.kt`: kartu IR KABINET (MUAT/GANTI .WAV, MATIKAN/NYALAKAN, HAPUS).
+- `tools/dspcheck.cpp`: gerbang baru `irPass` (konvolusi lawan FIR langsung, level 1 kHz,
+  ekor, impulse rusak ditolak, puncak tetap di bawah plafon) dan `inputGainPass`
+  (kenaikan nada = kenaikan derau, jarak nada-derau tidak menyusut, serangan pick tidak
+  pernah diperbaiki sebagai kretek).
 
 ## Migrasi
 
-Tidak ada perubahan format preset, parameter DSP, izin, atau tata letak. Tidak ada nilai
-tersimpan yang perlu dibaca ulang; seluruh perubahan terjadi di tahap pembersihan sinyal
-sebelum rantai efek, sehingga setiap patch berbunyi sama dengan 1.5.50 tetapi lebih bersih.
+Tidak ada perubahan format preset, parameter DSP, izin, atau tata letak. Impulse IR
+disimpan terpisah dari preset, jadi patch lama berbunyi sama. Karena tahap pembersihan
+kini berjalan pada level ADC, patch yang dulu disetel dengan input gain tinggi akan
+terdengar lebih bersih pada setelan yang sama; turunkan gain input bila terlalu keras.

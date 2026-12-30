@@ -3,6 +3,46 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.52] - 2026-12-30
+
+### Diperbaiki
+- **Berisik saat input dinaikkan.** Penguat input (`InputTrim`) dikalikan paling depan,
+  sebelum `ClipGuard`, `ClickGuard`, notch dengung, filter rumble, dan `AdaptiveFloor`.
+  Akibatnya expander menerima derau yang sudah diperkuat; lantai yang dilacak mentok di
+  batas atas -50 dBFS, duck 30 dB berhenti bekerja, dan pada +18 dB derau keluar naik
+  **42 dB** alih-alih 18 dB. Sekarang seluruh pembersihan berjalan pada level ADC dan
+  trim menambah gain bersih sesudahnya: nada +18,0 dB, derau +18,0 dB, jarak nada-derau
+  tetap 53,7 dB, dan pada +24 dB derau keluar turun dari -39,4 menjadi -63,8 dBFS.
+- **Suara terasa pendek.** `ClickGuard` menilai lonjakan terhadap batas mutlak 0,05,
+  sehingga serangan pick yang sudah dikalikan trim dianggap kretek dan diganti garis
+  lurus. Kini penilai itu bekerja pada level konverter, jadi trim tidak bisa memicunya;
+  `inputGainPass` menuntut 0 perbaikan pada 0 dB maupun +18 dB.
+- **Pickup panas tidak lagi menekan seluruh patch.** `ClipGuard` mengukur sinyal mentah,
+  bukan sinyal yang sudah dikalikan penguat input; pickup bersih -6 dBFS tidak pernah
+  ditekan (0,0 dB).
+
+### Ditambahkan
+- **IR kabinet.** `cpp/dsp/Ir.h`: `CabinetIr`, konvolusi FFT overlap-save berpartisi
+  128 sampel dengan latensi satu blok (2,67 ms pada 48 kHz), normalisasi energi ke
+  1 kHz, dan MIX basah/kering. `Cab` memakai IR bila ada, dan kembali ke model speaker
+  analog bila tidak.
+- `audio/WavFile.kt`: pembaca RIFF/WAVE 8/16/24/32-bit dan float 32/64, termasuk
+  WAVE_FORMAT_EXTENSIBLE; stereo diturunkan ke mono; batas 30 detik; berkas rusak,
+  HTML, dan nilai non-finite ditolak.
+- `audio/IrStore.kt`: menyimpan impulse terdekode di `filesDir` beserta nama, laju
+  sampel, dan status aktif, lalu memasangnya kembali setiap mesin dinyalakan.
+- Konsol CAB mendapat kartu **IR KABINET** (MUAT/GANTI .WAV, MATIKAN/NYALAKAN, HAPUS).
+- JNI: `nativeSetCabIr`, `nativeClearCabIr`, `nativeSetCabIrEnabled`; antrean IR
+  dipasang di awal blok audio sehingga berkas besar tidak dialokasikan di tengah
+  callback yang sedang berbunyi.
+
+### Hasil ukur
+- `inputGainPass`: nada +18,0 dB / derau +18,0 dB / jarak 53,7 dB (0 dB: 53,8 dB).
+- `irPass`: 2048 tap, latensi 128 sampel, galat 0,0001 % lawan FIR langsung, level
+  1 kHz +0,00 dB, ekor nol setelah panjang impulse, impulse NaN/nol ditolak.
+- `dspcheck` penuh lulus; `presetcheck` 13 patch -15,6..-16,0 dBFS RMS, 0 senyap/clip/
+  berdering/runaway/berisik; biaya 8,3 % satu inti desktop.
+
 ## [1.5.51] - 2026-12-27
 
 ### Diubah

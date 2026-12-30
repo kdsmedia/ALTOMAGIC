@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.52 | 73 | 30 Des 2026 | penguat input pindah ke belakang pembersih (derau +24 dB turun 24 dB), serangan pick utuh, IR kabinet .wav |
 | 1.5.51 | 72 | 27 Des 2026 | dengung, desis, dan kretek dibersihkan di depan rantai: deteksi 50/60 Hz, expander pelacak lantai, penjaga klik & clip |
 | 1.5.50 | 71 | 27 Des 2026 | headset saja: speaker & mikrofon ponsel dimatikan, jack kosong = unit tidak menyala |
 | 1.5.49 | 70 | 30 Des 2026 | CLEAN ROOM: posisi default bersih, pustaka 13 patch |

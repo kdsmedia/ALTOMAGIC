@@ -28,6 +28,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.altomedia.altomagic.audio.AudioEngine
 import com.altomedia.altomagic.audio.AudioSettings
 import com.altomedia.altomagic.audio.AudioService
+import com.altomedia.altomagic.audio.IrStore
 import com.altomedia.altomagic.model.FootDef
 import com.altomedia.altomagic.model.FootKind
 import com.altomedia.altomagic.model.ModulePresetStore
@@ -41,6 +42,7 @@ import com.altomedia.altomagic.ui.AppActions
 import com.altomedia.altomagic.ui.CalibrationSheet
 import com.altomedia.altomagic.ui.LegalSheet
 import com.altomedia.altomagic.ui.LegalText
+import com.altomedia.altomagic.ui.IrState
 import com.altomedia.altomagic.ui.ModuleSheet
 import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.PanelView
@@ -89,6 +91,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
 
     private val importLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { readPatchFile(it) }
+    }
+
+    /** A cabinet impulse the player picked; decoded, cached, then handed to the engine. */
+    private val irLauncher = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { installCabIr(it) }
     }
 
     private val headsetReceiver = object : BroadcastReceiver() {
@@ -332,6 +339,9 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         panel.visibility = View.VISIBLE
         splash.visibility = View.GONE
         AudioEngine.applyPreset(preset)
+        // The native chain is rebuilt with the streams, so a stored impulse has to be
+        // handed over again on every start; without this the cab silently reverts.
+        if (IrStore.apply(AudioEngine, this)) Trail.line("cab ir loaded")
         if (prefs.getBoolean("backgroundAudio", false)) AudioService.start(this)
         if (quiet) return
         val route = AudioEngine.outputWarning
@@ -565,7 +575,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     override fun onSettings(moduleId: String) {
         haptic(6)
         val module = Modules.byId(moduleId)
-        ModuleSheet(this, module, preset, object : ModuleSheet.Callback {
+        val sheet = ModuleSheet(
+            this,
+            module,
+            preset,
+            object : ModuleSheet.Callback {
             override fun onParam(moduleId: String, paramIndex: Int, value: Float) {
                 val index = Modules.indexOf(moduleId)
                 preset.setValue(moduleId, paramIndex, value)
@@ -586,7 +600,66 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             override fun onToggle(moduleId: String, enabled: Boolean) {
                 setModuleEnabled(moduleId, enabled)
             }
-        }).show()
+
+            override fun onLoadIr(moduleId: String) {
+                // A WAV is not always declared as audio: some file managers report
+                // application/octet-stream, so both are offered to the picker.
+                runCatching { irLauncher.launch(arrayOf("audio/*", "application/octet-stream")) }
+                    .onFailure { toast("TIDAK ADA PEMILIH BERKAS") }
+            }
+
+            override fun onClearIr(moduleId: String) {
+                IrStore.clear(this@MainActivity)
+                AudioEngine.clearCabIr()
+                AudioEngine.setCabIrEnabled(false)
+                toast("IR KABINET DIHAPUS · MODEL SPEAKER KEMBALI")
+                reopenConsole(moduleId)
+            }
+
+            override fun onToggleIr(moduleId: String, on: Boolean) {
+                IrStore.setEnabled(this@MainActivity, on)
+                AudioEngine.setCabIrEnabled(on)
+                toast(if (on) "IR KABINET AKTIF" else "IR MATI · MODEL SPEAKER DIPAKAI")
+                reopenConsole(moduleId)
+            }
+            },
+            IrState(
+                name = IrStore.fileName(this),
+                on = IrStore.fileName(this) != null && IrStore.enabled(this),
+            ),
+        )
+        sheet.show()
+    }
+
+    /** Rebuilds the console so the IR card shows the state that was just written. */
+    private fun reopenConsole(moduleId: String) {
+        if (!isFinishing) onSettings(moduleId)
+    }
+
+    private fun installCabIr(uri: android.net.Uri) {
+        val name = runCatching {
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+            }
+        }.getOrNull()
+        val ir = try {
+            IrStore.install(this, uri, name)
+        } catch (e: IrStore.Failure) {
+            toast("WAV DITOLAK · ${e.message?.uppercase()}")
+            return
+        } catch (e: Exception) {
+            toast("WAV DITOLAK · BERKAS TIDAK TERBACA")
+            return
+        }
+        val ok = AudioEngine.setCabIr(ir.samples, ir.sampleRate.toFloat())
+        AudioEngine.setCabIrEnabled(ok)
+        val ms = (ir.samples.size * 1000 / ir.sampleRate)
+        toast(
+            if (ok) "IR ${ir.name.take(22).uppercase()} · ${ms} MS · AKTIF"
+            else "IR TERSIMPAN · MESIN BELUM MENYALA",
+        )
+        if (panel.preset != null) reopenConsole("cab")
     }
 
     /**

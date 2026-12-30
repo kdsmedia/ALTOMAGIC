@@ -315,6 +315,22 @@ object AudioEngine {
         NativeEngine.nativeSetHum(handle, enabled, freq, humDepth)
     }
 
+    /** Installs a cabinet impulse; false when the engine is closed or the file is unusable. */
+    fun setCabIr(taps: FloatArray, sourceRate: Float): Boolean {
+        if (handle == 0L) return false
+        return NativeEngine.nativeSetCabIr(handle, taps, sourceRate)
+    }
+
+    fun clearCabIr() {
+        if (handle == 0L) return
+        NativeEngine.nativeClearCabIr(handle)
+    }
+
+    fun setCabIrEnabled(on: Boolean) {
+        if (handle == 0L) return
+        NativeEngine.nativeSetCabIrEnabled(handle, on)
+    }
+
     fun setRumbleFilter(enabled: Boolean) {
         rumble = enabled
         if (handle == 0L) return

@@ -2,6 +2,7 @@
 #pragma once
 
 #include "Common.h"
+#include "Ir.h"
 #include "Oversample.h"
 #include "TimeFx.h"
 
@@ -144,9 +145,21 @@ class Cab {
   void prepare(float sr) {
     sr_ = sr;
     line_.prepare(sr, 0.008f);
+    dry_.assign(8192, 0.0f);
+    ir_.prepareQueued(sr);
     reset();
     update(80.0f, 6500.0f, 45.0f, 40.0f, 35.0f);
   }
+
+  /** Hands a user impulse to the block; the spectra are built at the next block boundary. */
+  bool setImpulse(const float* taps, int count, float sourceRate) {
+    return ir_.queue(taps, count, sourceRate);
+  }
+
+  void clearImpulse() { ir_.clear(); }
+  bool hasImpulse() const { return ir_.ready() || ir_.pending(); }
+  void useImpulse(bool on) { irOn_ = on; }
+  bool usesImpulse() const { return irOn_ && ir_.ready(); }
 
   void reset() {
     hp_.reset();
@@ -181,6 +194,24 @@ class Cab {
     const float reso = clampf(resoNorm_, 0.0f, 100.0f);
     const float presence = clampf(presenceNorm_, 0.0f, 100.0f);
     const float micSamples = (0.35f + mic * 0.011f) * 0.001f * sr_;
+
+    if (ir_.pending()) ir_.prepareQueued(sr_);
+    if (irOn_ && ir_.ready()) {
+      // An impulse is the whole speaker + mic, so the analog voicing is bypassed and only
+      // the two cuts stay in front of it; LEVEL trims and MIX blends against the raw input.
+      hp_.setHighpass(sr_, clampf(lowCut_, 30.0f, 300.0f), 0.72f);
+      lp_.setLowpass(sr_, clampf(highCut_, 1500.0f, 12000.0f), 0.62f);
+      const float level = 0.5f + levelNorm;
+      const float mix = clampf(mixNorm, 0.0f, 1.0f);
+      const int frames = std::min(n, static_cast<int>(dry_.size()));
+      for (int i = 0; i < frames; ++i) {
+        dry_[i] = b[i];
+        b[i] = lp_.process(hp_.process(b[i])) * level;
+      }
+      ir_.process(b, frames, 1.0f);
+      for (int i = 0; i < frames; ++i) b[i] = dry_[i] * (1.0f - mix) + b[i] * mix;
+      return;
+    }
 
     hp_.setHighpass(sr_, clampf(lowCut_, 30.0f, 300.0f), 0.72f);
     thump_.setLowShelf(sr_, 130.0f, kProxDb[t] * (0.15f + mic * 0.007f));
@@ -222,6 +253,9 @@ class Cab {
   float presenceNorm_ = 45.0f, resoNorm_ = 40.0f, micNorm_ = 35.0f;
   Biquad hp_, thump_, reso_, box_, dip_, cone_, air_, lp_;
   DelayLine line_;
+  CabinetIr ir_;
+  std::vector<float> dry_;
+  bool irOn_ = false;
   float reflection_ = 0.0f;
 };
 

@@ -1,15 +1,12 @@
-dspcheck - harness DSP host, ALTOMAGIC 1.5.51 (versionCode 72), 27 Desember 2026
-$ g++ -O2 -std=c++17 -I app/src/main/cpp tools/dspcheck.cpp -o /tmp/dspcheck && /tmp/dspcheck
-
 == level and distortion (220 Hz sine, -14 dBFS in)
 clean chain   peak=0.131 rms=0.088 thd=  1.2%
 trim+6/100%   peak=0.362 rms=0.244 thd=  1.2%
 == aliasing (997 Hz sine, must stay under 5%)
-type tube      drive   0.8 %   preamp   0.8 %
-type classic   drive   0.8 %   preamp   0.7 %
-type fuzz      drive   1.0 %   preamp   0.8 %
-type highgain  drive   1.1 %   preamp   0.8 %
-fuzz silicon    0.8 %
+type tube      drive   0.7 %   preamp   0.6 %
+type classic   drive   0.7 %   preamp   0.7 %
+type fuzz      drive   0.9 %   preamp   0.6 %
+type highgain  drive   1.0 %   preamp   0.6 %
+fuzz silicon    0.6 %
 == preamp compression (10x input, full gain)
   type 0   +7.0 dB of the 20 dB
   type 1   +8.5 dB of the 20 dB
@@ -30,7 +27,8 @@ hum 50 Hz in  -26.0 dBFS, out  -73.1 dBFS (note  -24.0 dBFS)
 hum 60 Hz with a 50 Hz setting: detector 60 Hz, residual  -96.6 dBFS
 jack spikes: 9 repaired, note  -24.0 dBFS, peak 0.126
 hiss  -59.7 dBFS in ->  -83.3 dBFS out | note  -27.0 dBFS vs clean  -27.0 dBFS
-hot pickup: guard -12.0 dB, peak 0.920
+hot pickup: guard -11.9 dB, peak 0.920
+clean -6 dBFS pickup: guard   0.0 dB
 buzz floor in  -35.8 dBFS -> out -119.7 dBFS
 largest step: module switch 3.63e-03 (settled 6.84e-02), preset change 4.12e-02 (settled 2.19e-02)
 dc offset in +0.25 -> out -0.000000
@@ -38,41 +36,15 @@ residual after 2.7 s of silence: 0.00e+00
 longest tails: 7.25e-01 at 1.6 s -> 1.58e-01 at 10 s
 == input ring resampler
 ring resample at 0.2 % drift: linear  0.15 %, cubic 0.003 % error
+cabinet IR 2048 taps, latency 128 samples (2.67 ms), error 0.00010 %
+1 kHz through the IR: +0.00 dB
+tail 42 ms after the input stops: 0.00e+00
+cab with an impulse, 0.9 full-scale in: peak 0.242
+input +18 dB: note +18.0 dB, noise +18.0 dB, gap 53.7 dB (at 0 dB: 53.8 dB)
+pick attack repairs: 0 at 0 dB, 0 at +18 dB
 == stability at extreme settings
 stability: 29/29 modules bounded
 == cost (keep under 15 % of one core on a desktop)
 all modules on:   8.3 %
 
 ALL CHECKS PASSED
-
-modulelevel - level tiap pedal
-$ g++ -O2 -std=c++17 -I app/src/main/cpp tools/modulelevel.cpp -o /tmp/modulelevel && /tmp/modulelevel
-baseline rms 0.0248 (-32.1 dBFS)  peak 0.204
-module         dflt     wet     rms    peak
-comp           +0.6     0.7  0.0267   0.275
-wah            -0.9    -0.9  0.0223   0.123
-swell          -3.1    -3.1  0.0174   0.099   <-- wet level off
-booster        +7.6     7.6  0.0593   0.487   <-- wet level off
-drive          +8.0     8.0  0.0620   0.385   <-- wet level off
-dist          +16.8    16.8  0.1710   0.520   <-- wet level off
-fuzz          +19.1    19.1  0.2236   0.772   <-- wet level off
-preamp        +11.9    11.9  0.0979   0.512   <-- wet level off
-cab            -1.1    -1.1  0.0218   0.151
-eq             +0.0     0.1  0.0248   0.204
-pitch          +1.7     6.8  0.0302   0.213   <-- wet level off
-harmonist      -1.1     5.3  0.0220   0.145   <-- wet level off
-chorus         -1.4     4.2  0.0211   0.164   <-- wet level off
-flanger        -1.1     3.9  0.0219   0.192   <-- wet level off
-phaser         -2.3    -3.7  0.0191   0.166   <-- wet level off
-tremolo        +0.7     0.7  0.0268   0.281
-delay          +0.2     3.3  0.0253   0.211   <-- wet level off
-tapeecho       -0.4     2.2  0.0237   0.188
-reverb         +3.4    10.7  0.0367   0.203   <-- wet level off
-spring         -2.6     0.5  0.0184   0.146
-ringmod        -1.5     3.4  0.0209   0.219   <-- wet level off
-bitcrush       -1.7    -0.4  0.0204   0.204
-graphiceq      -0.0     0.1  0.0248   0.204
-maximizer      +0.0     0.1  0.0248   0.204
-vibrato        -0.1    -0.1  0.0246   0.227
-rotary         -0.2     0.0  0.0243   0.163
-acoustic       +3.3     3.3  0.0363   0.281   <-- wet level off

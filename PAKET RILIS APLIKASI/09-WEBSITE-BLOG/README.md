@@ -40,7 +40,7 @@ atau editor mana pun, lalu dirapikan di editor itu.
 | `07-faq` | FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan |
 | `08-riwayat-versi` | Riwayat Versi dan Pembaruan ALTOMAGIC |
 | `09-troubleshooting` | Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon |
-| `10-pengumuman-rilis` | Pengumuman Resmi: ALTOMAGIC 1.5.51 Dirilis |
+| `10-pengumuman-rilis` | Pengumuman Resmi: ALTOMAGIC 1.5.52 Dirilis |
 
 ## Catatan
 

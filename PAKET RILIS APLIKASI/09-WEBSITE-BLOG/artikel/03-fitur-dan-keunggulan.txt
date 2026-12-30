@@ -4,9 +4,9 @@ Fitur dan Keunggulan ALTOMAGIC
 Ringkasan untuk kolom deskripsi/meta:
 Daftar lengkap fitur ALTOMAGIC: 27 pedal, 155 potensio bersatuan fisik, 13 patch amplifier terkalibrasi, tuner, spektrum, OTA, tanpa iklan.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.52
 
-Artikel ini merinci apa yang dapat dilakukan ALTOMAGIC, apa yang membedakannya dari aplikasi efek lain, dan batas kemampuannya. Semua angka di bawah diambil dari aplikasi versi 1.5.51.
+Artikel ini merinci apa yang dapat dilakukan ALTOMAGIC, apa yang membedakannya dari aplikasi efek lain, dan batas kemampuannya. Semua angka di bawah diambil dari aplikasi versi 1.5.52.
 
 [SISIPKAN GAMBAR: aset/03-fitur-keunggulan.png - Fitur dan keunggulan ALTOMAGIC]
 

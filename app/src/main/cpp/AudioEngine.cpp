@@ -352,6 +352,15 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   }
 
   chain.resetMeters();
+  // A queued impulse is installed here, never from the JNI thread: the partition spectra
+  // are built at a block boundary so the callback never sees a half-written table.
+  if (irDirty_ && irMutex_.try_lock()) {
+    if (irWanted_) chain.setCabIr(irTaps_.data(), static_cast<int>(irTaps_.size()), irRate_);
+    chain.useCabIr(irWanted_);
+    irDirty_ = false;
+    irMutex_.unlock();
+  }
+
   chain.process(mono, numFrames, outL_.get(), outR_.get());
   spectrum.push(outL_.get(), outR_.get(), numFrames);
 
@@ -393,6 +402,29 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
       }
     }
   }
+}
+
+bool AudioEngine::setCabIr(const float* taps, int count, float sourceRate) {
+  if (taps == nullptr || count < 8) return false;
+  std::lock_guard<std::mutex> lock(irMutex_);
+  irTaps_.assign(taps, taps + count);
+  irRate_ = (std::isfinite(sourceRate) && sourceRate >= 8000.0f) ? sourceRate : 48000.0f;
+  irWanted_ = true;
+  irDirty_ = true;
+  return true;
+}
+
+void AudioEngine::clearCabIr() {
+  std::lock_guard<std::mutex> lock(irMutex_);
+  irTaps_.clear();
+  irWanted_ = false;
+  irDirty_ = true;
+}
+
+void AudioEngine::setCabIrEnabled(bool on) {
+  std::lock_guard<std::mutex> lock(irMutex_);
+  irWanted_ = on && !irTaps_.empty();
+  irDirty_ = true;
 }
 
 void AudioEngine::onStreamError(oboe::Result error) {

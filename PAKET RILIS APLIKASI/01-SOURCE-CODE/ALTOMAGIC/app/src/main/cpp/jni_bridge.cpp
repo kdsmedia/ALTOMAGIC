@@ -210,4 +210,34 @@ JNIEXPORT jint JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeGet
   return got;
 }
 
+JNIEXPORT jboolean JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetCabIr(
+    JNIEnv* env, jobject, jlong handle, jfloatArray taps, jfloat sourceRate) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr || taps == nullptr) return JNI_FALSE;
+  const jsize n = env->GetArrayLength(taps);
+  if (n < 8) return JNI_FALSE;
+  // One allocation on the JNI thread; the engine copies again under its own lock.
+  std::vector<float> buf(static_cast<size_t>(n));
+  env->GetFloatArrayRegion(taps, 0, n, buf.data());
+  if (env->ExceptionCheck()) {
+    env->ExceptionClear();
+    return JNI_FALSE;
+  }
+  return e->setCabIr(buf.data(), static_cast<int>(n), sourceRate) ? JNI_TRUE : JNI_FALSE;
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeClearCabIr(
+    JNIEnv*, jobject, jlong handle) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->clearCabIr();
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetCabIrEnabled(
+    JNIEnv*, jobject, jlong handle, jboolean on) {
+  AudioEngine* e = engine(handle);
+  if (e == nullptr) return;
+  e->setCabIrEnabled(on == JNI_TRUE);
+}
+
 }  // extern "C"

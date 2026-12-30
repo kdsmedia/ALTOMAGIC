@@ -1,6 +1,6 @@
 # Konversi Preset AmpliTube ke ALTOMAGIC
 
-Dokumen ini menjelaskan bagaimana dua belas patch konversi bawaan ALTOMAGIC 1.5.51 dibuat, apa yang
+Dokumen ini menjelaskan bagaimana dua belas patch konversi bawaan ALTOMAGIC 1.5.52 dibuat, apa yang
 dipetakan, apa yang sengaja dibuang, dan bagaimana mengulang prosesnya bila pustaka perlu
 dibangun ulang.
 

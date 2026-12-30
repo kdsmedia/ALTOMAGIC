@@ -197,6 +197,9 @@ private fun android.widget.SeekBar.syncFromKnob(param: ParamDef, value: Float) {
     if (step != progress) progress = step
 }
 
+/** What the cabinet card shows: the stored impulse's name and whether it is in use. */
+data class IrState(val name: String? = null, val on: Boolean = false)
+
 /**
  * Module console: opens from the small button in a plate header and exposes every
  * potentiometer of that module at full size, with MIX called out.
@@ -206,6 +209,7 @@ class ModuleSheet(
     private val module: ModuleDef,
     private val preset: Preset,
     private val callback: Callback,
+    private val ir: IrState = IrState(),
 ) : Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen) {
 
     interface Callback {
@@ -213,10 +217,17 @@ class ModuleSheet(
         fun onParamCommit(moduleId: String, paramIndex: Int)
         fun onType(moduleId: String, typeIndex: Int)
         fun onToggle(moduleId: String, enabled: Boolean)
+
+        /** Opens the file picker for a cabinet impulse (cabinet block only). */
+        fun onLoadIr(moduleId: String) {}
+        fun onClearIr(moduleId: String) {}
+        fun onToggleIr(moduleId: String, on: Boolean) {}
     }
 
     init {
-        setContentView(create(context, module, preset, callback) { dismiss() })
+        setContentView(
+            create(context, module, preset, callback, ir) { dismiss() },
+        )
     }
 
     override fun show() {
@@ -237,11 +248,90 @@ class ModuleSheet(
             return minOf(0.96f, CONSOLE_MAX_DP / screenDp)
         }
 
+        private fun irCard(
+            context: Context,
+            irName: String?,
+            irOn: Boolean,
+            callback: Callback,
+            moduleId: String,
+        ): View {
+            val card = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(UiKit.dp(context, 12f), UiKit.dp(context, 10f), UiKit.dp(context, 12f), UiKit.dp(context, 10f))
+                background = UiKit.rounded(0xFF141C26.toInt(), UiKit.dp(context, 12f).toFloat(), UiKit.STROKE)
+            }
+            val head = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+            head.addView(
+                UiKit.text(context, "IR KABINET", 12f, UiKit.MUTED, bold = true),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            head.addView(
+                UiKit.text(
+                    context,
+                    when {
+                        irName == null -> "BELUM ADA"
+                        irOn -> "AKTIF"
+                        else -> "MATI"
+                    },
+                    12f,
+                    if (irName != null && irOn) 0xFF7CFFC4.toInt() else UiKit.MUTED,
+                    bold = true,
+                ),
+            )
+            card.addView(head)
+            card.addView(
+                UiKit.text(
+                    context,
+                    irName ?: "Muat berkas .wav hasil capture kabinet Anda sendiri.",
+                    13f,
+                    UiKit.TEXT,
+                ),
+            )
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, UiKit.dp(context, 8f), 0, 0)
+            }
+            row.addView(
+                sheetButton(context, if (irName == null) "MUAT .WAV" else "GANTI .WAV") {
+                    callback.onLoadIr(moduleId)
+                },
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            if (irName != null) {
+                row.addView(
+                    sheetButton(context, if (irOn) "MATIKAN" else "NYALAKAN") {
+                        callback.onToggleIr(moduleId, !irOn)
+                    },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = UiKit.dp(context, 8f)
+                    },
+                )
+                row.addView(
+                    sheetButton(context, "HAPUS") { callback.onClearIr(moduleId) },
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = UiKit.dp(context, 8f)
+                    },
+                )
+            }
+            card.addView(row)
+            return card
+        }
+
+        private fun sheetButton(context: Context, label: String, onClick: () -> Unit): TextView =
+            UiKit.text(context, label, 12f, UiKit.TEXT, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(UiKit.dp(context, 10f), UiKit.dp(context, 9f), UiKit.dp(context, 10f), UiKit.dp(context, 9f))
+                background = UiKit.rounded(0xFF223040.toInt(), UiKit.dp(context, 10f).toFloat(), UiKit.STROKE)
+                isClickable = true
+                setOnClickListener { onClick() }
+            }
+
         fun create(
             context: Context,
             module: ModuleDef,
             preset: Preset,
             callback: Callback,
+            ir: IrState = IrState(),
             onClose: () -> Unit,
         ): View {
             val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
@@ -327,6 +417,12 @@ class ModuleSheet(
                 hero.addView(state)
             }
             body.addView(hero)
+
+            // ---- cabinet impulse. An IR replaces the analog speaker curve, so it belongs
+            // at the top of the console: the LOW/HIGH CUT knobs below it stay in front.
+            if (module.id == "cab") {
+                body.addView(irCard(context, ir.name, ir.on, callback, module.id))
+            }
 
             // ---- type selector
             module.types?.let { types ->

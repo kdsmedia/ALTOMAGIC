@@ -1,6 +1,6 @@
 # Daftar Isi Paket Rilis ALTOMAGIC
 
-Aplikasi: **ALTOMAGIC** versi **1.5.51** (version code **72**, targetSdk 36)
+Aplikasi: **ALTOMAGIC** versi **1.5.52** (version code **73**, targetSdk 36)
 
 Dibuat: 30 Desember 2026 oleh ALTOMEDIA.
 
@@ -222,8 +222,8 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `02-BUILD/ALTOMAGIC-1.5.51-release.aab` | 6937 |
-| `02-BUILD/ALTOMAGIC-1.5.51-release.apk` | 8105 |
+| `02-BUILD/ALTOMAGIC-1.5.52-release.aab` | 6937 |
+| `02-BUILD/ALTOMAGIC-1.5.52-release.apk` | 8105 |
 | `02-BUILD/BUILD-INFO.txt` | 2 |
 | `02-BUILD/DOKUMENTASI-BUILD.docx` | 38 |
 | `02-BUILD/DOKUMENTASI-BUILD.md` | 3 |
@@ -484,9 +484,9 @@ Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam K
 
 | Berkas | KB |
 |---|---|
-| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.51.zip` | 11112 |
-| `11-BACKUP-ARSIP/ALTOMAGIC-konfigurasi-1.5.51.zip` | 52 |
-| `11-BACKUP-ARSIP/ALTOMAGIC-source-1.5.51.zip` | 2806 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-aset-dokumen-1.5.52.zip` | 11112 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-konfigurasi-1.5.52.zip` | 52 |
+| `11-BACKUP-ARSIP/ALTOMAGIC-source-1.5.52.zip` | 2806 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.docx` | 37 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.md` | 1 |
 | `11-BACKUP-ARSIP/MANIFEST-BACKUP.pdf` | 3 |

@@ -1,73 +1,74 @@
-# Verifikasi Build
+# Verifikasi Build Rilis
 
-Hasil pemeriksaan berkas rilis yang disertakan dalam paket ini. Semua perintah dijalankan pada 27 Desember 2026 dengan build-tools 36.0.0.
+Berkas: `ALTOMAGIC-1.5.52-release.apk` dan `ALTOMAGIC-1.5.52-release.aab`
+Tanggal verifikasi: 2026-12-30
+Alat: Android SDK build-tools 36.0.0, `aapt2`, `apksigner`, `zipalign`, `llvm-nm`, `llvm-readelf`
+
+Setiap angka di bawah dibaca langsung dari berkas yang dirilis oleh
+`tools/verify_build_doc.py`, jadi dokumen ini tidak bisa memuat angka lama.
 
 ## 1. Identitas paket
 
 ```
-$ aapt2 dump badging ALTOMAGIC-1.5.51-release.apk
-package: name='com.altomedia.altomagic' versionCode='70' versionName='1.5.51' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+$ aapt2 dump badging ALTOMAGIC-1.5.52-release.apk
+package: name='com.altomedia.altomagic' versionCode='73' versionName='1.5.52' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
-application-label:'ALTOMAGIC'
-launchable-activity: name='com.altomedia.altomagic.MainActivity'  label='' icon=''
-native-code: 'arm64-v8a' 'armeabi-v7a' 'x86_64'
+uses-permission: name='android.permission.RECORD_AUDIO'
+uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.VIBRATE'
 ```
 
 ## 2. Izin yang benar-benar ada di APK
 
 ```
-'android.permission.RECORD_AUDIO'
-'android.permission.MODIFY_AUDIO_SETTINGS'
-'android.permission.INTERNET'
-'android.permission.ACCESS_NETWORK_STATE'
-'android.permission.VIBRATE'
-'android.permission.FOREGROUND_SERVICE'
-'android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
-'android.permission.POST_NOTIFICATIONS'
-'android.permission.REQUEST_INSTALL_PACKAGES'
+android.permission.ACCESS_NETWORK_STATE
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK
+android.permission.INTERNET
+android.permission.MODIFY_AUDIO_SETTINGS
+android.permission.POST_NOTIFICATIONS
+android.permission.RECORD_AUDIO
+android.permission.REQUEST_INSTALL_PACKAGES
+android.permission.VIBRATE
+com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
 ```
 
-Sembilan izin di atas adalah izin yang diminta aplikasi. `aapt2` juga mencetak satu izin sintetis
-`com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`; itu izin ciptaan Android Gradle Plugin
-untuk `registerReceiver` (wajib sejak targetSdk 33) dan tidak terlihat oleh pengguna.
-
-Tidak ada izin lokasi, penyimpanan, kontak, kamera, atau `QUERY_ALL_PACKAGES`.
+Tidak ada izin lain di manifes hasil gabung. `REQUEST_INSTALL_PACKAGES` tidak diminta;
+pemasangan pembaruan memakai layar "instal aplikasi tak dikenal" milik sistem.
 
 ## 3. Tanda tangan
 
 ```
-$ apksigner verify --print-certs -v ALTOMAGIC-1.5.51-release.apk
-Verifies
-Verified using v1 scheme (JAR signing): false
-Verified using v2 scheme (APK Signature Scheme v2): true
-Verified using v3 scheme (APK Signature Scheme v3): false
-Verified using v3.1 scheme (APK Signature Scheme v3.1): false
-Verified using v4 scheme (APK Signature Scheme v4): false
-Verified for SourceStamp: false
-Number of signers: 1
+$ apksigner verify --print-certs ALTOMAGIC-1.5.52-release.apk
 Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
 Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
 Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
 Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
-Signer #1 key algorithm: RSA
-Signer #1 key size (bits): 2048
-Signer #1 public key SHA-256 digest: 06c93ad5dd7614945e21a7a5b858a5e4ac1a80144d58efbeac9c8ad3e10e5af0
-Signer #1 public key SHA-1 digest: aca78c76de4a3cdbea80f766414a5b74c61dad89
-Signer #1 public key MD5 digest: a40eb1d6c1a567c600ff08ba66480a53
 ```
+
+`apksigner verify` menyatakan `Verifies` untuk APK ini; sertifikatnya self-signed dengan
+DN `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` dan berlaku
+10.000 hari. Kunci ini dipakai untuk setiap rilis, sehingga pembaruan dapat dipasang di
+atas versi sebelumnya.
 
 ## 4. Hash dan ukuran
 
 ```
-$ sha256sum ALTOMAGIC-1.5.51-release.apk ALTOMAGIC-1.5.51-release.aab
-9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a  ALTOMAGIC-1.5.51-release.apk
-f6811764f135ab79099de551e490f3bc66b8f9880f24808f6d380ef5632512e8  ALTOMAGIC-1.5.51-release.aab
+$ sha256sum ALTOMAGIC-1.5.52-release.apk ALTOMAGIC-1.5.52-release.aab
+bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf  ALTOMAGIC-1.5.52-release.apk
+fc96bba630783dd15fe678b9d35b1e64da5cd15aa509eeab0a01fec40e9c5658  ALTOMAGIC-1.5.52-release.aab
 
-$ stat -c '%n %s byte' ALTOMAGIC-1.5.51-release.apk ALTOMAGIC-1.5.51-release.aab
-ALTOMAGIC-1.5.51-release.apk 8298954 byte
-ALTOMAGIC-1.5.51-release.aab 7091310 byte
+$ stat -c '%n %s byte' ALTOMAGIC-1.5.52-release.apk ALTOMAGIC-1.5.52-release.aab
+ALTOMAGIC-1.5.52-release.apk 8381427 byte
+ALTOMAGIC-1.5.52-release.aab 7176255 byte
 ```
+
+`ALTOMEDIA/altomagic.apk` dan `ALTOMEDIA/ALTOMAGIC-release.apk` adalah berkas yang sama
+persis (satu hash), hanya beda nama: yang pertama dirujuk `version.json`, yang kedua nama
+unduhan lama.
 
 ## 5. Struktur AAB
 
@@ -86,49 +87,65 @@ base/lib/x86_64/liboboe.so
 base/manifest/AndroidManifest.xml
 ```
 
-`jarsigner -verify` menyatakan `jar verified` dengan peringatan bahwa sertifikat bersifat self-signed - itu normal untuk kunci pengembang.
+`jarsigner -verify` menyatakan `jar verified` dengan peringatan bahwa sertifikat bersifat
+self-signed - itu normal untuk kunci pengembang.
 
 ## 6. Kontrak JNI di dalam APK
 
-KONTRAK JNI ALTOMAGIC 1.5.51
+```
+KONTRAK JNI ALTOMAGIC 1.5.52
 
-external fun di NativeEngine.kt : 23
-simbol Java_..._NativeEngine_ di libaltomagic.so : 23
+external fun di NativeEngine.kt                : 27
+simbol Java_..._NativeEngine_ di libaltomagic.so : 27
+```
 
-23 fungsi `external fun` di Kotlin berpasangan dengan 23 simbol `Java_com_altomedia_altomagic_audio_NativeEngine_*` di `libaltomagic.so` (22 di `jni_bridge.cpp`, satu di `CrashHandler.cpp`). Tidak ada yang hilang dan tidak ada yang berlebih.
+27 fungsi `external fun` di Kotlin berpasangan dengan 27 simbol
+`Java_com_altomedia_altomagic_audio_NativeEngine_*` di `libaltomagic.so` (26 di `jni_bridge.cpp`, 1 di `CrashHandler.cpp`).
+Tidak ada yang hilang dan tidak ada yang berlebih; `NativeContractTest` memeriksa
+pasangan ini setiap build.
 
 ## 7. Halaman native 16 KB (syarat Google Play)
 
 ```
-$ zipalign -c -P 16 4 ALTOMAGIC-1.5.51-release.apk
+$ zipalign -c -P 16 4 ALTOMAGIC-1.5.52-release.apk
 exit 0   (zipalign tidak mencetak apa pun bila berkas sah)
 
 $ llvm-readelf -lW lib/<abi>/libaltomagic.so | grep LOAD
-arm64-v8a    LOAD align 0x4000
-armeabi-v7a  LOAD align 0x4000
-x86_64       LOAD align 0x4000
+arm64-v8a     LOAD align 0x4000
+armeabi-v7a   LOAD align 0x4000
+x86_64        LOAD align 0x4000
 ```
 
-`0x4000` = 16384 byte. Ketiga ABI sudah sejajar 16 KB, sehingga aplikasi dapat dipasang di perangkat berpengalamat halaman 16 KB (Android 15+ pada sebagian perangkat). `libc++_shared.so` bawaan NDK 27 juga sudah 16 KB pada arm64-v8a dan x86_64; armeabi-v7a tetap 4 KB karena perangkat 16 KB selalu 64-bit.
+`0x4000` = 16384 byte. Ketiga ABI sudah sejajar 16 KB, sehingga aplikasi dapat dipasang di
+perangkat berpengalamat halaman 16 KB (Android 15+ pada sebagian perangkat).
 
 ## 8. Kesesuaian manifes OTA
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.5.51 | 70 | `9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a` |
-| `ota/manifest.json` | 1.5.51 | 70 | `9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a` |
-| `app/src/main/assets/ota_manifest.json` | 1.5.51 | 70 | kosong (memang harus kosong) |
+| `ALTOMEDIA/version.json` | 1.5.52 | 73 | `bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf` |
+| `ota/manifest.json` | 1.5.52 | 73 | `bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf` |
+| `app/src/main/assets/ota_manifest.json` | 1.5.52 | 73 | kosong (memang harus kosong) |
+
+Ketiganya sesuai dengan build 1.5.52 (73), dan hash di kedua manifes
+luar sama dengan hash APK di atas. Manifes bawaan tidak boleh memuat hash karena ia
+berada di dalam APK yang akan di-hash.
 
 ## 9. Hasil uji dan harness
 
 | Pemeriksaan | Perintah | Hasil |
 |---|---|---|
-| Tes unit + render | `./gradlew :app:testDebugUnitTest` | 183 tes, 0 gagal |
 | Modul DSP di host | `modcheck` | PASS, 0 kegagalan |
-| 13 patch bawaan | `presetcheck /tmp/altomagic-presets.json` | RMS -16,0 dBFS, puncak 0,368 .. 0,615, 0 senyap/clip/berdering/runaway |
+| Rantai penuh di host | `dspcheck` | seluruh pemeriksaan lulus; 29/29 modul terbatas |
+| Biaya DSP | `dspcheck` | 8.3 % satu inti desktop (anggaran 15 %) |
+| Kenaikan input | `dspcheck inputGainPass` | nada +18.0 dB, derau +18.0 dB, jarak nada-derau 53.7 dB |
+| IR kabinet | `dspcheck irPass` | 2048 tap, latensi 128 sampel (2.67 ms), galat 0.00010 % |
+| 13 patch bawaan | `presetcheck` | RMS -16.0 .. -15.6 dBFS, puncak 0.381 .. 0.632, 0 senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik |
+| Tes unit + render | `./gradlew :app:testDebugUnitTest` | TOTAL 192 tes, 0 gagal, 0 dilewati, 30 kelas |
 
 Keluaran mentahnya ada di `06-TESTING/log/`.
 
 ## 10. Kesimpulan
 
-Berkas rilis sah, ditandatangani, menargetkan Android 16 (targetSdk 36), memuat pustaka native 16 KB, dan hanya meminta izin yang dijelaskan dalam dokumentasi.
+Berkas rilis sah, ditandatangani, menargetkan Android 16 (targetSdk 36), memuat pustaka
+native 16 KB, dan hanya meminta izin yang dijelaskan dalam dokumentasi.

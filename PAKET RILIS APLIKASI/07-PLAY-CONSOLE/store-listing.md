@@ -68,16 +68,15 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.51
-- Speaker dan mikrofon ponsel dimatikan: input dan output hanya lewat headset 3,5 mm 4-kontak (TRRS).
-- Jack kosong = unit tidak menyala, dan panel menampilkan pita merah "COLOK HEADSET TRRS".
-- Pilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING.
-- Melepas jack saat bermain langsung mematikan output; mencolokkannya lagi memulihkan suara.
-- Suara, preset, dan tampilan panel tidak berubah.
-- 183 pengujian otomatis lulus.
+1.5.52
+- Berisik saat input dinaikkan hilang: pembersih kini bekerja sebelum penguat input.
+- Suara tidak lagi pendek; serangan pick tidak dianggap kretek.
+- Pedal CAB bisa memuat berkas .wav impulse kabinet sendiri.
+- Tampilan panel dan isi patch tidak berubah.
+- 192 pengujian otomatis lulus.
 ```
 
-Panjang: 438 karakter.
+Panjang: 294 karakter.
 
 ## 5. Kategori dan tag
 

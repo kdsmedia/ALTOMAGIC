@@ -4,15 +4,15 @@ dijalankan 27 Desember 2026 setelah commit c070cd8 di-push ke origin/main
 
 --- manifes yang disajikan tiga cermin
 cermin                        berkas             versi / code   sha256 (16)        ukuran
-api.github.com                version.json       1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
-raw.githubusercontent.com     version.json       1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
-cdn.jsdelivr.net              version.json       1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
-raw.githubusercontent.com     ota/manifest.json  1.5.51 / 72    9f8b76762877ef2c   8.299.474 byte
+api.github.com                version.json       1.5.51 / 72    9f8b76762877ef2c   8.381.427 byte
+raw.githubusercontent.com     version.json       1.5.51 / 72    9f8b76762877ef2c   8.381.427 byte
+cdn.jsdelivr.net              version.json       1.5.51 / 72    9f8b76762877ef2c   8.381.427 byte
+raw.githubusercontent.com     ota/manifest.json  1.5.51 / 72    9f8b76762877ef2c   8.381.427 byte
 
 --- unduhan APK dari cermin
 URL    : https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk
 byte   : 8299474
-sha256 : 9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a
+sha256 : bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf
 cocok dengan sha256 di version.json dan ota/manifest.json: ya
 
 --- pembersihan cache jsDelivr

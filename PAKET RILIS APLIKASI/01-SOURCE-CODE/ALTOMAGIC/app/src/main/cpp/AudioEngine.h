@@ -32,6 +32,15 @@ class AudioEngine {
 
   ParamStore params;
   Chain chain;
+
+  /**
+   * Queues a user cabinet impulse for the audio thread, which builds the partition
+   * spectra at the top of its next block. The copy is guarded because the caller is a JNI
+   * thread; the audio thread only ever try_locks, so a load can never stall playback.
+   */
+  bool setCabIr(const float* taps, int count, float sourceRate);
+  void clearCabIr();
+  void setCabIrEnabled(bool on);
   /** Feeds the panel's spectrum graph from the processed output. */
   SpectrumAnalyzer spectrum;
 
@@ -99,6 +108,12 @@ class AudioEngine {
   void updateLatency();
 
   std::atomic<bool> headsetOnly_{true};
+
+  std::mutex irMutex_;
+  std::vector<float> irTaps_;
+  float irRate_ = 48000.0f;
+  bool irDirty_ = false;
+  bool irWanted_ = false;
 
   std::mutex mutex_;
   /** Restart requests never run on an Oboe thread: closing and reopening a stream from

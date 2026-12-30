@@ -670,6 +670,56 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.52 release: gain input di belakang pembersih, dan IR kabinet (2026-12-27)
+
+Owner report: "Ketika input di naikan selalu berisik dan nois/grounding/gemuruh/mendengung.
+Suara output pendek."
+
+* **The input trim was in the wrong place.** `Chain::process` did `in[i] * trim` in the very
+  first loop, so `ClipGuard`, `ClickGuard`, the 12 hum notches, the rumble high-pass and
+  `AdaptiveFloor` all saw an already-multiplied signal. `AdaptiveFloor` tracks the noise
+  floor with a `-50 dBFS` ceiling, so at +18 dB the tracked floor pinned at that ceiling and
+  the 30 dB duck stopped working: the noise rose **42 dB** while the note rose 18. Measured
+  before: -87.8 dBFS noise out at 0 dB, -39.4 at +24 dB. Now the whole conditioning stage
+  runs at the converter's own level and one multiplication adds the input gain after it:
+  +18 dB gives note +18.0 / noise +18.0 / gap 53.7 dB, and at +24 dB the noise sits at
+  -63.8 dBFS - 24 dB cleaner than 1.5.51.
+* **"Suara pendek" was the click repair eating the attack.** `ClickGuard` judges a spike
+  against an absolute `max(0.05, 10*slope)` limit; with the trim applied first, a normal
+  pick attack crossed 0.05 and was replaced by a straight line, so the note lost its
+  onset. It now measures the converter's level, so no trim can trigger it. `inputGainPass`
+  asserts 0 repairs at both 0 dB and +18 dB, plus a clean -6 dBFS pickup that must never be
+  ducked by `ClipGuard` (0.0 dB).
+* Rule to keep: **a user gain control belongs after the measurement and repair stages,
+  never in front of them.** Any block whose threshold, ceiling or limit is absolute
+  (expander floor, click repair, clip guard) has to see the converter's level, or the
+  control silently defeats it.
+* `tools/dspcheck.cpp` gained `inputGainPass` (the contract above) and `irPass`;
+  `clipGuardPass` now feeds a flat-topped (converter-clipped) waveform, because a sine that
+  merely passes through the rail is not an overload, and it also checks that a clean
+  pickup is never pulled back.
+* **Cabinet IR.** `dsp/Ir.h` `CabinetIr`: 128-sample partitioned FFT overlap-save, output
+  one block behind the input (`latency = kBlock`, 2.67 ms at 48 kHz), energy normalised to
+  1 kHz so swapping impulses does not change the patch level, MIX blends wet/dry. `Cab`
+  (`dsp/Dirt.h`) uses it when an impulse is loaded and falls back to the analog speaker
+  model otherwise. `Chain::setCabIr/useCabIr/cabHasIr`.
+* `AudioEngine` queues the impulse (`irMutex_`, `irTaps_`, `irWanted_`, `irDirty_`) and
+  installs it at the top of an audio block under `try_lock`, so the JNI thread never
+  touches the chain. `Chain::setCabIr` still allocates inside the callback - a one-off
+  ~200 KB while the user is in a file picker, documented and accepted; do not turn it into
+  a per-block path.
+* JNI: `nativeSetCabIr`, `nativeClearCabIr`, `nativeSetCabIrEnabled` (27 externals now;
+  `NativeContractTest` pins every one).
+* Kotlin: `audio/WavFile.kt` reads RIFF/WAVE 8/16/24/32-bit and float 32/64 including
+  WAVE_FORMAT_EXTENSIBLE, mixes stereo to mono, caps at 30 s, rejects truncation, HTML and
+  non-finite samples (8-bit is **unsigned**, 0x80 is silence). `audio/IrStore.kt` caches the
+  decoded floats in `filesDir/cab_ir.f32` with name/rate/on flags in the `altomagic` prefs
+  and re-installs on every engine start. `ModuleSheet` shows an IR KABINET card for the
+  `cab` module only; `MainActivity` opens the SAF picker with `audio/*` and
+  `application/octet-stream`.
+* 192 tests pass (30 classes). versionCode 73, APK 8,381,427 bytes, sha256
+  `bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf`, AAB 7,176,255 bytes.
+
 ## 1.5.51 release: the front of the chain is clean (2026-12-27)
 
 Owner report: "noise gate dan grounding harus menghilangkan noise, dengung, kretek-kretek,

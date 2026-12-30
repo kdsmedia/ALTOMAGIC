@@ -1,8 +1,8 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.51 (versionCode 72) - package `com.altomedia.altomagic`
-Tanggal pengujian: 27 Desember 2026
+Aplikasi: ALTOMAGIC 1.5.52 (versionCode 73) - package `com.altomedia.altomagic`
+Tanggal pengujian: 30 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
@@ -11,12 +11,16 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 183 tes, 29 kelas | **183 lulus, 0 gagal** |
+| Tes unit + render | 192 tes, 30 kelas | **192 lulus, 0 gagal** |
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
-| Kontrak JNI | 24 fungsi native (termasuk `nativeSetHeadsetOnly`) | **24 = 24, tidak ada yang hilang** |
+| Kontrak JNI | 27 fungsi native (termasuk `nativeSetCabIr`, `nativeClearCabIr`, `nativeSetCabIrEnabled`) | **27 = 27, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 27 modul diukur | **non-gain -3,1 .. +3,4 dB; gain +7,6 .. +19,1 dB** |
 | Level 13 patch | RMS dan puncak | **-15,6 .. -16,0 dBFS, puncak 0,381 .. 0,632** |
+| Kenaikan input | trim 0 vs +18 dB | **nada +18,0 dB, derau +18,0 dB, jarak 53,7 dB** |
+| Derau pada input maksimum | trim +24 dB | **-63,8 dBFS (1.5.51: -39,4 dBFS)** |
+| Serangan pick | hitungan perbaikan kretek | **0 pada 0 dB dan +18 dB** |
+| IR kabinet | 2048 tap lawan FIR langsung | **galat 0,0001 %, level 1 kHz +0,00 dB, latensi 2,67 ms** |
 | Verifikasi APK | `aapt2`, `apksigner` | **tanda tangan sah, versi benar** |
 | targetSdk Android 16 | `aapt2 dump badging` | **targetSdkVersion 36, compileSdk 36** |
 | Halaman native 16 KB | `zipalign -c -P 16`, `llvm-readelf` | **sah; ketiga ABI align 0x4000** |
@@ -136,6 +140,24 @@ Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke s
 | Buffer input telat | diisi nol (klik) | **sampel terakhir ditahan dan meluruh** |
 | Galat resampler ring pada drift 0,2 % | 0,15 % (linear) | **0,003 % (Hermite empat titik)** |
 
+### 5.6 Penguat input di belakang pembersih dan IR kabinet (1.5.52)
+
+| Pemeriksaan | Cara | Hasil |
+|---|---|---|
+| Kenaikan nada | trim 0 -> +18 dB | +18,0 dB |
+| Kenaikan derau | trim 0 -> +18 dB | +18,0 dB (1.5.51: +42 dB) |
+| Jarak nada-derau | trim +18 dB | 53,7 dB (1.5.51: 11 dB) |
+| Derau pada trim +24 dB | derau -55 dBFS di masukan | -63,8 dBFS keluar (1.5.51: -39,4 dBFS) |
+| Serangan pick | hitungan `ClickGuard` | 0 perbaikan pada 0 dB dan +18 dB |
+| Pickup panas ter-clip | masukan 1,6x skala penuh | guard -11,9 dB, puncak 0,920, tanpa NaN |
+| Pickup bersih -6 dBFS | `ClipGuard` | 0,0 dB (tidak pernah ditekan) |
+| IR kabinet | 2048 tap lawan FIR langsung | galat 0,0001 %, level 1 kHz +0,00 dB, latensi 128 sampel (2,67 ms) |
+| IR rusak | NaN, nol, terlalu pendek | ditolak, rantai tetap pada model speaker analog |
+| WAV | 8/16/24/32-bit, float 32/64, mono/stereo | 9 tes `WavFileTest` lulus |
+
+Ketiga baris pertama adalah isi gerbang `dspcheck inputGainPass`; bila urutan tahap
+dikembalikan seperti 1.5.51, gerbang itu gagal dan build berhenti.
+
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
 | # | Cacat | Dampak | Perbaikan | Bukti |
@@ -169,7 +191,7 @@ Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke s
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.51 / 70)
+- [x] Versi dan versionCode benar (1.5.52 / 73)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 183 tes dijalankan, 183 lulus
 - [x] Lint 0 error

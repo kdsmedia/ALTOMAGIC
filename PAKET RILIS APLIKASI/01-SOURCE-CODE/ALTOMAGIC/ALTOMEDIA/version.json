@@ -1,27 +1,27 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.51",
-  "version_code": 72,
+  "version_name": "1.5.52",
+  "version_code": 73,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a",
-  "size_bytes": 8299474,
+  "sha256": "bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf",
+  "size_bytes": 8381427,
   "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.5.51 - Dengung, desis, dan kretek dibersihkan",
-  "description": "Tahap pembersihan sinyal di depan rantai ditulis ulang. Frekuensi listrik dideteksi dari sinyalnya sendiri, jadi notch mengikuti 50 atau 60 Hz sesuai ruangan, bukan sesuai wilayah ponsel; dua belas harmonisanya diturunkan sehingga dengung 50 Hz tinggal -73 dBFS. Expander pelacak lantai derau menurunkan desis preamp ponsel sampai 24 dB tanpa menyentuh nada, penjaga klik memperbaiki kretek jack satu sampel, dan penjaga clip menarik gain sebelum pickup panas memotong gelombang. Ring input kini memakai interpolasi Hermite (galat 0,003% vs 0,15%) dan koreksi drift dibatasi 0,2%.",
+  "title": "ALTOMAGIC 1.5.52 - Input bersih, suara tidak lagi pendek, IR kabinet",
+  "description": "Penguat input dipindah ke belakang seluruh tahap pembersihan. Dulu sinyal gitar dikalikan gain input sebelum penjaga clip, perbaikan kretek, notch dengung, filter rumble, dan expander pelacak lantai derau melihatnya, sehingga desis dan gemuruh ponsel ikut diperkuat sebelum sempat dibersihkan: pada +18 dB derau keluar naik 42 dB, bukan 18 dB, karena lantai yang dilacak mentok di batas -50 dBFS dan duck 30 dB berhenti bekerja. Sekarang pembersihan berjalan pada level asli konverter dan penguat input menambah gain bersih sesudahnya: nada +18,0 dB, derau +18,0 dB, jarak nada-derau tetap 53,7 dB, dan pada +24 dB derau keluar turun dari -39,4 menjadi -63,8 dBFS. Serangan pick juga tidak lagi dianggap kretek, jadi nada berbunyi penuh sejak petikan pertama. Pedal CAB kini bisa memuat berkas .wav impulse kabinet (16/24/32-bit atau float, mono/stereo) dengan konvolusi FFT berpartisi, latensi 2,67 ms, dan normalisasi 1 kHz sehingga mengganti IR tidak mengubah kenyaringan patch.",
   "changelog": [
-    "Detektor frekuensi listrik baru: notch mengikuti 50/60 Hz yang benar-benar ada di sinyal, bukan wilayah ponsel. Dengung 50 Hz -73 dBFS, 60 Hz -96 dBFS.",
-    "Dua belas notch harmonisa (50..600 Hz pada 50 Hz, 60..720 Hz pada 60 Hz) pada Q 24, jadi lebarnya sekitar 2 Hz dan tidak menggerus gitar.",
-    "Expander pelacak lantai derau menggantikan ambang tetap -68 dBFS: desis preamp ponsel -59,7 dBFS turun ke -83,3 dBFS, nada tidak berubah.",
-    "Penjaga klik jack memperbaiki lonjakan satu sampel dengan uji garis antar-tetangga: sembilan kretek pada uji hilang, puncak keluaran tetap 0,11.",
-    "Penjaga clip input menarik gain sebelum filter (-12 dB pada masukan 1,4 kali skala penuh, puncak 0,920, tanpa NaN).",
-    "Underrun input tidak lagi mengisi nol: sampel terakhir ditahan dan meluruh, jadi klik saat buffer telat hilang.",
-    "Ring input memakai interpolasi Hermite empat titik (galat 0,003% vs 0,15% linear pada drift 0,2%) dan koreksi drift dibatasi 0,2%.",
-    "Seluruh 13 patch diukur ulang lewat rantai asli: -15,6 sampai -16,0 dBFS RMS, puncak tertinggi 0,632, nol senyap, clip, berdering, atau berisik.",
-    "Biaya DSP tetap 8,3% satu inti desktop dengan seluruh modul menyala, jauh di bawah anggaran 15%.",
-    "Artikel blog dan dokumen legal kini hanya tersedia sebagai teks biasa (.txt) agar mudah disalin; versi HTML dihapus dari paket."
+    "Penguat input dipindah ke belakang tahap pembersihan: pada +18 dB nada +18,0 dB dan derau +18,0 dB (dulu derau +42 dB).",
+    "Pada +24 dB derau keluar turun dari -39,4 menjadi -63,8 dBFS, yaitu 24 dB lebih bersih.",
+    "Serangan pick tidak lagi diperbaiki sebagai kretek: 0 perbaikan pada 0 dB dan +18 dB.",
+    "Pickup panas tidak lagi menekan seluruh patch; pickup bersih -6 dBFS tidak pernah ditekan (0,0 dB).",
+    "IR kabinet: pedal CAB memuat berkas .wav (16/24/32-bit atau float, mono/stereo) lewat kartu IR KABINET.",
+    "Konvolusi FFT berpartisi 128 sampel, latensi 2,67 ms, normalisasi 1 kHz, galat 0,0001 % terhadap FIR langsung.",
+    "Impulse disimpan di perangkat dan dipasang ulang setiap unit dinyalakan; HAPUS mengembalikan model speaker analog.",
+    "Gerbang uji baru: irPass (konvolusi, level, ekor, impulse rusak) dan inputGainPass (kenaikan nada = kenaikan derau).",
+    "Seluruh 13 patch tetap -15,6..-16,0 dBFS RMS; 0 senyap, clip, berdering, runaway, atau berisik.",
+    "Biaya DSP tetap 8,3 % satu inti desktop dengan seluruh modul menyala."
   ],
   "packs": [
     {
@@ -35,8 +35,8 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.51",
-  "notes": "Dengung listrik. Detektor baru membaca sinyal gitar dan menyimpulkan sendiri apakah jaringan listrik di tempat Anda 50 Hz atau 60 Hz; dulu pilihannya mengikuti wilayah ponsel, sehingga ponsel yang disetel Indonesia di jaringan 60 Hz justru memotong 50 Hz dan dengungnya lolos utuh. Kini dua belas notch (harmonisa 1..12) mengikuti hasil deteksi: dengung 50 Hz keluar di -73 dBFS, dan uji 60 Hz di -96 dBFS, keduanya sekitar 50 dB di bawah nada gitar.\nDesis. Expander di depan rantai tidak lagi memakai ambang tetap -68 dBFS. Ia melacak lantai derau ruangan, jadi desis preamp ponsel yang duduk di -55 dBFS pun ikut turun: diukur -59,7 dBFS masuk menjadi -83,3 dBFS keluar, sementara nada -20 dBFS lewat tanpa berubah satu dB. Ambangnya tidak pernah naik ke atas nada yang sedang berbunyi, karena lantai hanya boleh turun cepat dan naik pelan.\nKretek. Tiga penyebab ditutup. Kretek jack (lonjakan satu sampel) diperbaiki dengan membandingkan sampel itu terhadap garis antara dua tetangganya, sehingga hanya lonjakan yang diganti dan serangan pick tidak tersentuh. Pickup panas tidak lagi dipotong di biquad pertama: gain ditarik sebelum filter melihatnya (uji masukan 1,4 kali skala penuh: -12 dB, puncak 0,920, tanpa NaN). Dan saat buffer input kurang, sampel terakhir ditahan lalu meluruh, bukan langsung nol yang dulu terdengar sebagai klik.\nKualitas konversi. Pembacaan ring input kini memakai interpolasi Hermite empat titik: pada drift 0,2% galatnya 0,003% terhadap 0,15% milik interpolasi linear, jadi ujung tinggi gitar tidak lagi berbutir. Koreksi drift juga diperlambat dan dibatasi 0,2% (sekitar 3,5 sen) supaya koreksinya sendiri tidak terdengar.\nPustaka tidak berubah isinya, hanya diukur ulang: 13 patch duduk di -15,6 sampai -16,0 dBFS RMS dengan puncak tertinggi 0,632, nol patch senyap, clip, berdering, atau berisik.",
+  "latest": "1.5.52",
+  "notes": "Berisik saat input dinaikkan. Penguat input dulu berada di paling depan, jadi ia mengalikan desis preamp ponsel dan gemuruh listrik sebelum expander sempat mengukurnya. Expander melacak lantai derau dengan batas atas -50 dBFS; pada +18 dB lantai itu mentok di batas, duck 30 dB berhenti bekerja, dan derau keluar naik 42 dB padahal nada hanya naik 18 dB. Kini seluruh pembersihan - penjaga clip, perbaikan kretek, dua belas notch dengung, filter rumble, dan expander - bekerja pada level yang dikirim konverter, lalu satu perkalian menambah gain input sebelum gerbang noise dan rantai efek. Hasil ukur: pada +18 dB nada dan derau sama-sama naik 18 dB dan jaraknya tetap 53,7 dB; pada +24 dB derau keluar -63,8 dBFS, yaitu 24 dB lebih bersih daripada sebelumnya.\nSuara terasa pendek. Perbaikan kretek jack menilai lonjakan terhadap batas mutlak 0,05. Karena sinyal sudah dikalikan penguat input, serangan pick yang normal melewati batas itu dan diganti garis lurus, sehingga nada kehilangan serangannya dan terdengar pendek. Penilai itu kini bekerja pada level konverter, jadi trim tidak bisa memicunya: uji serangan pick melaporkan nol perbaikan pada 0 dB maupun +18 dB. Pickup panas juga tidak lagi menekan seluruh patch, karena penjaga clip mengukur sinyal mentah (pickup bersih -6 dBFS: 0,0 dB, tidak pernah ditekan).\nIR kabinet. Pedal CAB kini punya kartu IR KABINET di konsolnya: MUAT .WAV untuk memilih berkas capture kabinet Anda sendiri, lalu GANTI, MATIKAN/NYALAKAN, dan HAPUS. Berkas 8/16/24/32-bit atau float 32/64, mono atau stereo, sampai 30 detik, dibaca langsung tanpa aplikasi tambahan. Impulse dinormalisasi pada 1 kHz dan dikonvolusi dengan FFT berpartisi 128 sampel: latensi satu blok (2,67 ms pada 48 kHz), galat 0,0001 % terhadap konvolusi langsung, dan level patch tidak berubah saat IR diganti. Berkas disimpan di perangkat dan dipasang ulang setiap unit dinyalakan; tanpa IR, CAB kembali ke model speaker analog seperti sebelumnya.\nTampilan panel dan isi patch tidak berubah.",
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"
 }

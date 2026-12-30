@@ -29,6 +29,10 @@ internal object NativeEngine {
     external fun nativeGetMeters(handle: Long, out: FloatArray)
     external fun nativeGetSpectrum(handle: Long, out: FloatArray): Int
 
+    external fun nativeSetCabIr(handle: Long, taps: FloatArray, sourceRate: Float): Boolean
+    external fun nativeClearCabIr(handle: Long)
+    external fun nativeSetCabIrEnabled(handle: Long, on: Boolean)
+
     /** Points the fatal-signal handler at the file the next launch reads. */
     fun installCrashHandler(path: String) {
         if (loaded) runCatching { nativeSetCrashPath(path) }

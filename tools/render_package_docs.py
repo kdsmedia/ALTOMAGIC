@@ -5,6 +5,7 @@ Run from anywhere:  python3 tools/render_package_docs.py
 """
 
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -13,18 +14,30 @@ import md_export  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PAKET RILIS APLIKASI")
 
+
+def _current_version() -> tuple[str, int]:
+    """Read the version from the module that owns it, so a subtitle can never go stale."""
+    gradle = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "build.gradle.kts")
+    text = open(gradle, encoding="utf-8").read()
+    name = re.search(r'versionName\s*=\s*"([^"]+)"', text).group(1)
+    code = int(re.search(r'versionCode\s*=\s*(\d+)', text).group(1))
+    return name, code
+
+
+VERSION, VERSION_CODE = _current_version()
+
 SUBTITLES = {
-    "00-START-HERE": "Ringkasan paket rilis ALTOMAGIC 1.5.50",
-    "01-SOURCE-CODE": "Source code ALTOMAGIC 1.5.50",
-    "02-BUILD": "Panduan build dan verifikasi ALTOMAGIC 1.5.50",
-    "04-LEGAL": "Dokumen legal ALTOMAGIC 1.5.50",
-    "05-DOKUMENTASI-TEKNIS": "Dokumentasi teknis ALTOMAGIC 1.5.50",
-    "06-TESTING": "Laporan pengujian ALTOMAGIC 1.5.50",
-    "07-PLAY-CONSOLE": "Play Console ALTOMAGIC 1.5.50",
+    "00-START-HERE": f"Ringkasan paket rilis ALTOMAGIC {VERSION}",
+    "01-SOURCE-CODE": f"Source code ALTOMAGIC {VERSION}",
+    "02-BUILD": f"Panduan build dan verifikasi ALTOMAGIC {VERSION}",
+    "04-LEGAL": f"Dokumen legal ALTOMAGIC {VERSION}",
+    "05-DOKUMENTASI-TEKNIS": f"Dokumentasi teknis ALTOMAGIC {VERSION}",
+    "06-TESTING": f"Laporan pengujian ALTOMAGIC {VERSION}",
+    "07-PLAY-CONSOLE": f"Play Console ALTOMAGIC {VERSION}",
     "08-TUTORIAL-PUBLIKASI": ("Panduan langkah demi langkah berbahasa Indonesia untuk "
-                              "aplikasi ALTOMAGIC 1.5.50 (versionCode 71)"),
-    "10-UPDATE-MAINTENANCE": "Pemeliharaan dan pembaruan ALTOMAGIC 1.5.50",
-    "11-BACKUP-ARSIP": "Arsip backup ALTOMAGIC 1.5.50",
+                              f"aplikasi ALTOMAGIC {VERSION} (versionCode {VERSION_CODE})"),
+    "10-UPDATE-MAINTENANCE": f"Pemeliharaan dan pembaruan ALTOMAGIC {VERSION}",
+    "11-BACKUP-ARSIP": f"Arsip backup ALTOMAGIC {VERSION}",
 }
 COVER = {"08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.md"}
 SKIP_DIRS = {"01-SOURCE-CODE"}

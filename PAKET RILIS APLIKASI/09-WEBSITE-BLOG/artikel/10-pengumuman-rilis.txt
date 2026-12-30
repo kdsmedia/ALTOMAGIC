@@ -1,14 +1,14 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.51 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.52 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.51: dengung listrik, desis, dan kretek dibersihkan.
+Pengumuman resmi rilis ALTOMAGIC 1.5.52: dengung listrik, desis, dan kretek dibersihkan.
 Frekuensi listrik dideteksi dari sinyal, desis preamp ponsel turun 24 dB, dan lonjakan
 jack diperbaiki tanpa menyentuh serangan pick.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.52
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.51 (version code 72). Rilis ini tidak menambah pedal
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.52 (version code 73). Rilis ini tidak menambah pedal
 maupun mengubah tampilan: seluruh pekerjaan ada di tahap pembersihan sinyal di depan
 rantai efek, tempat tiga keluhan lama berasal - dengung listrik, desis, dan kretek.
 
@@ -22,9 +22,9 @@ Versi | 1.5.51
 Version code | 72
 Target Android | 16 (API 36)
 Tanggal | 27 Desember 2026
-Ukuran APK | 8.299.474 byte
-SHA-256 APK | 9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a
-Ukuran AAB | 7.102.993 byte
+Ukuran APK | 8.381.427 byte
+SHA-256 APK | bcdd46b419b048b61939f6b1001ebaf1a17522610f8e27d7691a8a68c5274dbf
+Ukuran AAB | 7.176.255 byte
 Minimum Android | 8.0 (API 26)
 
 Dengung: frekuensi listrik dibaca dari sinyal
@@ -77,7 +77,7 @@ Yang diukur dan diuji
 
 Cara memperbarui
 
-Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.51 tersedia, lalu tekan
+Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.52 tersedia, lalu tekan
 UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem.
 Ukuran unduhan sekitar 8,3 MB.
 
