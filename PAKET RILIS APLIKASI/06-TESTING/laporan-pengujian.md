@@ -11,20 +11,20 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 202 tes, 32 kelas | **202 lulus, 0 gagal** (dua tes unduh langsung dijalankan setelah unggahan) |
+| Tes unit + render | 205 tes, 32 kelas | **203 lulus, 0 gagal** dalam satu rangkaian; 2 tes unduh langsung lulus saat dijalankan sendiri (jaringan sandbox) |
 | Lint rilis | seluruh modul | **0 error**, 108 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 30 fungsi native (termasuk `nativeSetNoiseMode`, `nativeSetWindMode`, `nativeNoiseFloorDb`) | **30 = 30, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
 | Level tiap pedal | 27 modul diukur | **non-gain -3,1 .. +3,4 dB; gain +7,6 .. +19,1 dB** |
-| Level 13 patch | RMS dan puncak | **-15,1 .. -15,9 dBFS, puncak 0,405 .. 0,628** |
-| Ekor setelah nada berhenti | nada 220 Hz 0,5 s lalu senyap | **129 ms, sisa -122 dBFS (1.5.52: 801 ms, -69 dBFS)** |
+| Level 13 patch | RMS dan puncak | **-15,3 .. -15,9 dBFS, puncak 0,423 .. 0,561** |
+| Ekor setelah nada berhenti | nada 220 Hz 0,5 s lalu senyap | **108 ms, sisa -221 dBFS (1.5.52: 801 ms, -69 dBFS)** |
 | Desis preamp | derau -60 dBFS sepanjang rekaman | **-114 dBFS keluar; nada 10 dB di atas lantai tetap utuh (77 dB di atasnya)** |
-| Dengung 50 Hz | deret 8 harmonisa -26 dBFS | **-164 dBFS keluar; tanpa dengung -170 dBFS (tidak berdering)** |
-| Angin & gemuruh | 45 Hz -34 dBFS | **-89 dBFS keluar; gitar 82/110/220 Hz hanya -3,5/-1,7/-0,8 dB (filter 75 Hz)** |
-| Desis per pita di atas nada | derau 8-16 kHz -86,3 dBFS + nada 220 Hz | **turun 16,5 dB (LIGHT), 18,6 dB (NORMAL), 19,7 dB (STRONG)** |
+| Dengung 50 Hz | deret 8 harmonisa -26 dBFS | **-227 dBFS keluar; tanpa dengung -240 dBFS (tidak berdering)** |
+| Angin & gemuruh | 45 Hz -34 dBFS | **-118 dBFS keluar; gitar 82/110/220 Hz hanya -3,4/-1,5/-0,2 dB (filter 75 Hz)** |
+| Desis per pita di atas nada | derau 8-16 kHz -86,3 dBFS + nada 220 Hz | **turun 16,5 dB (LIGHT), 19,1 dB (NORMAL), 20,2 dB (STRONG)** |
 | Nada tetap utuh | nada 220 Hz dan harmonik kedua | **-51,7 -> -51,1 dBFS (0,6 dB); H2 -59,2 -> -58,2 dB** |
 | Klik saat ganti preset | turunan kedua relatif puncak blok | **0,012 (ambang 0,02; 1.5.53: 0,010 tanpa peredam pita)** |
-| Kenaikan input | trim 0 vs +18 dB | **nada +18,0 dB, derau +18,0 dB, jarak 53,7 dB** |
+| Kenaikan input | trim 0 vs +18 dB | **nada +18,0 dB, derau +0,0 dB, jarak 225,4 dB** |
 | Derau pada input maksimum | trim +24 dB | **-63,8 dBFS (1.5.51: -39,4 dBFS)** |
 | Serangan pick | hitungan perbaikan kretek | **0 pada 0 dB dan +18 dB** |
 | IR kabinet | 2048 tap lawan FIR langsung | **galat 0,0001 %, level 1 kHz +0,00 dB, latensi 2,67 ms** |
