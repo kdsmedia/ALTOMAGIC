@@ -11,7 +11,7 @@ namespace am {
 // 4x oversampled waveshaper with tone stack and bite (pre-emphasis).
 class Distortion {
  public:
-  enum Type { kClassic = 0, kModern = 1, kMetal = 2 };
+  enum Type { kClassic = 0, kModern = 1, kMetal = 2, kFuzzType = 3 };
 
   void prepare(float sr) {
     sr_ = sr;
@@ -50,7 +50,7 @@ class Distortion {
   }
 
   void process(float* b, int n, int type, float gainNorm, float levelNorm, float mixNorm) {
-    const float gainBase[3] = {6.0f, 22.0f, 60.0f};
+    const float gainBase[4] = {6.0f, 22.0f, 60.0f, 45.0f};
     const float gain = gainBase[type] * (0.3f + gainNorm * 2.4f);
     const float level = 0.45f + levelNorm * 1.05f;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
@@ -78,6 +78,9 @@ class Distortion {
     switch (type) {
       case kModern:
         return std::tanh(u * 0.9f) * 0.95f;
+      case kFuzzType:
+        // Hard, lopsided clipping: square-ish top, earlier and softer bottom.
+        return clampf(u * 1.8f, -0.55f, 0.95f);
       case kMetal: {
         const float s = std::tanh(u * 1.6f);
         return s * (0.55f + 0.45f * std::fabs(s));
