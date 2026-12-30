@@ -490,7 +490,19 @@ class ModuleSheet(
                 },
                 LinearLayout.LayoutParams(UiKit.dp(context, 46f), UiKit.dp(context, 38f)),
             )
-            hero.addView(keyRow)
+            // One header line as in the reference, when the screen is wide enough for it.
+            val metrics = context.resources.displayMetrics
+            if (metrics.widthPixels / metrics.density >= 640f) {
+                titleRow.addView(
+                    keyRow.apply { setPadding(0, 0, 0, 0) },
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ),
+                )
+            } else {
+                hero.addView(keyRow)
+            }
             column.addView(hero)
 
             // ---- cabinet impulse. An IR replaces the analog speaker curve, so it belongs
@@ -594,6 +606,8 @@ class ModuleSheet(
                 )
                 // Precision track under the chip: same parameter, 1000 steps.
                 val slider = android.widget.SeekBar(context).apply {
+                    // The reference shows knobs only; the knob itself takes the drag.
+                    visibility = View.GONE
                     max = KnobView.SLIDER_STEPS
                     progress = Math.round(param.toNorm(preset.value(module.id, index)) * KnobView.SLIDER_STEPS).toInt()
                     setPadding(0, 0, 0, 0)
