@@ -265,16 +265,9 @@ object UiKit {
         // and it prints its own header, so the sheet adds neither the card nor the title.
         val sheet = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = if (console) {
-                ConsoleFrameDrawable()
-            } else {
-                rounded(BG, dp(context, 14f).toFloat(), STROKE, 1.5f)
-            }
-            if (console) {
-                setPadding(dp(context, 26f), dp(context, 20f), dp(context, 26f), dp(context, 18f))
-            } else {
-                setPadding(dp(context, 22f), dp(context, 18f), dp(context, 22f), dp(context, 18f))
-            }
+            // Every popup wears the same neon frame as the pedal console.
+            background = ConsoleFrameDrawable()
+            setPadding(dp(context, 26f), dp(context, 20f), dp(context, 26f), dp(context, 18f))
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -291,13 +284,13 @@ object UiKit {
             },
         )
         header.addView(
-            text(context, title.uppercase(), 18f, TEXT, bold = true).apply {
+            text(context, title.uppercase(), 16f, ConsoleSkin.CYAN, bold = true).apply {
                 letterSpacing = 0.14f
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             },
         )
         header.addView(
-            text(context, "✕", 20f, MUTED).apply {
+            text(context, "✕", 20f, 0xFFE04B4B.toInt()).apply {
                 setPadding(dp(context, 14f), 0, dp(context, 4f), 0)
                 setOnClickListener { onClose() }
             },

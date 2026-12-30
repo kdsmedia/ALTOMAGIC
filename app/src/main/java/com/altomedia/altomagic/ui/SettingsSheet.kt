@@ -97,50 +97,92 @@ class SettingsSheet(
             // blocks are split over two columns, so the page is half as tall.
             val wide = ctx.resources.displayMetrics.widthPixels / ctx.resources.displayMetrics.density >= 560f
             val columns = if (wide) 2 else 1
-            val bodies = (0 until columns).map {
+            // One tab per topic, so each setting is a tap away instead of a long scroll.
+            val tabNames = listOf("AUDIO", "NOISE", "KONTROL", "DATA", "INFO")
+            val pages = tabNames.map {
+                (0 until columns).map {
+                    LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(0, 0, 0, UiKit.dp(ctx, 8f))
+                    }
+                }
+            }
+            val counts = IntArray(tabNames.size)
+            fun block(tab: Int, title: String, card: View) {
+                val column = pages[tab][counts[tab] % columns]
+                column.addView(UiKit.section(ctx, title))
+                column.addView(card)
+                counts[tab]++
+            }
+
+            block(0, "Koneksi audio", connectionCard(ctx, settings, callback))
+            block(0, "Routing & latency", routingCard(ctx, settings, callback))
+            block(0, "Level meter", meterCard(ctx))
+            block(1, "Noise & hum control", noiseCard(ctx, prefs, settings, callback))
+            block(4, "Panduan koneksi", guideCard(ctx))
+            block(4, "Tentang aplikasi", aboutAppCard(ctx, callback))
+            block(2, "Control", controlCard(ctx, prefs, callback))
+            block(2, "Hardware & calibration", hardwareCard(ctx, callback, onClose))
+            block(3, "Backup & presets", backupCard(ctx, callback, onClose))
+            block(4, "About & legal", legalCard(ctx, callback, onClose))
+            block(3, "System & OTA", systemCard(ctx, callback, onClose))
+
+            val rows = pages.map { page ->
                 LinearLayout(ctx).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setPadding(0, 0, 0, UiKit.dp(ctx, 8f))
+                    orientation = LinearLayout.HORIZONTAL
+                    page.forEachIndexed { i, column ->
+                        addView(
+                            column,
+                            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                                if (i > 0) marginStart = UiKit.dp(ctx, 18f)
+                            },
+                        )
+                    }
                 }
             }
-            var index = 0
-            fun block(title: String, card: View) {
-                bodies[index % columns].addView(UiKit.section(ctx, title))
-                bodies[index % columns].addView(card)
-                index++
-            }
-
-            block("Koneksi audio", connectionCard(ctx, settings, callback))
-            block("Routing & latency", routingCard(ctx, settings, callback))
-            block("Level meter", meterCard(ctx))
-            block("Noise & hum control", noiseCard(ctx, prefs, settings, callback))
-            block("Panduan koneksi", guideCard(ctx))
-            block("Tentang aplikasi", aboutAppCard(ctx, callback))
-            block("Control", controlCard(ctx, prefs, callback))
-            block("Hardware & calibration", hardwareCard(ctx, callback, onClose))
-            block("Backup & presets", backupCard(ctx, callback, onClose))
-            block("About & legal", legalCard(ctx, callback, onClose))
-            block("System & OTA", systemCard(ctx, callback, onClose))
-
             val body = LinearLayout(ctx).apply {
-                orientation = LinearLayout.HORIZONTAL
-                // Equal columns keep the two halves the same width while their heights
-                // differ; the sheet scrolls as one page either way.
-                bodies.forEachIndexed { i, column ->
-                    if (i > 0) setPadding(0, 0, 0, 0)
-                    addView(
-                        column,
-                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                            if (i > 0) marginStart = UiKit.dp(ctx, 18f)
-                        },
-                    )
-                }
+                orientation = LinearLayout.VERTICAL
+                rows.forEach { addView(it) }
             }
             val scroll = UiKit.scroll(ctx, body).apply {
                 isVerticalScrollBarEnabled = true
                 isScrollbarFadingEnabled = false
             }
-            return UiKit.sheet(ctx, "Seting · audio · noise · koneksi", scroll) { onClose() }
+            val tabs = tabNames.map { name ->
+                UiKit.text(ctx, name, 12f, UiKit.TEXT, bold = true).apply {
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(0, UiKit.dp(ctx, 10f), 0, UiKit.dp(ctx, 10f))
+                }
+            }
+            fun select(active: Int) {
+                rows.forEachIndexed { i, row -> row.visibility = if (i == active) View.VISIBLE else View.GONE }
+                tabs.forEachIndexed { i, tab ->
+                    tab.background = UiKit.rounded(
+                        if (i == active) 0xFF0A6FB8.toInt() else UiKit.BG,
+                        UiKit.dp(ctx, 8f).toFloat(), ConsoleSkin.CYAN, 1.5f,
+                    )
+                }
+                scroll.scrollTo(0, 0)
+            }
+            val bar = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                tabs.forEachIndexed { i, tab ->
+                    tab.setOnClickListener { select(i) }
+                    addView(
+                        tab,
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                            if (i > 0) marginStart = UiKit.dp(ctx, 6f)
+                        },
+                    )
+                }
+            }
+            val content = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(bar)
+                addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            }
+            select(0)
+            return UiKit.sheet(ctx, "Seting", content) { onClose() }
         }
 
         private fun connectionCard(ctx: Context, settings: AudioSettings, callback: Callback): View {
