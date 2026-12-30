@@ -1,12 +1,12 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.46 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.47 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.46: panel lebih ringan, alokasi per frame turun 38%, timer SETING diperbaiki, dan cara memperbarui.
+Pengumuman resmi rilis ALTOMAGIC 1.5.47: pustaka preset diganti 12 patch amplifier hasil konversi, gate diperbaiki, dan suara wah, drive, serta phaser dipertajam.
 
-Diterbitkan 29 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.46
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.46 (version code 67). Rilis ini tidak mengubah suara sama sekali: yang dikerjakan adalah pekerjaan yang dibuang panel setiap frame, memori yang dipakai ulang saat berpindah pedal, dan satu timer yang tidak pernah berhenti setelah halaman SETING ditutup.
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.47 (version code 68). Rilis ini mengganti seluruh isi pustaka preset bawaan, memperbaiki ambang noise gate yang selama ini salah satuan, dan mempertajam tiga algoritma yang paling menentukan karakter suara: wah, drive, dan phaser.
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -14,86 +14,74 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.46
-Version code | 67
+Versi | 1.5.47
+Version code | 68
 Target Android | 16 (API 36)
-Tanggal | 29 Desember 2026
-Ukuran APK | 8.282.297 byte
-SHA-256 APK | 36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af
-Ukuran AAB | 7.066.324 byte
+Tanggal | 27 Desember 2026
+Ukuran APK | 8.282.926 byte
+SHA-256 APK | be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938
+Ukuran AAB | 7.077.917 byte
 Minimum Android | 8.0 (API 26)
 
-Yang berubah
+Pustaka preset diganti seluruhnya
 
-Lampu indikator tidak lagi membuat gradien baru
+Sampai 1.5.46, pustaka bawaan berisi 200 slot yang dibangun dari sepuluh resep rantai. Jumlahnya banyak, tetapi isinya berulang: satu resep dipakai dua puluh kali dengan nama berbeda. Di 1.5.47 pendekatan itu ditinggalkan.
 
-Panel menggambar dua puluh sampai dua puluh tujuh lampu indikator, dan setiap lampu membuat dua gradien radial baru. Itu 40 objek gambar baru setiap frame, sekitar 1.200 per detik. Kini lampu dirender sekali per ukuran layar ke bitmap kecil, lalu setiap frame hanya menyalin bitmap itu. Hasilnya sama: warna, halo, dan cincin lampu tidak berubah.
+Pustaka baru berisi dua belas patch amplifier yang dikonversi dari koleksi referensi AmpliTube. Yang dibaca bukan hanya nilai potensio, tetapi juga model amplifier dan kanal yang sedang dipilih. Patch Rectifier memakai kanal 3, patch Marshall memakai kanal OD1, dan amplifier dua jalur dirata-ratakan tone-nya karena pemain mendengar keduanya.
 
-Latar panel dipakai ulang
+Dua belas patch itu adalah: DELUXE LEAD, BRIT LEAD, BRIT BLUES, RECT LEAD, RECT RHYTHM, 5150 LEAD, TEXAS LEAD, TEXAS VOX, TEXAS VOX SCOOP, TEXAS BLUES, AMBIENT FUZZ, dan DELUXE CLEAN. Namanya menyebut karakter suara, bukan nama pemain atau lagu.
 
-Lapisan latar (chassis, bingkai layar, semua tombol, wordmark) digambar ke satu bitmap 1920x1080. Sebelumnya setiap ganti pedal, ganti preset, atau menekan ON/OFF mengalokasikan bitmap baru berukuran 8,3 MB. Sekarang bitmap yang sama dipakai ulang dan hanya digambar ulang bila ukuran layar benar-benar berubah.
+Pustaka menempati bank 01-A sampai 02-B. Delapan slot terakhir bank 02 sengaja dikosongkan supaya Anda punya tempat menyimpan patch sendiri tanpa menimpa patch bawaan.
 
-Halo tombol POWER
+Pedal ikut berpindah, bukan hanya amplifier
 
-Cincin cahaya di sekitar tombol POWER kini satu bitmap putih yang diwarnai ulang setiap frame, bukan rangkaian bentuk dan gradien yang disusun dari nol tiga puluh kali per detik.
+Satu patch jarang hanya berisi amplifier. Karena itu setiap pedal dan unit rack yang menyala di berkas referensi ikut dipetakan ke blok ALTOMAGIC yang mengerjakan hal yang sama: kompresor, overdrive, distorsi, chorus, EQ grafis delapan band, parametric EQ rack, delay, tape echo, dan reverb.
 
-Animasi mengikuti waktu, bukan jumlah frame
+Ada satu jebakan yang sempat membuat kurva EQ salah 5 sampai 10 dB. EQ pedal menulis nilai dalam gain linear (0,578 berarti -4,8 dB), sedangkan EQ rack 31 band menulis dB langsung (-3,1). Keduanya kini dibaca dengan skala masing-masing.
 
-- 30 fps saat gitar berbunyi, karena meter dan spektrum perlu bergerak halus.
-- 15 fps saat panel diam, cukup untuk denyut lampu POWER.
-- Saat STANDBY, hanya kotak tombol POWER yang digambar ulang, bukan seluruh panel.
+Ambang gate yang salah satuan
 
-Timer SETING berhenti saat dialog ditutup
+Noise gate ALTOMAGIC memakai satuan dBFS dengan rentang -70 sampai -20. Nilai referensi ditulis pada skala 0 sampai 10. Versi pertama konverter menulis nilai itu apa adanya, sehingga ambang selalu mentok di ujung atas: gate menutup terlalu tinggi dan memotong ekor nada.
 
-Halaman SETING memperbarui status setiap 400 ms. Timer itu dulu terus hidup walau dialog sudah ditutup, sehingga seluruh tampilan dialog tertahan di memori dan status mesin dibaca tanpa henti. Sekarang timer berhenti begitu dialog tidak lagi terpasang di layar.
+Sekarang nilainya dipetakan linier ke -70 sampai -20 dB, termasuk gate bawaan amplifier. Patch Marshall Crunch duduk di -60 dB dan kanal OD1 di -45 dB, sesuai dengan yang diputar di referensi.
 
-Yang tidak berubah
+Level yang benar-benar rata
 
-- Tidak ada perubahan bunyi: seluruh DSP, 27 pedal, dan 200 preset tetap sama.
-- Tidak ada perubahan tampilan yang disengaja. Tes membandingkan gambar lampu dari jalur cepat dengan jalur kode langsung supaya perbedaan sekecil apa pun tertangkap.
-- Format preset, favorit, dan setelan audio tidak berubah.
+Preset yang levelnya berbeda-beda memaksa pemain memutar volume setiap kali berpindah patch. Karena itu setiap patch diukur lewat rantai DSP yang sebenarnya, bukan diperkirakan.
 
-Angka pengukuran yang bisa diperiksa
+Hasil pengukuran 1.5.47: seluruh dua belas patch duduk di -16,1 sampai -16,0 dBFS, artinya rentang levelnya hanya 0,1 dB, dengan puncak 0,394 sampai 0,490. Knee limiter keluaran berada di 0,80, jadi tidak ada patch yang mendorong limiter bekerja terus-menerus.
 
-Diukur dengan tes otomatis di lingkungan pengembang (bukan di ponsel): alokasi turun dari 26.416 ke 16.355 byte per frame (-38,1%), dan lapisan latar tidak lagi mengalokasikan bitmap saat berpindah preset. Waktu gambar raster software hanya bergerak dalam kisaran noise (3,70 menjadi 3,5-4,1 ms), jadi angka itu tidak diklaim sebagai percepatan. Rincian lengkap ada di dokumen optimasi-performa.md pada paket rilis.
+Satu keluarga patch, yaitu TEXAS dengan amplifier Fender Twin dan VibroVerb, datang terlalu panas. Trim preset di aplikasi sengaja dibatasi -6 sampai +6 dB supaya patch pelan tidak dipaksa masuk limiter. Karena itu kelebihan 1,0 sampai 1,8 dB pada keluarga itu dipotong di tahap gain preamp, bukan dengan melebarkan batas trim.
+
+Wah, drive, dan phaser
+
+Tiga algoritma dipertajam karena paling menentukan karakter:
+
+- Wah memakai sweep eksponensial dengan kopling masukan yang benar, sehingga sapuannya mengikuti telinga, bukan garis lurus.
+- Drive memakai blocking distortion dengan pemulihan bias asimetris, penyaring high-pass antar stage, penyaring low-pass setelah shaper, dan supply sag seperti amplifier tabung.
+- Phaser memakai sweep eksponensial dengan spread antar stage dan feedback yang diredam, serta mix yang menjaga level agar tidak melonjak saat efek dinyalakan.
+
+Harness DSP di host melaporkan aliasing di bawah 1,1%, tanpa offset DC, dan seluruh modul tetap terbatas pada setting ekstrem.
+
+Tampilan tidak berubah
+
+Tidak ada perubahan tata letak, tombol, warna, atau alur layar. Panel 1920x1080, dua puluh tujuh pedal, layar LCD, dan seluruh konsol pedal tetap sama seperti 1.5.46. Rilis ini menyentuh data preset dan algoritma DSP saja.
+
+Yang belum dipakai: Neural Amp Modeler
+
+Neural Amp Modeler adalah pustaka MIT yang menjalankan model amplifier hasil pelatihan (berkas .nam). Pustaka itu sudah diperiksa: berkas .nam berisi bobot jaringan WaveNet atau LSTM, inferensinya berjalan di dalam callback audio, dan bergantung pada Eigen.
+
+Keputusannya belum dipakai, karena tiga hal: tidak ada bobot model yang boleh kami kirimkan di dalam APK, biaya CPU per blok belum diukur di perangkat nyata, dan ukuran setiap model akan membengkak. Alasan lengkap dan rencana integrasinya bila nanti diambil ada di dokumentasi teknis "Evaluasi Neural Amp Modeler".
+
+Kualitas rilis
+
+- 179 tes unit dijalankan, seluruhnya lulus.
+- Harness DSP host PASS tanpa kegagalan.
+- presetcheck: 0 patch senyap, 0 clip, 0 berdering, 0 runaway, 0 berisik.
+- APK ditandatangani kunci rilis ALTOMEDIA, SHA-256 be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938.
 
 Cara memperbarui
 
-Pengguna Play Store: pembaruan tersedia otomatis. Bila belum muncul, buka Play Store > aplikasi Anda > Perbarui.
+Buka aplikasi, tunggu penawaran pembaruan muncul, lalu pilih UNDUH & PASANG. Berkas diunduh di dalam aplikasi, diperiksa hash SHA-256-nya, diperiksa sebagai paket Android yang sah, lalu diserahkan ke pemasang sistem. Tidak ada peramban yang dibuka dan tidak ada data yang dikirim ke mana pun.
 
-Pengguna APK:
-1. Buka ALTOMAGIC.
-2. MENU > CEK UPDATE.
-3. Tekan UNDUH & PASANG.
-4. Bila diminta, izinkan pemasangan dari ALTOMAGIC.
-
-Preset dan pengaturan tidak terhapus oleh pembaruan.
-
-Verifikasi berkas
-
-sha256sum ALTOMAGIC-1.5.46-release.apk
-# harus menghasilkan:
-# 36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af
-
-Catatan kompatibilitas
-
-- Preset dari versi lama tetap dapat dimuat.
-- Format paket preset tidak berubah.
-- Version code 67 lebih tinggi dari semua rilis sebelumnya, sehingga Play menerima unggahan.
-- Aplikasi menargetkan Android 16 (targetSdk 36) dengan pustaka native 16 KB page size.
-
-Ucapan terima kasih
-
-Terima kasih kepada pemilik aplikasi yang meminta audit performa yang benar-benar menyentuh kode aplikasi ini, bukan daftar saran umum. Audit itu menemukan satu kebocoran timer yang tidak terlihat dari layar.
-
-Tautan terkait
-
-- Riwayat versi lengkap: 08-riwayat-versi.html
-- Panduan setiap pedal: 06-panduan-setiap-pedal.html
-- Troubleshooting: 09-troubleshooting.html
-- Kebijakan privasi: ../halaman/privacy-policy.html
-
-Kontak media
-
-ALTOMEDIA - Karawang, Jawa Barat, Indonesia
-Halaman kontak: ../halaman/contact.html
+Pengguna 1.5.46 dapat memperbarui langsung; tidak ada perubahan format preset, sehingga patch yang Anda simpan tetap terbaca.

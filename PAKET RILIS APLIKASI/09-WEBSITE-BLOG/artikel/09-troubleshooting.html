@@ -86,12 +86,12 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 </nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.46</p>
+<p class="meta">Diterbitkan 28 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.47</p>
 <h1 id="troubleshooting-altomagic-suara-krek-latensi-dan-izin-mikrofon">Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon</h1>
 <details class="card toc"><summary><strong>Isi artikel</strong> (14 bagian)</summary><div class="toc-list">
 <a href="#1-tidak-ada-suara-sama-sekali">1. Tidak ada suara sama sekali</a>
 <a href="#2-suara-terdengar-krek-atau-berkedip">2. Suara terdengar "krek" atau berkedip</a>
-<a href="#3-latensi-terasa-lambat">3. Latensi terasa lambat</a>
+<a href="#3-latensi-terasa-lambat-atau-suara-tertinggal-beberapa-detik">3. Latensi terasa lambat atau suara tertinggal beberapa detik</a>
 <a href="#4-suara-terputus-putus-atau-pecah">4. Suara terputus-putus atau pecah</a>
 <a href="#5-aplikasi-menutup-sendiri">5. Aplikasi menutup sendiri</a>
 <a href="#6-layar-terpotong-atau-tidak-penuh">6. Layar terpotong atau tidak penuh</a>
@@ -107,23 +107,23 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <p>Daftar masalah yang paling sering dilaporkan beserta penyebab dan solusinya. Urutannya dari yang paling sering terjadi.</p>
 <figure><img src="../aset/09-troubleshooting.png" alt="Troubleshooting ALTOMAGIC" loading="lazy" width="1200" height="630"><figcaption>Troubleshooting ALTOMAGIC</figcaption></figure>
 <h2 id="1-tidak-ada-suara-sama-sekali">1. Tidak ada suara sama sekali</h2>
-<p><strong>Gejala:</strong> panel berjalan, meter tidak bergerak, tidak ada suara.</p>
-<p><strong>Periksa berurutan:</strong></p>
-<ol><li><strong>Izin mikrofon.</strong> Pengaturan Android &gt; Aplikasi &gt; ALTOMAGIC &gt; Izin &gt; Mikrofon &gt; Izinkan.</li><li><strong>Mesin menyala.</strong> Tombol POWER harus menyala (LED berputar). Bila unit dalam mode standby, tekan POWER.</li><li><strong>Colokan.</strong> Colokan 3,5 mm harus TRRS (empat segmen). Colokan TRS biasa (tiga segmen) tidak membawa sinyal mikrofon.</li><li><strong>Perangkat masukan.</strong> Buka SETING &gt; Koneksi audio dan pastikan perangkat masukan yang dipakai benar (misalnya adaptor USB, bukan mikrofon internal).</li><li><strong>INPUT gain.</strong> Fader INPUT di kiri atas minimal 0 dB; coba naikkan.</li><li><strong>Preset OFF.</strong> Bila semua pedal mati dan preset dilepas, suara tetap harus terdengar (dry). Bila tidak, masalahnya di jalur masukan, bukan efek.</li></ol>
+<p>Gejala: panel berjalan, meter tidak bergerak, tidak ada suara.</p>
+<p>Periksa berurutan:</p>
+<ul><li>Izin mikrofon. Pengaturan Android &gt; Aplikasi &gt; ALTOMAGIC &gt; Izin &gt; Mikrofon &gt; Izinkan.</li><li>Mesin menyala. Tombol POWER harus menyala (LED berputar). Bila unit dalam mode standby, tekan POWER.</li><li>Colokan. Colokan 3,5 mm harus TRRS (empat segmen). Colokan TRS biasa (tiga segmen) tidak membawa sinyal mikrofon.</li><li>Perangkat masukan. Buka SETING &gt; Koneksi audio dan pastikan perangkat masukan yang dipakai benar (misalnya adaptor USB, bukan mikrofon internal).</li><li>INPUT gain. Fader INPUT di kiri atas minimal 0 dB; coba naikkan.</li><li>Preset OFF. Bila semua pedal mati dan preset dilepas, suara tetap harus terdengar (dry). Bila tidak, masalahnya di jalur masukan, bukan efek.</li></ul>
 <h2 id="2-suara-terdengar-krek-atau-berkedip">2. Suara terdengar "krek" atau berkedip</h2>
-<p><strong>Gejala:</strong> nada panjang terpotong-potong halus, terutama saat memudar.</p>
-<p><strong>Penyebab dan solusi:</strong></p>
-<ul><li><strong>Noise gate terlalu agresif.</strong> Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.46 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.</li><li><strong>Buffer terlalu kecil.</strong> Ubah mode buffer ke AMAN.</li><li><strong>Gain masukan terlalu tinggi</strong> sehingga limiter bekerja terus-menerus. Turunkan INPUT.</li></ul>
-<h2 id="3-latensi-terasa-lambat">3. Latensi terasa lambat atau suara tertinggal beberapa detik</h2>
-<p><strong>Gejala:</strong> nada keluar terlambat, atau gitar terdengar beberapa detik setelah senar dipetik.</p>
-<p><strong>Baca angkanya lebih dulu.</strong> SETING &gt; Routing &amp; latensi menampilkan <code>RT n ms</code>, yaitu jumlah latensi input, buffer, dan output. Bila angka RT kecil (di bawah 40 ms) tetapi telinga mendengar jauh lebih lambat, penyebabnya jalur perangkat, bukan aplikasi.</p>
-<p><strong>Solusi berurutan:</strong></p>
-<ol><li>Lihat baris OUTPUT. Bila tertulis <strong>Bluetooth</strong>, itu penyebabnya: jalur A2DP menambah 0,2-2 detik. Pilih OUTPUT <strong>SPEAKER</strong> atau colok headset kabel TRRS.</li><li>SETING &gt; Routing &amp; latensi &gt; buffer <strong>LOW</strong> (target buffer turun ke satu-dua burst).</li><li>Pastikan tidak ada aplikasi lain yang memakai mikrofon; aplikasi perekam atau panggilan menahan buffer input lebih lama.</li><li>Nonaktifkan penghemat baterai untuk ALTOMAGIC.</li><li>Gunakan adaptor USB audio (sering lebih rendah latensinya).</li><li>Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.</li></ol>
-<p>Sejak versi 1.5.46 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.</p>
+<p>Gejala: nada panjang terpotong-potong halus, terutama saat memudar.</p>
+<p>Penyebab dan solusi:</p>
+<ul><li>Noise gate terlalu agresif. Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.47 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.</li><li>Buffer terlalu kecil. Ubah mode buffer ke AMAN.</li><li>Gain masukan terlalu tinggi sehingga limiter bekerja terus-menerus. Turunkan INPUT.</li></ul>
+<h2 id="3-latensi-terasa-lambat-atau-suara-tertinggal-beberapa-detik">3. Latensi terasa lambat atau suara tertinggal beberapa detik</h2>
+<p>Gejala: nada keluar terlambat, atau gitar terdengar beberapa detik setelah senar dipetik.</p>
+<p>Baca angkanya lebih dulu. SETING &gt; Routing &amp; latensi menampilkan RT n ms, yaitu jumlah latensi input, buffer, dan output. Bila angka RT kecil (di bawah 40 ms) tetapi telinga mendengar jauh lebih lambat, penyebabnya jalur perangkat, bukan aplikasi.</p>
+<p>Solusi berurutan:</p>
+<ul><li>Lihat baris OUTPUT. Bila tertulis Bluetooth, itu penyebabnya: jalur A2DP menambah 0,2-2 detik. Pilih OUTPUT SPEAKER atau colok headset kabel TRRS.</li><li>SETING &gt; Routing &amp; latensi &gt; buffer LOW (target buffer turun ke satu-dua burst).</li><li>Pastikan tidak ada aplikasi lain yang memakai mikrofon; aplikasi perekam atau panggilan menahan buffer input lebih lama.</li><li>Nonaktifkan penghemat baterai untuk ALTOMAGIC.</li><li>Gunakan adaptor USB audio (sering lebih rendah latensinya).</li><li>Pada ponsel tertentu, matikan efek suara sistem atau equalizer bawaan.</li></ul>
+<p>Sejak versi 1.5.47 buffer input dibatasi keras 120 ms, jadi aplikasi tidak akan pernah menahan suara lebih lama dari itu. Latensi tidak dapat dihilangkan sepenuhnya: selalu ada waktu perjalanan sinyal. Yang dapat dilakukan adalah memilih jalur dan buffer terbaik.</p>
 <h2 id="4-suara-terputus-putus-atau-pecah">4. Suara terputus-putus atau pecah</h2>
 <ul><li>Naikkan buffer ke AMAN.</li><li>Pastikan penyimpanan tidak penuh.</li><li>Matikan mode hemat daya ekstrem.</li><li>Bila memakai adaptor USB, coba kabel lain (kabel data berkualitas rendah sering menyebabkan putus).</li></ul>
 <h2 id="5-aplikasi-menutup-sendiri">5. Aplikasi menutup sendiri</h2>
-<ol><li>Buka aplikasi lagi.</li><li>Bila muncul laporan galat, salin teksnya.</li><li>Kirim laporan melalui <a href="../halaman/contact.html">halaman kontak</a> dengan model ponsel dan versi Android.</li></ol>
+<ul><li>Buka aplikasi lagi.</li><li>Bila muncul laporan galat, salin teksnya.</li><li>Kirim laporan melalui <a href="../halaman/contact.html">halaman <a href="../halaman/contact.html">kontak</a></a> dengan model ponsel dan versi Android.</li></ul>
 <p>Laporan galat ALTOMAGIC ditulis ke penyimpanan privat aplikasi dan hanya ditampilkan kepada Anda; tidak dikirim otomatis.</p>
 <h2 id="6-layar-terpotong-atau-tidak-penuh">6. Layar terpotong atau tidak penuh</h2>
 <ul><li>Pastikan orientasi lanskap.</li><li>Panel selalu 16:9; pada layar lebih lebar akan ada pita gelap di sisi. Itu normal.</li><li>Bila tombol terasa tidak responsif, tekan tepat di tengah tombol, bukan di tepi.</li></ul>
@@ -142,7 +142,7 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 <h2 id="kapan-harus-melapor">Kapan harus melapor</h2>
 <p>Laporkan bila:</p>
 <ul><li>masalah terjadi pada versi terbaru dan dapat diulang,</li><li>ada pesan galat,</li><li>atau suara berubah tanpa sebab yang jelas.</li></ul>
-<p>Sertakan: model ponsel, versi Android, versi aplikasi (1.5.46), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.</p>
+<p>Sertakan: model ponsel, versi Android, versi aplikasi (1.5.47), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.</p>
 <h2 id="ringkasan-cepat">Ringkasan cepat</h2>
 <table><thead><tr><th>Masalah</th><th>Coba pertama</th></tr></thead><tbody><tr><td>Tidak ada suara</td><td>izin mikrofon, POWER, colokan TRRS</td></tr><tr><td>Krek/berkedip</td><td>threshold gate, buffer, INPUT gain</td></tr><tr><td>Latensi</td><td>buffer LOW, adaptor USB</td></tr><tr><td>Putus-putus</td><td>buffer AMAN, kabel USB lain</td></tr><tr><td>Menutup sendiri</td><td>kirim laporan galat</td></tr><tr><td>Pembaruan gagal</td><td>ulangi, izin instalasi</td></tr></tbody></table>
 </div></main>

@@ -14,7 +14,7 @@ Panjang: 25 karakter.
 ## 2. Deskripsi singkat (maksimal 80 karakter)
 
 ```
-Prosesor gitar 27 pedal di Android: 200 preset, tuner, tanpa iklan.
+Prosesor gitar 27 pedal di Android: 12 patch amplifier terkalibrasi, tuner, tanpa iklan.
 ```
 
 Panjang: 70 karakter.
@@ -34,8 +34,8 @@ Compressor, auto wah, swell, booster, pitch shifter, harmonist, drive, distortio
 144 POTENSIO PEDAL + 6 GATE + 5 GLOBAL
 Setiap nilai memakai satuan nyata (dB, ms, Hz, %, Q) sehingga angka di layar sama dengan yang diproses mesin. Putar potensio dengan jari, atau pakai penggeser presisi di konsol pedal.
 
-200 PRESET BAWAAN
-20 bank tematik x 10 slot: clean, blues, crunch, hard rock, metal, ambient, dan lainnya. Semua preset sudah dikalibrasi levelnya agar tidak ada lompatan volume saat berganti suara.
+12 PATCH AMPLIFIER BAWAAN
+Dua bank (01-A sampai 02-B) berisi patch amplifier sungguhan: Fender Twin dan Deluxe, Vox AC30, Marshall JVM dan JCM800, Peavey 5150, Mesa Rectifier. Setiap patch membawa pedal dan unit rack yang menyertainya. Semua patch dikalibrasi levelnya agar tidak ada lompatan volume saat berganti suara.
 
 KONSOL PER PEDAL
 Tekan lama footswitch untuk membuka konsol: semua potensio pedal itu, chip tipe, tombol ON/BYPASS, dan penggeser presisi. Pedal yang mati menyembunyikan potensionya supaya panel tetap bersih.
@@ -68,15 +68,15 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.46
-- Audit menyeluruh: histeresis noise gate diperbaiki sehingga ekor nada tidak berkedip.
-- Level 26 pedal disetel ulang, kini mendekati unity.
-- 200 preset dikalibrasi ulang: -17,4 sampai -16,0 dBFS, puncak 0,712.
-- Pembaruan Play Core tidak lagi menggantung saat dibatalkan.
-- 165 pengujian otomatis lulus, 0 error lint.
+1.5.47
+- Pustaka preset diganti: 12 patch amplifier hasil konversi, semuanya -16,1 sampai -16,0 dBFS dengan puncak di bawah 0,49.
+- Pedal ikut tersimpan di dalam patch, bukan hanya amplifier.
+- Ambang noise gate kini memakai dBFS yang benar, jadi tidak lagi menutup terlalu awal.
+- Wah, drive, dan phaser dipertajam.
+- 179 pengujian otomatis lulus.
 ```
 
-Panjang: 322 karakter.
+Panjang: 348 karakter.
 
 ## 5. Kategori dan tag
 

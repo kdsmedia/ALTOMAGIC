@@ -1,7 +1,7 @@
 
 # Panduan Build dari Source Code
 
-Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.46 dari nol pada mesin Linux.
+Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.47 dari nol pada mesin Linux.
 
 ## 1. Prasyarat
 
@@ -10,8 +10,8 @@ Panduan ini menjelaskan cara membangun ALTOMAGIC 1.5.46 dari nol pada mesin Linu
 | JDK | 21 | `apt-get install -y openjdk-21-jdk-headless` |
 | unzip, curl | terbaru | `apt-get install -y unzip curl` |
 | Android cmdline-tools | terbaru | unduh dari situs Android Developer |
-| Platform Android | 34 | `sdkmanager "platforms;android-34"` |
-| Build Tools | 36.0.0 | `sdkmanager "build-tools;34.0.0"` |
+| Platform Android | 36 | `sdkmanager "platforms;android-36"` |
+| Build Tools | 36.0.0 | `sdkmanager "build-tools;36.0.0"` |
 | NDK | 27.0.12077973 | `sdkmanager "ndk;27.0.12077973"` |
 | CMake | 3.22.1 | `sdkmanager "cmake;3.22.1"` |
 
@@ -25,7 +25,7 @@ unzip commandlinetools-linux-*_latest.zip -d /tmp/cmdt
 mv /tmp/cmdt/cmdline-tools $ANDROID_HOME/cmdline-tools/latest
 yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses
 $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --install \
-  "platform-tools" "platforms;android-34" "build-tools;34.0.0" \
+  "platform-tools" "platforms;android-36" "build-tools;36.0.0" \
   "ndk;27.0.12077973" "cmake;3.22.1"
 ```
 

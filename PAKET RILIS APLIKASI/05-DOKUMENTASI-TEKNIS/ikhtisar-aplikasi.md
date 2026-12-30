@@ -10,7 +10,7 @@ ALTOMAGIC adalah aplikasi Android native yang mengubah ponsel menjadi **prosesor
 | Nama aplikasi | ALTOMAGIC |
 | Nama panjang | ALTOMAGIC - Gitar Multi-FX |
 | Package / applicationId | `com.altomedia.altomagic` |
-| Versi | 1.5.46 (versionCode 67) |
+| Versi | 1.5.47 (versionCode 68) |
 | Pengembang | ALTOMEDIA, Karawang, Jawa Barat, Indonesia |
 | Kategori Play Store | Musik & Audio |
 | Orientasi | Lanskap tetap (16:9) |
@@ -22,7 +22,7 @@ ALTOMAGIC adalah aplikasi Android native yang mengubah ponsel menjadi **prosesor
 - **27 pedal efek** dalam rantai DSP, ditambah **noise gate** yang selalu aktif dan **blok global** (master volume, input gain).
 - **155 potensio** (144 pada pedal, 6 pada gate, 5 pada global), semuanya bernilai satuan fisik (dB, ms, Hz, %, Q) sehingga angka di layar sama dengan angka di DSP.
 - **20 tombol pedal** pada papan bawah, sepuluh per baris, masing-masing dengan footswitch dan LED.
-- **200 preset bawaan**: 20 bank tematik x 10 slot (A-J).
+- **12 patch amplifier bawaan**: 2 bank (01-A sampai 02-B), dikonversi dari koleksi referensi AmpliTube; slot 02-C sampai 02-J disediakan untuk patch pemain.
 - **Tuner kromatis**, **spektrum analyzer** 48 pita, **master level meter** IN/OUT, dan **limiter** keluaran.
 - **Konsol per pedal** (tekan lama footswitch) berisi seluruh potensio, chip tipe, dan sakelar ON/BYPASS.
 - **Pembaruan OTA** di dalam aplikasi dan **paket preset** yang dapat diunduh.

@@ -36,18 +36,21 @@ class PanelRenderTest {
     private val gatePotY = 332f
 
     @Test
-    fun presetBankLoadsAll200Slots() {
+    fun presetBankLoadsEverySlot() {
         val repo = PresetRepository(context)
-        assertEquals(200, repo.all().size)
+        assertEquals(Modules.BANK_COUNT * Modules.SLOTS.size, repo.all().size)
         val first = repo.preset(1, 0)
-        assertEquals("CLEAN · SPARKLE", first.name)
-        assertTrue(first.isOn("comp"))
+        assertEquals("DELUXE LEAD", first.name)
+        assertTrue(first.isOn("preamp"))
+        assertTrue(first.isOn("cab"))
         assertEquals(Modules.ALL.size, first.values.size)
-        val metal = repo.preset(4, 3)
-        assertTrue(metal.name.isNotBlank())
+        val metal = repo.preset(1, 3)
+        assertEquals("RECT LEAD", metal.name)
         assertTrue(metal.isOn("dist"))
-        assertEquals(4, metal.bank)
-        assertEquals("20-J", repo.preset(20, 9).slotLabel)
+        assertEquals(1, metal.bank)
+        assertEquals("02-B", repo.preset(2, 1).slotLabel)
+        // Slots past the shipped patches fall back to a blank, playable patch.
+        assertEquals("INIT PATCH", repo.preset(2, 9).name)
     }
 
     /**

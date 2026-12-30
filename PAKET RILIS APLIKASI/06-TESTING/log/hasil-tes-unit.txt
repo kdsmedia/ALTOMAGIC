@@ -1,36 +1,35 @@
-HASIL TES UNIT ALTOMAGIC 1.5.46 (versionCode 67)
-Perintah: ./gradlew :app:testDebugUnitTest
-Lingkungan: JDK 21, Robolectric 4.16.1, targetSdk 36
+HASIL TES UNIT ALTOMAGIC 1.5.47 (versionCode 68)
+dijalankan 27 Desember 2026 - ./gradlew --no-daemon :app:testDebugUnitTest
+JDK 21, Robolectric 4.16.1, konfigurasi w1920dp-h1080dp-land-mdpi untuk tes render
 
-kelas uji                             tes   gagal dilewati    detik
-ActivitySmokeTest                    11       0        0     5.20
-ApkDownloadTest                       6       0        0     4.54
-ApkUpdaterTest                        5       0        0     0.75
-AudioRouteTest                        3       0        0     0.00
-AudioSettingsTest                     4       0        0     0.14
-BrandingTest                          6       0        0     0.50
-ChainOrderTest                        5       0        0     0.11
-CrashLogTest                          2       0        0     0.04
-CrashProbeTest                        2       0        0     2.34
-DialogProbeTest                       5       0        0     4.11
-LatencyReadoutTest                    2       0        0     0.00
-LayoutTest                           20       0        0     1.13
-ModulePresetTest                      4       0        0     0.12
-ModuleSheetFitTest                    3       0        0     1.22
-ModulesTest                           9       0        0     0.16
-NativeContractTest                    5       0        0     0.01
-OtaDownloadLiveTest                   4       0        0     4.58
-OtaManifestTest                       8       0        0     0.17
-OtaSheetFitTest                       4       0        0     0.50
-OtaTest                               9       0        0     0.80
-PackInstallerTest                     5       0        0     0.27
-PanelPerfTest                         7       0        0     2.57
-PanelRenderTest                      22       0        0     5.48
-PresetBankTest                        8       0        0     0.16
-PresetDumpTest                        1       0        0     0.03
-SettingsSheetLayoutTest               4       0        0     1.28
-SheetsSmokeTest                       8       0        0     1.70
-UpdateManagerTest                     5       0        0     0.29
-ViewSizeAuditTest                     1       0        0     0.02
+ActivitySmokeTest                   11 tes    0 lompat  0 gagal  0 galat    9.94 s
+ApkDownloadTest                      6 tes    0 lompat  0 gagal  0 galat    6.46 s
+ApkUpdaterTest                       5 tes    0 lompat  0 gagal  0 galat    3.27 s
+AudioRouteTest                       3 tes    0 lompat  0 gagal  0 galat    0.00 s
+AudioSettingsTest                    4 tes    0 lompat  0 gagal  0 galat    0.20 s
+BrandingTest                         6 tes    0 lompat  0 gagal  0 galat    0.75 s
+ChainOrderTest                       5 tes    0 lompat  0 gagal  0 galat    0.13 s
+CrashLogTest                         2 tes    0 lompat  0 gagal  0 galat    0.04 s
+CrashProbeTest                       2 tes    0 lompat  0 gagal  0 galat    3.83 s
+DialogProbeTest                      5 tes    0 lompat  0 gagal  0 galat    2.17 s
+LatencyReadoutTest                   2 tes    0 lompat  0 gagal  0 galat    0.00 s
+LayoutTest                          20 tes    0 lompat  0 gagal  0 galat    1.06 s
+ModulePresetTest                     4 tes    0 lompat  0 gagal  0 galat    0.11 s
+ModuleSheetFitTest                   3 tes    0 lompat  0 gagal  0 galat    1.12 s
+ModulesTest                          9 tes    0 lompat  0 gagal  0 galat    0.17 s
+NativeContractTest                   5 tes    0 lompat  0 gagal  0 galat    0.01 s
+OtaDownloadLiveTest                  4 tes    0 lompat  0 gagal  0 galat    1.60 s
+OtaManifestTest                      8 tes    0 lompat  0 gagal  0 galat    0.13 s
+OtaSheetFitTest                      4 tes    0 lompat  0 gagal  0 galat    0.38 s
+OtaTest                              9 tes    0 lompat  0 gagal  0 galat    0.87 s
+PackInstallerTest                    5 tes    0 lompat  0 gagal  0 galat    0.20 s
+PanelPerfTest                        7 tes    0 lompat  0 gagal  0 galat    2.39 s
+PanelRenderTest                     22 tes    0 lompat  0 gagal  0 galat    5.68 s
+PresetBankTest                       9 tes    0 lompat  0 gagal  0 galat    0.02 s
+PresetDumpTest                       1 tes    0 lompat  0 gagal  0 galat    0.00 s
+SettingsSheetLayoutTest              4 tes    0 lompat  0 gagal  0 galat    1.07 s
+SheetsSmokeTest                      8 tes    0 lompat  0 gagal  0 galat    1.62 s
+UpdateManagerTest                    5 tes    0 lompat  0 gagal  0 galat    0.29 s
+ViewSizeAuditTest                    1 tes    0 lompat  0 gagal  0 galat    0.02 s
 
-TOTAL                                    178       0        0    38.23
+TOTAL 179 tes, 29 kelas, 0 gagal, 0 galat -- BUILD SUCCESSFUL

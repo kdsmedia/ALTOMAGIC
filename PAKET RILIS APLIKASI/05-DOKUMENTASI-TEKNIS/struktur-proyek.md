@@ -36,11 +36,11 @@ ALTOMAGIC/
 │   │   │   ├── ui/                        PanelView, sheets, UiKit, KnobView, Logo
 │   │   │   └── util/                      CrashLog, Trail
 │   │   └── res/                           ikon adaptif, warna, layout, xml
-│   └── src/test/                         165 pengujian unit + render
+│   └── src/test/                         179 pengujian unit + render
 ├── tools/                                 harness host dan skrip aset
 │   ├── dspcheck.cpp                       uji level, THD, aliasing, hum, CPU
 │   ├── modulelevel.cpp                    ukur level tiap pedal
-│   ├── presetcheck.cpp                    ukur 200 preset
+│   ├── presetcheck.cpp                    ukur 12 patch
 │   ├── draw_icon_master.py                gambar ikon master
 │   └── make_icons.py                      hasilkan semua kerapatan ikon
 ├── ALTOMEDIA/                             aset rilis dan APK yang dilayani OTA

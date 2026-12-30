@@ -1,4 +1,4 @@
-# Source Code ALTOMAGIC 1.5.43
+# Source Code ALTOMAGIC 1.5.47
 
 Folder `ALTOMAGIC/` berisi proyek Android lengkap: Kotlin, C++/NDK, resource, alat bantu, dan dokumentasi.
 
@@ -14,7 +14,7 @@ Folder `ALTOMAGIC/` berisi proyek Android lengkap: Kotlin, C++/NDK, resource, al
 
 ## Cara membangun
 
-1. Pasang JDK 21 dan Android SDK (platform 34, build-tools 34.0.0, NDK 27.0.12077973, CMake 3.22.1).
+1. Pasang JDK 21 dan Android SDK (platform 36, build-tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1).
 2. Set `ANDROID_HOME` dan `JAVA_HOME`.
 3. Jalankan:
 

@@ -1,8 +1,8 @@
-VERIFIKASI APK ALTOMAGIC 1.5.45 (versionCode 66)
-Tanggal: 29 Desember 2026
+=== verifikasi berkas rilis ALTOMAGIC 1.5.47 ===
+dijalankan 27 Desember 2026 dengan build-tools 36.0.0
 
-== aapt2 dump badging ==
-package: name='com.altomedia.altomagic' versionCode='66' versionName='1.5.45' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+--- aapt2 dump badging
+package: name='com.altomedia.altomagic' versionCode='68' versionName='1.5.47' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
@@ -11,24 +11,7 @@ uses-permission: name='android.permission.INTERNET'
 uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
 uses-permission: name='android.permission.VIBRATE'
 
-== apksigner verify --print-certs ==
-Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
-Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
-Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
-Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
-
-== zipalign -c -P 16 ==
-Verification successful
-
-== sha256 ==
-94eadb79543b4e024cdde09372b974778eaa0703f00eb02749803b1f1709e3cf  ALTOMEDIA/altomagic.apk
-be348cadf1517d60ca6719edd8436326b5130c692a6cacc46805d8cfe6e6f161  ALTOMEDIA/ALTOMAGIC-release.aab
-
-== ukuran ==
-ALTOMEDIA/altomagic.apk 8282146 byte
-ALTOMEDIA/ALTOMAGIC-release.aab 7064003 byte
-
-== izin ==
+--- izin di dalam APK
 uses-permission: name='android.permission.RECORD_AUDIO'
 uses-permission: name='android.permission.MODIFY_AUDIO_SETTINGS'
 uses-permission: name='android.permission.INTERNET'
@@ -39,3 +22,35 @@ uses-permission: name='android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK'
 uses-permission: name='android.permission.POST_NOTIFICATIONS'
 uses-permission: name='android.permission.REQUEST_INSTALL_PACKAGES'
 permission: com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.altomedia.altomagic.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+
+--- apksigner verify --print-certs
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
+Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
+Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
+Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
+Signer #1 key algorithm: RSA
+Signer #1 key size (bits): 2048
+
+--- zipalign -c -P 16 4 (halaman 16 KB)
+zipalign: OK
+
+--- llvm-readelf, segmen LOAD libaltomagic.so arm64-v8a
+LOAD           0x000000 0x0000000000000000 0x0000000000000000 0x026bd0 0x026bd0 R E 0x4000
+  LOAD           0x026bd0 0x000000000002abd0 0x000000000002abd0 0x000a58 0x001430 RW  0x4000
+
+--- sha256
+be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938  PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.47-release.apk
+eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9  PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.47-release.aab
+
+--- ukuran
+PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.47-release.apk 8282926 byte
+PAKET RILIS APLIKASI/02-BUILD/ALTOMAGIC-1.5.47-release.aab 7077917 byte

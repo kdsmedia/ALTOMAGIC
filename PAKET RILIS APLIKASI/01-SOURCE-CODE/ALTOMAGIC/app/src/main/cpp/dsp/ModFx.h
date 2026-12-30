@@ -119,24 +119,32 @@ class Phaser {
                float stagesNorm, float mixNorm) {
     lfo_.setRate(rateHz, sr_);
     const int stages = stagesNorm < 33.0f ? 4 : (stagesNorm < 66.0f ? 6 : 8);
-    const float fb = clampf(feedbackNorm, 0.0f, 0.9f) * 0.8f;
+    const float fb = clampf(feedbackNorm, 0.0f, 1.0f) * 0.82f;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
     const float depth = 0.35f + depthNorm * 0.65f;
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
       const float lfo = lfo_.next();
-      const float sweep = 300.0f + (0.5f + 0.5f * lfo) * depth * 1800.0f;
-      const float a = std::tan(kPi * clampf(sweep, 80.0f, sr_ * 0.45f) / sr_);
-      const float coef = (a - 1.0f) / (a + 1.0f);
-      float x = dry + fb_ * fb;
+      // An MXR-style sweep is exponential, not linear: the notches glide at a constant
+      // musical rate instead of racing through the top octave.
+      const float pos = (0.5f + 0.5f * lfo) * depth;
+      const float centre = 170.0f * std::pow(12.0f, pos);
+      float x = dry + fb * fb_;
       for (int s = 0; s < stages; ++s) {
+        // Each JFET stage sits a few percent above the last, which is why the real
+        // pedal spreads its notches instead of stacking them on one frequency.
+        const float hz = clampf(centre * (1.0f + 0.055f * static_cast<float>(s)), 60.0f, sr_ * 0.42f);
+        const float a = std::tan(kPi * hz / sr_);
+        const float coef = (a - 1.0f) / (a + 1.0f);
         const float y = coef * x + z_[s];
-        z_[s] = x - coef * y;
+        z_[s] = flushDenorm(x - coef * y);
         x = y;
       }
-      fb_ = x;
-      b[i] = dry * (1.0f - mix * 0.5f) + x * mix;
+      // Damp the feedback path: without it the loop rings at the top of the sweep and
+      // the pedal self-oscillates at maximum feedback.
+      fb_ = flushDenorm(0.72f * fb_ + 0.28f * x);
+      b[i] = dry * (1.0f - 0.5f * mix) + x * (0.5f * mix);
     }
   }
 

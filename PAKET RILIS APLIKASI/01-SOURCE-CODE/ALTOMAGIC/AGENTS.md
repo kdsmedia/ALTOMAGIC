@@ -670,6 +670,44 @@ the APK. `tools/sync_source_mirror.py` now copies every tracked file and deletes
 that no longer exist; `--check` exits 1 when the mirror differs. Run it before
 `tools/build_archives.py`, and never copy `keystore.properties` into the package.
 
+## 1.5.47 release: twelve amplifier patches replace the generated library (2026-12-27)
+
+versionCode 68, versionName 1.5.47, APK 8,282,926 bytes sha256
+`be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938`, AAB 7,077,917 bytes
+sha256 `eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9`. 179 tests pass.
+
+* **The preset library is the AmpliTube conversion now.** `tools/import_amplitube.py` reads
+  the reference collection and writes `model/CuratedPresets.kt` + `model/PresetLevels.kt`:
+  twelve patches in banks 01-A..02-B, `BANK_COUNT` stays 10 so 02-C..02-J are the player's
+  own slots. The eleven generated theme banks (200 slots) are gone; nothing else about
+  preset storage changed, so saved patches still load.
+* **The gate reads dBFS.** `Modules.kt` gives the gate `threshold` the real range -70..-20
+  dBFS with default -55 and drops the third knob to two; the importer maps the reference
+  0..10 knob with `-70.0 + 0.5 * ten(...)`. Before this, a patch's own Gate knob was either
+  ignored or landed on a threshold that closed on a decaying note.
+* **Twelve patches, one level.** `presetcheck` measures -16.1..-16.0 dBFS RMS (0.1 dB
+  window), peak 0.394..0.490, `silent 0 clipping 0 ringing 0 runaway 0 noisy 0 broken 0`.
+  Re-measure with `PresetDumpTest` -> `/tmp/altomagic-presets.json` then
+  `tools/presetcheck.cpp`; never widen `presetTrimDb` instead of fixing a recipe.
+* **DSP touches in this release**: `dsp/ModFx.h` and `dsp/Modules.h` were retuned (wah,
+  drive, phaser) because those three decide the character of the converted patches. The
+  panel, layout and touch code are untouched.
+* Guards: `PanelRenderTest`'s bank test now expects two banks and twelve lit patches;
+  `PanelPerfTest` follows the smaller library. Both fail on the 200-slot library.
+* The release package under `PAKET RILIS APLIKASI/` is regenerated for this build:
+  `tools/audit_package.py --write` refreshes the index and the summary numbers,
+  `tools/build_archives.py` rebuilds the three zips, `tools/md_export.py --all` re-renders
+  every DOCX/PDF, and `tools/build_blog.py <stem>` rebuilds a blog article's HTML from its
+  `.txt` (the site keeps the text as the source of truth).
+  Order matters: copy the source snapshot, then `build_archives.py`, then render the
+  generated manifest, then `audit_package.py --write`, then render the two generated
+  docs. `MANIFEST-BACKUP.md` hashes describe the zips built immediately before it was
+  written, so the copy inside the `aset-dokumen` zip is one run behind by design.
+* `tools/build_blog.py` needs the article stem, not the file name (`build("…/07-faq")`),
+  and its table detector accepts the `---- | ---- | ----` separators the articles use.
+  After a rebuild, check every `<a href="#…">` still resolves and that each `.txt` line
+  appears in the HTML.
+
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 
 Owner report: "Ukuran teks di dalam tobol tidak terlihat karena terlalu kecil, perbesar

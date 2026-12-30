@@ -4,7 +4,7 @@ Kenapa Kami Membangun ALTOMAGIC: Latar Belakang dan Tujuan
 Ringkasan untuk kolom deskripsi/meta:
 Latar belakang pembuatan ALTOMAGIC: masalah yang ingin diselesaikan, tiga keputusan teknis yang membentuknya, dan hal yang sengaja tidak dikerjakan.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.46
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
 
 Setiap aplikasi punya alasan. Artikel ini menjelaskan masalah yang ingin diselesaikan ALTOMAGIC, keputusan teknis yang diambil karena masalah itu, dan hal-hal yang sengaja tidak dikerjakan.
 
@@ -82,7 +82,7 @@ Beberapa cacat nyata ditemukan justru karena pengujian dijalankan ulang:
 
 - Gate berkedip. Variabel ambang tutup dideklarasikan tetapi tidak dipakai, sehingga gate menutup tepat di ambang buka. Pada nada yang memudar, gerbang membuka dan menutup berulang - terdengar sebagai kretek halus.
 - Empat pedal terlalu pelan. Chorus, flanger, harmonist, dan ring modulator kehilangan level karena sifat pemrosesannya sendiri, bukan karena kesalahan pemakaian.
-- Library terlalu lebar. Setelah gate diperbaiki, level 200 preset bergeser; kalibrasi ulang mempersempit rentang dari 9 dB menjadi 1,4 dB.
+- Library terlalu lebar. Pada pustaka lama (200 slot hasil generate), level bergeser setelah gate diperbaiki; kalibrasi ulang mempersempit rentang dari 9 dB menjadi 1,4 dB. Di 1.5.47 pustaka itu diganti seluruhnya dengan 12 patch amplifier hasil konversi yang diukur tepat -16,0 dBFS.
 
 Semua perbaikan itu tercatat pada riwayat versi.
 

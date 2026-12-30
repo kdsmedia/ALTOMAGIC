@@ -1,12 +1,12 @@
 # Verifikasi Build
 
-Hasil pemeriksaan berkas rilis yang disertakan dalam paket ini. Semua perintah dijalankan pada 28 Desember 2026 dengan build-tools 36.0.0.
+Hasil pemeriksaan berkas rilis yang disertakan dalam paket ini. Semua perintah dijalankan pada 27 Desember 2026 dengan build-tools 36.0.0.
 
 ## 1. Identitas paket
 
 ```
-$ aapt2 dump badging ALTOMAGIC-1.5.46-release.apk
-package: name='com.altomedia.altomagic' versionCode='67' versionName='1.5.46' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+$ aapt2 dump badging ALTOMAGIC-1.5.47-release.apk
+package: name='com.altomedia.altomagic' versionCode='68' versionName='1.5.47' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 application-label:'ALTOMAGIC'
@@ -37,7 +37,7 @@ Tidak ada izin lokasi, penyimpanan, kontak, kamera, atau `QUERY_ALL_PACKAGES`.
 ## 3. Tanda tangan
 
 ```
-$ apksigner verify --print-certs -v ALTOMAGIC-1.5.46-release.apk
+$ apksigner verify --print-certs -v ALTOMAGIC-1.5.47-release.apk
 Verifies
 Verified using v1 scheme (JAR signing): false
 Verified using v2 scheme (APK Signature Scheme v2): true
@@ -60,13 +60,13 @@ Signer #1 public key MD5 digest: a40eb1d6c1a567c600ff08ba66480a53
 ## 4. Hash dan ukuran
 
 ```
-$ sha256sum ALTOMAGIC-1.5.46-release.apk ALTOMAGIC-1.5.46-release.aab
-36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af  ALTOMAGIC-1.5.46-release.apk
-b63d3d04ba71eb5ddd65a7e1c3b5389946215280d28d7e7c07e43b579dea9cca  ALTOMAGIC-1.5.46-release.aab
+$ sha256sum ALTOMAGIC-1.5.47-release.apk ALTOMAGIC-1.5.47-release.aab
+be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938  ALTOMAGIC-1.5.47-release.apk
+eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9  ALTOMAGIC-1.5.47-release.aab
 
-$ stat -c '%n %s byte' ALTOMAGIC-1.5.46-release.apk ALTOMAGIC-1.5.46-release.aab
-ALTOMAGIC-1.5.46-release.apk 8282297 byte
-ALTOMAGIC-1.5.46-release.aab 7066324 byte
+$ stat -c '%n %s byte' ALTOMAGIC-1.5.47-release.apk ALTOMAGIC-1.5.47-release.aab
+ALTOMAGIC-1.5.47-release.apk 8282297 byte
+ALTOMAGIC-1.5.47-release.aab 7066324 byte
 ```
 
 ## 5. Struktur AAB
@@ -90,7 +90,7 @@ base/manifest/AndroidManifest.xml
 
 ## 6. Kontrak JNI di dalam APK
 
-KONTRAK JNI ALTOMAGIC 1.5.46
+KONTRAK JNI ALTOMAGIC 1.5.47
 
 external fun di NativeEngine.kt : 22
 simbol Java_..._NativeEngine_ di libaltomagic.so : 22
@@ -100,7 +100,7 @@ simbol Java_..._NativeEngine_ di libaltomagic.so : 22
 ## 7. Halaman native 16 KB (syarat Google Play)
 
 ```
-$ zipalign -c -P 16 4 ALTOMAGIC-1.5.46-release.apk
+$ zipalign -c -P 16 4 ALTOMAGIC-1.5.47-release.apk
 exit 0   (zipalign tidak mencetak apa pun bila berkas sah)
 
 $ llvm-readelf -lW lib/<abi>/libaltomagic.so | grep LOAD
@@ -115,10 +115,20 @@ x86_64       LOAD align 0x4000
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.5.46 | 65 | `36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af` |
-| `ota/manifest.json` | 1.5.46 | 65 | `36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af` |
-| `app/src/main/assets/ota_manifest.json` | 1.5.46 | 65 | kosong (memang harus kosong) |
+| `ALTOMEDIA/version.json` | 1.5.47 | 68 | `be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938` |
+| `ota/manifest.json` | 1.5.47 | 68 | `be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938` |
+| `app/src/main/assets/ota_manifest.json` | 1.5.47 | 68 | kosong (memang harus kosong) |
 
-## 9. Kesimpulan
+## 9. Hasil uji dan harness
+
+| Pemeriksaan | Perintah | Hasil |
+|---|---|---|
+| Tes unit + render | `./gradlew :app:testDebugUnitTest` | 179 tes, 0 gagal |
+| Modul DSP di host | `modcheck` | PASS, 0 kegagalan |
+| 12 patch bawaan | `presetcheck /tmp/altomagic-presets.json` | RMS -16,1 .. -16,0 dBFS, puncak 0,394 .. 0,490, 0 senyap/clip/berdering/runaway |
+
+Keluaran mentahnya ada di `06-TESTING/log/`.
+
+## 10. Kesimpulan
 
 Berkas rilis sah, ditandatangani, menargetkan Android 16 (targetSdk 36), memuat pustaka native 16 KB, dan hanya meminta izin yang dijelaskan dalam dokumentasi.

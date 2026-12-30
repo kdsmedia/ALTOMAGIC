@@ -18,7 +18,7 @@ Sunting `app/build.gradle.kts`:
 
 ```kotlin
 versionCode = 66
-versionName = "1.5.46"
+versionName = "1.5.47"
 ```
 
 Aturan: versionCode **wajib** naik; versionName mengikuti SemVer.
@@ -53,7 +53,7 @@ Yang dikerjakan skrip:
 5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
 Catatan penting: `title` pada kedua manifes harus memuat nomor versi
-("ALTOMAGIC 1.5.46 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+("ALTOMAGIC 1.5.47 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
 
 ### Langkah 5 - verifikasi artefak
 
@@ -91,7 +91,7 @@ python3 tools/publish_release.py --check
 3. Perbaiki kode sampai tes lulus.
 4. Periksa apakah ada efek samping pada level preset; jalankan `presetcheck`.
 5. Catat di `changelog.md` bagian "Diperbaiki".
-6. Rilis sebagai patch (misalnya 1.5.46 -> 1.5.46).
+6. Rilis sebagai patch (misalnya 1.5.47 -> 1.5.47).
 
 ## 3. Prosedur penanganan crash
 

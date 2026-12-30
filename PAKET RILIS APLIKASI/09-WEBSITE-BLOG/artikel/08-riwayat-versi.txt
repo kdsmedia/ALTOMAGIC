@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.46: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan kalibrasi 200 preset.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.47: latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, perbaikan gate, dan pustaka 12 patch amplifier hasil konversi.
 
-Diterbitkan 29 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.46
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
 
-Catatan perubahan dari versi awal sampai 1.5.46, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.47, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,6 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.47 | 68 | pustaka preset baru: 12 patch amplifier hasil konversi, gate dBFS, DSP wah/drive/phaser
 1.5.46 | 67 | performa panel: alokasi per frame -38%, timer SETING, animasi berbasis waktu
 1.5.45 | 66 | latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER berfungsi
 1.5.44 | 65 | targetSdk 36 (Android 16), audit menyeluruh, level pedal, kalibrasi preset
@@ -21,6 +22,26 @@ Versi | Version code | Fokus
 1.5.41 | 62 | stabilitas pemutaran dan pengaturan
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.47 - pustaka preset amplifier
+
+Diubah
+
+- Seluruh pustaka preset bawaan diganti. Sebelas bank tema lama (200 slot hasil generate) dihapus dan diganti 12 patch amplifier yang dikonversi dari koleksi referensi AmpliTube. Pustaka kini dua bank: 01-A sampai 02-B, dan 02-C sampai 02-J dibiarkan kosong untuk patch pemain.
+- Konversi membaca model amplifier dan kanal yang sedang aktif, bukan hanya kanal pertama. Patch Rectifier memakai Ch 3, patch Marshall memakai kanal OD1, dan amplifier dua jalur dirata-ratakan tone-nya.
+- Setiap pedal dan unit rack yang menyala ikut dipetakan: kompresor, overdrive, distorsi, chorus, EQ grafis 8 band, parametric EQ rack, delay, tape echo, dan reverb.
+- Nama patch memakai karakter suara, bukan nama pemain atau lagu: DELUXE LEAD, BRIT LEAD, BRIT BLUES, RECT LEAD, RECT RHYTHM, 5150 LEAD, TEXAS LEAD, TEXAS VOX, TEXAS VOX SCOOP, TEXAS BLUES, AMBIENT FUZZ, DELUXE CLEAN.
+
+Diperbaiki
+
+- Threshold gate ditulis pada rentang yang salah. Nilai referensi 0-10 dipetakan apa adanya ke knob bersatuan dBFS (-70 sampai -20), sehingga gate selalu mentok di -20 dB dan memotong nada. Kini dipetakan linier ke -70 sampai -20 dB.
+- Kalibrasi level diukur ulang dari nol. Patch keluarga TEXAS datang 1,0 sampai 1,8 dB lebih panas daripada yang boleh ditangani trim (+-6 dB), jadi gain staging preamp-nya diturunkan di dalam konverter. Hasilnya seluruh 12 patch duduk di -16,0 dBFS dengan puncak 0,394 sampai 0,490.
+- Wah, drive, dan phaser dipertajam: sweep eksponensial, blocking distortion dengan pemulihan bias asimetris, dan spread antar stage pada phaser.
+
+Catatan
+
+- Tampilan panel tidak diubah sama sekali.
+- Neural Amp Modeler (MIT) dievaluasi dan belum dipakai; alasannya ada di dokumentasi teknis.
 
 Versi 1.5.46 - performa panel dan kebocoran timer
 

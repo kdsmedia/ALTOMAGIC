@@ -39,6 +39,8 @@ class PresetDumpTest {
         }
         root.append(']')
         File("/tmp/altomagic-presets.json").writeText(root.toString())
-        check(presets.size == 200) { "expected 200 presets, got ${presets.size}" }
+        check(presets.size == CuratedPresets.PATCHES.size) {
+            "expected ${CuratedPresets.PATCHES.size} presets, got ${presets.size}"
+        }
     }
 }

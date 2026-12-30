@@ -3,6 +3,49 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
+## [1.5.47] - 2026-12-27
+
+### Diubah (pustaka preset)
+- **Seluruh pustaka preset bawaan diganti.** Sebelas bank tema lama (200 slot hasil
+  generate) dihapus dan diganti **12 patch amplifier** yang dikonversi dari koleksi
+  referensi AmpliTube dengan `tools/import_amplitube.py`. Pustaka kini dua bank:
+  01-A sampai 02-B, sedangkan 02-C sampai 02-J dibiarkan kosong untuk patch pemain.
+- **Konversi membaca model amp dan kanal yang aktif**, bukan hanya kanal pertama. Patch
+  Rectifier memakai Ch 3, patch Marshall memakai kanal OD1, dan amplifier dua jalur
+  dirata-ratakan tone-nya karena pemain mendengar keduanya.
+- **Setiap pedal dan unit rack yang menyala ikut dipetakan**: kompresor, overdrive,
+  distorsi, chorus, EQ grafis 8 band, parametric EQ rack, delay, tape echo, dan reverb.
+  EQ pedal (gain linear) dan EQ rack (dB) dibaca dengan skala masing-masing.
+- **Nama patch memakai karakter suara**, bukan nama pemain atau lagu: DELUXE LEAD,
+  BRIT LEAD, BRIT BLUES, RECT LEAD, RECT RHYTHM, 5150 LEAD, TEXAS LEAD, TEXAS VOX,
+  TEXAS VOX SCOOP, TEXAS BLUES, AMBIENT FUZZ, DELUXE CLEAN.
+
+### Diperbaiki
+- **Threshold gate ditulis di rentang yang salah.** Nilai referensi 0..10 dipetakan apa
+  adanya ke knob yang bersatuan dBFS (-70..-20), sehingga gate selalu mentok di -20 dB dan
+  memotong nada. Kini dipetakan linier ke -70..-20 dB, termasuk gate bawaan amplifier
+  (Marshall Crunch -60 dB, OD1 -45 dB).
+- **Kalibrasi level diukur ulang dari nol.** Patch TEXAS datang 1,0..1,8 dB lebih panas
+  daripada yang boleh ditangani trim (+-6 dB), jadi gain staging preamp-nya diturunkan di
+  dalam konverter. Hasilnya seluruh 12 patch duduk di **-16,1 sampai -16,0 dBFS** (rentang 0,1 dB)
+  dengan puncak 0,400..0,491, jauh di bawah knee limiter 0,80.
+
+### Diubah (DSP)
+- **Wah** memakai sweep eksponensial dengan kopling input yang benar dan puncak resonan
+  yang bisa diatur, bukan penyapu linier.
+- **Drive** memakai blocking distortion dengan pemulihan bias asimetris, high-pass antar
+  stage, low-pass pasca-shaper, dan supply sag.
+- **Phaser** memakai sweep eksponensial dengan spread antar stage dan feedback yang
+  diredam, serta mix yang menjaga level.
+
+### Catatan
+- **Tampilan panel tidak diubah.** Tata letak, tombol, warna, dan alur layar sama seperti
+  1.5.46; yang berubah hanya data preset dan algoritma DSP.
+- **Neural Amp Modeler (MIT) dievaluasi dan belum dipakai**; alasannya ada di
+  `05-DOKUMENTASI-TEKNIS/evaluasi-neural-amp-modeler.md`.
+- 179 tes unit lulus, harness DSP `modcheck` PASS, `presetcheck` melaporkan 0 senyap,
+  0 clip, 0 berdering, 0 runaway, 0 berisik.
+
 ## [1.5.46] - 2026-12-29
 
 ### Diubah (performa)

@@ -86,55 +86,60 @@ figcaption{color:var(--dim);font-size:14px;margin-top:8px}
 </nav>
 </div></header>
 <main><div class="wrap">
-<p class="meta">Diterbitkan 27 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.46</p>
+<p class="meta">Diterbitkan 27 Desember 2026 &middot; ALTOMEDIA &middot; ALTOMAGIC 1.5.47</p>
 <h1 id="kenapa-kami-membangun-altomagic-latar-belakang-dan-tujuan">Kenapa Kami Membangun ALTOMAGIC: Latar Belakang dan Tujuan</h1>
-<details class="card toc"><summary><strong>Isi artikel</strong> (7 bagian)</summary><div class="toc-list">
+<details class="card toc"><summary><strong>Isi artikel</strong> (12 bagian)</summary><div class="toc-list">
 <a href="#masalah-yang-ingin-diselesaikan">Masalah yang ingin diselesaikan</a>
 <a href="#tiga-keputusan-yang-membentuk-produk-ini">Tiga keputusan yang membentuk produk ini</a>
+<a href="#1-pemrosesan-di-c-bukan-di-kotlin">1. Pemrosesan di C++, bukan di Kotlin</a>
+<a href="#2-nilai-parameter-adalah-satuan-fisik">2. Nilai parameter adalah satuan fisik</a>
+<a href="#3-panel-digambar-sendiri-bukan-susunan-widget">3. Panel digambar sendiri, bukan susunan widget</a>
 <a href="#yang-sengaja-tidak-dikerjakan">Yang sengaja tidak dikerjakan</a>
+<a href="#tanpa-akun-dan-tanpa-server">Tanpa akun dan tanpa server</a>
+<a href="#tanpa-iklan">Tanpa iklan</a>
+<a href="#tanpa-klaim-berlebihan">Tanpa klaim berlebihan</a>
 <a href="#bagaimana-kualitas-dijaga">Bagaimana kualitas dijaga</a>
 <a href="#pelajaran-dari-pengembangan">Pelajaran dari pengembangan</a>
 <a href="#tujuan-jangka-panjang">Tujuan jangka panjang</a>
-<a href="#penutup">Penutup</a>
 </div></details>
 <p>Setiap aplikasi punya alasan. Artikel ini menjelaskan masalah yang ingin diselesaikan ALTOMAGIC, keputusan teknis yang diambil karena masalah itu, dan hal-hal yang sengaja tidak dikerjakan.</p>
 <figure><img src="../aset/02-latar-belakang.png" alt="Latar belakang dan tujuan pembuatan ALTOMAGIC" loading="lazy" width="1200" height="630"><figcaption>Latar belakang dan tujuan pembuatan ALTOMAGIC</figcaption></figure>
 <h2 id="masalah-yang-ingin-diselesaikan">Masalah yang ingin diselesaikan</h2>
 <p>Gitaris rumahan menghadapi tiga pilihan yang semuanya tidak nyaman:</p>
-<ol><li><strong>Membeli pedal satu per satu.</strong> Mahal, memakan tempat, dan setiap pedal butuh adaptor.</li><li><strong>Memakai perangkat lunak di komputer.</strong> Butuh laptop, kartu suara, dan latensi yang tidak selalu stabil.</li><li><strong>Memakai aplikasi efek di ponsel.</strong> Banyak yang bagus, tetapi sering kali menuntut akun, iklan, langganan, atau koneksi internet.</li></ol>
+<ul><li>Membeli pedal satu per satu. Mahal, memakan tempat, dan setiap pedal butuh adaptor.</li><li>Memakai perangkat lunak di komputer. Butuh laptop, kartu suara, dan latensi yang tidak selalu stabil.</li><li>Memakai aplikasi efek di ponsel. Banyak yang bagus, tetapi sering kali menuntut akun, iklan, langganan, atau koneksi internet.</li></ul>
 <p>ALTOMAGIC dibuat untuk pilihan keempat: aplikasi ponsel yang serius memproses audio, tanpa iklan, tanpa akun, dan tanpa server.</p>
 <h2 id="tiga-keputusan-yang-membentuk-produk-ini">Tiga keputusan yang membentuk produk ini</h2>
-<h3 id="1-pemrosesan-di-c-bukan-di-kotlin">1. Pemrosesan di C++, bukan di Kotlin</h3>
+<h2 id="1-pemrosesan-di-c-bukan-di-kotlin">1. Pemrosesan di C++, bukan di Kotlin</h2>
 <p>Membuat efek di sisi Java/Kotlin mungkin untuk efek sederhana, tetapi sulit menjaga latensi dan konsistensi. ALTOMAGIC memakai C++17 melalui NDK karena:</p>
 <ul><li>pemrosesan per sampel jauh lebih murah,</li><li>algoritma yang sama dapat diuji di komputer tanpa Android (harness host),</li><li>dan perilaku audio tidak berubah karena pengumpulan sampah.</li></ul>
 <p>Konsekuensinya: setiap parameter harus menyeberang lewat JNI. Itu sebabnya ada kontrak 22 fungsi yang dijaga pengujian.</p>
-<h3 id="2-nilai-parameter-adalah-satuan-fisik">2. Nilai parameter adalah satuan fisik</h3>
+<h2 id="2-nilai-parameter-adalah-satuan-fisik">2. Nilai parameter adalah satuan fisik</h2>
 <p>Keputusan ini terlihat sepele, tetapi mengubah seluruh desain. Ali-alih menyimpan 0-100 untuk semua knob, ALTOMAGIC menyimpan dB, milidetik, hertz, persen, dan Q. Alasannya:</p>
 <ul><li>angka di layar bisa langsung dibaca gitaris (-24 dB, 350 ms, 2,5 kHz),</li><li>preset tidak perlu tabel konversi,</li><li>dan pengukuran level dapat dibandingkan dengan alat ukur audio biasa.</li></ul>
-<p>Harga yang dibayar: setiap knob harus mendeklarasikan rentang, satuan, dan kurva (linear atau logaritmik). Itu dikerjakan sekali di satu berkas, <code>Modules.kt</code>, yang menjadi sumber kebenaran bagi panel dan mesin.</p>
-<h3 id="3-panel-digambar-sendiri-bukan-susunan-widget">3. Panel digambar sendiri, bukan susunan widget</h3>
+<p>Harga yang dibayar: setiap knob harus mendeklarasikan rentang, satuan, dan kurva (linear atau logaritmik). Itu dikerjakan sekali di satu berkas, Modules.kt, yang menjadi sumber kebenaran bagi panel dan mesin.</p>
+<h2 id="3-panel-digambar-sendiri-bukan-susunan-widget">3. Panel digambar sendiri, bukan susunan widget</h2>
 <p>Tampilan ALTOMAGIC bukan kumpulan tombol Android, melainkan satu canvas 1920x1080 yang digambar ulang. Keputusan ini diambil karena panel perangkat keras punya proporsi, bayangan, dan tekstur yang tidak dapat dicapai dengan widget standar.</p>
 <p>Agar tetap ringan, lapisan statis (bingkai, layar, tombol) disimpan sebagai bitmap dan hanya lapisan dinamis (LED, meter, spektrum, potensio yang bergerak) yang digambar ulang sekitar 30 kali per detik.</p>
 <h2 id="yang-sengaja-tidak-dikerjakan">Yang sengaja tidak dikerjakan</h2>
-<h3 id="tanpa-akun-dan-tanpa-server">Tanpa akun dan tanpa server</h3>
+<h2 id="tanpa-akun-dan-tanpa-server">Tanpa akun dan tanpa server</h2>
 <p>Tidak ada login, tidak ada sinkronisasi awan, tidak ada basis data pengguna. Ini keputusan produk sekaligus keputusan keamanan: data yang tidak dikumpulkan tidak dapat bocor. Preset disimpan di ponsel dan dapat diekspor sendiri.</p>
-<h3 id="tanpa-iklan">Tanpa iklan</h3>
+<h2 id="tanpa-iklan">Tanpa iklan</h2>
 <p>Tidak ada SDK iklan. Aplikasi tidak meminta ID iklan dan tidak melacak apa pun. Pendapatan, bila ada, datang dari penjualan aplikasi atau fitur tambahan di masa depan - bukan dari perhatian pengguna.</p>
-<h3 id="tanpa-klaim-berlebihan">Tanpa klaim berlebihan</h3>
+<h2 id="tanpa-klaim-berlebihan">Tanpa klaim berlebihan</h2>
 <p>ALTOMAGIC tidak mengklaim "suara amplifier asli" atau "sama dengan perangkat keras seharga puluhan juta". Yang diklaim hanya yang dapat diukur: rentang level preset, jumlah pedal, jumlah potensio, latensi pada perangkat tertentu, dan hasil pengujian.</p>
 <h2 id="bagaimana-kualitas-dijaga">Bagaimana kualitas dijaga</h2>
 <p>Sejak awal, proyek ini memakai pengujian yang dapat diulang:</p>
-<table><thead><tr><th>Jenis pengujian</th><th>Alat</th><th>Yang dijaga</th></tr></thead><tbody><tr><td>Kontrak data</td><td><code>NativeContractTest</code>, <code>ModulesTest</code></td><td>urutan modul dan jumlah knob</td></tr><tr><td>Perilaku UI</td><td><code>LayoutTest</code>, <code>PanelRenderTest</code></td><td>tekan singkat, tekan lama, tampilan panel</td></tr><tr><td>Audio</td><td><code>dspcheck</code>, <code>modulelevel</code>, <code>presetcheck</code></td><td>level, THD, aliasing, hum, DC, CPU</td></tr><tr><td>Pembaruan</td><td><code>OtaTest</code>, <code>UpdateManagerTest</code>, <code>ApkUpdaterTest</code></td><td>manifes, hash, penolakan berkas salah</td></tr><tr><td>Stabilitas</td><td><code>CrashProbeTest</code>, <code>ViewSizeAuditTest</code></td><td>ketukan acak dan ukuran tampilan ekstrem</td></tr></tbody></table>
+<table><thead><tr><th>Jenis pengujian</th><th>Alat</th><th>Yang dijaga</th></tr></thead><tbody><tr><td>Kontrak data</td><td>NativeContractTest, ModulesTest</td><td>urutan modul dan jumlah knob</td></tr><tr><td>Perilaku UI</td><td>LayoutTest, PanelRenderTest</td><td>tekan singkat, tekan lama, tampilan panel</td></tr><tr><td>Audio</td><td>dspcheck, modulelevel, presetcheck</td><td>level, THD, aliasing, hum, DC, CPU</td></tr><tr><td>Pembaruan</td><td>OtaTest, UpdateManagerTest, ApkUpdaterTest</td><td>manifes, hash, penolakan berkas salah</td></tr><tr><td>Stabilitas</td><td>CrashProbeTest, ViewSizeAuditTest</td><td>ketukan acak dan ukuran tampilan ekstrem</td></tr></tbody></table>
 <p>Jumlahnya bukan jaminan bebas cacat, tetapi membuat kesalahan lama tidak kembali diam-diam.</p>
 <h2 id="pelajaran-dari-pengembangan">Pelajaran dari pengembangan</h2>
 <p>Beberapa cacat nyata ditemukan justru karena pengujian dijalankan ulang:</p>
-<ul><li><strong>Gate berkedip.</strong> Variabel ambang tutup dideklarasikan tetapi tidak dipakai, sehingga gate menutup tepat di ambang buka. Pada nada yang memudar, gerbang membuka dan menutup berulang - terdengar sebagai kretek halus.</li><li><strong>Empat pedal terlalu pelan.</strong> Chorus, flanger, harmonist, dan ring modulator kehilangan level karena sifat pemrosesannya sendiri, bukan karena kesalahan pemakaian.</li><li><strong>Library terlalu lebar.</strong> Setelah gate diperbaiki, level 200 preset bergeser; kalibrasi ulang mempersempit rentang dari 9 dB menjadi 1,4 dB.</li></ul>
+<ul><li>Gate berkedip. Variabel ambang tutup dideklarasikan tetapi tidak dipakai, sehingga gate menutup tepat di ambang buka. Pada nada yang memudar, gerbang membuka dan menutup berulang - terdengar sebagai kretek halus.</li><li>Empat pedal terlalu pelan. Chorus, flanger, harmonist, dan ring modulator kehilangan level karena sifat pemrosesannya sendiri, bukan karena kesalahan pemakaian.</li><li>Library terlalu lebar. Pada pustaka lama (200 slot hasil generate), level bergeser setelah gate diperbaiki; kalibrasi ulang mempersempit rentang dari 9 dB menjadi 1,4 dB. Di 1.5.47 pustaka itu diganti seluruhnya dengan 12 patch amplifier hasil konversi yang diukur tepat -16,0 dBFS.</li></ul>
 <p>Semua perbaikan itu tercatat pada <a href="08-riwayat-versi.html">riwayat versi</a>.</p>
 <h2 id="tujuan-jangka-panjang">Tujuan jangka panjang</h2>
-<ol><li><strong>Stabil di lebih banyak ponsel</strong>, terutama pada jalur audio USB dan ponsel dengan latensi tinggi.</li><li><strong>Menambah pedal yang diminta pengguna</strong> tanpa mengorbankan kualitas algoritma.</li><li><strong>Menjaga aplikasi tetap offline-first</strong>: pembaruan boleh lewat jaringan, tetapi bermain gitar tidak boleh bergantung pada internet.</li><li><strong>Mendokumentasikan semuanya</strong>, termasuk batasan, agar pengguna tahu apa yang dibeli.</li></ol>
-<h2 id="penutup">Penutup</h2>
+<ul><li>Stabil di lebih banyak ponsel, terutama pada jalur audio USB dan ponsel dengan latensi tinggi.</li><li>Menambah pedal yang diminta pengguna tanpa mengorbankan kualitas algoritma.</li><li>Menjaga aplikasi tetap offline-first: pembaruan boleh lewat jaringan, tetapi bermain gitar tidak boleh bergantung pada internet.</li><li>Mendokumentasikan semuanya, termasuk batasan, agar pengguna tahu apa yang dibeli.</li></ul>
+<p><strong>Penutup</strong></p>
 <p>ALTOMAGIC lahir dari keinginan sederhana: membuat efek gitar yang serius tanpa membuat penggunanya menyerahkan data, perhatian, atau koneksi internet. Setiap keputusan teknis di atas melayani keinginan itu.</p>
-<p>Lanjutkan dengan <a href="03-fitur-dan-keunggulan.html">fitur dan keunggulan ALTOMAGIC</a> untuk melihat hasilnya secara rinci.</p>
+<p>Lanjutkan dengan fitur dan keunggulan ALTOMAGIC untuk melihat hasilnya secara rinci.</p>
 </div></main>
 <footer><div class="wrap">
 <span>&copy; 2026 ALTOMEDIA &middot; Karawang, Jawa Barat, Indonesia</span>

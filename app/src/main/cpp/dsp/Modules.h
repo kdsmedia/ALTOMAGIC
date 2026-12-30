@@ -179,42 +179,113 @@ class Compressor {
   float env_ = 0.0f, grDb_ = 0.0f;
 };
 
+/**
+ * Auto-wah built the way the pedal is wired: a resonant inductor ladder, not a
+ * single band-pass. The heel of the sweep is a 2-pole high-pass (the throat) and
+ * the toe is a 2-pole resonant low-pass that tracks the envelope; Q rises with the
+ * sweep the way the real coil's Q does, so the top of the travel gets vocal instead
+ * of louder. The state-variable filters run in TPT form, which keeps the resonance
+ * stable while the cutoff moves every few samples.
+ */
 class Wah {
  public:
   void prepare(float sr) {
     sr_ = sr;
     env_ = 0.0f;
-    filter_.reset();
+    fc_ = 600.0f;
+    q_ = 4.5f;
+    // The pedal's input coupling is fixed: only the coil sweeps. Tying this high-pass to
+    // the sweep pulled the fundamental down as the toe came up, which read as a volume
+    // drop instead of a formant.
+    throat_.reset();
+    throat_.set(190.0f, 0.7f, sr);
+    peak_.reset();
+    air_.reset();
+    air_.setCutoff(sr, 5200.0f);
     counter_ = 0;
+    makeup_ = 1.0f;
+    makeupTarget_ = 1.0f;
   }
 
   void process(float* b, int n, float sensNorm, float attackMs, float decayMs, float freqHz,
                float q) {
-    const float sens = 0.5f + sensNorm * 3.0f;
+    const float sens = 1.0f + sensNorm * 5.0f;
     const float atk = std::exp(-1.0f / (std::max(0.1f, attackMs) * 0.001f * sr_));
     const float rel = std::exp(-1.0f / (std::max(5.0f, decayMs) * 0.001f * sr_));
-    const float base = clampf(freqHz, 150.0f, 2400.0f);
-    const float qClamped = clampf(q, 0.5f, 12.0f);
-    const float makeup = 1.7f + qClamped * 0.5f;
+    const float base = clampf(freqHz, 180.0f, 2400.0f);
+    const float qUser = clampf(q, 0.5f, 12.0f);
+    // 5 ms glide on the sweep: the envelope is already smooth, but the coefficient
+    // update lands every 16 samples and a stepped cutoff ticks.
+    const float glide = 1.0f - std::exp(-16.0f / (0.005f * sr_));
+
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
       const float rect = std::fabs(x) * sens;
       env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
+      const float pos = clampf(env_, 0.0f, 1.0f);
+      const float fcTarget = clampf(base * std::pow(2.0f, (pos - 0.5f) * 2.2f), 150.0f, 3400.0f);
+      const float qTarget = qUser * (0.62f + 0.85f * pos);
+
       if ((counter_++ & 15) == 0) {
-        const float cutoff = clampf(base * std::pow(2.0f, env_ * 3.6f), 180.0f, 4200.0f);
-        filter_.setBandpass(sr_, cutoff, qClamped);
+        fc_ += (fcTarget - fc_) * glide;
+        q_ += (qTarget - q_) * glide;
+        peak_.set(clampf(fc_, 120.0f, 4200.0f), q_, sr_);
+        // The resonant low-pass peaks at Q at its corner; pull that back so the sweep
+        // changes timbre, not level.
+        makeupTarget_ = 1.0f / (0.28f + 0.42f * std::sqrt(q_));
       }
-      b[i] = filter_.process(x) * makeup;
+      makeup_ += (makeupTarget_ - makeup_) * 0.25f;
+
+      const float throat = throat_.high(x);
+      const float peak = peak_.low(throat);
+      b[i] = air_.lp(peak) * makeup_;
     }
   }
 
  private:
+  // Zavalishin topology-preserving state-variable filter: stable under per-sample
+  // coefficient changes and free of the Chamberlin limit on cutoff.
+  struct Svf {
+    float a1 = 1.0f, a2 = 0.0f, a3 = 0.0f, k = 1.0f;
+    float ic1 = 0.0f, ic2 = 0.0f;
+
+    void reset() { ic1 = ic2 = 0.0f; }
+
+    void set(float hz, float q, float sr) {
+      const float g = std::tan(kPi * clampf(hz, 20.0f, sr * 0.45f) / sr);
+      k = 1.0f / std::max(0.3f, q);
+      a1 = 1.0f / (1.0f + g * (g + k));
+      a2 = g * a1;
+      a3 = g * a2;
+    }
+
+    inline void tick(float x) {
+      const float v3 = x - ic2;
+      const float v1 = a1 * ic1 + a2 * v3;
+      const float v2 = ic2 + a2 * ic1 + a3 * v3;
+      ic1 = flushDenorm(2.0f * v1 - ic1);
+      ic2 = flushDenorm(2.0f * v2 - ic2);
+      band_ = v1;
+      low_ = v2;
+      in_ = x;
+    }
+
+    inline float low(float x) { tick(x); return low_; }
+    inline float high(float x) { tick(x); return in_ - k * band_ - low_; }
+
+    float band_ = 0.0f, low_ = 0.0f, in_ = 0.0f;
+  };
+
   float sr_ = 48000.0f;
   float env_ = 0.0f;
+  float fc_ = 600.0f, q_ = 4.5f;
+  float makeup_ = 1.0f, makeupTarget_ = 1.0f;
   int counter_ = 0;
-  Biquad filter_;
+  Svf throat_, peak_;
+  OnePole air_;
 };
+
 
 class Drive {
  public:
@@ -225,6 +296,12 @@ class Drive {
     os_.prepare(sr);
     reset();
     updateTone(50.0f, 50.0f, 50.0f, 50.0f);
+    dcFast_ = std::exp(-2.0f * kPi * 120.0f / sr);
+    dcSlow_ = std::exp(-2.0f * kPi * 14.0f / sr);
+    inter_.setCutoff(sr, 120.0f);
+    post_.setCutoff(sr, 6500.0f);
+    sagAtk_ = std::exp(-1.0f / (0.020f * sr));
+    sagRel_ = std::exp(-1.0f / (0.150f * sr));
   }
 
   void reset() {
@@ -232,6 +309,9 @@ class Drive {
     dcY_ = 0.0f;
     dcX_ = 0.0f;
     prev_ = 0.0f;
+    sag_ = 0.0f;
+    inter_.reset();
+    post_.reset();
   }
 
   void updateTone(float bass, float middle, float treble, float presence) {
@@ -255,17 +335,28 @@ class Drive {
 
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
-      const float acc = os_.process(x * drive, [&](float u) {
+      // Supply sag: a cranked stage pulls its rail down while it is working, so the
+      // gain gives a little under a hard note and recovers when the note decays.
+      const float rect = std::fabs(x);
+      sag_ = rect > sag_ ? sagAtk_ * sag_ + (1.0f - sagAtk_) * rect
+                         : sagRel_ * sag_ + (1.0f - sagRel_) * rect;
+      const float sagScale = 1.0f - 0.18f * clampf(sag_ * 4.0f, 0.0f, 1.0f);
+      const float acc = os_.process(x * drive * sagScale, [&](float u) {
         return shape(u + bias, type) - biasOffset;
       });
       float y = acc * makeup;
-      dcY_ = y - dcX_ + 0.9995f * dcY_;
+      // Blocking distortion: the coupling cap charges while the stage is driven hard
+      // and discharges slowly, so the bias walks back over ~20 ms. That asymmetric
+      // recovery is what gives the pedal its "crank" instead of a flat fuzz.
+      const float a = std::fabs(y) > 0.25f ? dcFast_ : dcSlow_;
+      dcY_ = flushDenorm(y - dcX_ + a * dcY_);
       dcX_ = y;
-      y = dcY_;
+      y = inter_.hp(dcY_);
       y = bass_.process(y);
       y = mid_.process(y);
       y = treble_.process(y);
       y = presence_.process(y);
+      y = post_.lp(y);
       b[i] = y * volume;
       prev_ = y;
     }
@@ -287,6 +378,9 @@ class Drive {
 
   float sr_ = 48000.0f;
   float dcX_ = 0.0f, dcY_ = 0.0f, prev_ = 0.0f;
+  float dcFast_ = 0.98f, dcSlow_ = 0.999f;
+  float sag_ = 0.0f, sagAtk_ = 0.0f, sagRel_ = 0.0f;
+  OnePole inter_, post_;
   Oversample4 os_;
   Biquad bass_, mid_, treble_, presence_;
 };

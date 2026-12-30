@@ -4,7 +4,7 @@ FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan
 Ringkasan untuk kolom deskripsi/meta:
 Jawaban atas pertanyaan yang sering diajukan tentang ALTOMAGIC: harga, izin mikrofon, latensi, preset, pembaruan, dan privasi.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.46
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.47
 
 Kumpulan pertanyaan nyata tentang ALTOMAGIC, dijawab singkat dan jujur. Bila pertanyaan Anda tidak ada di sini, gunakan halaman kontak.
 
@@ -48,7 +48,7 @@ Bisa, dan hasilnya sering lebih baik karena latensi lebih rendah. Pilih perangka
 
 Apakah bisa memakai Bluetooth?
 
-Untuk masukan gitar, tidak disarankan: latensi Bluetooth terlalu tinggi untuk bermain. Untuk keluaran, jalur A2DP menambah 0,2-2 detik sehingga gitar terdengar tertinggal; bila ponsel Anda tersambung Bluetooth, pilih OUTPUT SPEAKER di SETING atau pakai headset kabel TRRS. Sejak 1.5.46 SETING menampilkan peringatan dan angka latensi pulang-pergi (RT) supaya hal ini terlihat.
+Untuk masukan gitar, tidak disarankan: latensi Bluetooth terlalu tinggi untuk bermain. Untuk keluaran, jalur A2DP menambah 0,2-2 detik sehingga gitar terdengar tertinggal; bila ponsel Anda tersambung Bluetooth, pilih OUTPUT SPEAKER di SETING atau pakai headset kabel TRRS. Sejak 1.5.47 SETING menampilkan peringatan dan angka latensi pulang-pergi (RT) supaya hal ini terlihat.
 
 Apakah tablet didukung?
 
@@ -70,7 +70,7 @@ Itu keputusan desain: pedal yang mati tidak menampilkan kontrol yang tidak bisa 
 
 Apakah suara bisa berubah saat berpindah preset?
 
-Tidak seharusnya. Semua 200 preset dikalibrasi ke rentang 1,4 dB (-17,4 sampai -16,0 dBFS) dengan puncak maksimum 0,712.
+Tidak seharusnya. Semua 12 patch bawaan diukur -16,1 sampai -16,0 dBFS dengan puncak maksimum 0,490, jadi berpindah patch tidak memaksa Anda memutar volume.
 
 Kenapa ada noise gate yang tidak bisa dimatikan?
 
@@ -80,7 +80,7 @@ Preset
 
 Berapa preset bawaan?
 
-200 preset: 20 bank tematik, 10 slot per bank.
+12 patch amplifier dalam 2 bank: bank 01 penuh (A-J), bank 02 berisi dua patch dan delapan slot kosong untuk patch Anda sendiri.
 
 Apakah preset saya hilang saat pembaruan?
 
@@ -152,4 +152,4 @@ Ya: Oboe, AndroidX, Kotlin, dan Play Core. Daftar dan lisensinya ada di halaman 
 
 Masih ada pertanyaan?
 
-Kirim melalui halaman kontak dengan menyertakan model ponsel, versi Android, dan versi aplikasi (1.5.46).
+Kirim melalui halaman kontak dengan menyertakan model ponsel, versi Android, dan versi aplikasi (1.5.47).

@@ -198,8 +198,9 @@ bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
   drag + double-tap-to-reset knobs, RESET and DONE.
 * **One knob deck**: the selected pedal's console plus the pinned global block, with
   PREV/NEXT stepping through the 20 pedals; every pedal has its switch on the board.
-* **200 presets** across 20 themed banks x 10 slots (01-A .. 20-J), searchable with
-  favourites and user saves.
+* **12 amplifier patches** converted from the reference AmpliTube collection, in two
+  banks (01-A .. 02-B); 02-C .. 02-J stay empty for the player's own patches, and user
+  saves plus favourites live beside them.
 * **Chromatic tuner** (autocorrelation pitch detection, A4 435-445 Hz, auto-mute).
 * **TRRS auto-calibration**: measures noise floor, sets input gain, enables crosstalk
   cancellation.

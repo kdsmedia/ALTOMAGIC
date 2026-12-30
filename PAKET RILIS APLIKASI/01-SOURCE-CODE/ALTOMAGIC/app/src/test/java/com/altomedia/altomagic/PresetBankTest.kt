@@ -6,31 +6,58 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The shipped bank is 20 banks x 10 slots and every slot must be playable. */
+/** The shipped library is twelve converted patches in two banks; every slot must play. */
 class PresetBankTest {
 
     private val presets = CuratedPresets.build()
 
     @Test
-    fun bankHoldsTwoHundredPresets() {
-        assertEquals(200, presets.size)
-        assertEquals(20, Modules.BANK_COUNT)
+    fun bankHoldsTheConvertedLibrary() {
+        assertEquals(12, presets.size)
+        assertEquals(2, Modules.BANK_COUNT)
         assertEquals(10, Modules.SLOTS.size)
-        assertEquals(200, presets.map { it.slotLabel }.distinct().size)
-        assertEquals(200, presets.map { it.name }.distinct().size)
+        assertEquals(12, presets.map { it.slotLabel }.distinct().size)
+        assertEquals(12, presets.map { it.name }.distinct().size)
+        // Bank 01 is full, bank 02 holds the last two patches and leaves C..J to the player.
+        assertEquals(10, presets.count { it.bank == 1 })
+        assertEquals(2, presets.count { it.bank == 2 })
     }
 
     @Test
     fun everySlotIsAddressedExactlyOnce() {
-        for (bank in 1..Modules.BANK_COUNT) {
-            for (slot in Modules.SLOTS.indices) {
-                assertEquals(
-                    "bank $bank slot $slot",
-                    1,
-                    presets.count { it.bank == bank && it.slot == slot },
-                )
-            }
+        for (preset in presets) {
+            assertTrue(preset.bank in 1..Modules.BANK_COUNT)
+            assertTrue(preset.slot in Modules.SLOTS.indices)
+            assertEquals(
+                "${preset.slotLabel}",
+                1,
+                presets.count { it.bank == preset.bank && it.slot == preset.slot },
+            )
         }
+    }
+
+    @Test
+    fun theLibraryCarriesTheAmplifierChains() {
+        // Every converted patch drives an amplifier and a cabinet, and the family decides
+        // the preamp mode: the Fenders are clean, the Marshalls vintage, the hot rods hot.
+        for (preset in presets) {
+            assertTrue("${preset.slotLabel} has no preamp", preset.isOn("preamp"))
+            assertTrue("${preset.slotLabel} has no cab", preset.isOn("cab"))
+            assertTrue("${preset.slotLabel} preamp mode", preset.type("preamp") in 0..2)
+            assertTrue("${preset.slotLabel} cab mode", preset.type("cab") in 0..3)
+        }
+        val texas = presets.first { it.name == "TEXAS BLUES" }
+        assertEquals(1, texas.type("preamp"))       // Twin: CLEAN
+        val rect = presets.first { it.name == "RECT LEAD" }
+        assertEquals(2, rect.type("preamp"))        // Rectifier: HOT
+        assertTrue(rect.isOn("dist"))
+        val ambient = presets.first { it.name == "AMBIENT FUZZ" }
+        assertTrue(ambient.isOn("delay"))
+        assertTrue(ambient.isOn("reverb"))
+        val clean = presets.first { it.name == "DELUXE CLEAN" }
+        assertTrue(clean.isOn("comp"))
+        // The modulation block shows up where the reference had one switched on.
+        assertTrue(presets.any { it.isOn("chorus") })
     }
 
     @Test
@@ -91,14 +118,10 @@ class PresetBankTest {
     }
 
     @Test
-    fun banksFollowTheTenRecipes() {
-        // Bank 4 (metal) must drive the distortion, bank 1 (clean) must not.
-        assertTrue(presets.first { it.bank == 4 }.isOn("dist"))
-        assertTrue(presets.first { it.bank == 4 }.isOn("eq"))
-        assertTrue(presets.first { it.bank == 1 }.isOn("comp"))
-        assertTrue(!presets.first { it.bank == 1 }.isOn("dist"))
-        assertTrue(presets.first { it.bank == 2 }.isOn("spring"))
-        assertTrue(presets.first { it.bank == 5 }.isOn("delay"))
-        assertTrue(presets.first { it.bank == 8 }.isOn("reverb"))
+    fun everyPatchNamesItsGenre() {
+        for (preset in presets) {
+            assertTrue("${preset.slotLabel} has no genre", preset.genre.isNotBlank())
+            assertTrue("${preset.slotLabel} has no tags", preset.tags.isNotEmpty())
+        }
     }
 }

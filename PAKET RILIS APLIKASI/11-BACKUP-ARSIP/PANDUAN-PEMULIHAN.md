@@ -4,16 +4,16 @@
 
 | Skenario | Arsip yang dipakai |
 |---|---|
-| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.5.46.zip` + `ALTOMAGIC-konfigurasi-1.5.46.zip` |
-| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.5.46.zip` |
+| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.5.47.zip` + `ALTOMAGIC-konfigurasi-1.5.47.zip` |
+| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.5.47.zip` |
 | Ingin membangun ulang APK yang sama | source + konfigurasi + keystore (terpisah) |
-| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.5.46.zip` bagian `09-WEBSITE-BLOG` |
+| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.5.47.zip` bagian `09-WEBSITE-BLOG` |
 
 ## 2. Langkah pemulihan lengkap
 
-1. Ekstrak `ALTOMAGIC-source-1.5.46.zip` sehingga terbentuk folder `ALTOMAGIC/`.
-2. Ekstrak `ALTOMAGIC-konfigurasi-1.5.46.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
-3. Pasang JDK 21, Android SDK platform 34, build-tools 34.0.0, NDK 27.0.12077973, CMake 3.22.1.
+1. Ekstrak `ALTOMAGIC-source-1.5.47.zip` sehingga terbentuk folder `ALTOMAGIC/`.
+2. Ekstrak `ALTOMAGIC-konfigurasi-1.5.47.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
+3. Pasang JDK 21, Android SDK platform 36, build-tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1.
 4. Set `ANDROID_HOME` dan `JAVA_HOME`.
 5. Pulihkan keystore dari cadangan terenkripsi, letakkan di `ALTOMEDIA/ALTOMAGIC-keystore.jks`.
 6. Salin `keystore.properties.example` menjadi `keystore.properties` dan isi kata sandi.
@@ -44,8 +44,8 @@ Lakukan sekali per kuartal. Pemulihan yang belum pernah diuji tidak dapat dianda
 
 ```bash
 sha256sum -c <<'EOF'
-14a54b4208dea678680fcc78075ea6596703fe95a7c1e913f18f14f6ba2dda5a  ALTOMAGIC-source-1.5.46.zip
-3f75cd417eb47f3e39dea5796155cba877c999d41360577d0ffc6c2e609e4b79  ALTOMAGIC-aset-dokumen-1.5.46.zip
-dde37876d861f5b7112c70ef0c0a5dd64fe4cc41e3b5fc9738b08e9933b80251  ALTOMAGIC-konfigurasi-1.5.46.zip
+1104f7389c4c6cc92f664e1a598610709e6852deddff278da972cea6acb040d4  ALTOMAGIC-source-1.5.47.zip
+0f09e2c3a2c1da66039c2a3fef61d220b1f31c51a1099710558415107695fb42  ALTOMAGIC-aset-dokumen-1.5.47.zip
+ffd07c2480928259847b5c54c87316cf3cdcc561769d635b8944d7cbfbbbb0a0  ALTOMAGIC-konfigurasi-1.5.47.zip
 EOF
 ```

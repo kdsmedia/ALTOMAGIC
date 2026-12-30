@@ -589,7 +589,7 @@ object Modules {
     /** Ten presets per bank, so the shipped library is 20 banks x 10 = 200. */
     val SLOTS = listOf("A", "B", "C", "D", "E", "F", "G", "H", "I", "J")
 
-    const val BANK_COUNT = 20
+    const val BANK_COUNT = 2
 
     /**
      * Preset transport: the only place a preset is selected. The arrows walk the whole

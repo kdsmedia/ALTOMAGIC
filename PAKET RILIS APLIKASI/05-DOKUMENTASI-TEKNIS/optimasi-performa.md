@@ -51,7 +51,7 @@ tidak bisa diambil dari sandbox ini tanpa perangkat.
 | 4 | `buildSwitchArt()` menggambar ulang 3 bitmap logam walau ukuran blok tidak berubah | setiap `renderStatic` | kerja CPU + alokasi yang tidak perlu |
 | 5 | Animasi memakai `postDelayed(this, 33)` tetap, dan selalu `invalidate()` seluruh panel | 30 fps walau panel diam atau STANDBY | baterai: panel 1920x1080 digambar ulang penuh hanya untuk satu LED |
 | 6 | Timer 400 ms di halaman SETING tidak pernah dihentikan | `card.postDelayed(this, 400L)` tanpa syarat | **kebocoran memori**: seluruh tampilan dialog ditahan setelah ditutup, plus 2,5 pembacaan status/detik selamanya |
-| 7 | `writePatchFile` memanggil `repo.all()` dua kali | membangun 200 preset dua kali | ~4 ms kerja tambahan saat ekspor |
+| 7 | `writePatchFile` memanggil `repo.all()` dua kali | membangun pustaka preset dua kali | ~4 ms kerja tambahan saat ekspor |
 
 Yang **tidak** menjadi masalah dan sengaja dibiarkan:
 
@@ -59,7 +59,7 @@ Yang **tidak** menjadi masalah dan sengaja dibiarkan:
 - `Logo.bitmap()` sudah menyimpan hasil decode dalam `@Volatile` cache.
 - `LevelMeters` dan `TunerView` sudah menghentikan timer di `onDetachedFromWindow`.
 - Bitmap grain 96x96 hanya dibuat sekali di `init`.
-- Pembuatan pustaka 200 preset saat start sudah malas (`preset(bank, slot)` per permintaan):
+- Pembuatan pustaka preset saat start sudah malas (`preset(bank, slot)` per permintaan):
   diukur 0,03 ms untuk satu preset dan 2-4 ms untuk seluruh 200.
 
 ## 4. Perubahan

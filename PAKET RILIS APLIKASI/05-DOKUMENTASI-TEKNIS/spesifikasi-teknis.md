@@ -7,16 +7,16 @@
 |---|---|
 | Package name / applicationId | `com.altomedia.altomagic` |
 | Namespace Kotlin | `com.altomedia.altomagic` |
-| Version name | 1.5.46 |
+| Version name | 1.5.47 |
 | Version code | 65 |
 | compileSdk | 36 |
 | targetSdk | 36 (Android 16) |
 | minSdk | 26 (Android 8.0 Oreo) |
 | ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| Ukuran APK rilis | 8.282.297 byte |
-| Ukuran AAB rilis | 7.066.324 byte |
-| SHA-256 APK | `36242890eeb6d623dde284c7fbf647e1a53e9c5e851bebe70abecd17e55d97af` |
-| SHA-256 AAB | `b63d3d04ba71eb5ddd65a7e1c3b5389946215280d28d7e7c07e43b579dea9cca` |
+| Ukuran APK rilis | 8.282.926 byte |
+| Ukuran AAB rilis | 7.077.917 byte |
+| SHA-256 APK | `be1952f3f39602fa7339fd11906e047dfdb201bcde7eb9e809a6f3fc3e177938` |
+| SHA-256 AAB | `eb7312446eb86c5d6ce997ae190ae58c4a45beda879f5919cf8b1e67ae2627a9` |
 | Sertifikat penandatangan | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 
 ## 2. Toolchain
@@ -54,7 +54,7 @@ Target SDK naik dari 34 ke 36 karena Google Play menolak unggahan baru yang mena
 | Kunci orientasi diabaikan pada layar besar | panel selalu digambar dalam ruang 1920x1080 dan diperkecil dengan `min(w/1920, h/1080)`, jadi potret hanya menambah pita kosong | `PanelView.kt` |
 | Perilaku tema tanpa bilah sistem | warna bilah ditetapkan transparan agar panel tetap gelap sampai tepi | `themes.xml`, `MainActivity.kt` |
 
-## Latensi audio (1.5.46)
+## Latensi audio (1.5.47)
 
 Dua stream Oboe (masukan mono, keluaran stereo) berjalan dengan jam sendiri, jadi
 rekaman ditampung di `FloatRing` sebelum diproses. Aturannya sekarang:
@@ -122,13 +122,13 @@ Kunci dan kata sandi **tidak** disertakan dalam paket ini. Lihat `02-BUILD/DOKUM
 
 ```bash
 # versi di dalam APK
-$ANDROID_HOME/build-tools/34.0.0/aapt2 dump badging ALTOMAGIC-1.5.46-release.apk | head -2
+$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.47-release.apk | head -2
 
 # tanda tangan
-$ANDROID_HOME/build-tools/34.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.46-release.apk
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.47-release.apk
 
 # sidik jari berkas
-sha256sum ALTOMAGIC-1.5.46-release.apk ALTOMAGIC-1.5.46-release.aab
+sha256sum ALTOMAGIC-1.5.47-release.apk ALTOMAGIC-1.5.47-release.aab
 ```
 
 Hasil verifikasi untuk paket ini tercatat di `02-BUILD/VERIFIKASI-BUILD.md`.

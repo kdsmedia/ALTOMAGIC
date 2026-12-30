@@ -121,7 +121,7 @@ class PanelPerfTest {
             return (System.nanoTime() - start) / 1_000_000.0
         }
         val repo = ms { PresetRepository(context) }
-        val one = ms { com.altomedia.altomagic.model.CuratedPresets.preset(1, 0, com.altomedia.altomagic.model.CuratedPresets.THEMES[0]) }
+        val one = ms { com.altomedia.altomagic.model.CuratedPresets.preset(1, 0, com.altomedia.altomagic.model.CuratedPresets.PATCHES[0]) }
         val all = ms { com.altomedia.altomagic.model.CuratedPresets.build() }
         println("STARTUP: repository %.1f ms, one preset %.2f ms, 200 presets %.1f ms".format(repo, one, all))
         assertTrue("repository construction %.1f ms is too slow for onCreate".format(repo), repo < 150.0)

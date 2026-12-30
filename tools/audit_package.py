@@ -17,8 +17,31 @@ import sys
 import zipfile
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PAKET RILIS APLIKASI")
+
+
+def gradle_version() -> tuple[str, int]:
+    """The index states the version of the build it describes, so read the build file
+    instead of keeping a copy here (this line had drifted to 1.5.45/65)."""
+    text = open(os.path.join(os.path.dirname(ROOT), "app/build.gradle.kts")).read()
+    name = re.search(r'versionName\s*=\s*"([^"]+)"', text).group(1)
+    code = int(re.search(r"versionCode\s*=\s*(\d+)", text).group(1))
+    return name, code
+
+
+VERSION, CODE = gradle_version()
 PLACEHOLDER = re.compile(r"(\bTODO\b|\bFIXME\b|lorem ipsum|\[isi di sini\]|\bTBD\b|\bXXX\b)", re.I)
 TEXT_EXT = (".md", ".txt", ".html", ".json", ".xml", ".css", ".js")
+
+_MONTHS = {1: "Januari", 2: "Februari", 3: "Maret", 4: "April", 5: "Mei", 6: "Juni", 7: "Juli",
+           8: "Agustus", 9: "September", 10: "Oktober", 11: "November", 12: "Desember"}
+_date = os.environ.get("RELEASE_DATE", "")
+if _date:
+    _y, _m, _d = (int(part) for part in _date.split("-"))
+    RELEASE_DATE_ID = "%d %s %d" % (_d, _MONTHS[_m], _y)
+else:
+    import datetime
+    _t = datetime.date.today()
+    RELEASE_DATE_ID = "%d %s %d" % (_t.day, _MONTHS[_t.month], _t.year)
 
 
 def walk():
@@ -71,8 +94,9 @@ def per_folder(files):
 
 def write_index(result):
     lines = ["# Daftar Isi Paket Rilis ALTOMAGIC", "",
-             "Aplikasi: **ALTOMAGIC** versi **1.5.45** (version code **65**, targetSdk 36)", "",
-             "Dibuat: 28 Desember 2026 oleh ALTOMEDIA.", "",
+             "Aplikasi: **ALTOMAGIC** versi **%s** (version code **%d**, targetSdk 36)"
+             % (VERSION, CODE), "",
+             "Dibuat: %s oleh ALTOMEDIA." % RELEASE_DATE_ID, "",
              "Keterangan: setiap baris adalah satu berkas nyata di dalam paket. Ukuran dalam KB.", ""]
     current = None
     for f in result["files"]:
