@@ -1501,7 +1501,7 @@ static void mixerKnobsPass() {
       return [sub, presence, air](float* b, int n) {
         am::Eq eq;
         eq.prepare(48000.0f);
-        eq.update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, sub, presence, air);
+        eq.update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, sub, presence, air, 0);
         eq.process(b, n, 0.5f);
       };
     };
@@ -1511,6 +1511,19 @@ static void mixerKnobsPass() {
                                      renderTone(3200.0, 0.3, run(50.0f, 100.0f, 50.0f))));
     knobMoves("eq air", deltaDb(renderTone(12000.0, 0.3, run(50.0f, 50.0f, 0.0f)),
                                 renderTone(12000.0, 0.3, run(50.0f, 50.0f, 100.0f))));
+    // Every character voices the same boost differently, so a mode change must be audible.
+    auto byType = [](int type) {
+      return [type](float* b, int n) {
+        am::Eq eq;
+        eq.prepare(48000.0f);
+        eq.update(80.0f, 80.0f, 80.0f, 80.0f, 80.0f, 1000.0f, 0.9f, 80.0f, 80.0f, 80.0f, type);
+        eq.process(b, n, 0.5f);
+      };
+    };
+    for (int t = 1; t < 4; ++t) {
+      knobMoves("eq character", deltaDb(renderTone(220.0, 0.3, byType(0)),
+                                        renderTone(220.0, 0.3, byType(t))));
+    }
   }
   // FLANGER: delay, resonance, width and waveform
   {

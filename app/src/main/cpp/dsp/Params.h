@@ -69,6 +69,7 @@ enum TypeSlot : int {
   kTypeFlanger,
   kTypePhaser,
   kTypeTrem,
+  kTypeEq,
   kTypeCount
 };
 

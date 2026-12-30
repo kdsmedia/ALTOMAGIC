@@ -331,6 +331,12 @@ object Modules {
                 p("presence", "PRESENCE", 0f, 100f, 50f, "%"),
                 p("air", "AIR", 0f, 100f, 50f, "%"),
             ),
+            // GRAPHIC is the fixed eight-band voicing; PARAMETRIC flattens the fixed bands
+            // so FREQ/Q is the only moving filter; VINTAGE widens and darkens, MODERN
+            // tightens and lifts.
+            types = listOf("GRAPHIC", "PARAMETRIC", "VINTAGE", "MODERN"),
+            typeColors = listOf(CYAN, GREEN, AMBER, VIOLET),
+            typeSlot = 19,
             mixIds = listOf("level"),
         ),
         ModuleDef(
@@ -443,8 +449,8 @@ object Modules {
                 p("modulation", "MOD DEPTH", 0f, 100f, 20f, "%"),
                 p("mix", "MIX", 0f, 100f, 32f, "%"),
             ),
-            types = listOf("DIGITAL", "ANALOG", "TAPE"),
-            typeColors = listOf(GREEN, AMBER, ORANGE),
+            types = listOf("DIGITAL", "ANALOG", "TAPE", "PING PONG", "REVERSE"),
+            typeColors = listOf(GREEN, AMBER, ORANGE, CYAN, VIOLET),
             typeSlot = 6,
             mixIds = listOf("mix"),
         ),
@@ -469,8 +475,8 @@ object Modules {
                 p("tone", "TONE", 0f, 100f, 55f, "%"),
                 p("mix", "MIX", 0f, 100f, 28f, "%"),
             ),
-            types = listOf("HALL", "SPRING", "PLATE", "SHIMMER"),
-            typeColors = listOf(CYAN, YELLOW, AMBER, VIOLET),
+            types = listOf("HALL", "SPRING", "PLATE", "SHIMMER", "ROOM"),
+            typeColors = listOf(CYAN, YELLOW, AMBER, VIOLET, GREEN),
             typeSlot = 7,
             mixIds = listOf("mix"),
         ),

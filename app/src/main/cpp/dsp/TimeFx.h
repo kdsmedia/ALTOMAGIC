@@ -53,7 +53,8 @@ class DelayLine {
 
 class Delay {
  public:
-  enum Type { kDigital = 0, kAnalog = 1, kTape = 2 };
+  // PING PONG flips every repeat to the other side, REVERSE reads the line backwards.
+  enum Type { kDigital = 0, kAnalog = 1, kTape = 2, kPingPong = 3, kReverse = 4 };
 
   void prepare(float sr) {
     sr_ = sr;
@@ -76,7 +77,9 @@ class Delay {
     const float delayMs = clampf(timeMs, 10.0f, 2000.0f);
     // 0.85 is the most a delay can repeat before the last echoes outlive the phrase
     // and the next preset inherits them ("berekor").
-    const float feedback = clampf(feedbackNorm, 0.0f, 1.0f) * 0.85f;
+    const bool pingPong = type == kPingPong;
+    const bool reverse = type == kReverse;
+    const float feedback = clampf(feedbackNorm, 0.0f, 1.0f) * (pingPong ? 0.9f : 0.85f);
     const float toneHz = 800.0f + toneNorm * 9000.0f;
     lpL_.setCutoff(sr_, type == kDigital ? 16000.0f : toneHz);
     lpR_.setCutoff(sr_, type == kDigital ? 16000.0f : toneHz);
@@ -97,8 +100,12 @@ class Delay {
       const float dL = smoothedSamples_ * (1.0f + wow);
       const float dR = smoothedSamples_ * (1.0f - wow * 0.6f);
 
-      float wetL = lineL_.readInterp(dL);
-      float wetR = lineR_.readInterp(dR);
+      // REVERSE reads the same line from the far end, so the tap runs backwards and the
+      // repeats play the note in mirror image instead of repeating it.
+      const float rL = reverse ? clampf(lineL_.size() - 2.0f - dL, 1.0f, lineL_.size() - 3.0f) : dL;
+      const float rR = reverse ? clampf(lineR_.size() - 2.0f - dR, 1.0f, lineR_.size() - 3.0f) : dR;
+      float wetL = lineL_.readInterp(rL);
+      float wetR = lineR_.readInterp(rR);
 
       if (type != kDigital) {
         wetL = lpL_.lp(wetL);
@@ -109,14 +116,24 @@ class Delay {
         }
       }
 
-      lineL_.write(inL[i] + wetR * feedback);
-      lineR_.write(inR[i] + wetL * feedback);
+      // PING PONG sends the whole repeat to the other channel; the other characters only
+      // leak a little across, which is what keeps them centred.
+      const float crossL = pingPong ? wetR : wetL;
+      const float crossR = pingPong ? wetL : wetR;
+      lineL_.write(inL[i] + crossL * feedback);
+      lineR_.write(inR[i] + crossR * feedback);
 
       const float mix = mixRamp.next();
       // 1.22 on the tap: the old level put every repeat 4 dB under the dry note, which
       // read as a delay that "did nothing" unless the MIX was past half.
-      outL[i] = inL[i] + wetL * mix * 1.22f;
-      outR[i] = inR[i] + wetR * mix * 1.22f;
+      if (pingPong) {
+        // Hard pan: the first repeat answers on the right, the second on the left.
+        outL[i] = inL[i] + wetL * mix * 0.9f + wetR * mix * 0.35f;
+        outR[i] = inR[i] + wetR * mix * 0.9f + wetL * mix * 0.35f;
+      } else {
+        outL[i] = inL[i] + wetL * mix * 1.22f;
+        outR[i] = inR[i] + wetR * mix * 1.22f;
+      }
     }
   }
 
@@ -130,7 +147,8 @@ class Delay {
 
 class Reverb {
  public:
-  enum Type { kHall = 0, kSpring = 1, kPlate = 2, kShimmer = 3 };
+  // ROOM is the small, dense, dark box: short decay, more damping, early reflection.
+  enum Type { kHall = 0, kSpring = 1, kPlate = 2, kShimmer = 3, kRoom = 4 };
 
   void prepare(float sr) {
     sr_ = sr;
@@ -170,8 +188,12 @@ class Reverb {
                float toneNorm, SmoothedValue& mixRamp, float* outL, float* outR) {
     const float decayNorm = clampf(std::log(std::max(0.05f, decaySeconds) / 0.3f) / std::log(40.0f),
                                    0.0f, 1.0f);
-    const float feedback = clampf(0.62f + decayNorm * 0.30f, 0.3f, 0.92f);
-    const float damp = clampf(0.65f - decayNorm * 0.35f + (type == kSpring ? 0.2f : 0.0f), 0.05f, 0.9f);
+    const bool room = type == kRoom;
+    // A room is not a hall with a shorter knob: it decays faster, damps harder and shows
+    // its first reflection, so the type scales the feedback and the damping too.
+    const float feedback = clampf((0.62f + decayNorm * 0.30f) * (room ? 0.84f : 1.0f), 0.3f, 0.92f);
+    const float damp = clampf(0.65f - decayNorm * 0.35f + (type == kSpring ? 0.2f : 0.0f) +
+                                  (room ? 0.18f : 0.0f), 0.05f, 0.9f);
     const float preSamples = clampf(preDelayMs, 0.0f, 200.0f) * 0.001f * sr_;
     const float toneHz = 900.0f + toneNorm * 9000.0f;
     toneL_.setCutoff(sr_, toneHz);
@@ -194,6 +216,12 @@ class Reverb {
         accR = apR_[a].process(accR);
       }
 
+      if (room) {
+        // One early reflection at 13 ms on the left and 17 ms on the right gives the box
+        // its walls; without it the tail reads as a hall again.
+        accL += preDelay_.readInterp(preSamples + 0.013f * sr_) * 0.35f;
+        accR += preDelay_.readInterp(preSamples + 0.017f * sr_) * 0.35f;
+      }
       if (shimmer > 0.0f) {
         const float mod = lfo_.next() * shimmer * 0.004f;
         accL += preDelay_.readInterp(preSamples + mod * sr_ + 30.0f) * shimmer;

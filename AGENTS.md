@@ -1069,6 +1069,41 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.2 release: the DIST console matches its artwork, and seven pedals gain characters (2026-12-30)
+
+The owner sent the DIST popup artwork (`file_00000000912c921118db175ac3d362d58.png` was a
+loose screenshot of it) and asked for the pots in that order with the tone bands in dB.
+
+* `ParamDef.order` (-1 = declaration order) lets a console print its pots in a different
+  order than the DSP indexes them. `ModuleDef.ordered` sorts by it, and
+  `primaryParams` / `otherParams` / `mixParams` walk that list. **Never reorder `params`
+  itself** - the index is the preset slot and the JNI parameter id.
+* DIST is now DISTORTION, GAIN, TONE, BASS, MID, TREBLE, PRESENCE, SUSTAIN, GATE, LEVEL
+  (`order` 0..9), with BITE and MIX behind them in the popup only. BASS/MID/TREBLE are
+  **-12..+12 dB** and reach the DSP as dB (`ToneStack::setDb`), not as 0..100 %.
+* `ParamDef.migrate` maps a stored value above `max` back through travel, so a preset saved
+  when BASS was 50 % loads as 0 dB instead of slamming to +12 dB. A stored 0 is already a
+  legal dB value, so it stays 0 - that is the one ambiguous case and it is deliberate.
+* New type slots (appended, so old indices keep their meaning): `kTypeChorus` 15,
+  `kTypeFlanger` 16, `kTypePhaser` 17, `kTypeTrem` 18, `kTypeEq` 19. Kotlin `typeSlot`
+  numbers are **enum positions**, not labels - `NativeContractTest.typeSlotsMatchTheNativeEnum`
+  fails if one drifts.
+* Characters, all real DSP: CHORUS VINTAGE/ANALOG/DIGITAL/DIMENSION (bandwidth ceiling, tap
+  drift, feedback, static two-tap comb); FLANGER CLASSIC/JET/THRU-ZERO/METALLIC (centre
+  delay, resonance, two taps sweeping in opposite directions); PHASER VINTAGE 4 /
+  CLASSIC 6 / MODERN 8 / DEEP 12 (twelve allpass sections now, character sets the minimum
+  stage count); TREM VINTAGE/OPTICAL/BIAS/HARMONIC (lamp lag, bias swing, band split);
+  EQ GRAPHIC/PARAMETRIC/VINTAGE/MODERN (PARAMETRIC flattens the fixed bands so FREQ/Q is
+  the only moving filter); DELAY PING PONG/REVERSE (full channel flip, line read
+  backwards); REVERB ROOM (faster decay, harder damping, early reflection at 13/17 ms).
+* `tools/dspcheck.cpp` gained `characterSweep()` and an EQ character check, so a mode that
+  stops changing the signal fails the harness.
+* 210 tests: 208 pass. The two live-mirror tests (`OtaDownloadLiveTest`) time out because
+  the 1.6.2 APK is not published yet - they need the push, not a code fix.
+* versionCode 82, APK 8,429,957 bytes, sha256
+  `56b31744018a84fd7a429d3073721b51c01b400eb5b852f69726a9a115f95fb3`, AAB 7,251,040 bytes
+  sha256 `4b87f5f7bafdb3eb00e1cd0be1f1a4e0cb62f8816ae35947d0ab2f4f9348af42`.
+
 ## 1.6.1 release: every popup wears the display's frame, and standby is not a lock (2026-12-30)
 
 Owner request: "Sesuaikan juga popup pengaturan, buat lebih ringkas, mudah di akses, dan lebih

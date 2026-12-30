@@ -562,7 +562,7 @@ class Chain {
       eq_.update(params_->get(EqBass), params_->get(EqLowMid), params_->get(EqMid),
                  params_->get(EqHighMid), params_->get(EqTreble), params_->get(EqFreq),
                  params_->get(EqQ), params_->get(EqSub), params_->get(EqPresence),
-                 params_->get(EqAir));
+                 params_->get(EqAir), params_->getType(kTypeEq));
       eq_.process(buf, n, params_->get(EqLevel) / 100.0f);
           });
           break;

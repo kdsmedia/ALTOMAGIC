@@ -1,24 +1,25 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.6.1",
-  "version_code": 81,
+  "version_name": "1.6.2",
+  "version_code": 82,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "3b988b6a41a583fa301306785c3ec8b0088ef0fb78917d8f4556754b77ef48ba",
-  "size_bytes": 8429953,
+  "sha256": "56b31744018a84fd7a429d3073721b51c01b400eb5b852f69726a9a115f95fb3",
+  "size_bytes": 8429957,
   "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.6.1 - Semua popup berbingkai konsol, panel tetap hidup tanpa headset",
-  "description": "Setiap popup di aplikasi kini memakai bingkai yang sama dengan layar: satu pelat bermata potong dengan garis neon cyan ke magenta. Panel juga tidak lagi terkunci saat unit mati.",
+  "title": "ALTOMAGIC 1.6.2 - Konsol DIST sesuai artwork, karakter chorus/flanger/phaser/trem/EQ/delay/reverb",
+  "description": "Konsol DIST sekarang mengikuti gambar acuan sampai ke urutan pot dan satuan dB. Lima pedal modulasi dan EQ mendapat empat karakter yang benar-benar berbeda di DSP, delay mendapat PING PONG dan REVERSE, reverb mendapat ROOM.",
   "changelog": [
-    "Bingkai konsol untuk seluruh popup aplikasi.",
-    "Indeks bagian pada popup SETING.",
-    "Panel tetap bisa dipakai saat standby; hanya suara yang menunggu headset dan POWER.",
-    "Pesan standby menyebut penyebabnya.",
-    "Parameter spesifikasi untuk DIST, FUZZ, PREAMP, BOOSTER, DRST.",
-    "Karakter TUBE OD pada DIST.",
-    "SUSTAIN dan GATE bekerja pada DIST dan FUZZ."
+    "Konsol DIST kini persis seperti artwork: DISTORTION, GAIN, TONE, BASS, MID, TREBLE, PRESENCE, SUSTAIN, GATE, LEVEL dalam urutan itu.",
+    "BASS, MID, dan TREBLE DIST memakai satuan dB (-12..+12) seperti gambar; BITE dan MIX tetap ada di popup sebagai pot tambahan.",
+    "Preset lama yang menyimpan BASS/MID/TREBLE dalam persen dibaca sebagai travel dan dipetakan ke dB, jadi bunyinya tidak melonjak.",
+    "CHORUS punya empat karakter: VINTAGE, ANALOG, DIGITAL, DIMENSION.",
+    "FLANGER: CLASSIC, JET, THRU-ZERO, METALLIC.",
+    "PHASER: VINTAGE 4, CLASSIC 6, MODERN 8, DEEP 12 (hingga dua belas seksi allpass).",
+    "TREM: VINTAGE, OPTICAL, BIAS, HARMONIC.",
+    "EQ: GRAPHIC, PARAMETRIC, VINTAGE, MODERN."
   ],
   "packs": [
     {
@@ -32,18 +33,20 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.6.1",
+  "latest": "1.6.2",
   "notes": [
-    "SEMUA popup memakai bingkai konsol: SETING, mixer pedal, TUNER, OTA/pembaruan, pemberitahuan headset, pemilih pedal, info, legal, dan kalibrasi.",
-    "Header popup: judul cyan, tombol tutup merah, dan logo ALTOMAGIC tetap di kiri.",
-    "Popup SETING kini punya baris indeks di atas: satu ketukan langsung melompat ke bagian yang dituju (koneksi, routing, meter, noise, panduan, tentang, control, kalibrasi, backup, legal, sistem).",
-    "Panel tidak terkunci saat standby: preset, pedal, knob, menu, dan fader tetap bisa dipakai walau headset belum dicolok atau POWER masih mati; suara tetap senyap sampai unit dinyalakan.",
-    "Layar standby menyebut alasannya: COLOK HEADSET TRRS, LALU TEKAN POWER, atau TEKAN POWER UNTUK MENYALAKAN.",
-    "POWER tanpa headset memunculkan popup HUBUNGKAN HEADSET dan popup itu menutup sendiri begitu jack terdeteksi.",
-    "DIST, FUZZ, PREAMP, BOOSTER, dan DRST kini memakai daftar parameter spesifikasi: DISTORTION/GAIN/TONE/BASS/MID/TREBLE/PRESENCE/SUSTAIN/GATE/LEVEL, FUZZ/BASS/MID/TREBLE/GATE, MASTER/PRESENCE/RESONANCE, BOOST/BASS/TREBLE, DRIVE/TREBLE/BASS/LEVEL.",
-    "DIST mendapat karakter keempat TUBE OD; karakter lama tetap di indeksnya supaya preset lama tidak berubah bunyinya.",
-    "SUSTAIN dan GATE pada DIST/FUZZ benar-benar bekerja: SUSTAIN menambah kepadatan dengan kompensasi level, GATE membungkam desis saat gitar berhenti.",
-    "Semua knob baru netral pada nilai bawaannya; 200 preset bawaan tetap sama bunyinya."
+    "Konsol DIST kini persis seperti artwork: DISTORTION, GAIN, TONE, BASS, MID, TREBLE, PRESENCE, SUSTAIN, GATE, LEVEL dalam urutan itu.",
+    "BASS, MID, dan TREBLE DIST memakai satuan dB (-12..+12) seperti gambar; BITE dan MIX tetap ada di popup sebagai pot tambahan.",
+    "Preset lama yang menyimpan BASS/MID/TREBLE dalam persen dibaca sebagai travel dan dipetakan ke dB, jadi bunyinya tidak melonjak.",
+    "CHORUS punya empat karakter: VINTAGE, ANALOG, DIGITAL, DIMENSION.",
+    "FLANGER: CLASSIC, JET, THRU-ZERO, METALLIC.",
+    "PHASER: VINTAGE 4, CLASSIC 6, MODERN 8, DEEP 12 (hingga dua belas seksi allpass).",
+    "TREM: VINTAGE, OPTICAL, BIAS, HARMONIC.",
+    "EQ: GRAPHIC, PARAMETRIC, VINTAGE, MODERN.",
+    "DELAY: PING PONG dan REVERSE ditambahkan di samping DIGITAL, ANALOG, TAPE.",
+    "REVERB: karakter ROOM ditambahkan di samping HALL, SPRING, PLATE, SHIMMER.",
+    "Setiap karakter benar-benar mengubah pemrosesan DSP, bukan sekadar label.",
+    "Semua preset bawaan tetap sama bunyinya: karakter baru ditambahkan di belakang indeks lama."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

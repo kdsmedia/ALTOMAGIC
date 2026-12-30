@@ -316,10 +316,15 @@ class Cab {
 // Five-band tone stack with a sweepable parametric mid and output level.
 class Eq {
  public:
+  // GRAPHIC / PARAMETRIC / VINTAGE / MODERN. GRAPHIC is the fixed eight-band voicing the
+  // pedal shipped with; PARAMETRIC hands the mid band to FREQ/Q and flattens the fixed
+  // ones; VINTAGE widens every band and tilts it down; MODERN tightens it and lifts it.
+  enum Type { kGraphic = 0, kParametric = 1, kVintage = 2, kModern = 3 };
+
   void prepare(float sr) {
     sr_ = sr;
     reset();
-    update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, 50.0f, 50.0f, 50.0f);
+    update(50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, 50.0f, 50.0f, 50.0f, kGraphic);
   }
 
   void reset() {
@@ -334,17 +339,30 @@ class Eq {
   }
 
   void update(float low, float lowMid, float mid, float highMid, float high, float freqHz, float q,
-              float sub, float presence, float air) {
-    const float scale = 0.30f;
+              float sub, float presence, float air, int type) {
+    const int t = type < 0 ? 0 : (type > 3 ? 3 : type);
+    const float scale = t == kVintage ? 0.24f : (t == kModern ? 0.36f : 0.30f);
+    const float peakQ = t == kVintage ? 0.60f : (t == kModern ? 1.60f : 0.90f);
+    const float lowHz[4] = {110.0f, 110.0f, 90.0f, 130.0f};
+    const float lowMidHz[4] = {320.0f, 320.0f, 280.0f, 400.0f};
+    const float highMidHz[4] = {2600.0f, 2600.0f, 2200.0f, 3200.0f};
+    const float presenceHz[4] = {3200.0f, 3200.0f, 2800.0f, 4000.0f};
+    const float airHz[4] = {11000.0f, 11000.0f, 9500.0f, 12500.0f};
+    // PARAMETRIC switches the four fixed bands off, so FREQ/Q really is the only filter
+    // that moves - otherwise the label would be a lie.
+    const bool parametric = t == kParametric;
+    const float fixed = parametric ? 0.0f : 1.0f;
     sub_.setLowShelf(sr_, 60.0f, (sub - 50.0f) * scale);
-    low_.setLowShelf(sr_, 110.0f, (low - 50.0f) * scale);
-    lowMid_.setPeaking(sr_, 320.0f, 0.9f, (lowMid - 50.0f) * scale);
-    mid_.setPeaking(sr_, clampf(freqHz, 200.0f, 4000.0f), clampf(q, 0.3f, 8.0f),
+    low_.setLowShelf(sr_, lowHz[t], (low - 50.0f) * scale);
+    lowMid_.setPeaking(sr_, lowMidHz[t], peakQ, (lowMid - 50.0f) * scale * fixed);
+    mid_.setPeaking(sr_, clampf(freqHz, 200.0f, 4000.0f),
+                    parametric ? clampf(q, 0.3f, 8.0f) : clampf(q, 0.3f, 8.0f),
                     (mid - 50.0f) * scale);
-    highMid_.setPeaking(sr_, 2600.0f, 0.9f, (highMid - 50.0f) * scale);
-    presence_.setPeaking(sr_, 3200.0f, 1.1f, (presence - 50.0f) * scale);
+    highMid_.setPeaking(sr_, highMidHz[t], peakQ, (highMid - 50.0f) * scale * fixed);
+    presence_.setPeaking(sr_, presenceHz[t], t == kModern ? 1.6f : 1.1f,
+                         (presence - 50.0f) * scale * fixed);
     high_.setHighShelf(sr_, 6800.0f, (high - 50.0f) * scale);
-    air_.setHighShelf(sr_, 11000.0f, (air - 50.0f) * scale);
+    air_.setHighShelf(sr_, airHz[t], (air - 50.0f) * scale);
   }
 
   void process(float* b, int n, float levelNorm) {
