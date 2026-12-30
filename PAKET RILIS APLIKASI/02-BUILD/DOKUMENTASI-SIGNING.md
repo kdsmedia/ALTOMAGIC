@@ -78,7 +78,7 @@ keytool -list -v -keystore ALTOMAGIC-upload-2026.jks -alias altomedia-upload
 ## 8. Verifikasi tanda tangan
 
 ```bash
-$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs --verbose ALTOMAGIC-1.5.56-release.apk
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs --verbose ALTOMAGIC-1.5.57-release.apk
 ```
 
 Keluaran yang diharapkan:

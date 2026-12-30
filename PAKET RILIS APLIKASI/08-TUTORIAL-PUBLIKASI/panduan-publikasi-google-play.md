@@ -1,6 +1,6 @@
 # Tutorial Publikasi ALTOMAGIC di Google Play Store
 
-Panduan langkah demi langkah berbahasa Indonesia untuk aplikasi ALTOMAGIC 1.5.56 (versionCode 77).
+Panduan langkah demi langkah berbahasa Indonesia untuk aplikasi ALTOMAGIC 1.5.57 (versionCode 78).
 
 ## 1. Pendahuluan dan persiapan
 
@@ -8,8 +8,8 @@ Tutorial ini memandu Anda mempublikasikan ALTOMAGIC - prosesor gitar multi-efek 
 
 ### Yang harus tersedia sebelum mulai
 
-- Berkas AAB: `02-BUILD/ALTOMAGIC-1.5.56-release.aab` (7.195.785 byte).
-- APK uji: `02-BUILD/ALTOMAGIC-1.5.56-release.apk` untuk memasang sendiri sebelum unggah.
+- Berkas AAB: `02-BUILD/ALTOMAGIC-1.5.57-release.aab` (7.198.767 byte).
+- APK uji: `02-BUILD/ALTOMAGIC-1.5.57-release.apk` untuk memasang sendiri sebelum unggah.
 - Ikon 512x512, grafik fitur 1024x500, dan 8 tangkapan layar 1920x1080 di folder `03-PLAY-STORE-ASSETS`.
 - Teks listing di `07-PLAY-CONSOLE/store-listing.md`.
 - Jawaban deklarasi di folder `07-PLAY-CONSOLE` (Keamanan data, Rating konten, Akses aplikasi).
@@ -23,10 +23,10 @@ Tutorial ini memandu Anda mempublikasikan ALTOMAGIC - prosesor gitar multi-efek 
 |---|---|
 | Nama aplikasi | ALTOMAGIC - Gitar Multi-FX |
 | Package name | `com.altomedia.altomagic` |
-| Versi yang diunggah | 1.5.56 (versionCode 77) |
+| Versi yang diunggah | 1.5.57 (versionCode 78) |
 | targetSdk | 36 (Android 16) - syarat wajib Play untuk unggahan baru |
 | minSdk | 26 (Android 8.0 Oreo) |
-| Ukuran AAB | 7.195.785 byte |
+| Ukuran AAB | 7.198.767 byte |
 | Ukuran APK | 8.380.177 byte |
 | Kategori | Musik & Audio |
 | Harga | Gratis, tanpa iklan, tanpa pembelian dalam aplikasi |
@@ -208,8 +208,8 @@ Tanpa jawaban ini peninjau tidak dapat membuka aplikasi dan rilis akan ditolak d
 
 1. Buka **Rilis > Pengujian internal > Buat rilis baru**.
 2. Buka **Play App Signing** lebih dahulu bila belum (lihat bab 15).
-3. Tekan **Unggah**, pilih `02-BUILD/ALTOMAGIC-1.5.56-release.aab`, tunggu proses selesai.
-4. Periksa nama rilis yang diusulkan Play: `1.5.56 (77)`.
+3. Tekan **Unggah**, pilih `02-BUILD/ALTOMAGIC-1.5.57-release.aab`, tunggu proses selesai.
+4. Periksa nama rilis yang diusulkan Play: `1.5.57 (78)`.
 5. Isi catatan rilis dengan teks "Yang baru di versi ini" (maksimal 500 karakter).
 6. Tekan **Berikutnya**, periksa galat, lalu **Simpan dan tinjau rilis**, kemudian **Mulai peluncuran**.
 
@@ -273,7 +273,7 @@ Jangan mengubah listing atau mengunggah rilis baru selama peninjauan berlangsung
 | Metadata policy | kata kunci bertumpuk, klaim berlebihan, merek lain disebut | tulis ulang deskripsi dengan bahasa biasa |
 | Data safety | jawaban tidak cocok dengan izin nyata | cocokkan dengan izin di APK (9 izin) |
 | Permissions policy | izin yang tidak perlu | ALTOMAGIC hanya memakai RECORD_AUDIO dan izin pendukung |
-| Target API level | targetSdk terlalu rendah | versi 1.5.56 sudah targetSdk 36 |
+| Target API level | targetSdk terlalu rendah | versi 1.5.57 sudah targetSdk 36 |
 | App access | peninjau tidak bisa masuk | pilih "tersedia tanpa pembatasan" |
 | Broken functionality | aplikasi menutup saat dibuka peninjau | uji APK rilis di perangkat bersih |
 
@@ -304,7 +304,7 @@ Setelah memperbaiki, unggah rilis dengan version code baru dan ajukan lagi. Jang
 4. Unggah AAB baru ke **Produksi > Buat rilis baru**, isi catatan rilis, lalu luncurkan bertahap.
 5. Setelah tayang, periksa Vitals 24 jam sebelum menaikkan cakupan ke 100 %.
 
-Contoh nyata: versi 1.5.56 terbit justru karena Play menaikkan syarat targetSdk ke 36. Perubahan yang terlihat pengguna sedikit (layar penuh, animasi tombol kembali, tata letak potret di tablet), tetapi tanpa versi ini Play menolak unggahan.
+Contoh nyata: versi 1.5.57 terbit justru karena Play menaikkan syarat targetSdk ke 36. Perubahan yang terlihat pengguna sedikit (layar penuh, animasi tombol kembali, tata letak potret di tablet), tetapi tanpa versi ini Play menolak unggahan.
 
 ## 24. Daftar periksa akhir
 
@@ -314,7 +314,7 @@ Contoh nyata: versi 1.5.56 terbit justru karena Play menaikkan syarat targetSdk 
 - [ ] Ikon 512, grafik fitur 1024x500, dan 8 tangkapan layar 1920x1080 terpasang.
 - [ ] Kebijakan privasi dipublikasikan dan URL-nya diisi.
 - [ ] Keamanan data, rating konten, sasaran pengguna, dan akses aplikasi hijau.
-- [ ] AAB 1.5.56 (77) terunggah, targetSdk 36, tanpa galat.
+- [ ] AAB 1.5.57 (78) terunggah, targetSdk 36, tanpa galat.
 - [ ] Play App Signing aktif dan upload key disimpan di tempat aman.
 - [ ] Pengujian internal dan tertutup dijalankan minimal 14 hari (akun perorangan).
 - [ ] Akses produksi disetujui.

@@ -10,7 +10,7 @@ ALTOMAGIC adalah aplikasi Android native yang mengubah ponsel menjadi **prosesor
 | Nama aplikasi | ALTOMAGIC |
 | Nama panjang | ALTOMAGIC - Gitar Multi-FX |
 | Package / applicationId | `com.altomedia.altomagic` |
-| Versi | 1.5.56 (versionCode 77) |
+| Versi | 1.5.57 (versionCode 78) |
 | Pengembang | ALTOMEDIA, Karawang, Jawa Barat, Indonesia |
 | Kategori Play Store | Musik & Audio |
 | Orientasi | Lanskap tetap (16:9) |
@@ -75,7 +75,8 @@ ditegakkan di depan:
 ## 5. Prinsip kualitas audio
 
 - Nilai parameter adalah satuan fisik, bukan 0..100 ternormalisasi, karena angka yang sama ditampilkan di LCD.
-- Anti-derau: DC blocker, high-pass 75 Hz, notch 50/60 Hz pada masukan; DC blocker dan limiter lunak 0,92 pada keluaran.
+- Anti-derau masukan: DC blocker, high-pass 75 Hz, notch 50/60 Hz berlapis dua belas harmonisa, pemotong desis empat pita, dan expander yang melacak lantai derau ruangan.
+- Anti-derau keluaran pedal: sesudah pedal drive dan sebelum efek waktu, lane mono dipadamkan mengikuti gain expander masukan, sehingga derau yang dikuatkan fuzz/dist/drive/preamp ikut hilang begitu gitar berhenti tanpa memotong nada, sustain, atau peluruhan; DC blocker dan limiter lunak 0,92 pada keluaran.
 - Setiap jalur umpan balik dibatasi; setiap status rekursif melewati `flushDenorm()`.
 - Level preset dikalibrasi ke **-16 dBFS RMS** dengan puncak di bawah **-3 dBFS**, sehingga limiter tidak bekerja terus-menerus.
 

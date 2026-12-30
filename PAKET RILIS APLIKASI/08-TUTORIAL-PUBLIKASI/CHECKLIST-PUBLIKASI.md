@@ -1,4 +1,4 @@
-# Checklist Publikasi ALTOMAGIC 1.5.56
+# Checklist Publikasi ALTOMAGIC 1.5.57
 
 Cetak halaman ini dan centang setiap butir.
 
@@ -49,7 +49,7 @@ Cetak halaman ini dan centang setiap butir.
 ## E. Rilis
 
 - [ ] AAB diunggah di Pengujian internal
-- [ ] Nama rilis: 1.5.56 (77)
+- [ ] Nama rilis: 1.5.57 (78)
 - [ ] Catatan rilis diisi (bahasa Indonesia)
 - [ ] Play App Signing diterima, kunci unggah baru dibuat
 - [ ] Rilis diluncurkan

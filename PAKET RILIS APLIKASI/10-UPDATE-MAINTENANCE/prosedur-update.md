@@ -53,7 +53,7 @@ Yang dikerjakan skrip:
 5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
 Catatan penting: `title` pada kedua manifes harus memuat nomor versi
-("ALTOMAGIC 1.5.56 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+("ALTOMAGIC 1.5.57 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
 
 ### Langkah 5 - verifikasi artefak
 
@@ -141,13 +141,26 @@ langkah ini karena `UpdateManager.MANIFEST_URLS` mencoba `api.github.com` (tanpa
 lebih dulu, tetapi cermin jsDelivr harus benar agar tidak menjadi jawaban yang salah saat
 kuota API habis.
 
-### 5.2 Bukti verifikasi rilis 1.5.56
+### 5.2 Bukti verifikasi rilis 1.5.57
 
-Diperiksa 27 Desember 2026 dari jaringan publik: ketiga host (`api.github.com`, `raw`,
-`cdn.jsdelivr.net`) menyajikan `version.json` dan `ota/manifest.json` dengan 1.5.51 / 70,
-dan paket yang benar-benar terunduh dari ketiganya berukuran 8.380.177 byte dengan sha256
-`bcdd46b4...` - sama dengan nilai di manifes. Paket preset `preset-metal-lead-vol1` juga
-cocok (`539fa4f7...`). Keluaran lengkapnya ada di `06-TESTING/log/verifikasi-ota-live.txt`.
+Diperiksa 31 Desember 2026 dari jaringan publik setelah unggahan `60c1c16`. Berkas
+`ALTOMEDIA/altomagic.apk` yang disajikan repositori berukuran **8.380.146 byte** dengan
+sha256 `f96b61c4dc5634f33df0a86dcf9fd77483473c355444ce10941016d98eac2da6` - sama persis
+dengan nilai di `ALTOMEDIA/version.json` dan `ota/manifest.json`, dan `aapt2` membacanya
+sebagai `com.altomedia.altomagic` versi 1.5.57 (78).
+
+Catatan penting: `raw.githubusercontent.com` masih menyajikan APK rilis sebelumnya selama
+beberapa menit setelah push (CDN). Periksa berkas yang benar-benar dipublikasikan lewat
+blob git, bukan lewat `raw`:
+
+```bash
+curl -sL -H "Accept: application/vnd.github.raw" \
+  "https://api.github.com/repos/kdsmedia/ALTOMAGIC/contents/ALTOMEDIA/altomagic.apk?ref=main" \
+  -o /tmp/apk-api.apk && sha256sum /tmp/apk-api.apk
+```
+
+Nilai itu harus sama dengan `sha256` di `version.json`. Selama belum sama, unduhan dari
+perangkat akan ditolak pemeriksaan hash - itu pemeriksaan yang bekerja, bukan kerusakan.
 
 ## 6. Prosedur pencadangan
 

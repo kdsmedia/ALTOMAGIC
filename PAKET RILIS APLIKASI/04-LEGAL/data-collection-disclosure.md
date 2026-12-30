@@ -1,7 +1,7 @@
 
 # Pengungkapan Pengumpulan Data (Data Collection Disclosure)
 
-Dokumen ini menjelaskan secara rinci data apa yang **disentuh** aplikasi ALTOMAGIC 1.5.56, untuk melengkapi bagian Data Safety pada Google Play Console dan untuk transparansi kepada pengguna.
+Dokumen ini menjelaskan secara rinci data apa yang **disentuh** aplikasi ALTOMAGIC 1.5.57, untuk melengkapi bagian Data Safety pada Google Play Console dan untuk transparansi kepada pengguna.
 
 ## 1. Prinsip
 

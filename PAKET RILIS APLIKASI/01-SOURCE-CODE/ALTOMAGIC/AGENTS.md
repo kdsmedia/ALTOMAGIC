@@ -1069,6 +1069,39 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.5.57 release: the drive pedals no longer leave their own noise (2026-12-31)
+
+Owner report: "Hilangkan suara grounding yang berisik di (fuzz, dist, dan lainnya)" - after a
+note the fuzz and the distortion left a hum/hiss tail that the clean chain did not have.
+
+* Measured on the host (`/tmp/probe/pedal.cpp`, mains hum with six harmonics at -40 dBFS plus
+  -55 dBFS of hiss, note -20 dBFS): the tail after the note was **-39.5 dBFS behind the fuzz**
+  and -40.9 behind the dist, against -62.4 for the clean chain. The 50 Hz residual was already
+  -68 dBFS, so what the owner heard was the *broadband* residual: every expander in the chain
+  works at the level the ADC handed us, and a fuzz with 40 dB of gain lifts that residual
+  straight back into the room. Nothing at the input can fix it.
+* `Chain` therefore mutes the mono lane **after the pedals and before the time effects**
+  (`driveFloorMix_`, so a delay or reverb tail is never chopped). The first attempt was an
+  `AdaptiveFloor` on the pedal output with a -38 dBFS ceiling: it caught the fuzz (tail
+  -215 dBFS) but it also ducked a quiet clean note, because a ceiling low enough to catch a
+  pedal's residual is also a hard threshold above a softly played note - `dspcheck` reported
+  `input +18 dB: note +30.1 dB` and a clean decay lost 15 dB. Do not put a floor tracker there.
+* The stage is keyed from the **guitar**: it follows `floor_.gain()`, the gain the input
+  expander is holding, mapped 1.0 at -6 dB to 0 at -30 dB with a 30 ms smoothing. While a note
+  sounds the input expander is open, so the mute is transparent; when the guitar stops it
+  fades the pedal lane out, and the noise the pedal made goes with it.
+* Result: fuzz tail -46.7 -> -211.7 dBFS, dist tail -146.6 dBFS, note +0.3 dB, decay +0.4 dB,
+  clean decay identical to NOISE OFF. Library untouched (-15.3 .. -15.9 dBFS RMS, 0 silent /
+  clipping / ringing / runaway / noisy), cost still 8.5 % of one core.
+* Guards in `tools/dspcheck.cpp` `driveNoisePass()`: fuzz tail < -100 dBFS, dist tail
+  < -100 dBFS, the note may not move more than 1 dB, and a 1.1/s decay may not move more
+  than 1.5 dB - the last two are what fail if the stage is keyed from the output again.
+* `AdaptiveFloor::process` grew `updateGains` (default true) so the post-drive stage can hold
+  its gain through a soft reset instead of reading the fade step as signal.
+* versionCode 78, 8,380,146 bytes, sha256
+  `f96b61c4dc5634f33df0a86dcf9fd77483473c355444ce10941016d98eac2da6`, AAB 7,198,767 bytes
+  sha256 `8300e0c4f0640a1b444ea73216e89a88850664b17d54863f85f80ab354a26e3d`. 202 tests pass.
+
 ## 1.5.36 release: readable ink on the keys and the board (2026-12-26)
 
 Owner report: "Ukuran teks di dalam tobol tidak terlihat karena terlalu kecil, perbesar

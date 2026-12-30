@@ -791,6 +791,66 @@ static void hissPass() {
 }
 
 /**
+ * "Suara grounding yang berisik di fuzz dan dist": a high-gain pedal amplifies whatever
+ * the input stage left, so the tail after a note has to be muted after the pedal, not
+ * only before it - and a note, including its decay, must come through untouched.
+ */
+static void driveNoisePass() {
+  struct Out { double note, tail; };
+  auto run = [](int module, int noiseMode, double decayRate) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, 256);
+    p.value[am::MixBlend].store(100.0f);
+    p.value[am::MasterVol].store(72.0f);
+    p.noiseMode.store(noiseMode);
+    for (int m = 0; m < am::kModuleCount; ++m) p.enabled[m].store(m == module);
+    p.enabled[am::kGlobal].store(true);
+    const int n = 256;
+    std::vector<float> in(n), l(n), r(n);
+    am::Noise noise;
+    double noteSum = 0.0, tailSum = 0.0;
+    long noteN = 0, tailN = 0;
+    double ph = 0.0;
+    for (int b = 0; b < (int)(48000.0 * 2.0 / n); ++b) {
+      for (int i = 0; i < n; ++i) {
+        const double t = (double)(b * n + i) / 48000.0;
+        // mains hum with six harmonics, plus the room's hiss
+        double v = 0.0;
+        for (int h = 1; h <= 6; ++h) v += 0.01 / h * std::sin(2.0 * M_PI * 50.0 * h * t);
+        v += 0.0018 * noise.next();
+        if (t < 1.0) v += 0.1 * std::exp(-t * decayRate) * std::sin(ph);
+        in[i] = (float)v;
+        ph += 2.0 * M_PI * 196.0 / 48000.0;
+      }
+      chain.process(in.data(), n, l.data(), r.data());
+      const double t = (double)(b * n) / 48000.0;
+      for (int i = 0; i < n; ++i) {
+        if (t > 0.30 && t < 0.95) { noteSum += double(l[i]) * l[i]; ++noteN; }
+        if (t > 1.25 && t < 1.75) { tailSum += double(l[i]) * l[i]; ++tailN; }
+      }
+    }
+    return Out{10.0 * std::log10(noteSum / std::max(1L, noteN) + 1e-24),
+               10.0 * std::log10(tailSum / std::max(1L, tailN) + 1e-24)};
+  };
+
+  const Out fuzzOff = run(am::kFuzz, 0, 0.0);
+  const Out fuzzOn = run(am::kFuzz, 1, 0.0);
+  const Out distOn = run(am::kDist, 1, 0.0);
+  const Out fuzzDecayOff = run(am::kFuzz, 0, 1.1);
+  const Out fuzzDecayOn = run(am::kFuzz, 1, 1.1);
+  std::printf("drive noise: fuzz tail %6.1f -> %6.1f dBFS | dist tail %6.1f dBFS | "
+              "note %+5.1f dB | decay %+5.1f dB\n",
+              fuzzOff.tail, fuzzOn.tail, distOn.tail, fuzzOn.note - fuzzOff.note,
+              fuzzDecayOn.note - fuzzDecayOff.note);
+  check(fuzzOn.tail < -100.0, "the noise behind a fuzz is not muted between notes");
+  check(distOn.tail < -100.0, "the noise behind the distortion is not muted between notes");
+  check(std::fabs(fuzzOn.note - fuzzOff.note) < 1.0, "the post-drive stage moves a note");
+  check(std::fabs(fuzzDecayOn.note - fuzzDecayOff.note) < 1.5, "the post-drive stage chops a decay");
+}
+
+/**
  * A pickup that drives the ADC past full scale must be pulled back, not clipped.
  *
  * The guard works on what the converter hands us, so the waveform is flat-topped: a
@@ -1388,6 +1448,7 @@ int main() {
   humAutoPass();
   jackClickPass();
   hissPass();
+  driveNoisePass();
   clipGuardPass();
   buzzPass();
   clickPass();

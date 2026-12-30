@@ -1,7 +1,7 @@
 Disclaimer (Penafian) ALTOMAGIC
 ===============================
 
-Dokumen ini adalah bagian dari paket rilis ALTOMAGIC versi 1.5.56.
+Dokumen ini adalah bagian dari paket rilis ALTOMAGIC versi 1.5.57.
 
 1. Bukan pengganti peralatan profesional
 ----------------------------------------
@@ -54,6 +54,6 @@ kebijakan layanan tersebut.
 7. Informasi dokumentasi
 ------------------------
 
-Dokumentasi teknis dalam paket ini menggambarkan versi 1.5.56 (versionCode
-77). Tampilan Google Play Console dan kebijakan Google dapat berubah setelah
+Dokumentasi teknis dalam paket ini menggambarkan versi 1.5.57 (versionCode
+78). Tampilan Google Play Console dan kebijakan Google dapat berubah setelah
 dokumen ini dibuat; selalu periksa tampilan terbaru di Play Console.

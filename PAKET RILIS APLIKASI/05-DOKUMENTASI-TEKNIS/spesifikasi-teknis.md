@@ -14,7 +14,7 @@
 | minSdk | 26 (Android 8.0 Oreo) |
 | ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
 | Ukuran APK rilis | 8.380.177 byte |
-| Ukuran AAB rilis | 7.195.785 byte |
+| Ukuran AAB rilis | 7.198.767 byte |
 | SHA-256 APK | `539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf` |
 | SHA-256 AAB | `fc96bba630783dd15fe678b9d35b1e64da5cd15aa509eeab0a01fec40e9c56588f9880f24808f6d380ef5632512e8` |
 | Sertifikat penandatangan | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
@@ -122,13 +122,13 @@ Kunci dan kata sandi **tidak** disertakan dalam paket ini. Lihat `02-BUILD/DOKUM
 
 ```bash
 # versi di dalam APK
-$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.56-release.apk | head -2
+$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.57-release.apk | head -2
 
 # tanda tangan
-$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.56-release.apk
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.57-release.apk
 
 # sidik jari berkas
-sha256sum ALTOMAGIC-1.5.56-release.apk ALTOMAGIC-1.5.56-release.aab
+sha256sum ALTOMAGIC-1.5.57-release.apk ALTOMAGIC-1.5.57-release.aab
 ```
 
 Hasil verifikasi untuk paket ini tercatat di `02-BUILD/VERIFIKASI-BUILD.md`.
