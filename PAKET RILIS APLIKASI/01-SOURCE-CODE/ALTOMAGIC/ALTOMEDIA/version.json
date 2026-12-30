@@ -1,26 +1,27 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.5.50",
-  "version_code": 71,
+  "version_name": "1.5.51",
+  "version_code": 72,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99",
-  "size_bytes": 8299242,
+  "sha256": "9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a",
+  "size_bytes": 8299474,
   "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.5.50 - Headset saja: speaker & mikrofon ponsel dimatikan",
-  "description": "Ponsel tidak lagi memakai speaker dan mikrofonnya sendiri. Mulai 1.5.50 input dan output hanya lewat headset 3,5 mm 4-kontak (TRRS) atau adaptor USB audio: mikrofon headset menjadi input, earphone menjadi output. Bila jack belum tercolok, unit menampilkan pita merah \"COLOK HEADSET TRRS\" dan mesin tidak menyala, jadi tidak ada suara ruangan yang ikut masuk dan tidak ada speaker ponsel yang berbunyi. Suara, pustaka 13 patch, dan tampilan panel tidak berubah dari 1.5.49.",
+  "title": "ALTOMAGIC 1.5.51 - Dengung, desis, dan kretek dibersihkan",
+  "description": "Tahap pembersihan sinyal di depan rantai ditulis ulang. Frekuensi listrik dideteksi dari sinyalnya sendiri, jadi notch mengikuti 50 atau 60 Hz sesuai ruangan, bukan sesuai wilayah ponsel; dua belas harmonisanya diturunkan sehingga dengung 50 Hz tinggal -73 dBFS. Expander pelacak lantai derau menurunkan desis preamp ponsel sampai 24 dB tanpa menyentuh nada, penjaga klik memperbaiki kretek jack satu sampel, dan penjaga clip menarik gain sebelum pickup panas memotong gelombang. Ring input kini memakai interpolasi Hermite (galat 0,003% vs 0,15%) dan koreksi drift dibatasi 0,2%.",
   "changelog": [
-    "Speaker dan mikrofon ponsel dimatikan. Pemilihan endpoint hanya menerima headset kabel TRRS (TYPE_WIRED_HEADSET, TYPE_WIRED_HEADPHONES) atau adaptor USB audio; speaker, earpiece, dan mikrofon bawaan tidak pernah dipilih.",
-    "Bila jack kosong unit tidak menyala: panel tetap tampil dengan pita merah \"COLOK HEADSET TRRS - SPEAKER & MIKROFON PONSEL DIMATIKAN\", dan mesin melaporkan kegagalan HEADSET alih-alih diam-diam memakai speaker.",
-    "Pilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING. Kartu Routing & Latency kini mencetak kebijakan tetap untuk input dan output; yang masih bisa diatur hanya sample rate (44,1/48 kHz) dan buffer (AUTO/LOW/AMAN).",
-    "Nilai rute SPEAKER atau MIC HP yang tersimpan dari versi lama dibaca sebagai AUTO, jadi pembaruan tidak membuat aplikasi berhenti.",
-    "Kunci ganda di mesin audio: setHeadsetOnly di sisi native menolak membuka stream tanpa device id eksplisit, sehingga kesalahan di sisi Kotlin tidak bisa jatuh ke perangkat bawaan.",
-    "Mencolok headset menyalakan mesin kembali tanpa menekan apa pun; melepasnya langsung memutingkan output.",
-    "Penjaga baru: AudioRouteTest memastikan speaker dan mikrofon bawaan tidak pernah dipilih serta headset menang atas Bluetooth dan USB; PanelRenderTest memeriksa pita merah pada render panel.",
-    "Suara, 13 patch pustaka, dan tata letak panel tidak berubah dari 1.5.49.",
-    "Versi 1.5.50 (versionCode 71). APK dan AAB dibangun dari sumber yang sama dan ditandatangani dengan kunci rilis yang sama."
+    "Detektor frekuensi listrik baru: notch mengikuti 50/60 Hz yang benar-benar ada di sinyal, bukan wilayah ponsel. Dengung 50 Hz -73 dBFS, 60 Hz -96 dBFS.",
+    "Dua belas notch harmonisa (50..600 Hz pada 50 Hz, 60..720 Hz pada 60 Hz) pada Q 24, jadi lebarnya sekitar 2 Hz dan tidak menggerus gitar.",
+    "Expander pelacak lantai derau menggantikan ambang tetap -68 dBFS: desis preamp ponsel -59,7 dBFS turun ke -83,3 dBFS, nada tidak berubah.",
+    "Penjaga klik jack memperbaiki lonjakan satu sampel dengan uji garis antar-tetangga: sembilan kretek pada uji hilang, puncak keluaran tetap 0,11.",
+    "Penjaga clip input menarik gain sebelum filter (-12 dB pada masukan 1,4 kali skala penuh, puncak 0,920, tanpa NaN).",
+    "Underrun input tidak lagi mengisi nol: sampel terakhir ditahan dan meluruh, jadi klik saat buffer telat hilang.",
+    "Ring input memakai interpolasi Hermite empat titik (galat 0,003% vs 0,15% linear pada drift 0,2%) dan koreksi drift dibatasi 0,2%.",
+    "Seluruh 13 patch diukur ulang lewat rantai asli: -15,6 sampai -16,0 dBFS RMS, puncak tertinggi 0,632, nol senyap, clip, berdering, atau berisik.",
+    "Biaya DSP tetap 8,3% satu inti desktop dengan seluruh modul menyala, jauh di bawah anggaran 15%.",
+    "Artikel blog dan dokumen legal kini hanya tersedia sebagai teks biasa (.txt) agar mudah disalin; versi HTML dihapus dari paket."
   ],
   "packs": [
     {
@@ -34,8 +35,8 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.5.50",
-  "notes": "Ponsel tidak lagi memakai speaker dan mikrofonnya sendiri.\nSuara hanya lewat headset 3,5 mm 4-kontak (TRRS): mikrofon headset menjadi input,\nearphone menjadi output. Bila jack belum tercolok, unit menampilkan pita merah\n\"COLOK HEADSET TRRS\" dan mesin tidak menyala, jadi tidak ada suara ruangan yang\nikut masuk dan tidak ada speaker ponsel yang berbunyi.\nPilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING; yang tersisa hanya\nheadset (atau adaptor USB audio bila jack ponsel rusak). Melepas jack saat bermain\nlangsung mematikan output; mencolokkannya lagi menyalakan mesin kembali.",
+  "latest": "1.5.51",
+  "notes": "Dengung listrik. Detektor baru membaca sinyal gitar dan menyimpulkan sendiri apakah jaringan listrik di tempat Anda 50 Hz atau 60 Hz; dulu pilihannya mengikuti wilayah ponsel, sehingga ponsel yang disetel Indonesia di jaringan 60 Hz justru memotong 50 Hz dan dengungnya lolos utuh. Kini dua belas notch (harmonisa 1..12) mengikuti hasil deteksi: dengung 50 Hz keluar di -73 dBFS, dan uji 60 Hz di -96 dBFS, keduanya sekitar 50 dB di bawah nada gitar.\nDesis. Expander di depan rantai tidak lagi memakai ambang tetap -68 dBFS. Ia melacak lantai derau ruangan, jadi desis preamp ponsel yang duduk di -55 dBFS pun ikut turun: diukur -59,7 dBFS masuk menjadi -83,3 dBFS keluar, sementara nada -20 dBFS lewat tanpa berubah satu dB. Ambangnya tidak pernah naik ke atas nada yang sedang berbunyi, karena lantai hanya boleh turun cepat dan naik pelan.\nKretek. Tiga penyebab ditutup. Kretek jack (lonjakan satu sampel) diperbaiki dengan membandingkan sampel itu terhadap garis antara dua tetangganya, sehingga hanya lonjakan yang diganti dan serangan pick tidak tersentuh. Pickup panas tidak lagi dipotong di biquad pertama: gain ditarik sebelum filter melihatnya (uji masukan 1,4 kali skala penuh: -12 dB, puncak 0,920, tanpa NaN). Dan saat buffer input kurang, sampel terakhir ditahan lalu meluruh, bukan langsung nol yang dulu terdengar sebagai klik.\nKualitas konversi. Pembacaan ring input kini memakai interpolasi Hermite empat titik: pada drift 0,2% galatnya 0,003% terhadap 0,15% milik interpolasi linear, jadi ujung tinggi gitar tidak lagi berbutir. Koreksi drift juga diperlambat dan dibatasi 0,2% (sekitar 3,5 sen) supaya koreksinya sendiri tidak terdengar.\nPustaka tidak berubah isinya, hanya diukur ulang: 13 patch duduk di -15,6 sampai -16,0 dBFS RMS dengan puncak tertinggi 0,632, nol patch senyap, clip, berdering, atau berisik.",
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"
 }

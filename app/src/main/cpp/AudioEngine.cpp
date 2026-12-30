@@ -34,9 +34,10 @@ constexpr int kStarveFade = 256;  // cosine ramp after the ring ran dry or re-al
 /** Hard ceiling on ring occupancy. Anything above this is audio the player would hear
  *  late, so the read pointer is pulled back to the newest samples instead. */
 constexpr double kMaxRingMs = 120.0;
-/** Largest read-rate correction: 0.3 % is ~5 cents, below what a guitar shows. */
-constexpr double kMaxDrift = 0.003;
-constexpr double kDriftGain = 0.05;
+/** Largest read-rate correction: 0.2 % is ~3.5 cents, below what a guitar shows. */
+constexpr double kMaxDrift = 0.002;
+/** Slow enough that the correction itself is sub-audio: it used to chase every block. */
+constexpr double kDriftGain = 0.02;
 }  // namespace
 
 AudioEngine::AudioEngine() {
@@ -92,6 +93,7 @@ int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool want
   ring_.reset();  // counter only: the storage stays put, the input callback may be live
   readPos_ = 0.0;
   readRate_ = 1.0;
+  lastGood_ = 0.0f;
   starveFade_ = kStarveFade;
   ceilingLogged_ = false;
   hasInput_.store(inputOk);
@@ -316,7 +318,15 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
     mono[got] = ring_.sampleAt(pos);
   }
   if (got < numFrames) {
-    std::fill(mono + got, mono + numFrames, 0.0f);
+    // A hard zero here was a step in the waveform, i.e. an audible click on every
+    // underrun. The last good sample is held and decayed instead, which the fade below
+    // then blends back into live audio.
+    const float hold = got > 0 ? mono[got - 1] : lastGood_;
+    const int missing = numFrames - got;
+    for (int i = 0; i < missing; ++i) {
+      const float k = 1.0f - static_cast<float>(i) / static_cast<float>(missing);
+      mono[got + i] = hold * k;
+    }
     // Nothing captured yet (or the input stopped): resume at the newest sample
     // rather than replaying history.
     pos = end > 0.0 ? end : 0.0;
@@ -324,6 +334,8 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
       xruns_.fetch_add(1);
       starveFade_ = kStarveFade;
     }
+  } else if (numFrames > 0) {
+    lastGood_ = mono[numFrames - 1];
   }
   readPos_ = pos;
 

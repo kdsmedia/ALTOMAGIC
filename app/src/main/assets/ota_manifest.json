@@ -1,28 +1,28 @@
 {
   "channel": "stable",
-  "latest": "1.5.50",
+  "latest": "1.5.51",
   "mode": "flexible",
-  "version_name": "1.5.50",
-  "version_code": 71,
+  "version_name": "1.5.51",
+  "version_code": 72,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "title": "ALTOMAGIC 1.5.50 - Headset saja: speaker & mikrofon ponsel dimatikan",
-  "description": "Posisi default unit sekarang bersih. Slot 01-A diisi patch baru CLEAN ROOM: preamp AP-5 pada tipe CLEAN (330 V, headroom paling lebar), tanpa pedal drive maupun distorsi, hanya kompresor ringan dan ekor reverb pendek. Diukur lewat rantai DSP asli: -16,0 dBFS RMS, puncak 0,426, harmonisa kedua -141 dB, jadi gitar terdengar seperti gitar, bukan seperti pedal yang menyala. Pustaka menjadi 13 patch dalam dua bank; dua belas patch konversi tetap ada dan bergeser satu slot.",
-  "notes": "Ponsel tidak lagi memakai speaker dan mikrofonnya sendiri.\nSuara hanya lewat headset 3,5 mm 4-kontak (TRRS): mikrofon headset menjadi input,\nearphone menjadi output. Bila jack belum tercolok, unit menampilkan pita merah\n\"COLOK HEADSET TRRS\" dan mesin tidak menyala, jadi tidak ada suara ruangan yang\nikut masuk dan tidak ada speaker ponsel yang berbunyi.\nPilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING; yang tersisa hanya\nheadset (atau adaptor USB audio bila jack ponsel rusak). Melepas jack saat bermain\nlangsung mematikan output; mencolokkannya lagi menyalakan mesin kembali.",
+  "title": "ALTOMAGIC 1.5.51 - Dengung, desis, dan kretek dibersihkan",
+  "description": "Tahap pembersihan sinyal di depan rantai ditulis ulang. Frekuensi listrik dideteksi dari sinyalnya sendiri, jadi notch mengikuti 50 atau 60 Hz sesuai ruangan, bukan sesuai wilayah ponsel; dua belas harmonisanya diturunkan sehingga dengung 50 Hz tinggal -73 dBFS. Expander pelacak lantai derau menurunkan desis preamp ponsel sampai 24 dB tanpa menyentuh nada, penjaga klik memperbaiki kretek jack satu sampel, dan penjaga clip menarik gain sebelum pickup panas memotong gelombang. Ring input kini memakai interpolasi Hermite (galat 0,003% vs 0,15%) dan koreksi drift dibatasi 0,2%.",
+  "notes": "Dengung listrik. Detektor baru membaca sinyal gitar dan menyimpulkan sendiri apakah jaringan listrik di tempat Anda 50 Hz atau 60 Hz; dulu pilihannya mengikuti wilayah ponsel, sehingga ponsel yang disetel Indonesia di jaringan 60 Hz justru memotong 50 Hz dan dengungnya lolos utuh. Kini dua belas notch (harmonisa 1..12) mengikuti hasil deteksi: dengung 50 Hz keluar di -73 dBFS, dan uji 60 Hz di -96 dBFS, keduanya sekitar 50 dB di bawah nada gitar.\nDesis. Expander di depan rantai tidak lagi memakai ambang tetap -68 dBFS. Ia melacak lantai derau ruangan, jadi desis preamp ponsel yang duduk di -55 dBFS pun ikut turun: diukur -59,7 dBFS masuk menjadi -83,3 dBFS keluar, sementara nada -20 dBFS lewat tanpa berubah satu dB. Ambangnya tidak pernah naik ke atas nada yang sedang berbunyi, karena lantai hanya boleh turun cepat dan naik pelan.\nKretek. Tiga penyebab ditutup. Kretek jack (lonjakan satu sampel) diperbaiki dengan membandingkan sampel itu terhadap garis antara dua tetangganya, sehingga hanya lonjakan yang diganti dan serangan pick tidak tersentuh. Pickup panas tidak lagi dipotong di biquad pertama: gain ditarik sebelum filter melihatnya (uji masukan 1,4 kali skala penuh: -12 dB, puncak 0,920, tanpa NaN). Dan saat buffer input kurang, sampel terakhir ditahan lalu meluruh, bukan langsung nol yang dulu terdengar sebagai klik.\nKualitas konversi. Pembacaan ring input kini memakai interpolasi Hermite empat titik: pada drift 0,2% galatnya 0,003% terhadap 0,15% milik interpolasi linear, jadi ujung tinggi gitar tidak lagi berbutir. Koreksi drift juga diperlambat dan dibatasi 0,2% (sekitar 3,5 sen) supaya koreksinya sendiri tidak terdengar.\nPustaka tidak berubah isinya, hanya diukur ulang: 13 patch duduk di -15,6 sampai -16,0 dBFS RMS dengan puncak tertinggi 0,632, nol patch senyap, clip, berdering, atau berisik.",
   "changelog": [
-    "Patch baru CLEAN ROOM menempati slot 01-A: preamp AP-5 tipe CLEAN (330 V, resistor katoda 2,7 kohm, headroom paling lebar), gain 24%, tanpa pedal drive dan tanpa distorsi, hanya kompresor ringan serta ekor reverb pendek.",
-    "Karena unit memuat slot 01-A saat dinyalakan, posisi default sekarang bersih: yang terdengar pertama kali adalah gitar dan amplifier, bukan patch lead yang menyala dengan pedal drive.",
-    "Pustaka menjadi 13 patch dalam dua bank. Dua belas patch konversi tetap utuh dan bergeser satu slot: DELUXE LEAD kini 01-B, BRIT LEAD 01-C, dan seterusnya sampai DELUXE CLEAN di 02-C.",
-    "Diukur lewat rantai DSP asli: CLEAN ROOM duduk di -16,0 dBFS RMS dengan puncak 0,426, harmonisa kedua -141 dB, lantai derau -139,9 dBFS, dan ekor reverb 1,0 detik. Angka itu yang membuatnya disebut bersih: tidak ada fizz, tidak ada kompresi yang memompa.",
-    "Seluruh 13 patch diukur ulang: RMS -16,0 dBFS (rentang 0,1 dB), puncak 0,368 sampai 0,615, nol patch senyap, clip, berdering, runaway, atau berisik.",
-    "CLEAN ROOM perlu trim +7,7 dB karena preamp tipe CLEAN memang tidak mengompres; batas mesin -24 sampai +12 dB, jadi nilainya sah dan tidak mendorong patch ke limiter.",
-    "Preset yang Anda simpan sendiri di slot 01-A tetap menang: simpanan pengguna selalu menimpa slot pustaka, jadi patch yang sudah dibuat tidak hilang karena penambahan ini.",
-    "Tampilan panel tidak diubah sama sekali: tata letak, tombol, warna, dan alur layar sama seperti 1.5.48. Yang berubah hanya pustaka preset dan posisi default unit.",
-    "Penjaga baru: PresetBankTest menghitung 13 patch, dan PanelRenderTest memastikan slot yang dimuat saat menyala benar-benar bersih - tipe preamp CLEAN, pedal drive dan distorsi mati.",
-    "Versi 1.5.49 (versionCode 70). APK dan AAB dibangun dari sumber yang sama dan ditandatangani dengan kunci rilis yang sama."
+    "Detektor frekuensi listrik baru: notch mengikuti 50/60 Hz yang benar-benar ada di sinyal, bukan wilayah ponsel. Dengung 50 Hz -73 dBFS, 60 Hz -96 dBFS.",
+    "Dua belas notch harmonisa (50..600 Hz pada 50 Hz, 60..720 Hz pada 60 Hz) pada Q 24, jadi lebarnya sekitar 2 Hz dan tidak menggerus gitar.",
+    "Expander pelacak lantai derau menggantikan ambang tetap -68 dBFS: desis preamp ponsel -59,7 dBFS turun ke -83,3 dBFS, nada tidak berubah.",
+    "Penjaga klik jack memperbaiki lonjakan satu sampel dengan uji garis antar-tetangga: sembilan kretek pada uji hilang, puncak keluaran tetap 0,11.",
+    "Penjaga clip input menarik gain sebelum filter (-12 dB pada masukan 1,4 kali skala penuh, puncak 0,920, tanpa NaN).",
+    "Underrun input tidak lagi mengisi nol: sampel terakhir ditahan dan meluruh, jadi klik saat buffer telat hilang.",
+    "Ring input memakai interpolasi Hermite empat titik (galat 0,003% vs 0,15% linear pada drift 0,2%) dan koreksi drift dibatasi 0,2%.",
+    "Seluruh 13 patch diukur ulang lewat rantai asli: -15,6 sampai -16,0 dBFS RMS, puncak tertinggi 0,632, nol senyap, clip, berdering, atau berisik.",
+    "Biaya DSP tetap 8,3% satu inti desktop dengan seluruh modul menyala, jauh di bawah anggaran 15%.",
+    "Artikel blog dan dokumen legal kini hanya tersedia sebagai teks biasa (.txt) agar mudah disalin; versi HTML dihapus dari paket."
   ],
   "packs": [
     {
@@ -36,6 +36,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "release_date": "2026-12-30",
+  "release_date": "2026-12-27",
   "sha256": ""
 }

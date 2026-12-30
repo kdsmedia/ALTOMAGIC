@@ -2,12 +2,12 @@
 
 Dokumen ini menjelaskan tahap preamp AP-5 di `app/src/main/cpp/dsp/Studio.h` (kelas
 `Preamp`) dan model triode di `app/src/main/cpp/dsp/Triode.h` (kelas `TriodeStage`) yang
-menggantikannya sejak versi 1.5.50. Tujuannya agar siapa pun yang merawat kode ini tahu
+menggantikannya sejak versi 1.5.51. Tujuannya agar siapa pun yang merawat kode ini tahu
 apa yang dihitung, mengapa dihitung begitu, dan batas yang masih terbuka.
 
 ## 1. Ringkasan
 
-| Sebelum 1.5.50 | Sejak 1.5.50 |
+| Sebelum 1.5.51 | Sejak 1.5.51 |
 |---|---|
 | Satu `tanh` per tahap, ditambah tiga shelving filter | Dua tahap triode 12AX7 yang dipecahkan dari rangkaian anodanya pada setiap sampel |
 | Kurva simetris: harmonisa ganjil dominan | Kurva kubik asimetris: harmonisa genap dominan pada drive sedang |

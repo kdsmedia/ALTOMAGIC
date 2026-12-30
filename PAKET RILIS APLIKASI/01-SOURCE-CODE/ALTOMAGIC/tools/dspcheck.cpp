@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "dsp/Chain.h"
+#include "dsp/Ring.h"
 
 static int gFail = 0;
 
@@ -628,6 +629,208 @@ static void compKneePass() {
   check(std::isfinite(compRms(36.0f, 0.0f)), "the knee broke silence");
 }
 
+
+/**
+ * The room decides the mains frequency.
+ *
+ * The stored setting says 50 Hz while the supply runs at 60: the notch bank must follow
+ * the supply, or the hum passes untouched. The detector has to make that call from the
+ * signal alone, in the gaps between notes.
+ */
+static void humAutoPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 256);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  p.humFreq.store(50.0f);          // the wrong region on purpose
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n), tail;
+  double ph60 = 0.0;
+  for (int b = 0; b < 200; ++b) {
+    for (int i = 0; i < n; ++i) {
+      // 60 Hz plus four harmonics, -30 dBFS total, and nothing else playing.
+      double v = 0.0;
+      for (int h = 1; h <= 5; ++h) v += std::sin(ph60 * h) / h;
+      in[i] = static_cast<float>(0.09 * v);
+      ph60 += 2.0 * M_PI * 60.0 / 48000.0;
+    }
+    chain.process(in.data(), n, l.data(), r.data());
+    if (b >= 160) for (int i = 0; i < n; ++i) tail.push_back(l[i]);
+  }
+  const double hz = chain.humHz();
+  const double out = goertzelDb(tail, 60.0, 8192);
+  std::printf("hum 60 Hz with a 50 Hz setting: detector %.0f Hz, residual %6.1f dBFS\n", hz, out);
+  check(hz > 59.0 && hz < 61.0, "the detector did not find the 60 Hz supply");
+  check(out < -70.0, "60 Hz hum survives the notch bank");
+}
+
+/**
+ * Jack crackle: single-sample spikes on a clean note.
+ *
+ * A spike is not a fast waveform, it is a broken one, and the chain would amplify it.
+ * The guard has to remove it without touching the note around it.
+ */
+static void jackClickPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 256);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n), tail;
+  double ph = 0.0;
+  int spikes = 0;
+  for (int b = 0; b < 160; ++b) {
+    for (int i = 0; i < n; ++i) {
+      in[i] = static_cast<float>(0.2 * std::sin(ph));
+      ph += 2.0 * M_PI * 220.0 / 48000.0;
+      if ((b * n + i) % 4800 == 0) {   // a spike every 100 ms
+        in[i] = (spikes % 2) ? 0.9f : -0.9f;
+        ++spikes;
+      }
+    }
+    chain.process(in.data(), n, l.data(), r.data());
+    if (b >= 120) for (int i = 0; i < n; ++i) tail.push_back(l[i]);
+  }
+  double peak = 0.0;
+  for (float v : tail) peak = std::max(peak, (double)std::fabs(v));
+  const double note = goertzelDb(tail, 220.0, 8192);
+  std::printf("jack spikes: %d repaired, note %6.1f dBFS, peak %5.3f\n", chain.clickRepairs(),
+              note, peak);
+  check(chain.clickRepairs() >= spikes - 2, "the click guard missed the jack spikes");
+  check(peak < 0.32, "a jack spike reached the output as a transient");
+  check(note > -30.0, "the click guard ate the note");
+}
+
+/**
+ * Hiss from the phone's own preamp.
+ *
+ * The old expander used a fixed -68 dBFS threshold, so a floor at -55 dBFS passed
+ * straight through. The tracked floor has to take at least 20 dB off it while leaving a
+ * -20 dBFS note within 1 dB.
+ */
+static void hissPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 256);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n);
+  am::Noise noise;
+  double sum = 0.0;
+  int count = 0;
+  auto render = [&](bool withNote) {
+    sum = 0.0;
+    count = 0;
+    for (int b = 0; b < 240; ++b) {
+      for (int i = 0; i < n; ++i) {
+        float v = 0.0018f * noise.next();                 // -55 dBFS of hiss
+        if (withNote) v += static_cast<float>(0.1 * std::sin(2.0 * M_PI * 220.0 * (b * n + i) / 48000.0));
+        in[i] = v;
+      }
+      chain.process(in.data(), n, l.data(), r.data());
+      if (b >= 180) for (int i = 0; i < n; ++i) { sum += l[i] * l[i]; ++count; }
+    }
+    return 10.0 * std::log10(std::max(sum / std::max(1, count), 1e-20));
+  };
+  const double hissOut = render(false);
+  const double noteOut = render(true);
+
+  // The same note with no hiss at all: the expander may not move it.
+  am::ParamStore cleanP;
+  am::Chain clean;
+  clean.params_ = &cleanP;
+  clean.prepare(48000.0f, 256);
+  cleanP.value[am::MixBlend].store(100.0f);
+  cleanP.value[am::MasterVol].store(72.0f);
+  double cleanSum = 0.0;
+  int cleanCount = 0;
+  for (int b = 0; b < 240; ++b) {
+    for (int i = 0; i < n; ++i) {
+      in[i] = static_cast<float>(0.1 * std::sin(2.0 * M_PI * 220.0 * (b * n + i) / 48000.0));
+    }
+    clean.process(in.data(), n, l.data(), r.data());
+    if (b >= 180) for (int i = 0; i < n; ++i) { cleanSum += l[i] * l[i]; ++cleanCount; }
+  }
+  const double cleanOut = 10.0 * std::log10(cleanSum / std::max(1, cleanCount));
+
+  const double hissIn = 20.0 * std::log10(0.0018 / std::sqrt(3.0));
+  std::printf("hiss %6.1f dBFS in -> %6.1f dBFS out | note %6.1f dBFS vs clean %6.1f dBFS\n",
+              hissIn, hissOut, noteOut, cleanOut);
+  check(hissOut < hissIn - 18.0, "the expander is not taking the hiss down");
+  check(noteOut > cleanOut - 1.0, "the expander is ducking a real note");
+}
+
+/** A pickup that drives the input past full scale must be pulled back, not clipped. */
+static void clipGuardPass() {
+  am::ParamStore p;
+  am::Chain chain;
+  chain.params_ = &p;
+  chain.prepare(48000.0f, 256);
+  p.value[am::MixBlend].store(100.0f);
+  p.value[am::MasterVol].store(72.0f);
+  p.value[am::InputTrim].store(12.0f);
+  const int n = 256;
+  std::vector<float> in(n), l(n), r(n);
+  double peak = 0.0, ph = 0.0;
+  long nan = 0;
+  for (int b = 0; b < 300; ++b) {
+    for (int i = 0; i < n; ++i) {
+      in[i] = static_cast<float>(1.4 * std::sin(ph));    // far past the rail
+      ph += 2.0 * M_PI * 220.0 / 48000.0;
+    }
+    chain.process(in.data(), n, l.data(), r.data());
+    for (int i = 0; i < n; ++i) {
+      if (!std::isfinite(l[i])) { ++nan; continue; }
+      peak = std::max(peak, (double)std::fabs(l[i]));
+    }
+  }
+  std::printf("hot pickup: guard %5.1f dB, peak %5.3f\n", chain.inputTrimGuardDb(), peak);
+  check(nan == 0, "a hot pickup produced NaN");
+  check(chain.inputTrimGuardDb() < -2.0, "the clip guard never pulled the gain back");
+  check(peak <= 0.9201, "the hot pickup broke the output ceiling");
+}
+
+/**
+ * The ring resampler.
+ *
+ * Capture and playback drift, so the read pointer is fractional. Linear interpolation
+ * leaves a position-dependent error that a bright signal turns into a grainy top end;
+ * the Hermite below has to be measurably cleaner at the same drift.
+ */
+static void ringPass() {
+  am::FloatRing ring;
+  ring.resize(4096);
+  const int n = 4800;                       // 100 ms of 1 kHz
+  std::vector<float> src(n);
+  for (int i = 0; i < n; ++i) src[i] = static_cast<float>(0.5 * std::sin(2.0 * M_PI * 1000.0 * i / 48000.0));
+  ring.writeBlock(src.data(), n);
+  // Error against the ideal sine at the same instant: the honest measure of an
+  // interpolator, because the drift moves the tone a couple of Hz and a Goertzel on the
+  // nominal frequency would read that as distortion.
+  auto thdAt = [&](bool cubic) {
+    const int cap = 2048;
+    double pos = 1000.0, err = 0.0, sig = 0.0;
+    for (int i = 0; i < cap; ++i, pos += 1.002) {
+      const double want = 0.5 * std::sin(2.0 * M_PI * 1000.0 * pos / 48000.0);
+      const double got = cubic ? ring.sampleAt(pos) : ring.sampleAtLinear(pos);
+      err += (got - want) * (got - want);
+      sig += want * want;
+    }
+    return std::sqrt(err / sig) * 100.0;
+  };
+  const double lin = thdAt(false);
+  const double cub = thdAt(true);
+  std::printf("ring resample at 0.2 %% drift: linear %5.2f %%, cubic %5.3f %% error\n", lin, cub);
+  check(cub < lin * 0.5, "the cubic resampler is not cleaner than the linear one");
+  check(cub < 0.05, "the ring resampler error is above 0.05 %");
+}
+
 int main() {
   std::printf("== level and distortion (220 Hz sine, -14 dBFS in)\n");
   {
@@ -661,10 +864,17 @@ int main() {
 
   std::printf("== hum, DC and self-noise\n");
   humPass();
+  humAutoPass();
+  jackClickPass();
+  hissPass();
+  clipGuardPass();
   buzzPass();
   clickPass();
   dcPass();
   silencePass();
+
+  std::printf("== input ring resampler\n");
+  ringPass();
 
   std::printf("== stability at extreme settings\n");
   stabilityPass();

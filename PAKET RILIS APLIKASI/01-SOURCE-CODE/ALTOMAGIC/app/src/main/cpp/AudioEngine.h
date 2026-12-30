@@ -12,50 +12,10 @@
 #include <vector>
 
 #include "dsp/Chain.h"
+#include "dsp/Ring.h"
 #include "dsp/Spectrum.h"
 
 namespace am {
-
-/**
- * Input ring with a fractional read pointer.
- *
- * Capture and playback are two Oboe streams, so their clocks differ by a few ppm.
- * Reading whole blocks at a fixed rate made the ring slowly drain or overflow, and
- * every correction was a hard jump: that is the stutter and the "kretek" crackle on
- * a long take. Reading at a *slightly* adjustable rate (a few cents of pitch, which
- * nobody hears) keeps the occupancy pinned instead.
- */
-class FloatRing {
- public:
-  /** Clears the counter only: the storage is allocated once and never moved while
-   *  the input callback may be writing into it. */
-  void reset() { write_.store(0, std::memory_order_release); }
-
-  void resize(int sizePow2) {
-    size_ = sizePow2;
-    mask_ = size_ - 1;
-    data_.assign(size_, 0.0f);
-    write_.store(0);
-  }
-  void writeBlock(const float* src, int n) {
-    const int w = write_.load(std::memory_order_relaxed);
-    for (int i = 0; i < n; ++i) data_[(w + i) & mask_] = src[i];
-    write_.store(w + n, std::memory_order_release);
-  }
-  int writeIndex() const { return write_.load(std::memory_order_acquire); }
-
-  /** Linear interpolation at a fractional absolute index. */
-  inline float sampleAt(double pos) const {
-    const int i0 = static_cast<int>(pos);
-    const float f = static_cast<float>(pos - i0);
-    return data_[i0 & mask_] * (1.0f - f) + data_[(i0 + 1) & mask_] * f;
-  }
-
- private:
-  std::vector<float> data_;
-  int size_ = 0, mask_ = 0;
-  std::atomic<int> write_{0};
-};
 
 class AudioEngine {
  public:
@@ -170,6 +130,8 @@ class AudioEngine {
   /** Read rate relative to nominal; the drift controller nudges it by a few ppm. */
   double readRate_ = 1.0;
   int starveFade_ = 0;
+  /** Last sample handed to the chain: an underrun holds it instead of stepping to 0. */
+  float lastGood_ = 0.0f;
 
   /** Counts callbacks that are inside the DSP right now. */
   std::atomic<int> activeCallbacks_{0};

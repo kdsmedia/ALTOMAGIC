@@ -40,7 +40,8 @@ def wanted(paths: list[str]) -> set[str]:
 
 def main() -> int:
     check = "--check" in sys.argv
-    want = wanted(tracked())
+    # A file deleted in the working tree is still listed by git until it is committed.
+    want = {p for p in wanted(tracked()) if os.path.exists(os.path.join(ROOT, p))}
     copied, removed = [], []
     for rel in sorted(want):
         src = os.path.join(ROOT, rel)

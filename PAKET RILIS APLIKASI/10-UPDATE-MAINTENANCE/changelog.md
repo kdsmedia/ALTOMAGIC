@@ -3,37 +3,36 @@
 
 Format mengikuti Keep a Changelog, versi mengikuti SemVer.
 
-## [1.5.50] - 2026-12-30
+## [1.5.51] - 2026-12-27
 
 ### Diubah
-- **Mikrofon dan speaker ponsel dimatikan permanen.** Input dan output hanya lewat
-  jalur headset 3,5 mm 4-kontak (TRRS): mikrofon headset menjadi input, earphone
-  menjadi output. Mesin menolak menyala bila jack kosong, jadi tidak ada suara ruangan
-  yang ikut masuk dan tidak ada speaker ponsel yang berbunyi.
-- Rute `SPEAKER` dan `MIC HP` dihapus dari `AudioSettings.Route`; halaman SETING
-  menampilkan kebijakan tetap ("Headset TRRS (mikrofon ponsel dimatikan)" dan
-  "Headset (speaker ponsel dimatikan)"). Nilai lama di SharedPreferences dibaca
-  sebagai AUTO, jadi tidak ada yang crash saat pembaruan.
-- Pemilihan endpoint pindah ke `AudioRoute.pickOutput` / `pickInput`: headset kabel
-  lebih dulu, lalu adaptor USB audio. Speaker, earpiece, dan mikrofon bawaan tidak ada
-  dalam daftar, sehingga platform tidak bisa lagi memilihnya sebagai default.
-- Melepas jack saat bermain langsung mematikan output; mencolokkannya kembali
-  menyalakan mesin (dulu hanya unmute).
+- **Dengung listrik dideteksi, bukan ditebak.** `HumDetector` (`cpp/dsp/Clean.h`)
+  menjalankan Goertzel 40..70 Hz beresolusi 4 Hz atas riwayat 8192 sampel dan mengunci
+  50 atau 60 Hz; notch bank mengikuti hasil itu. Ponsel yang disetel Indonesia di jaringan
+  60 Hz dulu memotong 50 Hz dan membiarkan dengungnya utuh.
+- Notch bertambah dari 8 menjadi **12 harmonisa** (50..600 Hz / 60..720 Hz) pada **Q 24**
+  (sekitar 2 Hz lebar). Q 12 menggerus 1,6 dB low mid pada patch bersih.
+- **Expander melacak lantai derau ruangan.** `AdaptiveFloor` menggantikan ambang tetap
+  -68 dBFS: lantai turun dalam 30 ms dan naik pelan 2 s, kurva duck akar kuadrat di bawah
+  ambang. Setelan rantai: -50 / +12 / 30.
+- **Kretek jack diperbaiki, bukan dihaluskan.** `ClickGuard` membandingkan sampel dengan
+  garis antar-tetangga (lookahead 1 sampel); tepi yang memang ter-clip tidak disentuh.
+- **Pickup panas tidak dipotong di biquad.** `ClipGuard` menarik gain sebelum filter
+  pertama: -12 dB pada masukan 1,4x skala penuh, puncak 0,920, tanpa NaN.
+- **Underrun tidak lagi melangkah ke nol.** `AudioEngine::onOutputAudio` menahan sampel
+  terakhir dan meluruhkannya; nol adalah tepi tangga, yaitu klik.
+- Ring input dibaca dengan **Hermite empat titik** (`cpp/dsp/Ring.h`): galat 0,003 %
+  pada drift 0,2 % melawan 0,15 % untuk bacaan linear; koreksi drift dibatasi 0,2 %.
 
-### Ditambah
-- Pita merah di strip status: **"COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL
-  DIMATIKAN"**, tampil selama jack kosong.
-- Kunci ganda di mesin native: `AudioEngine::setHeadsetOnly(true)` menolak membuka
-  stream apa pun tanpa device id eksplisit, jadi kesalahan di sisi Java tidak bisa
-  diam-diam jatuh ke speaker atau mikrofon bawaan.
+### Hasil ukur
+- Dengung 50 Hz: -26,0 dBFS masuk, -73,1 dBFS keluar; uji 60 Hz -96,6 dBFS.
+- Desis: -59,7 dBFS masuk, -83,3 dBFS keluar; nada -20 dBFS tidak berubah.
+- 13 patch: -15,6..-16,0 dBFS RMS, puncak maks 0,632; 0 senyap/clip/berdering/runaway/berisik.
+- Biaya DSP 8,3 % satu inti desktop.
 
 ### Penjaga
-- `AudioRouteTest.theBuiltInSpeakerAndMicrophoneAreNeverChosen` dan
-  `theJackWinsOverEveryOtherEndpoint` (pemilihan endpoint murni, tanpa perangkat).
-- `AudioSettingsTest.aStoredSpeakerOrMicPreferenceFallsBackToAuto`.
-- `SheetsSmokeTest.settingsPageCarriesEveryRequiredSection` kini juga menolak chip
-  SPEAKER / MIC HP dan menuntut kedua baris kebijakan.
-- `PanelRenderTest.anEmptyJackPaintsTheHeadsetBanner` menghitung tinta merah di strip.
+- `tools/dspcheck.cpp`: `humAutoPass`, `jackClickPass`, `hissPass`, `clipGuardPass`,
+  `ringPass` - membatalkan satu blok akan menggagalkan pass-nya.
 - 183 tes dijalankan, 183 lulus.
 
 ## [1.5.49] - 2026-12-30

@@ -13,10 +13,10 @@
 | targetSdk | 36 (Android 16) |
 | minSdk | 26 (Android 8.0 Oreo) |
 | ABI yang dibangun | `arm64-v8a`, `armeabi-v7a`, `x86_64` |
-| Ukuran APK rilis | 8.299.242 byte |
-| Ukuran AAB rilis | 7.093.549 byte |
-| SHA-256 APK | `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99` |
-| SHA-256 AAB | `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0` |
+| Ukuran APK rilis | 8.299.474 byte |
+| Ukuran AAB rilis | 7.102.993 byte |
+| SHA-256 APK | `9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a` |
+| SHA-256 AAB | `f6811764f135ab79099de551e490f3bc66b8f9880f24808f6d380ef5632512e8` |
 | Sertifikat penandatangan | `CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID` |
 
 ## 2. Toolchain
@@ -65,7 +65,7 @@ rekaman ditampung di `FloatRing` sebelum diproses. Aturannya sekarang:
 | Target ring | 2 burst | `AudioEngine` menahan occupancy di sini selama jam stabil |
 | Fade resync | 256 sample | raised-cosine, dipakai saat occupancy diturunkan paksa |
 | Latensi pulang-pergi | input + ring + output | disampel tiap 64 callback, dibaca JNI sebagai `RT` |
-| Pilihan endpoint | `setDeviceId` saat stream dibuka | sejak 1.5.50 hanya headset kabel TRRS (`TYPE_WIRED_HEADSET`, `TYPE_WIRED_HEADPHONES`) atau USB audio (`TYPE_USB_HEADSET`, `TYPE_USB_DEVICE`); speaker, earpiece, dan mikrofon bawaan tidak pernah dipilih, dan tanpa endpoint output mesin menolak menyala |
+| Pilihan endpoint | `setDeviceId` saat stream dibuka | sejak 1.5.51 hanya headset kabel TRRS (`TYPE_WIRED_HEADSET`, `TYPE_WIRED_HEADPHONES`) atau USB audio (`TYPE_USB_HEADSET`, `TYPE_USB_DEVICE`); speaker, earpiece, dan mikrofon bawaan tidak pernah dipilih, dan tanpa endpoint output mesin menolak menyala |
 
 Bila occupancy melewati 120 ms, penunjuk baca ditarik ke sampel terbaru dengan fade,
 sehingga audio tidak pernah lebih tua dari batas itu, dengan konsekuensi satu lompatan
@@ -122,13 +122,13 @@ Kunci dan kata sandi **tidak** disertakan dalam paket ini. Lihat `02-BUILD/DOKUM
 
 ```bash
 # versi di dalam APK
-$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.50-release.apk | head -2
+$ANDROID_HOME/build-tools/36.0.0/aapt2 dump badging ALTOMAGIC-1.5.51-release.apk | head -2
 
 # tanda tangan
-$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.50-release.apk
+$ANDROID_HOME/build-tools/36.0.0/apksigner verify --print-certs ALTOMAGIC-1.5.51-release.apk
 
 # sidik jari berkas
-sha256sum ALTOMAGIC-1.5.50-release.apk ALTOMAGIC-1.5.50-release.aab
+sha256sum ALTOMAGIC-1.5.51-release.apk ALTOMAGIC-1.5.51-release.aab
 ```
 
 Hasil verifikasi untuk paket ini tercatat di `02-BUILD/VERIFIKASI-BUILD.md`.

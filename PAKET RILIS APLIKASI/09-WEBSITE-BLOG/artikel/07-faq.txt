@@ -4,7 +4,7 @@ FAQ ALTOMAGIC: Pertanyaan yang Sering Diajukan
 Ringkasan untuk kolom deskripsi/meta:
 Jawaban atas pertanyaan yang sering diajukan tentang ALTOMAGIC: harga, izin mikrofon, latensi, preset, pembaruan, dan privasi.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
 
 Kumpulan pertanyaan nyata tentang ALTOMAGIC, dijawab singkat dan jujur. Bila pertanyaan Anda tidak ada di sini, gunakan halaman kontak.
 
@@ -158,4 +158,4 @@ Ya: Oboe, AndroidX, Kotlin, dan Play Core. Daftar dan lisensinya ada di halaman 
 
 Masih ada pertanyaan?
 
-Kirim melalui halaman kontak dengan menyertakan model ponsel, versi Android, dan versi aplikasi (1.5.50).
+Kirim melalui halaman kontak dengan menyertakan model ponsel, versi Android, dan versi aplikasi (1.5.51).

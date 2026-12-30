@@ -68,7 +68,7 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.50
+1.5.51
 - Speaker dan mikrofon ponsel dimatikan: input dan output hanya lewat headset 3,5 mm 4-kontak (TRRS).
 - Jack kosong = unit tidak menyala, dan panel menampilkan pita merah "COLOK HEADSET TRRS".
 - Pilihan rute SPEAKER dan MIC HP dihapus dari halaman SETING.

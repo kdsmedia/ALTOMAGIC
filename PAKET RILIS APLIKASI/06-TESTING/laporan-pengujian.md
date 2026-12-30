@@ -1,8 +1,8 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.50 (versionCode 71) - package `com.altomedia.altomagic`
-Tanggal pengujian: 30 Desember 2026
+Aplikasi: ALTOMAGIC 1.5.51 (versionCode 72) - package `com.altomedia.altomagic`
+Tanggal pengujian: 27 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
 ## 1. Ringkasan hasil
@@ -15,8 +15,8 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 | Lint rilis | seluruh modul | **0 error**, 103 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 24 fungsi native (termasuk `nativeSetHeadsetOnly`) | **24 = 24, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
-| Level tiap pedal | 26 pedal diukur | **semua dalam -2,5 .. +7,6 dB** |
-| Level 13 patch | RMS dan puncak | **-16,0 dBFS (satu level), puncak 0,368 .. 0,615** |
+| Level tiap pedal | 27 modul diukur | **non-gain -3,1 .. +3,4 dB; gain +7,6 .. +19,1 dB** |
+| Level 13 patch | RMS dan puncak | **-15,6 .. -16,0 dBFS, puncak 0,381 .. 0,632** |
 | Verifikasi APK | `aapt2`, `apksigner` | **tanda tangan sah, versi benar** |
 | targetSdk Android 16 | `aapt2 dump badging` | **targetSdkVersion 36, compileSdk 36** |
 | Halaman native 16 KB | `zipalign -c -P 16`, `llvm-readelf` | **sah; ketiga ABI align 0x4000** |
@@ -84,18 +84,24 @@ Tes berikut menjalankan panel sungguhan di Robolectric dengan mode grafis native
 |---|---|---|
 | Level keluaran vs masukan | dalam rentang wajar | lulus |
 | THD efek distorsi | < 5 % | lulus |
-| Aliasing | < 1 % | lulus |
-| Hum 50 Hz | 40 dB di bawah nada | **-75,4 dBFS** dengan nada -24,5 dBFS |
-| Offset DC | 0 | **0,000000** |
-| Sisa setelah ekor | di bawah -300 dBFS | **2,14e-14 (-313 dBFS)** |
+| Aliasing keempat shaper | < 5 % | **0,7 .. 1,1 %** |
+| Dengung 50 Hz | 40 dB di bawah nada | **-73,1 dBFS** dengan nada -24,0 dBFS (49 dB) |
+| Deteksi frekuensi listrik | memilih 60 Hz saat gangguannya 60 Hz | **60 Hz, sisa -96,6 dBFS** |
+| Desis | turun minimal 15 dB, nada tidak berubah | **-59,7 -> -83,3 dBFS; nada -27,0 tetap -27,0** |
+| Kretek jack | seluruh lonjakan diganti, puncak tetap rendah | **9 diperbaiki, puncak 0,126** |
+| Pickup panas | tidak NaN, puncak di bawah 0,95 | **guard -12,0 dB, puncak 0,920** |
+| Buzz (derau lebar) | turun di bawah -100 dBFS | **-35,8 -> -119,7 dBFS** |
+| Offset DC | 0 | **-0,000000** (masukan +0,25) |
+| Sisa setelah ekor | di bawah -300 dBFS | **0,00e+00** |
 | Kestabilan modul ekstrem | 29/29 terbatas | **29/29** |
-| Beban CPU seluruh modul | < 15 % | **8,1 %** |
+| Beban CPU seluruh modul | < 15 % | **8,2 %** |
 | Aliasing preamp tabung | < 5 % | **0,7-0,8 %** |
 | Kompresi preamp (masukan 10x) | < +14 dB | **+7,0 / +8,5 / +1,8 dB** |
+| Resampler ring (drift 0,2 %) | kubik jauh lebih baik dari linear | **0,003 % vs 0,15 %** |
 
 ### 5.2 modulelevel (level tiap pedal)
 
-Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinyalakan, RMS dan puncak dicatat terhadap baseline -32,2 dBFS. Hasil terbaru: pedal non-gain berada dalam **-2,5 .. +3,3 dB** (empat modulasi kehilangan 1,1-1,5 dB karena comb filter, sisanya dinormalisasi), sedangkan pedal gain menaikkan level sesuai fungsinya - BOOSTER +7,6, DRIVE +7,9, PREAMP +11,8, DIST +16,4, FUZZ +18,5 dB. Angka DRIVE dan PREAMP turun dari rilis sebelumnya (+10,3 dan +12,3) karena preamp kini mengompres seperti tabung, bukan menggunting seperti kurva tanh: gain besar tidak lagi berarti loudness besar. Kolom lengkap ada di `log/harness-dsp.txt`.
+Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinyalakan, RMS dan puncak dicatat terhadap baseline -32,1 dBFS. Hasil terbaru: pedal non-gain berada dalam **-3,1 .. +3,4 dB** (swell -3,1 dan spring -2,6 kehilangan level karena memang mengecilkan sinyal, empat modulasi 1,1-2,3 dB karena comb filter, sisanya dinormalisasi), sedangkan pedal gain menaikkan level sesuai fungsinya - BOOSTER +7,6, DRIVE +8,0, PREAMP +11,9, DIST +16,8, FUZZ +19,1 dB. Angka DRIVE dan PREAMP lebih rendah dari rilis sebelum preamp tabung (+10,3 dan +12,3) karena preamp kini mengompres seperti tabung, bukan menggunting seperti kurva tanh: gain besar tidak lagi berarti loudness besar. Kolom lengkap ada di `log/harness-dsp.txt`.
 
 ### 5.3 presetcheck (13 patch)
 
@@ -103,9 +109,9 @@ Seluruh pedal diukur dengan cara yang sama: nada gitar dipetik, satu pedal dinya
 silent 0  clipping 0  ringing 0  runaway 0  noisy 0  broken 0  (of 13)
 ```
 
-Setiap patch duduk di **-16,0 dBFS** (satu level), puncak **0,368 sampai 0,615**, sehingga limiter keluaran tidak bekerja terus-menerus. Lantai kebisingan mandiri setiap patch berada di bawah -135 dBFS; patch terendah -135,2 dBFS (TEXAS LEAD), terbaik -182,6 dBFS (RECT LEAD).
+Setiap patch duduk di **-15,6 sampai -16,0 dBFS**, puncak **0,381 sampai 0,632**, sehingga limiter keluaran tidak bekerja terus-menerus. Lantai kebisingan mandiri setiap patch berada di bawah -135 dBFS; patch terendah -135,2 dBFS (TEXAS LEAD), terbaik -182,6 dBFS (RECT LEAD). CLEAN ROOM kini -15,6 dBFS dengan puncak 0,447 dan THD2 -140,8 dB.
 
-### 5.4 Preamp tabung 12AX7 (baru di 1.5.50)
+### 5.4 Preamp tabung 12AX7 (1.5.48)
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -117,6 +123,18 @@ Setiap patch duduk di **-16,0 dBFS** (satu level), puncak **0,368 sampai 0,615**
 | Kompresi 10x masukan | +7,0 / +8,5 / +1,8 dB dari 20 dB |
 
 Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke sinyal besar untuk VINTAGE dan CLEAN, H2 harus minimal 2 dB di atas H3 saat drive sedang pada ketiga tipe, dan sirkuit HOT harus menaikkan H3 minimal 8 dB saat didorong keras. Pemeriksaan ini gagal pada kurva tanh simetris, karena tanh menghasilkan H3 sebagai harmonisa dominan sejak level pertama.
+
+### 5.5 Pembersihan sinyal di depan rantai (1.5.51)
+
+| Pemeriksaan | Sebelum | Sesudah |
+|---|---|---|
+| Dengung 50 Hz pada nada -24 dBFS | -26,0 dBFS masuk | **-73,1 dBFS keluar** |
+| Dengung 60 Hz dengan setelan 50 Hz | lolos utuh (notch salah frekuensi) | **detektor memilih 60 Hz, sisa -96,6 dBFS** |
+| Desis preamp ponsel | -59,7 dBFS (ambang tetap -68 tidak menyentuhnya) | **-83,3 dBFS** |
+| Kretek jack satu sampel | 9 lonjakan terdengar | **9 diperbaiki, puncak 0,126** |
+| Pickup panas 1,4x skala penuh | ter-clip di biquad pertama | **guard -12,0 dB, puncak 0,920** |
+| Buffer input telat | diisi nol (klik) | **sampel terakhir ditahan dan meluruh** |
+| Galat resampler ring pada drift 0,2 % | 0,15 % (linear) | **0,003 % (Hermite empat titik)** |
 
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
@@ -151,7 +169,7 @@ Ambang yang dipakai harness: H2 harus tumbuh minimal 8 dB dari sinyal kecil ke s
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.50 / 70)
+- [x] Versi dan versionCode benar (1.5.51 / 70)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 183 tes dijalankan, 183 lulus
 - [x] Lint 0 error

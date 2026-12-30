@@ -1,12 +1,16 @@
-Pengumuman Resmi: ALTOMAGIC 1.5.50 Dirilis
+Pengumuman Resmi: ALTOMAGIC 1.5.51 Dirilis
 ==========================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Pengumuman resmi rilis ALTOMAGIC 1.5.50: mikrofon dan speaker ponsel dimatikan. Input dan output hanya lewat headset 3,5 mm 4-kontak (TRRS); bila jack kosong, unit menampilkan pita merah dan tidak menyala.
+Pengumuman resmi rilis ALTOMAGIC 1.5.51: dengung listrik, desis, dan kretek dibersihkan.
+Frekuensi listrik dideteksi dari sinyal, desis preamp ponsel turun 24 dB, dan lonjakan
+jack diperbaiki tanpa menyentuh serangan pick.
 
-Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
 
-ALTOMEDIA merilis ALTOMAGIC versi 1.5.50 (version code 71). Rilis ini menutup satu masalah yang berulang di laporan pemain: ponsel ikut merekam suara ruangan dan ikut berbunyi lewat speaker bawaannya. Mulai versi ini unit hanya mengenal satu jalur audio, yaitu headset 3,5 mm 4-kontak (TRRS).
+ALTOMEDIA merilis ALTOMAGIC versi 1.5.51 (version code 72). Rilis ini tidak menambah pedal
+maupun mengubah tampilan: seluruh pekerjaan ada di tahap pembersihan sinyal di depan
+rantai efek, tempat tiga keluhan lama berasal - dengung listrik, desis, dan kretek.
 
 [SISIPKAN GAMBAR: aset/10-pengumuman-rilis.png - Pengumuman rilis ALTOMAGIC]
 
@@ -14,46 +18,74 @@ Ringkasan
 
 Item | Nilai
 ---- | -----
-Versi | 1.5.50
-Version code | 71
+Versi | 1.5.51
+Version code | 72
 Target Android | 16 (API 36)
-Tanggal | 30 Desember 2026
-Ukuran APK | 8.299.242 byte
-SHA-256 APK | d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99
-Ukuran AAB | 7.093.549 byte
+Tanggal | 27 Desember 2026
+Ukuran APK | 8.299.474 byte
+SHA-256 APK | 9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a
+Ukuran AAB | 7.102.993 byte
 Minimum Android | 8.0 (API 26)
 
-Mengapa speaker dan mikrofon ponsel dimatikan
+Dengung: frekuensi listrik dibaca dari sinyal
 
-Efek gitar butuh jalur yang bersih. Mikrofon bawaan ponsel menangkap suara ruangan, kipas, dan gesekan kabel, lalu semuanya masuk ke rantai efek dan keluar sebagai derau. Speaker bawaan ponsel, di sisi lain, tidak akan pernah cukup kuat untuk gitar dan justru memicu feedback karena mikrofonnya berada di kotak yang sama.
+Dengung listrik selalu punya frekuensi pasti: 50 Hz di sebagian besar dunia, 60 Hz di
+Amerika dan beberapa negara lain. Versi lama menebaknya dari wilayah ponsel. Tebakan itu
+sering salah, dan ketika salah, notch justru memotong frekuensi yang tidak ada dengungnya
+sementara dengung yang sebenarnya lolos utuh.
 
-Karena itu kedua endpoint itu sekarang tidak dipakai sama sekali. Yang tersisa hanya headset kabel TRRS (atau adaptor USB audio bila jack ponsel rusak). Mikrofon pada headset menjadi input, earphone menjadi output, dan keduanya berada di satu colokan sehingga tidak ada jalur lain yang bisa dipilih.
+Versi 1.5.51 memakai detektor yang membaca sinyal gitar dan menyimpulkan sendiri frekuensi
+jaringan yang sedang mengganggu. Dua belas harmonisanya (50 sampai 600 Hz, atau 60 sampai
+720 Hz) lalu diturunkan dengan notch selebar sekitar 2 Hz. Karena notch-nya sempit, gitar
+tidak ikut keropos: dengung 50 Hz keluar 49 dB di bawah nada, dan pada uji 60 Hz dengan
+setelan lama 50 Hz, sisa dengung terukur -96,6 dBFS.
 
-Apa yang terjadi bila jack kosong
+Desis: ambang mengikuti lantai derau ruangan
 
-Unit tidak menyala. Panel tetap tampil dengan pita merah di strip status: "COLOK HEADSET TRRS · SPEAKER & MIKROFON PONSEL DIMATIKAN". Begitu headset tercolok, mesin menyala sendiri tanpa perlu menekan apa pun lagi. Bila headset dilepas saat bermain, output langsung dimute dan pita merah kembali muncul; mencolokkannya lagi memulihkan suara.
+Expander di depan rantai dulu memakai ambang tetap -68 dBFS. Masalahnya, preamp mikrofon
+ponsel sering duduk jauh lebih tinggi, sekitar -55 dBFS, sehingga desisnya tidak pernah
+tersentuh ambang itu. Sekarang expander melacak lantai derau ruangan: lantai hanya boleh
+turun cepat dan naik pelan, sehingga ambangnya tidak pernah naik ke atas nada yang sedang
+berbunyi. Hasil ukur: desis -59,7 dBFS masuk menjadi -83,3 dBFS keluar, sementara nada
+-20 dBFS lewat tanpa berubah satu dB.
 
-Perubahan di halaman SETING
+Kretek: tiga penyebab, tiga penjaga
 
-Dua pilihan rute dihapus: SPEAKER dan MIC HP. Kartu Routing & Latency kini mencetak kebijakan tetap untuk input dan output, dan yang masih bisa diatur hanya sample rate (44,1 atau 48 kHz) serta buffer (AUTO, LOW, AMAN). Nilai rute lama yang tersimpan di perangkat dari versi sebelumnya dibaca sebagai otomatis, jadi pembaruan tidak membuat aplikasi berhenti.
+- Lonjakan jack satu sampel diperbaiki dengan membandingkan sampel itu terhadap garis
+  antara dua tetangganya. Hanya lonjakan yang diganti; serangan pick tidak tersentuh.
+- Pickup panas tidak lagi dipotong di filter pertama: gain ditarik lebih dulu. Pada uji
+  masukan 1,4 kali skala penuh, penjaga menarik -12 dB dan puncak keluaran tetap 0,920.
+- Saat buffer input telat, sampel terakhir ditahan lalu meluruh, bukan diisi nol. Isian nol
+  itulah yang dulu terdengar sebagai klik.
 
-Kunci ganda di mesin audio
+Konversi yang lebih halus
 
-Pemilihan endpoint dilakukan di dua tempat. Di sisi Kotlin, daftar perangkat hanya berisi tipe headset kabel dan USB audio; speaker, earpiece, dan mikrofon bawaan tidak pernah masuk daftar. Di sisi C++, mesin menolak membuka stream apa pun tanpa device id eksplisit, sehingga kesalahan di sisi atas tidak bisa diam-diam jatuh ke perangkat bawaan.
+Pembacaan ring input antara dua aliran audio kini memakai interpolasi Hermite empat titik.
+Pada drift 0,2 persen, galatnya 0,003 persen terhadap 0,15 persen milik interpolasi linear,
+jadi ujung tinggi gitar tidak lagi berbutir. Koreksi drift juga diperlambat dan dibatasi
+0,2 persen (sekitar 3,5 sen) supaya koreksinya sendiri tidak terdengar.
 
 Yang diukur dan diuji
 
 - 183 tes dijalankan, 183 lulus, 0 gagal, 0 dilewati.
-- Pemilihan endpoint diuji sebagai fungsi murni: ponsel tanpa headset tidak menghasilkan endpoint output sama sekali, dan headset selalu menang atas Bluetooth maupun USB.
-- Panel diuji secara piksel: pita merah muncul saat jack kosong dan tidak muncul saat headset terpasang.
-- Suara, pustaka tiga belas patch, dan tata letak panel tidak berubah dari 1.5.49.
+- Rangkaian uji DSP dijalankan tanpa ponsel: dengung, deteksi 50/60 Hz, desis, kretek,
+  pickup panas, resampler ring, kestabilan 29 modul, dan biaya CPU.
+- Seluruh 13 patch diukur ulang lewat rantai asli: -15,6 sampai -16,0 dBFS RMS, puncak
+  tertinggi 0,632, tanpa patch senyap, clip, berdering, atau berisik.
+- Biaya DSP 8,3 persen satu inti desktop dengan seluruh modul menyala.
+- Tampilan panel dan isi pustaka preset tidak berubah dari 1.5.50.
 
 Cara memperbarui
 
-Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.50 tersedia, lalu tekan UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem. Ukuran unduhan sekitar 8,3 MB.
+Buka aplikasi; lembar pembaruan muncul sendiri saat versi 1.5.51 tersedia, lalu tekan
+UNDUH & PASANG. Berkas diunduh di dalam aplikasi dan dipasang lewat pemasang sistem.
+Ukuran unduhan sekitar 8,3 MB.
 
 Tentang ALTOMAGIC
 
-ALTOMAGIC adalah prosesor gitar multi-efek yang berjalan di ponsel Android melalui colokan headset 3,5 mm (TRRS) atau adaptor USB audio. Dua puluh tujuh pedal dengan algoritma masing-masing, 155 potensio bersatuan fisik, tuner kromatis, spektrum analyzer, dan pembaruan di dalam aplikasi. Tanpa iklan, tanpa akun, tanpa server.
+ALTOMAGIC adalah prosesor gitar multi-efek yang berjalan di ponsel Android melalui colokan
+headset 3,5 mm (TRRS) atau adaptor USB audio. Dua puluh tujuh pedal dengan algoritma
+masing-masing, 155 potensio bersatuan fisik, tuner kromatis, spektrum analyzer, dan
+pembaruan di dalam aplikasi. Tanpa iklan, tanpa akun, tanpa server.
 
 ALTOMEDIA · Karawang, Jawa Barat, Indonesia

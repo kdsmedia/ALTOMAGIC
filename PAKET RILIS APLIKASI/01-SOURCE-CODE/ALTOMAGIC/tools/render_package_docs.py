@@ -9,6 +9,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import docrender  # noqa: E402
+import md_export  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "PAKET RILIS APLIKASI")
 
@@ -49,6 +50,10 @@ def main():
                 docrender.build_pdf(md, stem + ".pdf", subtitle, rel in COVER)
             if has_docx:
                 docrender.build_docx(md, stem + ".docx", subtitle, folder in COVER)
+            # The legal documents also ship as plain text: the owner copies them straight
+            # into the Play Console and the website, so no markup may survive.
+            if folder == "04-LEGAL":
+                md_export.write_txt(md_export.parse(md), stem + ".txt")
             done += 1
             print("rendered", os.path.relpath(md, ROOT))
     print("total", done)

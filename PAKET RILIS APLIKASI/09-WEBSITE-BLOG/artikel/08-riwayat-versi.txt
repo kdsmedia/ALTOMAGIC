@@ -2,11 +2,11 @@ Riwayat Versi dan Pembaruan ALTOMAGIC
 =====================================
 
 Ringkasan untuk kolom deskripsi/meta:
-Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.50: patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
+Riwayat versi ALTOMAGIC dari 1.0 sampai 1.5.51: pembersihan dengung, desis, dan kretek, patch CLEAN ROOM sebagai posisi default, preamp tabung 12AX7, pustaka 13 patch amplifier, latensi pulang-pergi, batas buffer 120 ms, rute SPEAKER, dan perbaikan gate.
 
-Diterbitkan 30 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
 
-Catatan perubahan dari versi awal sampai 1.5.50, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
+Catatan perubahan dari versi awal sampai 1.5.51, disusun dari yang terbaru. Setiap entri menjelaskan apa yang berubah dan mengapa.
 
 [SISIPKAN GAMBAR: aset/08-riwayat-versi.png - Riwayat versi ALTOMAGIC]
 
@@ -14,6 +14,7 @@ Ringkasan rilis terakhir
 
 Versi | Version code | Fokus
 ----- | ------------ | -----
+1.5.51 | 72 | dengung, desis, dan kretek dibersihkan di depan rantai
 1.5.50 | 70 | CLEAN ROOM: posisi default bersih, pustaka 13 patch
 1.5.48 | 69 | preamp tabung 12AX7 fisik, level pustaka diukur ulang
 1.5.47 | 68 | pustaka preset baru: 12 patch amplifier hasil konversi, gate dBFS, DSP wah/drive/phaser
@@ -24,6 +25,46 @@ Versi | Version code | Fokus
 1.5.41 | 62 | stabilitas pemutaran dan pengaturan
 1.5.40 | 61 | perbaikan dialog dan tata letak
 1.5.36 | 57 | ukuran teks tombol dan nama pedal
+
+Versi 1.5.51 - dengung, desis, dan kretek dibersihkan
+
+Diubah
+
+- Detektor frekuensi listrik baru membaca sinyal gitar dan menyimpulkan sendiri apakah
+  jaringan di tempat Anda 50 Hz atau 60 Hz. Dulu pilihannya mengikuti wilayah ponsel,
+  sehingga ponsel yang disetel Indonesia di jaringan 60 Hz memotong 50 Hz dan dengungnya
+  lolos utuh.
+- Notch bertambah dari 8 menjadi 12 harmonisa (50 sampai 600 Hz pada 50 Hz, 60 sampai 720
+  Hz pada 60 Hz) dengan Q 24, jadi setiap notch hanya selebar sekitar 2 Hz.
+- Expander di depan rantai tidak lagi memakai ambang tetap -68 dBFS. Ia melacak lantai
+  derau ruangan: lantai hanya boleh turun cepat dan naik pelan, sehingga ambangnya tidak
+  pernah naik ke atas nada yang sedang berbunyi.
+- Penjaga klik memperbaiki kretek jack dengan membandingkan satu sampel terhadap garis
+  antara dua tetangganya. Hanya lonjakan yang diganti; serangan pick tidak tersentuh.
+- Penjaga clip menarik gain sebelum filter pertama melihat sinyal, jadi pickup panas tidak
+  dipotong di biquad.
+- Saat buffer input kurang, sampel terakhir ditahan lalu meluruh, bukan diisi nol.
+- Pembacaan ring input memakai interpolasi Hermite empat titik, dan koreksi drift
+  dibatasi 0,2 persen.
+
+Hasil ukur
+
+- Dengung 50 Hz masuk -26,0 dBFS keluar -73,1 dBFS, sekitar 49 dB di bawah nada.
+- Uji 60 Hz dengan setelan 50 Hz: detektor menemukan 60 Hz dan sisa dengung -96,6 dBFS.
+- Desis -59,7 dBFS masuk menjadi -83,3 dBFS keluar, sementara nada -20 dBFS lewat tanpa
+  berubah satu dB.
+- Sembilan kretek jack pada uji hilang seluruhnya; puncak keluaran tetap 0,11.
+- Masukan 1,4 kali skala penuh: penjaga menarik -12 dB, puncak 0,920, tanpa NaN.
+- Galat interpolasi ring 0,003 persen, sedangkan interpolasi linear 0,15 persen.
+- Seluruh 13 patch diukur ulang: -15,6 sampai -16,0 dBFS RMS, puncak tertinggi 0,632,
+  tanpa patch senyap, clip, berdering, atau berisik.
+- Biaya DSP 8,3 persen satu inti desktop dengan seluruh modul menyala.
+
+Catatan
+
+- Tampilan panel dan isi pustaka preset tidak berubah.
+- Artikel blog dan dokumen legal dalam paket ini kini hanya tersedia sebagai teks biasa
+  (.txt) supaya mudah disalin ke blog dan Play Console.
 
 Versi 1.5.50 - CLEAN ROOM, posisi default yang bersih
 

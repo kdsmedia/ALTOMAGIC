@@ -4,7 +4,7 @@ Cara Menggunakan ALTOMAGIC dari Nol sampai Siap Manggung
 Ringkasan untuk kolom deskripsi/meta:
 Panduan langkah demi langkah memakai ALTOMAGIC: menyalakan mesin, menyambung gitar, menyetel pedal, menyimpan preset, dan bersiap panggung.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
 
 Panduan ini menuntun Anda dari memasang aplikasi sampai menyimpan preset pertama. Semua langkah dijelaskan sesuai urutan yang akan Anda temui di layar.
 

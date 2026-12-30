@@ -1,30 +1,47 @@
-VERIFIKASI APK & AAB ALTOMAGIC 1.5.50 (versionCode 71)
-dijalankan 30 Desember 2026 - build :app:assembleRelease :app:bundleRelease
+VERIFIKASI APK & AAB ALTOMAGIC 1.5.51 (versionCode 72)
+dijalankan 27 Desember 2026 - build :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease
 
 $ aapt2 dump badging app-release.apk
-package: name='com.altomedia.altomagic' versionCode='71' versionName='1.5.50'
+package: name='com.altomedia.altomagic' versionCode='72' versionName='1.5.51'
 platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36'
 sdkVersion:'26'
+targetSdkVersion:'36'
 
 $ apksigner verify --print-certs app-release.apk
 Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
 Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
 Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
+Signer #1 certificate MD5 digest: b96d6db84a3d62adc73a1a37353caa3b
 
 $ sha256sum ALTOMEDIA/altomagic.apk ALTOMEDIA/ALTOMAGIC-release.apk ALTOMEDIA/ALTOMAGIC-release.aab
-d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99  ALTOMEDIA/altomagic.apk
-d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99  ALTOMEDIA/ALTOMAGIC-release.apk
-348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0  ALTOMEDIA/ALTOMAGIC-release.aab
+9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a  ALTOMEDIA/altomagic.apk
+9f8b76762877ef2cf5f383a0fc787b0f66219b36e8f826ba55cbf9451990920a  ALTOMEDIA/ALTOMAGIC-release.apk
+f6811764f135ab79099de551e490f3bc66b8f9880f24808f6d380ef5632512e8  ALTOMEDIA/ALTOMAGIC-release.aab
 
 Ukuran:
-  APK  8.299.242 byte
-  AAB  7.093.549 byte
+  APK  8.299.474 byte
+  AAB  7.102.993 byte
 
 Manifes OTA (ketiganya sepakat):
-  ALTOMEDIA/version.json               1.5.50 / 71 / sha256 d905b1d1...
-  ota/manifest.json                    1.5.50 / 71 / sha256 d905b1d1...
-  app/src/main/assets/ota_manifest.json 1.5.50 / 71 / sha256 "" (sengaja kosong: ikut di dalam APK)
+  ALTOMEDIA/version.json               1.5.51 / 72 / sha256 9f8b7676...
+  ota/manifest.json                    1.5.51 / 72 / sha256 9f8b7676...
+  app/src/main/assets/ota_manifest.json 1.5.51 / 72 / sha256 "" (sengaja kosong: ikut di dalam APK)
 
-Halaman native: 16 KB pada arm64-v8a, armeabi-v7a, x86_64.
-JNI baru: Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHeadsetOnly
-(diperiksa NativeContractTest.everyExternalFunctionHasAJniEntryPoint).
+Halaman native 16 KB: seluruh segmen LOAD libaltomagic.so pada arm64-v8a, armeabi-v7a, dan
+x86_64 rata pada 0x4000 (llvm-readelf -l). Syarat Play Store untuk Android 15 ke atas.
+
+Ekspor JNI: 24 simbol Java_com_altomedia_altomagic_* pada lib/arm64-v8a/libaltomagic.so,
+cocok dengan jumlah external fun di NativeEngine.kt
+(NativeContractTest.everyExternalFunctionHasAJniEntryPoint).
+
+Uji unit: 183 tes, 183 lulus, 0 gagal, 0 dilewati.
+
+Uji DSP tanpa ponsel (tools/dspcheck):
+  dengung 50 Hz        -26,0 dBFS masuk  ->  -73,1 dBFS keluar
+  deteksi 60 Hz        sisa dengung -96,6 dBFS
+  desis                -59,7 dBFS masuk  ->  -83,3 dBFS keluar
+  kretek jack          9 lonjakan diperbaiki, puncak 0,11
+  pickup panas         -12,0 dB, puncak 0,920, tanpa NaN
+  aliasing             < 5 % pada keempat shaper
+  kestabilan           29/29 modul terbatas pada setelan ekstrem
+  biaya DSP            8,3 % satu inti desktop

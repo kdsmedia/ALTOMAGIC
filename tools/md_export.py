@@ -11,6 +11,7 @@ correct in one format and stale in another.
 from __future__ import annotations
 
 import argparse
+import textwrap
 import glob
 import os
 import re
@@ -228,6 +229,44 @@ def write_pdf(blocks, path: str, title: str) -> None:
             pdf.multi_cell(usable, 5.4, latin1(plain(payload)))
             pdf.ln(1)
     pdf.output(path)
+
+
+def write_txt(blocks, path: str) -> None:
+    """Plain text for copy-paste: no markdown marks, no HTML, wrapped at 78 columns."""
+    out = []
+    prev = None
+    for kind, payload in blocks:
+        if kind in ("title", "h1", "h2"):
+            if out:
+                out.append("")
+            text = plain(payload)
+            out.append(text)
+            out.append("=" * min(len(text), 78) if kind == "title" else "-" * min(len(text), 78))
+        elif kind == "para":
+            out.append("")
+            out.extend(textwrap.wrap(plain(payload), 78))
+        elif kind == "bullet":
+            if prev != "bullet":
+                out.append("")
+            out.extend(textwrap.wrap(plain(payload), 76, initial_indent="- ", subsequent_indent="  "))
+        elif kind == "number":
+            if prev != "number":
+                out.append("")
+            out.extend(textwrap.wrap(plain(payload), 76, initial_indent="* ", subsequent_indent="  "))
+        elif kind == "table":
+            out.append("")
+            for row in payload:
+                out.append(" | ".join(plain(c) for c in row))
+        elif kind == "code":
+            out.append("")
+            out.extend(payload)
+        if kind not in ("bullet", "number"):
+            out.append("")
+        prev = kind
+    text = "\n".join(out)
+    while "\n\n\n" in text:
+        text = text.replace("\n\n\n", "\n\n")
+    open(path, "w", encoding="utf-8").write(text.strip() + "\n")
 
 
 def export(md_path: str, want_docx=True, want_pdf=True) -> None:

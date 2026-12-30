@@ -14,6 +14,7 @@
 #include "Extra.h"
 #include "ModFx.h"
 #include "Motion.h"
+#include "Clean.h"
 #include "Modules.h"
 #include "Params.h"
 #include "Studio.h"
@@ -236,6 +237,9 @@ class Chain {
 
     gate_.prepare(sr);
     floor_.prepare(sr);
+    humDetect_.prepare(sr);
+    clicks_.prepare(sr);
+    clipGuard_.prepare(sr);
     comp_.prepare(sr);
     wah_.prepare(sr);
     swell_.prepare(sr);
@@ -302,14 +306,32 @@ class Chain {
     }
     const float trim = dbToLin(params_->get(InputTrim));
     const bool hum = params_->humNotch.load(std::memory_order_relaxed);
-    const float humFreq = params_->humFreq.load(std::memory_order_relaxed);
+    const float humParam = params_->humFreq.load(std::memory_order_relaxed);
     const float humDepth = clampf(params_->humDepth.load(std::memory_order_relaxed), 0.0f, 1.0f);
+
+    // ---- capture conditioning
+    // The clip guard and the click repair work on the raw waveform: once a filter has
+    // smeared a spike, nothing can tell it from a pick attack any more.
+    for (int i = 0; i < n; ++i) {
+      float x = in[i] * trim;
+      if (params_->demoSource.load(std::memory_order_relaxed)) x += demo_.next();
+      // A bad frame from the driver must never poison the chain with NaN/inf.
+      a_[i] = std::isfinite(x) ? x : 0.0f;
+    }
+    clipGuard_.process(a_.data(), n);
+    clicks_.process(a_.data(), n);
+    humDetect_.push(a_.data(), n);
+    // AUTO follows the room, not the region: a phone set to Indonesia plugged into a
+    // 60 Hz supply used to notch 50 Hz and leave the buzz untouched.
+    const float detected = humDetect_.detectedHz();
+    const float humFreq = detected > 0.0f ? detected : humParam;
     if (hum) {
-      // Buzz is the whole harmonic series of the mains, not one tone. Eight narrow
-      // notches (50..400 Hz) take it down without hollowing out the guitar: at Q 14
-      // each one is only a few Hz wide, so the low E at 82 Hz is untouched.
+      // Buzz is the whole harmonic series of the mains, not one tone. Twelve notches
+      // (50..600 Hz at 50 Hz, 60..720 Hz at 60 Hz) take it down without hollowing out the
+      // guitar: at Q 24 each one is about 2 Hz wide, which a clean patch cannot hear but
+      // the mains, which sits on one exact frequency, cannot escape.
       for (int i = 0; i < kHumNotches; ++i) {
-        hum_[i].setNotch(sr_, humFreq * static_cast<float>(i + 1), 14.0f + i * 0.5f);
+        hum_[i].setNotch(sr_, humFreq * static_cast<float>(i + 1), 24.0f);
       }
     }
     // Optional second high-pass below the guitar range: with the fixed 75 Hz stage
@@ -320,10 +342,7 @@ class Chain {
 
     // ---- input stage
     for (int i = 0; i < n; ++i) {
-      float x = in[i] * trim;
-      if (params_->demoSource.load(std::memory_order_relaxed)) x += demo_.next();
-      // A bad frame from the driver must never poison the chain with NaN/inf.
-      if (!std::isfinite(x)) x = 0.0f;
+      float x = a_[i];
       // A phone's microphone hands a hot pickup more than full scale. Clipping that in
       // the first biquad is what the player hears as crackle, so the input is rounded
       // off before any filter sees it.
@@ -345,9 +364,9 @@ class Chain {
       a_[i] = flushDenorm(x);
     }
 
-    // Always-on expander: hiss and jack noise drop 20 dB between notes, and a note
-    // never crosses its -68 dBFS threshold, so nothing is ever chopped.
-    floor_.process(a_.data(), n, -68.0f, 2.0f, 20.0f);
+    // Always-on expander: it tracks the room's own noise floor, so hiss from a phone
+    // preamp sitting at -55 dBFS is pushed down as well, and a note is never touched.
+    floor_.process(a_.data(), n, -50.0f, 12.0f, 30.0f);
 
     for (int i = 0; i < n; ++i) {
       dry_[i] = a_[i];
@@ -698,6 +717,12 @@ class Chain {
   float inputPeak() const { return inputPeak_; }
   float outputPeak() const { return outputPeak_; }
   bool gateOpen() const { return gate_.isOpen(); }
+  /** Mains frequency the input is notching, or 0 while the detector has no opinion. */
+  float humHz() const { return humDetect_.detectedHz(); }
+  /** How hard the input clip guard is pulling the gain back, in dB (0 = not at all). */
+  float inputTrimGuardDb() const { return clipGuard_.trimDb(); }
+  float noiseFloorDb() const { return floor_.floorDb(); }
+  int clickRepairs() const { return clicks_.repairs(); }
   float gateEnvDbg() const { return gate_.envDbg(); }
   float gainReductionDb() const { return comp_.gainReductionDb(); }
   float pitchHz() const { return pitch_.frequency(); }
@@ -764,7 +789,10 @@ class Chain {
   std::vector<float> srDryL_, srDryR_;
 
   Gate gate_;
-  NoiseFloor floor_;
+  AdaptiveFloor floor_;
+  HumDetector humDetect_;
+  ClickGuard clicks_;
+  ClipGuard clipGuard_;
   Swell swell_;
   Booster booster_;
   Compressor comp_;
@@ -795,8 +823,8 @@ class Chain {
   PitchDetector pitch_;
   DemoString demo_;
 
-  /** Mains hum is a harmonic series, not a single tone: 50..400 Hz. */
-  static constexpr int kHumNotches = 8;
+  /** Mains hum is a harmonic series, not a single tone: 50..600 Hz (60..720 at 60 Hz). */
+  static constexpr int kHumNotches = 12;
   Biquad hum_[kHumNotches];
   Biquad humHp_, rumble_, dc_, dcOut_;
   DelayLine xDelay_;
@@ -848,6 +876,7 @@ class Chain {
     dcOut_.reset();
     floor_.prepare(sr_);
     gate_.prepare(sr_);
+    clicks_.prepare(sr_);
   }
 };
 

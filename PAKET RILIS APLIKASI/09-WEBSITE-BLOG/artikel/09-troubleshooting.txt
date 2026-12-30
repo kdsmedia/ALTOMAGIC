@@ -4,7 +4,7 @@ Troubleshooting ALTOMAGIC: Suara Krek, Latensi, dan Izin Mikrofon
 Ringkasan untuk kolom deskripsi/meta:
 Solusi masalah ALTOMAGIC: tidak ada suara, suara krek, latensi tinggi, aplikasi menutup, dan pembaruan gagal.
 
-Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
+Diterbitkan 28 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
 
 Daftar masalah yang paling sering dilaporkan beserta penyebab dan solusinya. Urutannya dari yang paling sering terjadi.
 
@@ -32,6 +32,38 @@ Penyebab dan solusi:
 - Noise gate terlalu agresif. Turunkan THRESHOLD (misalnya dari -55 ke -65 dB) atau naikkan DECAY. Pada versi sebelum 1.5.47 ada cacat histeresis gate yang sudah diperbaiki; pastikan Anda memakai versi terbaru.
 - Buffer terlalu kecil. Ubah mode buffer ke AMAN.
 - Gain masukan terlalu tinggi sehingga limiter bekerja terus-menerus. Turunkan INPUT.
+
+2b. Dengung listrik, desis, atau kretek jack
+
+Sejak 1.5.51 ketiganya ditangani di dalam rantai, jadi periksa dulu setelan ini sebelum
+menyalahkan kabel.
+
+Dengung (suara "ngung" rendah dan tetap)
+
+- Buka SETING > Noise & hum control. Pastikan HUM FILTER aktif. Sejak 1.5.51 frekuensi
+  listrik dideteksi dari sinyal, jadi tidak ada lagi pilihan 50/60 Hz yang perlu ditebak:
+  notch mengikuti jaringan yang benar-benar mengganggu. Pada uji internal, dengung 50 Hz
+  keluar 49 dB di bawah nada.
+- Bila dengung tetap ada, sumbernya biasanya bukan jaringan listrik melainkan ground loop:
+  gitar menyentuh laptop yang tercolok charger, atau adaptor USB audio yang tidak
+  terisolasi. Lepas charger laptop, atau pakai adaptor USB yang terisolasi.
+- Dengung yang muncul hanya saat tangan menyentuh senar adalah grounding gitar, bukan
+  aplikasi.
+
+Desis (suara "sss" tipis di antara nada)
+
+- Expander melacak lantai derau ruangan, jadi desis preamp ponsel ikut turun sekitar 24 dB
+  saat tidak ada nada. Bila masih terdengar, turunkan INPUT: preamp yang dipaksa terlalu
+  keras akan mendesis berapa pun ambang expander.
+- Pastikan tidak ada pedal drive yang menyala dengan gain tinggi tanpa nada dimainkan.
+
+Kretek jack (letupan pendek saat kabel bergerak)
+
+- Penjaga klik memperbaiki lonjakan satu sampel, tetapi kabel yang benar-benar rusak tetap
+  harus diganti. Goyangkan kabel saat tidak bermain: bila letupan mengikuti gerakan,
+  masalahnya mekanis.
+- Colokan TRRS yang tidak duduk penuh adalah penyebab paling sering. Lepas casing ponsel
+  bila casing menahan colokan.
 
 3. Latensi terasa lambat atau suara tertinggal beberapa detik
 
@@ -117,13 +149,16 @@ Laporkan bila:
 - ada pesan galat,
 - atau suara berubah tanpa sebab yang jelas.
 
-Sertakan: model ponsel, versi Android, versi aplikasi (1.5.50), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
+Sertakan: model ponsel, versi Android, versi aplikasi (1.5.51), jenis colokan/adaptor, dan langkah yang membuat masalah muncul.
 
 Ringkasan cepat
 
 Masalah | Coba pertama
 ------- | ------------
 Tidak ada suara | izin mikrofon, POWER, colokan TRRS
+Dengung | HUM FILTER aktif, lepas charger laptop
+Desis | turunkan INPUT, matikan drive ber-gain tinggi
+Kretek jack | ganti kabel, pastikan colokan TRRS duduk penuh
 Krek/berkedip | threshold gate, buffer, INPUT gain
 Latensi | buffer LOW, adaptor USB
 Putus-putus | buffer AMAN, kabel USB lain

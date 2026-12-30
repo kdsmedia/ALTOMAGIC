@@ -4,7 +4,7 @@ Kenapa Kami Membangun ALTOMAGIC: Latar Belakang dan Tujuan
 Ringkasan untuk kolom deskripsi/meta:
 Latar belakang pembuatan ALTOMAGIC: masalah yang ingin diselesaikan, tiga keputusan teknis yang membentuknya, dan hal yang sengaja tidak dikerjakan.
 
-Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.50
+Diterbitkan 27 Desember 2026 · ALTOMEDIA · ALTOMAGIC 1.5.51
 
 Setiap aplikasi punya alasan. Artikel ini menjelaskan masalah yang ingin diselesaikan ALTOMAGIC, keputusan teknis yang diambil karena masalah itu, dan hal-hal yang sengaja tidak dikerjakan.
 
