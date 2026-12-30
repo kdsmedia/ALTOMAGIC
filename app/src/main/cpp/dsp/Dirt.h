@@ -11,7 +11,9 @@ namespace am {
 // 4x oversampled waveshaper with tone stack and bite (pre-emphasis).
 class Distortion {
  public:
-  enum Type { kClassic = 0, kModern = 1, kMetal = 2 };
+  // TUBE OD is appended so the three characters the 1.5.x library was built with keep
+  // their index (presets store the type number).
+  enum Type { kClassic = 0, kModern = 1, kMetal = 2, kTube = 3 };
 
   void prepare(float sr) {
     sr_ = sr;
@@ -24,6 +26,8 @@ class Distortion {
     os_.reset();
     tone_.reset();
     bite_.reset();
+    stack_.reset();
+    gate_.prepare(sr_);
     dcX_ = dcY_ = 0.0f;
   }
 
@@ -32,20 +36,31 @@ class Distortion {
     bite_.setHighShelf(sr_, 1800.0f, (biteNorm - 50.0f) * 0.22f);
   }
 
-  void process(float* b, int n, int type, float gainNorm, float levelNorm, float mixNorm) {
-    const float gainBase[3] = {6.0f, 22.0f, 60.0f};
-    const float gain = gainBase[type] * (0.3f + gainNorm * 2.4f);
-    const float level = 0.45f + levelNorm * 1.05f;
+  void process(float* b, int n, int type, float gainNorm, float levelNorm, float mixNorm,
+               float driveNorm, float bassNorm, float midNorm, float trebleNorm,
+               float presenceNorm, float sustainNorm, float gateNorm) {
+    const float gainBase[4] = {6.0f, 22.0f, 60.0f, 9.0f};
+    const int t = type < 0 ? 0 : (type > 3 ? 3 : type);
+    // GAIN is the input stage, SUSTAIN the second one: both feed the clipper, and the
+    // output is trimmed by the sustain so the pedal gets denser instead of louder.
+    const float drive = 0.6f + clampf(driveNorm, 0.0f, 1.0f) * 1.4f;
+    const float sustain = 1.0f + clampf(sustainNorm, 0.0f, 1.0f) * 1.8f;
+    const float gain = gainBase[t] * (0.3f + gainNorm * 2.4f) * drive * sustain;
+    const float level = (0.45f + levelNorm * 1.05f) / sustain;
     const float mix = clampf(mixNorm, 0.0f, 1.0f);
+    stack_.set(bassNorm, midNorm, trebleNorm, presenceNorm);
+    const float gateAmt = clampf(gateNorm, 0.0f, 1.0f);
 
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
       const float x = bite_.process(dry);
-      const float y = os_.process(x, [&](float u) { return shape(u * gain, type); });
+      const float y = os_.process(x, [&](float u) { return shape(u * gain, t); });
       dcY_ = y - dcX_ + 0.9994f * dcY_;
       dcX_ = y;
-      float out = tone_.process(dcY_) * level;
+      float out = tone_.process(dcY_);
+      out = stack_.process(out) * level;
       out = out / (1.0f + 0.25f * std::fabs(out));
+      out = gate_.process(out, gateAmt);
       b[i] = dry * (1.0f - mix) + out * mix;
     }
   }
@@ -59,6 +74,10 @@ class Distortion {
         const float s = std::tanh(u * 1.6f);
         return s * (0.55f + 0.45f * std::fabs(s));
       }
+      case kTube:
+        // a 12AX7-ish asymmetry: the negative half saturates sooner, which is the even
+        // harmonics a tube overdrive is chosen for
+        return u > 0.0f ? std::tanh(u * 0.75f) : std::tanh(u * 1.45f);
       default:
         return u > 0.0f ? 1.0f - std::exp(-u) : -(1.0f - std::exp(u * 1.25f));
     }
@@ -68,6 +87,8 @@ class Distortion {
   float dcX_ = 0.0f, dcY_ = 0.0f;
   Oversample4 os_;
   Biquad tone_, bite_;
+  ToneStack stack_;
+  GateStage gate_;
 };
 
 // Germanium-style fuzz: asymmetric clip, starved bias and a low-passed top end.
@@ -85,6 +106,8 @@ class Fuzz {
   void reset() {
     os_.reset();
     tone_.reset();
+    stack_.reset();
+    gate_.prepare(sr_);
     hp_.reset();
     hp_.setCutoff(sr_, 70.0f);
     z_ = 0.0f;
@@ -93,9 +116,13 @@ class Fuzz {
   void updateTone(float toneNorm) { tone_.setLowpass(sr_, 700.0f + toneNorm * 120.0f, 0.72f); }
 
   void process(float* b, int n, int type, float gainNorm, float biasNorm, float levelNorm,
-               float mixNorm) {
+               float mixNorm, float driveNorm, float bassNorm, float midNorm, float trebleNorm,
+               float gateNorm) {
     const float gainBase[3] = {18.0f, 34.0f, 52.0f};
-    const float gain = gainBase[type] * (0.35f + gainNorm * 2.2f);
+    const float drive = 0.6f + clampf(driveNorm, 0.0f, 1.0f) * 1.4f;
+    const float gain = gainBase[type] * (0.35f + gainNorm * 2.2f) * drive;
+    stack_.set(bassNorm, midNorm, trebleNorm, 0.5f);
+    const float gateAmt = clampf(gateNorm, 0.0f, 1.0f);
     const float bias = (biasNorm - 0.5f) * 0.9f;
     // The fuzz curve is asymmetric (0.85 on the down stroke), so its resting value
     // is not tanh(bias). Measuring it here keeps silence silent.
@@ -109,8 +136,10 @@ class Fuzz {
         const float s = fuzzCurve(u + bias, type) - biasOffset;
         return s * 0.9f + 0.1f * s * s * s;
       });
-      float y = tone_.process(shaped) * level;
+      float y = tone_.process(shaped);
+      y = stack_.process(y) * level;
       y = hp_.hp(y);
+      y = gate_.process(y, gateAmt);
       b[i] = dry * (1.0f - mix) + y * mix;
     }
   }
@@ -127,6 +156,8 @@ class Fuzz {
   float z_ = 0.0f;
   Oversample4 os_;
   Biquad tone_;
+  ToneStack stack_;
+  GateStage gate_;
   OnePole hp_;
 };
 

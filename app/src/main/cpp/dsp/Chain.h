@@ -499,7 +499,8 @@ class Chain {
         case kBooster:
           runMono(kBooster, [&](float* buf) {
       booster_.process(buf, n, params_->get(BoostGain), params_->get(BoostTone) / 100.0f,
-                       params_->get(BoostLevel) / 100.0f, params_->get(BoostMix) / 100.0f);
+                       params_->get(BoostLevel) / 100.0f, params_->get(BoostMix) / 100.0f,
+                       params_->get(BoostBass) / 100.0f, params_->get(BoostTreble) / 100.0f);
           });
           break;
         case kPitch:
@@ -529,7 +530,11 @@ class Chain {
           runMono(kDist, [&](float* buf) {
       dist_.updateTone(params_->get(DistTone), params_->get(DistBite));
       dist_.process(buf, n, params_->getType(kTypeDist), params_->get(DistGain) / 100.0f,
-                    params_->get(DistLevel) / 100.0f, params_->get(DistMix) / 100.0f);
+                    params_->get(DistLevel) / 100.0f, params_->get(DistMix) / 100.0f,
+                    params_->get(DistDrive) / 100.0f, params_->get(DistBass) / 100.0f,
+                    params_->get(DistMid) / 100.0f, params_->get(DistTreble) / 100.0f,
+                    params_->get(DistPresence) / 100.0f, params_->get(DistSustain) / 100.0f,
+                    params_->get(DistGate) / 100.0f);
           });
           break;
         case kFuzz:
@@ -537,13 +542,16 @@ class Chain {
       fuzz_.updateTone(params_->get(FuzzTone));
       fuzz_.process(buf, n, params_->getType(kTypeFuzz), params_->get(FuzzGain) / 100.0f,
                     params_->get(FuzzBias) / 100.0f, params_->get(FuzzLevel) / 100.0f,
-                    params_->get(FuzzMix) / 100.0f);
+                    params_->get(FuzzMix) / 100.0f, params_->get(FuzzDrive) / 100.0f,
+                    params_->get(FuzzBass) / 100.0f, params_->get(FuzzMid) / 100.0f,
+                    params_->get(FuzzTreble) / 100.0f, params_->get(FuzzGate) / 100.0f);
           });
           break;
         case kPreamp:
           runMono(kPreamp, [&](float* buf) {
       preamp_.updateTone(params_->get(PreampBass), params_->get(PreampMiddle),
-                         params_->get(PreampTreble));
+                         params_->get(PreampTreble), params_->get(PreampPresence),
+                         params_->get(PreampReso));
       preamp_.process(buf, n, params_->getType(kTypePreamp), params_->get(PreampGain) / 100.0f,
                       params_->get(PreampLevel) / 100.0f);
       blendWet(buf, n, params_->get(PreampMix) / 100.0f);

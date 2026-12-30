@@ -55,7 +55,7 @@ class ModulesTest {
 
     @Test
     fun knobCountMatchesDspParamCount() {
-        assertEquals(184, Modules.ALL.sumOf { it.params.size })
+        assertEquals(200, Modules.ALL.sumOf { it.params.size })
     }
 
     /**

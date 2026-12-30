@@ -81,16 +81,19 @@ enum ParamId : int {
   // swell
   SwellSens, SwellAttack, SwellCurve, SwellLevel, SwellMix,
   // booster
-  BoostGain, BoostTone, BoostLevel, BoostMix,
+  BoostGain, BoostTone, BoostLevel, BoostMix, BoostBass, BoostTreble,
   // drive
   DriveGain, DriveBass, DriveMiddle, DriveTreble, DrivePresence, DriveVolume,
   DriveMix,
   // dist
   DistGain, DistTone, DistBite, DistLevel, DistMix,
+  DistDrive, DistBass, DistMid, DistTreble, DistPresence, DistSustain, DistGate,
   // fuzz
   FuzzGain, FuzzBias, FuzzTone, FuzzLevel, FuzzMix,
+  FuzzDrive, FuzzBass, FuzzMid, FuzzTreble, FuzzGate,
   // preamp
   PreampGain, PreampBass, PreampMiddle, PreampTreble, PreampLevel, PreampMix,
+  PreampPresence, PreampReso,
   // cab
   CabLowCut, CabHighCut, CabPresence, CabReso, CabMic, CabLevel, CabMix,
   CabSize, CabMicType, CabMicDist, CabRoom,
@@ -156,11 +159,11 @@ constexpr int kParamCount[kModuleCount] = {
     8,  // comp
     8,  // wah
     5,  // swell
-    4,  // booster
+    6,  // booster
     7,  // drive
-    5,  // dist
-    5,  // fuzz
-    6,  // preamp
+    12, // dist
+    10, // fuzz
+    8,  // preamp
     11, // cab
     11, // eq
     5,  // pitch
@@ -269,10 +272,14 @@ struct ParamStore {
         55.0f, 12.0f, 220.0f, 600.0f, 0.0f, 100.0f, 55.0f, 4.5f,  // wah
         55.0f, 120.0f, 40.0f, 60.0f, 100.0f,  // swell
         12.0f, 50.0f, 60.0f, 100.0f,  // booster
+        50.0f, 50.0f,  // booster: bass, treble
         45.0f, 50.0f, 52.0f, 55.0f, 40.0f, 60.0f, 100.0f,  // drive
         60.0f, 55.0f, 45.0f, 55.0f, 100.0f,  // dist
+        50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 0.0f, 0.0f,  // dist: drive, bass, mid, treble, presence, sustain, gate
         62.0f, 45.0f, 55.0f, 50.0f, 100.0f,  // fuzz
+        50.0f, 50.0f, 50.0f, 50.0f, 0.0f,  // fuzz: drive, bass, mid, treble, gate
         48.0f, 50.0f, 50.0f, 55.0f, 62.0f, 100.0f,  // preamp
+        50.0f, 50.0f,  // preamp: presence, resonance
         80.0f, 6500.0f, 45.0f, 40.0f, 35.0f, 55.0f, 100.0f,  // cab
         2.0f, 0.0f, 30.0f, 20.0f,  // cab: size, mic type, mic distance, room
         50.0f, 50.0f, 50.0f, 50.0f, 50.0f, 1000.0f, 0.9f, 50.0f,  // eq

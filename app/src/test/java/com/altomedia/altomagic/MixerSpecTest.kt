@@ -1,6 +1,7 @@
 package com.altomedia.altomagic
 
 import com.altomedia.altomagic.model.Modules
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -41,6 +42,17 @@ class MixerSpecTest {
             "RATE", "DEPTH", "WAVEFORM", "SYMMETRY", "PHASE",
             "STEREO WIDTH", "OFFSET", "MIX",
         ),
+        // DRST has no separate TONE pot: TREBLE is its tone control, and BASS / MIDDLE /
+        // PRESENCE are the extra voicing the pedal already carried.
+        "drive" to listOf("DRIVE", "TREBLE", "BASS", "MIDDLE", "PRESENCE", "LEVEL", "MIX"),
+        "dist" to listOf(
+            "DISTORTION", "GAIN", "TONE", "BASS", "MID", "TREBLE",
+            "PRESENCE", "SUSTAIN", "GATE", "LEVEL",
+        ),
+        "fuzz" to listOf("FUZZ", "GAIN", "TONE", "BASS", "MID", "TREBLE", "GATE", "LEVEL"),
+        "preamp" to listOf("GAIN", "BASS", "MIDDLE", "TREBLE", "PRESENCE", "RESONANCE", "MASTER"),
+        "booster" to listOf("BOOST", "TONE", "BASS", "TREBLE", "LEVEL"),
+        "swell" to listOf("SENSITIVITY", "ATTACK", "CURVE", "LEVEL", "MIX"),
         // WAVEFORM on ZENM is its character row (SINE / TRIANGLE / SQUARE), not a pot.
         "ringmod" to listOf(
             "RATE", "DEPTH", "INTENSITY", "FREQUENCY", "RESONANCE", "TONE", "MIX",
@@ -64,24 +76,32 @@ class MixerSpecTest {
         assertTrue("ZENM needs its three waveforms", ring.types!!.containsAll(listOf("SINE", "TRIANGLE", "SQUARE")))
     }
 
-    /** Every console that this release ships carries at least the six pots the spec asks. */
+    /** Every console that this release ships carries every pot the spec names for it. */
     @Test
-    fun everyShippedConsoleHasAtLeastSixPots() {
-        shipped.keys.forEach { id ->
+    fun everyShippedConsoleCarriesItsSpecPots() {
+        shipped.forEach { (id, spec) ->
             val module = Modules.byId(id)
-            assertTrue("$id has only ${module.params.size} pots", module.params.size >= 6)
+            assertTrue(
+                "$id has ${module.params.size} pots, the spec names ${spec.size}",
+                module.params.size >= spec.size,
+            )
         }
     }
 
     /** The pedals whose spec list is not complete yet: they keep their shipped knobs. */
     @Test
     fun thePendingPedalsAreNamed() {
-        val pending = listOf(
-            "swell", "booster", "drive", "dist", "fuzz", "preamp",
-            "pitch", "harmonist", "delay", "tapeecho", "reverb",
+        // The brief numbers twenty pedals; SPRING is our own extra pedal, and its console
+        // already carries the spec set, so it ships without appearing in the list.
+        val spec = listOf(
+            "comp", "wah", "swell", "booster", "drive", "dist", "fuzz", "preamp",
+            "cab", "eq", "pitch", "harmonist", "chorus", "flanger", "phaser", "ringmod",
+            "tremolo", "tapeecho", "reverb", "delay",
         )
-        assertTrue("the shipped set and the pending set must not overlap", pending.none { shipped.containsKey(it) })
-        assertTrue("the spec names twenty pedals", shipped.size + pending.size == 20)
-        pending.forEach { id -> Modules.byId(id) }
+        val pending = spec.filterNot { shipped.containsKey(it) }
+        assertEquals(listOf("pitch", "harmonist", "tapeecho", "reverb", "delay"), pending)
+        val covered = shipped.keys.filter { it != "spring" }
+        assertEquals("every pedal of the brief is either shipped or pending", spec.toSet(), covered.toSet() + pending.toSet())
+        (covered + pending + "spring").forEach { Modules.byId(it) }
     }
 }

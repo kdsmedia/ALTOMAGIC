@@ -8,6 +8,7 @@ import android.media.AudioManager
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import com.altomedia.altomagic.ui.ConsoleFrameDrawable
 import com.altomedia.altomagic.ui.HeadsetSheet
 import com.altomedia.altomagic.ui.PanelView
 import org.junit.Assert.assertEquals
@@ -204,12 +205,17 @@ class HeadsetGuardTest {
             }
         }
         assertTrue("the prompt painted almost nothing: $lit", lit > 800)
-        // The sheet plate is lighter than the dimmed backdrop it sits on.
-        val centre = bitmap.getPixel(960, 540)
-        val plate = ((centre shr 16) and 0xFF) + ((centre shr 8) and 0xFF) + (centre and 0xFF)
+        // Every popup wears the display's frame, so what stands off the backdrop is the
+        // neon rail along the sheet's top edge, not a lighter card face.
+        val frame = view.findFrame()
+        assertNotNull("the sheet must wear the console frame", frame)
+        val railY = (frame!!.top + 3).coerceIn(0, bitmap.height - 1)
+        val railX = (frame.left + frame.width() / 2).coerceIn(0, bitmap.width - 1)
+        val railPixel = bitmap.getPixel(railX, railY)
+        val rail = ((railPixel shr 16) and 0xFF) + ((railPixel shr 8) and 0xFF) + (railPixel and 0xFF)
         val backdrop = bitmap.getPixel(60, 60)
         val behind = ((backdrop shr 16) and 0xFF) + ((backdrop shr 8) and 0xFF) + (backdrop and 0xFF)
-        assertTrue("the sheet must stand off the backdrop: $plate vs $behind", plate > behind + 20)
+        assertTrue("the frame rail must glow over the backdrop: $rail vs $behind", rail > behind + 90)
 
         // Every step is a row of the sheet; the button is the way out.
         val labels = texts(view)
@@ -229,5 +235,17 @@ class HeadsetGuardTest {
         assertTrue("TUTUP must be clickable", click(view, "TUTUP"))
         assertTrue("TUTUP must run the close handler", closed)
         controller.pause().stop().destroy()
+    }
+
+    /** The sheet's console frame, in view coordinates (the tree is laid out by hand here). */
+    private fun View.findFrame(ox: Int = 0, oy: Int = 0): android.graphics.Rect? {
+        val x = ox + left
+        val y = oy + top
+        if (background is ConsoleFrameDrawable) {
+            return android.graphics.Rect(x, y, x + width, y + height)
+        }
+        val group = this as? ViewGroup ?: return null
+        for (i in 0 until group.childCount) group.getChildAt(i)?.findFrame(x, y)?.let { return it }
+        return null
     }
 }

@@ -42,7 +42,7 @@ class Preamp {
     stage1_.prepare(sr * 4.0f, circuit(0));
     stage2_.prepare(sr * 4.0f, circuit(1));
     reset();
-    updateTone(50.0f, 50.0f, 50.0f);
+    updateTone(50.0f, 50.0f, 50.0f, 50.0f, 50.0f);
   }
 
   void reset() {
@@ -64,10 +64,14 @@ class Preamp {
     lastType_ = -1;
   }
 
-  void updateTone(float bass, float middle, float treble) {
+  void updateTone(float bass, float middle, float treble, float presence, float reso) {
     bass_.setLowShelf(sr_, 100.0f, (bass - 50.0f) * 0.30f);
     mid_.setPeaking(sr_, 650.0f, 0.70f, (middle - 50.0f) * 0.30f);
     treble_.setHighShelf(sr_, 2800.0f, (treble - 50.0f) * 0.30f);
+    // Both bands are flat at 50 %, which is where the 1.5.x preamp sat: the negative
+    // feedback pair below only adds the amp's own voice on top.
+    presenceNorm_ = clampf(presence, 0.0f, 100.0f);
+    resoNorm_ = clampf(reso, 0.0f, 100.0f);
   }
 
   void process(float* b, int n, int type, float gainNorm, float levelNorm) {
@@ -97,8 +101,8 @@ class Preamp {
     coup1_.setCutoff(sr_, 120.0f);
     miller_.setCutoff(sr_, 9000.0f);
     ot_.setCutoff(sr_, 6000.0f);
-    reso_.setPeaking(sr_, 110.0f, 0.90f, 1.5f);
-    presence_.setPeaking(sr_, 3600.0f, 1.00f, 1.5f + g * 1.5f);
+    reso_.setPeaking(sr_, 110.0f, 0.90f, 1.5f + (resoNorm_ - 50.0f) * 0.30f);
+    presence_.setPeaking(sr_, 3600.0f, 1.00f, 1.5f + g * 1.5f + (presenceNorm_ - 50.0f) * 0.34f);
 
     for (int i = 0; i < n; ++i) {
       float x = hpIn_.process(b[i]);
@@ -160,6 +164,7 @@ class Preamp {
 
   float sr_ = 48000.0f;
   int lastType_ = -1;
+  float presenceNorm_ = 50.0f, resoNorm_ = 50.0f;
   float dcX_ = 0.0f, dcY_ = 0.0f;
   TriodeStage stage1_, stage2_;
   Oversample4 os1_, os2_;

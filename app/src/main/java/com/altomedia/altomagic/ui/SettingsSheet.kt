@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.altomedia.altomagic.BuildConfig
@@ -104,9 +105,12 @@ class SettingsSheet(
                 }
             }
             var index = 0
+            val anchors = ArrayList<Pair<String, View>>()
             fun block(title: String, card: View) {
-                bodies[index % columns].addView(UiKit.section(ctx, title))
+                val header = UiKit.section(ctx, title)
+                bodies[index % columns].addView(header)
                 bodies[index % columns].addView(card)
+                anchors += title to header
                 index++
             }
 
@@ -140,7 +144,47 @@ class SettingsSheet(
                 isVerticalScrollBarEnabled = true
                 isScrollbarFadingEnabled = false
             }
-            return UiKit.sheet(ctx, "Seting · audio · noise · koneksi", scroll) { onClose() }
+            // One tap jumps to a section: ten blocks in one scrolling page are hard to
+            // reach by thumb, and the index costs a single row of chips.
+            val chips = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, 0, 0, UiKit.dp(ctx, 6f))
+            }
+            val strip = HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                addView(chips)
+            }
+            anchors.forEach { (title, header) ->
+                chips.addView(
+                    UiKit.text(ctx, title.uppercase(), 11f, ConsoleSkin.CYAN, bold = true).apply {
+                        setPadding(
+                            UiKit.dp(ctx, 12f), UiKit.dp(ctx, 7f),
+                            UiKit.dp(ctx, 12f), UiKit.dp(ctx, 7f),
+                        )
+                        letterSpacing = 0.08f
+                        background = UiKit.rounded(0xFF0D1B2C.toInt(), UiKit.dp(ctx, 8f).toFloat(), 0xFF1E4A66.toInt())
+                        setOnClickListener {
+                            val column = header.parent as? View ?: return@setOnClickListener
+                            val y = column.top + header.top - UiKit.dp(ctx, 4f)
+                            scroll.smoothScrollTo(0, y)
+                        }
+                    },
+                )
+                chips.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(UiKit.dp(ctx, 6f), 1) })
+            }
+            val page = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(strip)
+                addView(
+                    scroll,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        0,
+                        1f,
+                    ),
+                )
+            }
+            return UiKit.sheet(ctx, "SETING", page) { onClose() }
         }
 
         private fun connectionCard(ctx: Context, settings: AudioSettings, callback: Callback): View {

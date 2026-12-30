@@ -261,20 +261,12 @@ object UiKit {
             setBackgroundColor(0xD9050709.toInt())
             setPadding(dp(context, 24f), dp(context, 18f), dp(context, 24f), dp(context, 18f))
         }
-        // The pedal console wears its own frame: one chamfered plate with the neon rail,
-        // and it prints its own header, so the sheet adds neither the card nor the title.
+        // Every popup wears the display's frame: one chamfered plate with the neon rail.
+        // The console variant prints its own header, so it hides the sheet's.
         val sheet = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            background = if (console) {
-                ConsoleFrameDrawable()
-            } else {
-                rounded(BG, dp(context, 14f).toFloat(), STROKE, 1.5f)
-            }
-            if (console) {
-                setPadding(dp(context, 26f), dp(context, 20f), dp(context, 26f), dp(context, 18f))
-            } else {
-                setPadding(dp(context, 22f), dp(context, 18f), dp(context, 22f), dp(context, 18f))
-            }
+            background = ConsoleFrameDrawable()
+            setPadding(dp(context, 26f), dp(context, 20f), dp(context, 26f), dp(context, 18f))
         }
         val header = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -291,14 +283,16 @@ object UiKit {
             },
         )
         header.addView(
-            text(context, title.uppercase(), 18f, TEXT, bold = true).apply {
-                letterSpacing = 0.14f
+            text(context, title.uppercase(), 18f, ConsoleSkin.CYAN, bold = true).apply {
+                letterSpacing = 0.12f
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             },
         )
         header.addView(
-            text(context, "✕", 20f, MUTED).apply {
-                setPadding(dp(context, 14f), 0, dp(context, 4f), 0)
+            text(context, "✕", 22f, ConsoleSkin.RED, bold = true).apply {
+                setPadding(dp(context, 16f), dp(context, 2f), dp(context, 6f), dp(context, 2f))
                 setOnClickListener { onClose() }
             },
         )

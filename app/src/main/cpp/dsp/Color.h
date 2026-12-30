@@ -56,19 +56,27 @@ class Booster {
     reset();
   }
 
-  void reset() { tone_.reset(); }
+  void reset() {
+    tone_.reset();
+    bass_.reset();
+    treble_.reset();
+  }
 
-  void process(float* b, int n, float gainDb, float toneNorm, float level, float mix) {
+  void process(float* b, int n, float gainDb, float toneNorm, float level, float mix,
+               float bassNorm, float trebleNorm) {
     const float g = dbToLin(clampf(gainDb, -12.0f, 24.0f));
     const float tilt = (clampf(toneNorm, 0.0f, 1.0f) - 0.5f) * 1.4f;
     const float lvl = clampf(level, 0.0f, 1.5f);
     const float m = clampf(mix, 0.0f, 1.0f);
+    // BASS and TREBLE are shelves around the tilt, flat at 50 %.
+    bass_.setLowShelf(sr_, 120.0f, (clampf(bassNorm, 0.0f, 1.0f) - 0.5f) * 24.0f);
+    treble_.setHighShelf(sr_, 3000.0f, (clampf(trebleNorm, 0.0f, 1.0f) - 0.5f) * 24.0f);
     for (int i = 0; i < n; ++i) {
       const float x = b[i];
       const float lp = tone_.lp(x);
       const float hp = x - lp;
       const float shaped = lp * (1.0f - tilt) + hp * (1.0f + tilt);
-      const float wet = shaped * g * lvl;
+      const float wet = treble_.process(bass_.process(shaped)) * g * lvl;
       b[i] = x * (1.0f - m) + wet * m;
     }
   }
@@ -76,6 +84,7 @@ class Booster {
  private:
   float sr_ = 48000.0f;
   OnePole tone_;
+  Biquad bass_, treble_;
 };
 
 // Aural exciter: band-limited harmonics added on top of the dry signal.

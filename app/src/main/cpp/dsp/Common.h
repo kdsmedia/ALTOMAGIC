@@ -159,6 +159,78 @@ class Noise {
   uint32_t state_ = 0x9e3779b9u;
 };
 
+/**
+ * Four-band voicing shared by the dirt pedals: BASS / MID / TREBLE shelves plus a
+ * PRESENCE peak. Every band is flat at 0.5, so a pedal that ships with all four at
+ * 50 % sounds exactly like it did before they existed.
+ */
+class ToneStack {
+ public:
+  void prepare(float sr) {
+    sr_ = sr;
+    reset();
+    set(0.5f, 0.5f, 0.5f, 0.5f);
+  }
+
+  void reset() {
+    bass_.reset();
+    mid_.reset();
+    treble_.reset();
+    presence_.reset();
+  }
+
+  void set(float bass, float mid, float treble, float presence) {
+    bass_.setLowShelf(sr_, 110.0f, (clampf(bass, 0.0f, 1.0f) - 0.5f) * 26.0f);
+    mid_.setPeaking(sr_, 650.0f, 0.9f, (clampf(mid, 0.0f, 1.0f) - 0.5f) * 22.0f);
+    treble_.setHighShelf(sr_, 3000.0f, (clampf(treble, 0.0f, 1.0f) - 0.5f) * 26.0f);
+    presence_.setPeaking(sr_, 3600.0f, 1.1f, (clampf(presence, 0.0f, 1.0f) - 0.5f) * 18.0f);
+  }
+
+  inline float process(float x) {
+    return presence_.process(treble_.process(mid_.process(bass_.process(x))));
+  }
+
+ private:
+  float sr_ = 48000.0f;
+  Biquad bass_, mid_, treble_, presence_;
+};
+
+/**
+ * The noise gate that lives inside a dirt pedal. At 0 it is a wire; turning it up
+ * lowers the threshold and deepens the cut, the way the pedal's own gate pot does.
+ */
+class GateStage {
+ public:
+  void prepare(float sr) {
+    sr_ = sr;
+    reset();
+  }
+
+  void reset() {
+    env_ = 0.0f;
+    gain_ = 1.0f;
+  }
+
+  inline float process(float x, float amount) {
+    if (amount <= 0.001f) {
+      env_ = std::fabs(x);
+      gain_ = 1.0f;
+      return x;
+    }
+    const float rect = std::fabs(x);
+    // 5 ms attack, 80 ms release: fast enough to catch a pick, slow enough not to chop
+    env_ = rect > env_ ? 0.9958f * env_ + 0.0042f * rect : 0.99974f * env_ + 0.00026f * rect;
+    const float thr = dbToLin(-66.0f + clampf(amount, 0.0f, 1.0f) * 30.0f);
+    const float open = clampf((env_ - thr * 0.55f) / (thr * 0.9f), 0.0f, 1.0f);
+    gain_ += (open - gain_) * 0.0015f;
+    return x * (1.0f - amount + amount * gain_);
+  }
+
+ private:
+  float sr_ = 48000.0f;
+  float env_ = 0.0f, gain_ = 1.0f;
+};
+
 class Lfo {
  public:
   void setRate(float hz, float sr) { inc_ = clampf(hz, 0.01f, 20.0f) / sr; }

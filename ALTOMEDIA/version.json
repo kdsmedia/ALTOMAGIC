@@ -1,23 +1,24 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.6.0",
-  "version_code": 80,
+  "version_name": "1.6.1",
+  "version_code": 81,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "00d026aa7e99f017836ea8bf4f1728b071d2a5847d7391f40643a21a0b0f1476",
-  "size_bytes": 8429673,
+  "sha256": "3b988b6a41a583fa301306785c3ec8b0088ef0fb78917d8f4556754b77ef48ba",
+  "size_bytes": 8429953,
   "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.6.0 - Konsol mixer 20 pedal: bingkai neon, knob silver 3D, 30 parameter baru",
-  "description": "Noise gate NG-9 sekarang punya tujuh potensio lengkap di panel utama - threshold, release, attack, hold, range, sensitivity, hysteresis - tersusun empat di atas dan tiga di tengah, semuanya tersambung ke DSP.",
+  "title": "ALTOMAGIC 1.6.1 - Semua popup berbingkai konsol, panel tetap hidup tanpa headset",
+  "description": "Setiap popup di aplikasi kini memakai bingkai yang sama dengan layar: satu pelat bermata potong dengan garis neon cyan ke magenta. Panel juga tidak lagi terkunci saat unit mati.",
   "changelog": [
-    "NOISE GATE di panel utama kini punya tujuh potensio: THRESHOLD, RELEASE, ATTACK, HOLD, RANGE, SENSITIVITY, HYSTERESIS.",
-    "Empat potensio di baris pertama dan tiga di baris kedua, tersusun simetris; blok gate ikut diperbesar.",
-    "HYSTERESIS baru: jarak ambang buka dan tutup 0-24 dB, jadi gate tidak lagi berkedip saat nada meluruh.",
-    "RANGE mengatur seberapa dalam gate meredam saat tertutup (100 % senyap, 0 % tembus).",
-    "Label DECAY menjadi RELEASE, SENS menjadi SENSITIVITY, DEPTH menjadi RANGE; nilainya tidak berubah, preset lama tetap sama bunyinya.",
-    "Ketujuh potensio terhubung langsung ke DSP dan bekerja seketika."
+    "Bingkai konsol untuk seluruh popup aplikasi.",
+    "Indeks bagian pada popup SETING.",
+    "Panel tetap bisa dipakai saat standby; hanya suara yang menunggu headset dan POWER.",
+    "Pesan standby menyebut penyebabnya.",
+    "Parameter spesifikasi untuk DIST, FUZZ, PREAMP, BOOSTER, DRST.",
+    "Karakter TUBE OD pada DIST.",
+    "SUSTAIN dan GATE bekerja pada DIST dan FUZZ."
   ],
   "packs": [
     {
@@ -31,15 +32,18 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.6.0",
+  "latest": "1.6.1",
   "notes": [
-    "Konsol pedal baru: satu bingkai luar dengan empat sudut terpotong miring, garis neon cyan ke magenta, panel navy gelap, dan sel ber-bevel untuk setiap potensio.",
-    "Header konsol: kode pedal dalam logam timbul, nama efek cyan, lalu tombol RESET, ON/OFF dan CLOSE yang glossy 3D.",
-    "Knob baru: aluminium silver 3D dengan busur cyan ke magenta, penunjuk cyan, nilai minimum dan maksimum di ujung busur, serta kotak nilai di bawah knob.",
-    "Pemilih karakter (DIST, CAB, ZENM, dan lainnya) memakai pil cyan saat aktif dan navy bergaris neon saat tidak.",
-    "Parameter mixer baru yang tersambung ke DSP: COMP SUSTAIN, WAH RANGE + Q + RESONANCE, CAB SPEAKER SIZE + MIC TYPE + MIC DISTANCE + ROOM, EQ SUB BASS + PRESENCE + AIR, CHORUS DELAY TIME + DETUNE + FEEDBACK, FLANGER DELAY TIME + RESONANCE + WIDTH + WAVEFORM, PHASER CENTER FREQUENCY + RESONANCE + WIDTH + STEREO, TREMOLO SYMMETRY + PHASE + OFFSET, ZENM RATE + DEPTH + INTENSITY + RESONANCE.",
-    "Semua knob baru netral pada nilai bawaannya, jadi 200 preset bawaan tidak berubah bunyinya.",
-    "Preset, noise gate, tuner, spectrum analyzer, dan OTA tetap seperti sebelumnya."
+    "SEMUA popup memakai bingkai konsol: SETING, mixer pedal, TUNER, OTA/pembaruan, pemberitahuan headset, pemilih pedal, info, legal, dan kalibrasi.",
+    "Header popup: judul cyan, tombol tutup merah, dan logo ALTOMAGIC tetap di kiri.",
+    "Popup SETING kini punya baris indeks di atas: satu ketukan langsung melompat ke bagian yang dituju (koneksi, routing, meter, noise, panduan, tentang, control, kalibrasi, backup, legal, sistem).",
+    "Panel tidak terkunci saat standby: preset, pedal, knob, menu, dan fader tetap bisa dipakai walau headset belum dicolok atau POWER masih mati; suara tetap senyap sampai unit dinyalakan.",
+    "Layar standby menyebut alasannya: COLOK HEADSET TRRS, LALU TEKAN POWER, atau TEKAN POWER UNTUK MENYALAKAN.",
+    "POWER tanpa headset memunculkan popup HUBUNGKAN HEADSET dan popup itu menutup sendiri begitu jack terdeteksi.",
+    "DIST, FUZZ, PREAMP, BOOSTER, dan DRST kini memakai daftar parameter spesifikasi: DISTORTION/GAIN/TONE/BASS/MID/TREBLE/PRESENCE/SUSTAIN/GATE/LEVEL, FUZZ/BASS/MID/TREBLE/GATE, MASTER/PRESENCE/RESONANCE, BOOST/BASS/TREBLE, DRIVE/TREBLE/BASS/LEVEL.",
+    "DIST mendapat karakter keempat TUBE OD; karakter lama tetap di indeksnya supaya preset lama tidak berubah bunyinya.",
+    "SUSTAIN dan GATE pada DIST/FUZZ benar-benar bekerja: SUSTAIN menambah kepadatan dengan kompensasi level, GATE membungkam desis saat gitar berhenti.",
+    "Semua knob baru netral pada nilai bawaannya; 200 preset bawaan tetap sama bunyinya."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

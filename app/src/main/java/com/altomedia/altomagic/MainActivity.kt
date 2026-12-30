@@ -143,6 +143,12 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     private fun onJackChanged(plugged: Boolean, announce: Boolean = true) {
         val was = jackPresent
         jackPresent = plugged
+        // The glass names the state, so a powered-down unit never looks stuck.
+        panel.standbyHint = if (plugged) {
+            "TEKAN POWER UNTUK MENYALAKAN"
+        } else {
+            "COLOK HEADSET TRRS, LALU TEKAN POWER"
+        }
         if (plugged) {
             dismissHeadsetPrompt()
             Trail.line("jack masuk")
@@ -199,6 +205,11 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
         runCatching { audio.registerAudioDeviceCallback(audioDevices, null) }
             .onFailure { CrashLog.record(this, "audio devices", it) }
         jackPresent = AudioEngine.headsetPresent(this)
+        panel.standbyHint = if (jackPresent) {
+            "TEKAN POWER UNTUK MENYALAKAN"
+        } else {
+            "COLOK HEADSET TRRS, LALU TEKAN POWER"
+        }
         updateManager = otaManagerFactory?.invoke(this) ?: UpdateManager(this)
 
         loadPreset(1, 0, quiet = true)
@@ -842,6 +853,7 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     }
 
     private fun showHeadsetPrompt(attempt: Int = 0) {
+        panel.standbyHint = "COLOK HEADSET TRRS, LALU TEKAN POWER"
         panel.powered = false
         panel.visibility = View.VISIBLE
         splash.visibility = View.GONE

@@ -1069,6 +1069,50 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.1 release: every popup wears the display's frame, and standby is not a lock (2026-12-30)
+
+Owner request: "Sesuaikan juga popup pengaturan, buat lebih ringkas, mudah di akses, dan lebih
+presisi ... Beri freme untuk popup ... Seluruh popup dalam aplikasi juga harus di beri freme
+yang sama ... pada saat aplikasi posisi off, jangan terkunci".
+
+* **`UiKit.sheet` now always uses `ConsoleFrameDrawable`**, so SETING, the pedal console, OTA,
+  the headset prompt, the pedal picker, info, legal and calibration all wear the same
+  chamfered plate and neon rail. The `console` flag only hides the sheet's own header now
+  (ModuleSheet prints its own). The header title is cyan and the close key is red.
+* **`TunerView` paints the same frame** around its panel instead of a grey rounded card.
+* **`SettingsSheet` has an index row**: one chip per section (koneksi, routing, meter, noise,
+  panduan, tentang, control, hardware, backup, legal, sistem) that smooth-scrolls to it.
+  `block()` records each section header so the chip knows its offset; the two-column body
+  stays.
+* **Standby no longer locks the panel.** `PanelView.onTouchEvent` used to short-circuit when
+  `!powered` so only POWER answered; that early return is gone. The panel browses presets,
+  toggles pedals, turns knobs and drags faders while the unit is off - the engine is closed, so
+  nothing is heard until POWER and the headset are both there. The wash dropped from 0xE6 to
+  0xB4 so the face stays readable.
+* `PanelView.standbyHint` prints the reason on the glass: `COLOK HEADSET TRRS, LALU TEKAN
+  POWER` or `TEKAN POWER UNTUK MENYALAKAN`. `MainActivity` sets it in `onCreate`, in
+  `onJackChanged` and in `showHeadsetPrompt`.
+* `POWER` with an empty jack still shows HUBUNGKAN HEADSET and the sheet still closes itself
+  when the jack arrives; plugging the cable never starts a stream on its own.
+* **Dirt family brought to the brief**: `ToneStack` (bass/mid/treble/presence, flat at 50 %)
+  and `GateStage` (5 ms attack, 80 ms release) live in `Common.h`. DIST gained `DISTORTION`
+  (was GAIN), `GAIN`, `BASS`, `MID`, `TREBLE`, `PRESENCE`, `SUSTAIN`, `GATE` and a fourth
+  character `TUBE OD`; FUZZ gained `GAIN`, `BASS`, `MID`, `TREBLE`, `GATE`; PREAMP gained
+  `PRESENCE` and `RESONANCE`; BOOSTER gained `BASS` and `TREBLE`; DRST prints `DRIVE` /
+  `LEVEL`, SHELL prints `SENSITIVITY`.
+* The new characters are **appended**, never inserted: presets store the type index, so
+  renumbering would silently re-voice the library.
+* 209 tests pass (the headset guard now samples the frame rail, and the mixer spec test counts
+  the brief's twenty pedals against shipped + pending). versionCode 81, 8,429,953 bytes,
+  sha256 `3b988b6a41a583fa301306785c3ec8b0088ef0fb78917d8f4556754b77ef48ba`, AAB 7,237,494
+  bytes.
+* **Not done, in the order the owner listed them**: SUSTAIN is still missing on the pedals
+  beyond DIST/FUZZ; the brief's character lists for CAB (Boutique 4x10), EQ, PITCH, HARM,
+  CHORUS, FLANGER, PHASER, ZENM, TREM, TAPE, REV (5 characters) and DELAY (5) are not
+  implemented; the tuner detects pitch, string and cents but not chords (that needs polyphonic
+  analysis); and the NAM/Deplike class of modelling cannot be copied from those apps - see the
+  note in the answer to the owner.
+
 ## 1.6.0 release: the 20-pedal mixer console, and 30 new knobs that do something (2026-12-27)
 
 Owner request (the master prompt): a mixer system for the 20 pedals with 178 parameters, built

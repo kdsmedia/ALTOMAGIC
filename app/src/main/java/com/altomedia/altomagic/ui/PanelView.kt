@@ -120,6 +120,14 @@ class PanelView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** What the glass says while the unit is off; MainActivity names the missing cable. */
+    var standbyHint: String = "TEKAN POWER UNTUK MENYALAKAN"
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     var powered: Boolean = false
         set(value) {
             if (field == value) return

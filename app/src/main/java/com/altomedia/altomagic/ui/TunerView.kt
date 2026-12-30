@@ -37,6 +37,7 @@ class TunerView @JvmOverloads constructor(
             invalidate()
         }
 
+    private val frame = ConsoleFrameDrawable()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Palette.labelType }
@@ -85,19 +86,11 @@ class TunerView @JvmOverloads constructor(
         canvas.translate(offX, offY)
         canvas.scale(scale, scale)
 
-        fill.shader = LinearGradient(
-            panel.left, panel.top, panel.left, panel.bottom,
-            intArrayOf(0xFF10151A.toInt(), 0xFF090C10.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawRoundRect(panel, 16f, 16f, fill)
-        fill.shader = null
-        stroke.color = 0xFF2A323A.toInt()
-        stroke.strokeWidth = 2f
-        canvas.drawRoundRect(panel, 16f, 16f, stroke)
+        // The tuner wears the same frame as the display and every popup.
+        frame.setBounds(panel.left.toInt(), panel.top.toInt(), panel.right.toInt(), panel.bottom.toInt())
+        frame.draw(canvas)
 
-        drawText(canvas, "TUNER · CHROMATIC", panel.left + 34f, panel.top + 48f, 20f, Palette.LABEL, spacing = 0.18f)
+        drawText(canvas, "TUNER · CHROMATIC", panel.left + 34f, panel.top + 48f, 20f, ConsoleSkin.CYAN, spacing = 0.18f)
         drawText(canvas, "AUTO-MUTE ACTIVE", panel.centerX(), panel.top + 48f, 14f, Palette.AMBER, Paint.Align.CENTER, spacing = 0.16f)
         drawText(canvas, "✕", closeRect.centerX(), closeRect.centerY() + 8f, 24f, Palette.LABEL, Paint.Align.CENTER)
 
