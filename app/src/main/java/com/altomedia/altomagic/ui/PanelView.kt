@@ -1714,21 +1714,18 @@ class PanelView @JvmOverloads constructor(
             canvas.translate(offX, offY)
             canvas.scale(scale, scale)
             staticLayer?.let { canvas.drawBitmap(it, 0f, 0f, null) }
-            if (powered) {
-                drawStatusDynamic(canvas)
-                drawLcdDynamic(canvas)
-                drawDeckGlow(canvas)
-                drawDeckSwitches(canvas)
-                drawGateStripDynamic(canvas)
-                drawLegends(canvas)
-                drawMeter(canvas)
-                drawSpectrum(canvas)
-                faders.forEach { drawFader(canvas, it) }
-                drawBubble(canvas)
-                drawPowerLed(canvas)
-            } else {
-                drawStandby(canvas)
-            }
+            // Standby keeps the whole panel on screen and usable; only the POWER tint says off.
+            drawStatusDynamic(canvas)
+            drawLcdDynamic(canvas)
+            drawDeckGlow(canvas)
+            drawDeckSwitches(canvas)
+            drawGateStripDynamic(canvas)
+            drawLegends(canvas)
+            drawMeter(canvas)
+            drawSpectrum(canvas)
+            faders.forEach { drawFader(canvas, it) }
+            drawBubble(canvas)
+            drawPowerLed(canvas)
         } catch (error: Throwable) {
             // A draw that throws would close the app on the spot; record it once instead.
             if (!drawFailureRecorded) {
@@ -2872,21 +2869,6 @@ class PanelView @JvmOverloads constructor(
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val x = (event.x - offX) / scale
         val y = (event.y - offY) / scale
-        if (!powered) {
-            // Powered down, the switch is the only live control - exactly like the unit.
-            val power = navs.firstOrNull { it.action == "power" } ?: return false
-            if (!power.rect.contains(x, y)) return false
-            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
-                pressedNav = power
-                return true
-            }
-            if (event.actionMasked == MotionEvent.ACTION_UP) {
-                val armed = pressedNav === power
-                pressedNav = null
-                if (armed) listener?.onNav("power")
-            }
-            return true
-        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 val fader = faders.firstOrNull { it.hit.contains(x, y) }
