@@ -228,15 +228,15 @@ class LayoutTest {
         tap(view, pageX, rowY[0])
         assertEquals(listOf("power"), recorder.navs)
 
-        // Powered down, the switch must still answer - and nothing else may.
+        // Powered down the unit only stops making sound: the panel is still a panel, so
+        // the switch and every other key keep answering (the owner's rule since 1.6.0).
         view.powered = false
         recorder.navs.clear()
         tap(view, pageX, rowY[0])
         assertEquals("the switch must work while off", listOf("power"), recorder.navs)
         recorder.navs.clear()
         tap(view, menuX, rowY[1])
-        tap(view, transportX[1], transportY)
-        assertEquals("every other control must be dead while off", 0, recorder.navs.size)
+        assertEquals("the panel stays usable while off", listOf("menu"), recorder.navs)
     }
 
     @Test

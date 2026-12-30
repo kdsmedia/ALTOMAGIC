@@ -947,12 +947,16 @@ class PanelRenderTest {
         assertEquals("the wheel must stop with the unit (green=$greenOff)", 0, greenOff)
         assertTrue("the switch must stay visible while off (red=$redOff)", redOff > 60)
 
-        // Everything else goes dark: the glass that was lit is now near black. The left
-        // band of the glass is sampled because the standby caption sits in the middle.
+        // The panel itself keeps its picture while the unit is off: the owner asked for a
+        // rig whose face stays readable, and only the sound (and the LED) stops. The left
+        // band of the glass is sampled, so a caption in the middle cannot mask a wash.
         val band = android.graphics.RectF(lcd.left + 8f, lcd.top + 8f, lcd.left + 150f, lcd.bottom - 8f)
         val litGlass = count(on, band) { r, g, b -> r + g + b > 210 }
-        val darkGlass = count(off, band) { r, g, b -> r + g + b > 210 }
-        assertTrue("the panel must go dark in standby (lit=$litGlass, off=$darkGlass)", darkGlass < litGlass / 20)
+        val offGlass = count(off, band) { r, g, b -> r + g + b > 210 }
+        assertTrue(
+            "standby must not blank the panel (on=$litGlass, off=$offGlass)",
+            offGlass > litGlass / 2,
+        )
     }
 
     /**

@@ -115,7 +115,9 @@ class SettingsSheetLayoutTest {
         val sheet = (sheet() as ViewGroup).getChildAt(0)
         val overflow = ArrayList<String>()
         fun walk(v: View) {
-            if (v !is ViewGroup) return
+            // A tab page that is not selected is GONE and has no width at all, so it can
+            // never be "clipped"; only what is actually on screen is measured.
+            if (v !is ViewGroup || v.visibility != View.VISIBLE) return
             val room = v.width - v.paddingLeft - v.paddingRight
             for (i in 0 until v.childCount) {
                 val child = v.getChildAt(i)
@@ -132,7 +134,8 @@ class SettingsSheetLayoutTest {
     @Test
     fun theBlocksAreSplitOverTwoColumns() {
         val scroll = findScroll(sheet())!!
-        val body = scroll.getChildAt(0) as ViewGroup
+        // First tab page: the scroll holds one row per tab.
+        val body = (scroll.getChildAt(0) as ViewGroup).getChildAt(0) as ViewGroup
         assertTrue("the body must be a two column row, got ${body.javaClass.simpleName}", body is android.widget.LinearLayout)
         assertTrue("the body needs two columns, has ${body.childCount}", body.childCount == 2)
         // Two columns halve the scrolling: one column measured 7127 px on this screen.

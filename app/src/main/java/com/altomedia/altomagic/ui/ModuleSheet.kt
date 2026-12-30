@@ -490,7 +490,22 @@ class ModuleSheet(
                 },
                 LinearLayout.LayoutParams(UiKit.dp(context, 46f), UiKit.dp(context, 38f)),
             )
-            hero.addView(keyRow)
+            // One header line as in the reference, when the screen is wide enough for it.
+            // The sheet is narrower than the screen (it is a fraction of it), so the test
+            // is 800 dp: a 640 dp phone lands at ~500 px of sheet, where the three keys
+            // next to the name overflowed by 11 px.
+            val metrics = context.resources.displayMetrics
+            if (metrics.widthPixels / metrics.density >= 800f) {
+                titleRow.addView(
+                    keyRow.apply { setPadding(0, 0, 0, 0) },
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ),
+                )
+            } else {
+                hero.addView(keyRow)
+            }
             column.addView(hero)
 
             // ---- cabinet impulse. An IR replaces the analog speaker curve, so it belongs
@@ -563,7 +578,7 @@ class ModuleSheet(
                         maxLines = 1
                     },
                     LinearLayout.LayoutParams(
-                        cellWidth - UiKit.dp(context, 10f),
+                        ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     ),
                 )
@@ -573,7 +588,7 @@ class ModuleSheet(
                 }
                 cell.addView(
                     knob,
-                    LinearLayout.LayoutParams(cellWidth - UiKit.dp(context, 10f), ViewGroup.LayoutParams.WRAP_CONTENT),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 )
                 // value window: the number the player reads
                 val valueChip = UiKit.text(context, param.format(knob.value), 13f, ConsoleSkin.TEXT, bold = true).apply {
@@ -594,6 +609,8 @@ class ModuleSheet(
                 )
                 // Precision track under the chip: same parameter, 1000 steps.
                 val slider = android.widget.SeekBar(context).apply {
+                    // The reference shows knobs only; the knob itself takes the drag.
+                    visibility = View.GONE
                     max = KnobView.SLIDER_STEPS
                     progress = Math.round(param.toNorm(preset.value(module.id, index)) * KnobView.SLIDER_STEPS).toInt()
                     setPadding(0, 0, 0, 0)
@@ -621,7 +638,7 @@ class ModuleSheet(
                 }
                 cell.addView(
                     slider,
-                    LinearLayout.LayoutParams(cellWidth - UiKit.dp(context, 16f), UiKit.dp(context, 22f)),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(context, 22f)),
                 )
                 cells.add(KnobCell(index, knob, slider, valueChip, param))
                 return cell
@@ -637,7 +654,10 @@ class ModuleSheet(
                     )
                 }
                 // The console is dp sized: a phone sheet holds fewer pots per row than a
-                // tablet one, and a row wider than the sheet would be clipped.
+                // tablet one. The cells then share the row (weight 1) instead of keeping a
+                // fixed width, so a row can never be wider than the card that holds it -
+                // the sheet is sized from the room the window gives it, which is not the
+                // same number as displayMetrics.
                 val perRow = (availableWidth() / cellWidth).coerceIn(1, params.size.coerceAtMost(5))
                 params.chunked(perRow).forEach { rowParams ->
                     val row = LinearLayout(context).apply {
@@ -647,7 +667,7 @@ class ModuleSheet(
                     rowParams.forEach { param ->
                         row.addView(
                             knobCell(param, module.indexOfParam(param), mixGroup),
-                            LinearLayout.LayoutParams(cellWidth, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                                 marginEnd = UiKit.dp(context, 6f)
                                 bottomMargin = UiKit.dp(context, 6f)
                             },
