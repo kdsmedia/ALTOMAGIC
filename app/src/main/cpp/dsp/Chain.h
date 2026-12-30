@@ -720,6 +720,7 @@ class Chain {
                       params_->get(RotWidth) / 100.0f, params_->get(RotMix) / 100.0f);
     });
 
+    delay_.setWidth(params_->get(DelayWidth) / 100.0f);
     delay_.process(modL_.data(), modR_.data(), n, params_->getType(kTypeDelay),
                    params_->get(DelayTime), params_->get(DelayFeedback) / 100.0f,
                    params_->get(DelayTone) / 100.0f, params_->get(DelayMod) / 100.0f,
@@ -729,6 +730,7 @@ class Chain {
                   params_->get(TapeTime), params_->get(TapeFlutter) / 100.0f,
                   params_->get(TapeFeedback) / 100.0f, mixTape_);
 
+    reverb_.setShape(params_->get(ReverbLowCut) / 100.0f, params_->get(ReverbWidth) / 100.0f);
     reverb_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeReverb),
                     params_->get(ReverbDecay), params_->get(ReverbPreDelay),
                     params_->get(ReverbTone) / 100.0f, mixReverb_, modL_.data(),

@@ -116,10 +116,12 @@ enum ParamId : int {
   TremoSymmetry, TremoPhase, TremoOffset,
   // delay
   DelayTime, DelayFeedback, DelayTone, DelayMod, DelayMix,
+  DelayWidth,
   // tape echo
   TapeTime, TapeFlutter, TapeFeedback, TapeMix,
   // reverb
   ReverbDecay, ReverbPreDelay, ReverbTone, ReverbMix,
+  ReverbLowCut, ReverbWidth,
   // spring
   SpringDwell, SpringTone, SpringMix, SpringSplash,
   // ring mod
@@ -170,9 +172,9 @@ constexpr int kParamCount[kModuleCount] = {
     9,  // flanger
     9,  // phaser
     8,  // tremolo
-    5,  // delay
+    6,  // delay
     4,  // tape echo
-    4,  // reverb
+    6,  // reverb
     4,  // spring
     7,  // ring mod
     4,  // bitcrush
@@ -289,8 +291,10 @@ struct ParamStore {
         4.0f, 55.0f, 30.0f, 40.0f, 100.0f,  // tremolo
         50.0f, 0.0f, 0.0f,  // tremolo: symmetry, phase, offset
         380.0f, 38.0f, 55.0f, 20.0f, 32.0f,  // delay
+        0.0f,  // delay: width
         420.0f, 25.0f, 38.0f, 30.0f,  // tape echo
         2.6f, 24.0f, 55.0f, 28.0f,  // reverb
+        0.0f, 0.0f,  // reverb: low cut, width
         45.0f, 55.0f, 28.0f, 30.0f,  // spring
         440.0f, 40.0f, 55.0f,  // ring mod
         0.5f, 0.0f, 0.0f, 0.0f,  // ring mod: rate, depth, intensity, reso

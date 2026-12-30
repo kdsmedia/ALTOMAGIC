@@ -115,12 +115,17 @@ class Delay {
       const float mix = mixRamp.next();
       // 1.22 on the tap: the old level put every repeat 4 dB under the dry note, which
       // read as a delay that "did nothing" unless the MIX was past half.
-      outL[i] = inL[i] + wetL * mix * 1.22f;
-      outR[i] = inR[i] + wetR * mix * 1.22f;
+      const float side = (wetL - wetR) * 0.5f * width_;
+      outL[i] = inL[i] + (wetL + side) * mix * 1.22f;
+      outR[i] = inR[i] + (wetR - side) * mix * 1.22f;
     }
   }
 
+ public:
+  void setWidth(float width) { width_ = width; }
+
  private:
+  float width_ = 0.0f;
   float sr_ = 48000.0f;
   DelayLine lineL_, lineR_;
   OnePole lpL_, lpR_;
@@ -200,8 +205,15 @@ class Reverb {
         accR += preDelay_.readInterp(preSamples - mod * sr_ + 46.0f) * shimmer;
       }
 
-      const float wetL = toneL_.lp(accL) * 0.33f;
-      const float wetR = toneR_.lp(accR) * 0.33f;
+      float wetL = toneL_.lp(accL) * 0.33f;
+      float wetR = toneR_.lp(accR) * 0.33f;
+      lowL_ += lowCoef_ * (wetL - lowL_);
+      lowR_ += lowCoef_ * (wetR - lowR_);
+      wetL -= lowL_ * lowAmount_;
+      wetR -= lowR_ * lowAmount_;
+      const float side = (wetL - wetR) * 0.5f * width_;
+      wetL += side;
+      wetR -= side;
 
       const float mix = mixRamp.next();
       outL[i] = inL[i] + wetL * mix;
@@ -209,7 +221,15 @@ class Reverb {
     }
   }
 
+ public:
+  void setShape(float lowCut, float width) {
+    lowAmount_ = lowCut;
+    lowCoef_ = 0.01f + 0.06f * lowCut;
+    width_ = width;
+  }
+
  private:
+  float lowL_ = 0.0f, lowR_ = 0.0f, lowAmount_ = 0.0f, lowCoef_ = 0.01f, width_ = 0.0f;
   struct Comb {
     void prepare(int size) {
       buffer_.assign(static_cast<size_t>(std::max(4, size)), 0.0f);
