@@ -4,15 +4,15 @@
 
 | Skenario | Arsip yang dipakai |
 |---|---|
-| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.6.1.zip` + `ALTOMAGIC-konfigurasi-1.6.1.zip` |
-| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.6.1.zip` |
+| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.6.2.zip` + `ALTOMAGIC-konfigurasi-1.6.2.zip` |
+| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.6.2.zip` |
 | Ingin membangun ulang APK yang sama | source + konfigurasi + keystore (terpisah) |
-| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.6.1.zip` bagian `09-WEBSITE-BLOG` |
+| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.6.2.zip` bagian `09-WEBSITE-BLOG` |
 
 ## 2. Langkah pemulihan lengkap
 
-1. Ekstrak `ALTOMAGIC-source-1.6.1.zip` sehingga terbentuk folder `ALTOMAGIC/`.
-2. Ekstrak `ALTOMAGIC-konfigurasi-1.6.1.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
+1. Ekstrak `ALTOMAGIC-source-1.6.2.zip` sehingga terbentuk folder `ALTOMAGIC/`.
+2. Ekstrak `ALTOMAGIC-konfigurasi-1.6.2.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
 3. Pasang JDK 21, Android SDK platform 36, build-tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1.
 4. Set `ANDROID_HOME` dan `JAVA_HOME`.
 5. Pulihkan keystore dari cadangan terenkripsi, letakkan di `ALTOMEDIA/ALTOMAGIC-keystore.jks`.
@@ -44,8 +44,8 @@ Lakukan sekali per kuartal. Pemulihan yang belum pernah diuji tidak dapat dianda
 
 ```bash
 sha256sum -c <<'EOF'
-c52f2956cd3239c8ae54987e0fc0a5ae676abf5813d0b8bc355053ddae19a3f3  ALTOMAGIC-source-1.6.1.zip
-bd6be143170f4731f0f5ace0fbbcbd02a1d498dba1cb04e4570d05186156c49b  ALTOMAGIC-aset-dokumen-1.6.1.zip
-49ca4a5e578c9249de50f1e0353251c6ba31439ae6cbe37cf3326657518892ba  ALTOMAGIC-konfigurasi-1.6.1.zip
+c52f2956cd3239c8ae54987e0fc0a5ae676abf5813d0b8bc355053ddae19a3f3  ALTOMAGIC-source-1.6.2.zip
+f3d9a3686f7a56d69b7e653d6fd1a8c7b599f8d6171a78b6e5eebf69de25b7ed  ALTOMAGIC-aset-dokumen-1.6.2.zip
+49ca4a5e578c9249de50f1e0353251c6ba31439ae6cbe37cf3326657518892ba  ALTOMAGIC-konfigurasi-1.6.2.zip
 EOF
 ```
