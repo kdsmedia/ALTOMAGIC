@@ -89,6 +89,21 @@ class MixerSpecTest {
     }
 
     /**
+     * The owner's spec prints the pots in a fixed order per pedal, and the console has to
+     * print them in that order too - a player who learns the layout on one unit must not
+     * find BASS where TREBLE used to be. Knobs the spec does not name may follow, and the
+     * MIX / OUTPUT pot always closes the row.
+     */
+    @Test
+    fun everyConsolePrintsTheSpecOrder() {
+        shipped.forEach { (id, spec) ->
+            val module = Modules.byId(id)
+            val printed = (module.otherParams + module.mixParams).map { it.label }
+            assertEquals("$id prints the spec order", spec, printed.filter { it in spec })
+        }
+    }
+
+    /**
      * The DIST console is drawn from the owner's artwork: ten pots in this order, and the
      * three tone bands in dB. BITE and MIX stay in the popup, just not on the plate.
      */

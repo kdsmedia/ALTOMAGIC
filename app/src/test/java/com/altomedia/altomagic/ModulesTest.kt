@@ -118,7 +118,7 @@ class ModulesTest {
             "SLOW GEAR" to "SG-1",
             "CLEAN BOOST" to "CB-0",
             "TUBE DRIVER" to "OD-1",
-            "HI-GAIN DIST" to "DS-3",
+            "DISTORTION" to "DS-3",
             "VINTAGE FUZZ" to "FZ-4",
             "ANALOG PREAMP" to "AP-5",
             "SPEAKER CAB" to "CB-1",

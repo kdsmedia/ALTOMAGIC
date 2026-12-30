@@ -68,7 +68,7 @@ class KnobView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val size = UiKit.dp(context, 112f)
+        val size = UiKit.dp(context, 148f)
         setMeasuredDimension(
             resolveSize(size, widthMeasureSpec),
             resolveSize(size, heightMeasureSpec),
@@ -82,7 +82,7 @@ class KnobView @JvmOverloads constructor(
         val cx = width / 2f
         val cy = height / 2f
         // The ring needs room for its min/max labels under the travel.
-        val r = minOf(width, height) * 0.34f
+        val r = minOf(width, height) * 0.28f
         val norm = param.toNorm(value).coerceIn(0f, 1f)
         val ringR = r * 1.30f
 
@@ -101,7 +101,7 @@ class KnobView @JvmOverloads constructor(
         // ---- travel ring: a dark socket, then a cyan -> magenta light pipe
         rect.set(cx - ringR, cy - ringR, cx + ringR, cy + ringR)
         arc.strokeCap = Paint.Cap.ROUND
-        arc.strokeWidth = 6f
+        arc.strokeWidth = 8f
         arc.shader = null
         arc.color = 0xFF101B28.toInt()
         canvas.drawArc(rect, 135f, 270f, false, arc)
@@ -169,12 +169,12 @@ class KnobView @JvmOverloads constructor(
         )
 
         // ---- the two ends of the travel, printed where the arc starts and stops
-        text.color = ConsoleSkin.MUTED
-        text.textSize = r * 0.27f
+        text.color = ConsoleSkin.TEXT
+        text.textSize = r * 0.46f
         text.textAlign = Paint.Align.LEFT
-        canvas.drawText(short(param.min), cx - ringR * 0.98f, cy + ringR * 0.86f, text)
+        canvas.drawText(short(param.min), cx - ringR * 1.06f, cy + ringR * 1.06f, text)
         text.textAlign = Paint.Align.RIGHT
-        canvas.drawText(short(param.max), cx + ringR * 0.98f, cy + ringR * 0.86f, text)
+        canvas.drawText(short(param.max), cx + ringR * 1.06f, cy + ringR * 1.06f, text)
         text.textAlign = Paint.Align.CENTER
     }
 
@@ -282,10 +282,10 @@ class ModuleSheet(
 
     companion object {
         /** Kept in step with the widthFraction handed to UiKit.sheet. */
-        private const val SHEET_WIDTH_SHARE = 0.62f
+        private const val SHEET_WIDTH_SHARE = 0.86f
 
         /** A console wants this much height; on a short screen it takes what there is. */
-        private const val CONSOLE_MAX_DP = 720f
+        private const val CONSOLE_MAX_DP = 900f
 
         private fun sheetHeightFraction(context: Context): Float {
             val metrics = context.resources.displayMetrics
@@ -439,7 +439,7 @@ class ModuleSheet(
 
             keyRow.addView(
                 GlossPill(context).apply {
-                    text = "RESET"
+                    text = "\u21BB RESET"
                     style = GlossPill.Style.NEUTRAL
                     setOnClickListener {
                         resetEverything()
@@ -455,9 +455,9 @@ class ModuleSheet(
             keyRow.addView(
                 GlossPill(context).apply {
                     style = if (preset.isOn(module.id)) GlossPill.Style.ON else GlossPill.Style.DANGER
-                    text = if (preset.isOn(module.id)) "ON" else "OFF"
+                    text = if (preset.isOn(module.id)) "\u23FB ON" else "OFF"
                     if (Modules.isAlwaysOn(module.id)) {
-                        text = "ON"
+                        text = "\u23FB ON"
                         style = GlossPill.Style.ON
                     }
                     setOnClickListener {
@@ -468,7 +468,7 @@ class ModuleSheet(
                         val next = !preset.isOn(module.id)
                         preset.setOn(module.id, next)
                         callback.onToggle(module.id, next)
-                        text = if (next) "ON" else "OFF"
+                        text = if (next) "\u23FB ON" else "OFF"
                         style = if (next) GlossPill.Style.ON else GlossPill.Style.DANGER
                         if (!next) {
                             // A bypassed pedal has no pots on the board, so the console
@@ -477,7 +477,7 @@ class ModuleSheet(
                         }
                     }
                 },
-                LinearLayout.LayoutParams(UiKit.dp(context, 74f), UiKit.dp(context, 38f)).apply {
+                LinearLayout.LayoutParams(UiKit.dp(context, 104f), UiKit.dp(context, 38f)).apply {
                     marginEnd = UiKit.dp(context, 8f)
                 },
             )
@@ -488,7 +488,7 @@ class ModuleSheet(
                     style = GlossPill.Style.DANGER
                     setOnClickListener { onClose() }
                 },
-                LinearLayout.LayoutParams(UiKit.dp(context, 46f), UiKit.dp(context, 38f)),
+                LinearLayout.LayoutParams(UiKit.dp(context, 52f), UiKit.dp(context, 38f)),
             )
             // One header line as in the reference, when the screen is wide enough for it.
             // The sheet is narrower than the screen (it is a fraction of it), so the test
@@ -535,17 +535,17 @@ class ModuleSheet(
                     }
                     chips.addView(
                         chip,
-                        LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                            ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ).apply { marginEnd = UiKit.dp(context, 8f) },
+                        LinearLayout.LayoutParams(0, UiKit.dp(context, 38f), 1f).apply {
+                            if (index < types.lastIndex) marginEnd = UiKit.dp(context, 8f)
+                        },
                     )
                 }
                 body.addView(
-                    android.widget.HorizontalScrollView(context).apply {
-                        isHorizontalScrollBarEnabled = false
-                        addView(chips)
-                    },
+                    chips,
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ),
                 )
             }
 
@@ -569,7 +569,7 @@ class ModuleSheet(
                     UiKit.text(
                         context,
                         param.label,
-                        11f,
+                        14f,
                         if (highlighted) ConsoleSkin.CYAN else ConsoleSkin.TEXT,
                         bold = true,
                     ).apply {
@@ -591,7 +591,7 @@ class ModuleSheet(
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 )
                 // value window: the number the player reads
-                val valueChip = UiKit.text(context, param.format(knob.value), 13f, ConsoleSkin.TEXT, bold = true).apply {
+                val valueChip = UiKit.text(context, param.format(knob.value), 16f, ConsoleSkin.TEXT, bold = true).apply {
                     gravity = Gravity.CENTER
                     typeface = Typeface.create("monospace", Typeface.BOLD)
                     setPadding(
@@ -603,9 +603,13 @@ class ModuleSheet(
                 cell.addView(
                     valueChip,
                     LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ).apply { topMargin = UiKit.dp(context, 2f) },
+                    ).apply {
+                        topMargin = UiKit.dp(context, 2f)
+                        marginStart = UiKit.dp(context, 6f)
+                        marginEnd = UiKit.dp(context, 6f)
+                    },
                 )
                 // Precision track under the chip: same parameter, 1000 steps.
                 val slider = android.widget.SeekBar(context).apply {
@@ -638,13 +642,13 @@ class ModuleSheet(
                 }
                 cell.addView(
                     slider,
-                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(context, 22f)),
+                    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, UiKit.dp(context, 32f)),
                 )
                 cells.add(KnobCell(index, knob, slider, valueChip, param))
                 return cell
             }
 
-            fun addGroup(params: List<ParamDef>, mixGroup: Boolean) {
+            fun addGroup(params: List<ParamDef>) {
                 if (params.isEmpty()) return
                 val card = LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
@@ -666,10 +670,19 @@ class ModuleSheet(
                     }
                     rowParams.forEach { param ->
                         row.addView(
-                            knobCell(param, module.indexOfParam(param), mixGroup),
+                            knobCell(param, module.indexOfParam(param), param.id in module.mixIds),
                             LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                                 marginEnd = UiKit.dp(context, 6f)
                                 bottomMargin = UiKit.dp(context, 6f)
+                            },
+                        )
+                    }
+                    // A half-filled row keeps its cells the same width as a full one.
+                    repeat(perRow - rowParams.size) {
+                        row.addView(
+                            View(context),
+                            LinearLayout.LayoutParams(0, 1, 1f).apply {
+                                marginEnd = UiKit.dp(context, 6f)
                             },
                         )
                     }
@@ -686,8 +699,9 @@ class ModuleSheet(
 
             // The grid runs in the pedal's own order and the MIX / OUTPUT pots close it,
             // so the first cell is the pedal's main control, the way the reference prints it.
-            addGroup(module.otherParams, mixGroup = false)
-            addGroup(module.mixParams, mixGroup = true)
+            // Every pot the pedal owns, in the spec's order, in one grid: the reference
+            // draws one cell per knob and no separate mix row.
+            addGroup(module.ordered)
 
             // ---- per-pedal preset bank: the console of this pedal alone
             val store = ModulePresetStore(context)
@@ -758,26 +772,8 @@ class ModuleSheet(
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
             )
 
-            // ---- footer: the hint, then the close key
-            val footer = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, UiKit.dp(context, 8f), 0, 0)
-            }
-            footer.addView(
-                UiKit.text(context, "Drag · ketuk 2x = reset", 10f, ConsoleSkin.MUTED),
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-            )
-            footer.addView(
-                GlossPill(context).apply {
-                    text = "CLOSE"
-                    style = GlossPill.Style.PRIMARY
-                    setOnClickListener { onClose() }
-                },
-                LinearLayout.LayoutParams(UiKit.dp(context, 120f), UiKit.dp(context, 40f)),
-            )
-            column.addView(footer)
-
+            // The artwork has no footer: the X in the header is the close key, and the
+            // grid gets every pixel the sheet has.
             return UiKit.sheet(
                 context,
                 "CONSOLE · ${module.short}",

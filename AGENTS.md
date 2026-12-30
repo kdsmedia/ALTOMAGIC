@@ -1069,6 +1069,45 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.3 release: the pedal mixer popup is the owner's artwork (2026-12-31)
+
+Owner instruction, with the reference image attached: "Tampilan popup mixer pedal wajib sama
+persis seperti ini!" The console was close in spirit (neon frame, chrome knobs, chips) but
+its proportions, its ink and its key row were not the picture.
+
+* **The grid is one card of equal cells.** `addGroup` now takes every pot the pedal owns
+  (`module.ordered`), not `otherParams` then a separate MIX card: the artwork draws one cell
+  per knob and no mix row, so LEVEL / MIX / BITE close the same grid. A short last row is
+  padded with invisible weighted views, so two cells keep the width of a full row instead of
+  stretching to half the sheet.
+* **The cell prints what the picture prints**: label 14 px on top, the knob, the travel ends
+  in white at `r * 0.46f` beside the arc (they were 9.5 px and muted, which read as a
+  footnote), and a full-width value window 32 dp tall at 16 px. `ParamDef.format` writes
+  `65%`, not `65 %`, because the artwork has no space.
+* **Knob geometry**: the view grew to 148 dp and `r` dropped 0.34 -> 0.28 so the big travel
+  numbers have room under the ring; the light pipe is 8 px (was 6) with the same
+  cyan -> blue -> violet -> magenta gradient.
+* **The character row fills the width.** Four chips of `weight 1` at 38 dp (no
+  HorizontalScrollView), the selected one filled `#2C86FF -> #0B3FA8` with **white** ink - the
+  old chip painted black letters on the accent colour, which read as a disabled key.
+* **The keys wear their symbol**: `↻ RESET`, `⏻ ON`, and the red X, at 104 dp / 52 dp.
+* **No footer.** The artwork closes from the header's X, so the "Drag - ketuk 2x = reset" hint
+  and the CLOSE key left the console; the grid takes the whole sheet.
+  `ModuleSheetFitTest.theConsoleFitsALandscapePhone` now measures the panel instead of a
+  CLOSE key, and `noControlOverflowsTheSheet` still walks every cell.
+* **Sheet size follows the artwork**: `SHEET_WIDTH_SHARE` 0.62 -> 0.86 and
+  `CONSOLE_MAX_DP` 720 -> 900, so a 12-pot pedal prints three full rows on a tablet and a
+  phone still gets three columns (`availableWidth / cellWidth` decides).
+* **The pedal is called DISTORTION** in the console header (`title`), as the picture prints
+  it; `ModulesTest` pins the new name.
+* **Every console prints the spec order.** 117 pots across 14 pedals gained an `order`, so
+  COMP, WAH, BOOSTER, DRIVE, DIST, FUZZ, PREAMP, CAB, EQ, CHORUS, FLANGER, PHASER, TREMOLO and
+  ZENM now print their pots in the order the specification lists them.
+  `MixerSpecTest.everyConsolePrintsTheSpecOrder` compares every pedal against the spec table.
+* 211 tests pass. versionCode 83, 8,445,966 bytes, sha256
+  `b9316169401c8078bf99259910851a8e7dafe3aced7735010c3a5f9185bb6fa8`.
+  Snapshot: `/tmp/console-ref.png`.
+
 ## 1.6.2 release: the DIST console matches its artwork, and seven pedals gain characters (2026-12-30)
 
 The owner sent the DIST popup artwork (`file_00000000912c921118db175ac3d362d58.png` was a

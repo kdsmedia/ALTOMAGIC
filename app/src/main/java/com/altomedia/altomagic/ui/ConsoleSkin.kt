@@ -245,7 +245,7 @@ class MetalLabel @JvmOverloads constructor(
 fun consoleChip(context: Context, label: String, active: Boolean, accent: Int = ConsoleSkin.CYAN): TextView =
     TextView(context).apply {
         text = label
-        textSize = 12f
+        textSize = 14f
         typeface = Typeface.create("sans-serif-condensed", Typeface.BOLD)
         letterSpacing = 0.08f
         gravity = Gravity.CENTER
@@ -260,8 +260,10 @@ fun consoleChip(context: Context, label: String, active: Boolean, accent: Int = 
 fun paintChip(chip: TextView, active: Boolean, accent: Int = ConsoleSkin.CYAN) {
     val context = chip.context
     if (active) {
-        chip.setTextColor(Color.BLACK)
-        chip.background = GlossFace(context, accent, accent, lit = true)
+        // The artwork fills the selected character with a blue gradient and keeps the
+        // lettering white; a black label read as a disabled key.
+        chip.setTextColor(ConsoleSkin.TEXT)
+        chip.background = GlossFace(context, 0xFF2C86FF.toInt(), 0xFF0B3FA8.toInt(), lit = true)
     } else {
         chip.setTextColor(ConsoleSkin.TEXT)
         chip.background = GlossFace(context, ConsoleSkin.NAVY_HI, ConsoleSkin.NAVY, lit = false)

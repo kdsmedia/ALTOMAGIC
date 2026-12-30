@@ -112,11 +112,11 @@ class ModuleSheetFitTest {
         for (id in listOf("eq", "eq7", "drive", "rotary", "global", "gate")) {
             val view = render(id)
             val panel = (view as ViewGroup).getChildAt(0)
-            val done = findButton(view, "CLOSE")
-            assertNotNull("$id must keep its CLOSE key", done)
-            val bottom = bottomInRoot(view, done!!)
+            // The artwork closes from the header's X, so the console has no footer: the
+            // grid itself has to stay inside the sheet.
+            val bottom = bottomInRoot(view, panel)
             assertTrue(
-                "$id: CLOSE ends at ${bottom}px, the screen is ${metrics.heightPixels}px",
+                "$id: the console ends at ${bottom}px, the screen is ${metrics.heightPixels}px",
                 bottom <= metrics.heightPixels,
             )
             assertTrue(
