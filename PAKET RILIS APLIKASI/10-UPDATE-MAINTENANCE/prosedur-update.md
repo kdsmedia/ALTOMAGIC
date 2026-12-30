@@ -53,7 +53,7 @@ Yang dikerjakan skrip:
 5. Memeriksa setiap `packs[]`: berkas ada dan hash-nya cocok.
 
 Catatan penting: `title` pada kedua manifes harus memuat nomor versi
-("ALTOMAGIC 1.5.57 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
+("ALTOMAGIC 1.5.58 - ..."), karena skrip menolak manifes yang judulnya masih versi lama.
 
 ### Langkah 5 - verifikasi artefak
 
@@ -141,13 +141,13 @@ langkah ini karena `UpdateManager.MANIFEST_URLS` mencoba `api.github.com` (tanpa
 lebih dulu, tetapi cermin jsDelivr harus benar agar tidak menjadi jawaban yang salah saat
 kuota API habis.
 
-### 5.2 Bukti verifikasi rilis 1.5.57
+### 5.2 Bukti verifikasi rilis 1.5.58
 
-Diperiksa 31 Desember 2026 dari jaringan publik setelah unggahan `60c1c16`. Berkas
-`ALTOMEDIA/altomagic.apk` yang disajikan repositori berukuran **8.380.146 byte** dengan
-sha256 `f96b61c4dc5634f33df0a86dcf9fd77483473c355444ce10941016d98eac2da6` - sama persis
+Diperiksa 31 Desember 2026 dari jaringan publik setelah unggahan rilis 1.5.58. Berkas
+`ALTOMEDIA/altomagic.apk` yang disajikan repositori berukuran **8.380.481 byte** dengan
+sha256 `12d227d6430199efb8f05e815214c2bc76e9897a8d38f55c96ac56a5bf3708a5` - sama persis
 dengan nilai di `ALTOMEDIA/version.json` dan `ota/manifest.json`, dan `aapt2` membacanya
-sebagai `com.altomedia.altomagic` versi 1.5.57 (78).
+sebagai `com.altomedia.altomagic` versi 1.5.58 (79).
 
 Catatan penting: `raw.githubusercontent.com` masih menyajikan APK rilis sebelumnya selama
 beberapa menit setelah push (CDN). Periksa berkas yang benar-benar dipublikasikan lewat

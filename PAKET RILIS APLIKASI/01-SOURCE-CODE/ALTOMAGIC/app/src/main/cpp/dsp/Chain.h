@@ -460,7 +460,7 @@ class Chain {
       gate_.process(buf, n, params_->get(GateThreshold),
                     params_->get(GateDecay) * 0.001f, params_->get(GateSens) / 100.0f,
                     params_->get(GateAttack), params_->get(GateHold),
-                    params_->get(GateDepth) / 100.0f);
+                    params_->get(GateDepth) / 100.0f, params_->get(GateHysteresis));
     });
 
     // ---- the rest of the mono lane runs in the order the preset asks for

@@ -1,7 +1,7 @@
 
 # Laporan Pengujian dan Kendali Mutu
 
-Aplikasi: ALTOMAGIC 1.5.57 (versionCode 78) - package `com.altomedia.altomagic`
+Aplikasi: ALTOMAGIC 1.5.58 (versionCode 79) - package `com.altomedia.altomagic`
 Tanggal pengujian: 31 Desember 2026
 Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973, Gradle 8.11.1, AGP 8.10.1, Robolectric 4.16.1
 
@@ -283,6 +283,40 @@ nada tidak boleh bergeser lebih dari 1 dB, dan peluruhan 1,1/s tidak boleh berge
 terakhir: nada pelan ikut teredam dan peluruhan bersih kehilangan 15 dB. Perpustakaan preset
 tidak berubah (-15,3 sampai -15,9 dBFS RMS, 0 silent / clipping / ringing / runaway / noisy).
 
+### 5.12 NOISE GATE tujuh potensio di panel utama (1.5.58)
+
+Permintaan pemilik: noise gate NG-9 di panel utama harus punya tujuh potensio - THRESHOLD,
+RELEASE, ATTACK, HOLD, RANGE, SENSITIVITY, HYSTERESIS - empat di baris pertama, tiga di
+baris kedua, tanpa popup baru dan tanpa merombak tata letak.
+
+Yang berubah: gate hanya punya enam parameter dan hanya tiga yang tampil di panel (ATTACK,
+HOLD, DEPTH dulu hanya ada di konsol). Sekarang ketujuhnya di panel, ditambah satu parameter
+baru HYSTERESIS (0-24 dB, bawaan 5 dB). Lima dB itu sama dengan faktor 0,55 yang dulu
+tertanam di kelas `Gate`, jadi preset lama tidak berubah bunyinya.
+
+Setiap potensio diuji di host (`tools/dspcheck.cpp`, `gateKnobsPass`):
+
+| Potensio | Yang diukur | Hasil |
+|---|---|---|
+| RANGE | sisa derau saat gate tertutup | 100 % -> 0,00000 ; 0 % -> 0,00997 dari 0,01 |
+| THRESHOLD | nada di bawah / di atas ambang | -40 dBFS dengan ambang -20 dB -> 0,00000 ; ambang -60 dB -> 0,01000 |
+| RELEASE | sisa probe 0,40-0,55 s sesudah nada | 40 ms -> 0,00000 ; 400 ms -> 0,00057 |
+| HOLD | sama, hold 300 ms | 0,00057 (gate masih terbuka) |
+| ATTACK | energi 40 ms pertama | 0,2 ms -> 0,03541 ; 50 ms -> 0,00845 |
+| SENSITIVITY | nada marginal 0,005 dengan ambang -45 dB | 0 % -> 0,00000 ; 100 % -> 0,00500 |
+| HYSTERESIS | jumlah buka-tutup saat nada meluruh (low E) | 0 dB -> 6 kali ; 12 dB -> 1 kali |
+
+Tata letak: blok gate membesar dari 194 menjadi 234 unit tinggi (y 204-438), potensio
+berdiameter 58 unit dengan jarak 86,5 unit, dan area sentuh 41 unit - dibatasi setengah
+jarak supaya jari tidak mengenai potensio sebelahnya. Tangga meter digeser 8-12 unit ke atas
+untuk memberi ruang; kartu, tombol, dan pedalboard tidak berubah.
+
+Penjaga di sisi aplikasi: `LayoutTest.theGateBayHoldsSevenPotsInFourOverThree` (empat
+sebaris, tiga simetris di bawahnya, jarak minimal 80 unit),
+`LayoutTest.everyGatePotWritesItsOwnParameter` (setiap potensio hanya menggeser parameternya
+sendiri, naik dan turun), dan `PanelRenderTest.allSevenGatePotsArePainted` (menghitung piksel
+terang di ketujuh pusat potensio). Ketiganya gagal kalau potensio hilang atau tertukar.
+
 ## 6. Cacat yang ditemukan selama audit dan perbaikannya
 
 | # | Cacat | Dampak | Perbaikan | Bukti |
@@ -319,7 +353,7 @@ tidak berubah (-15,3 sampai -15,9 dBFS RMS, 0 silent / clipping / ringing / runa
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.57 / 78)
+- [x] Versi dan versionCode benar (1.5.58 / 79)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 202 tes dijalankan, 202 lulus
 - [x] Lint 0 error

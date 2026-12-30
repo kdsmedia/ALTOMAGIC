@@ -33,7 +33,11 @@ class LayoutTest {
         val feet = ArrayList<String>()
         val holds = ArrayList<String>()
         var lcdTaps = 0
-        override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) = Unit
+        /** Every parameter the panel wrote, as (paramIndex, value) of the gate. */
+        val params = ArrayList<Pair<Int, Float>>()
+        override fun onParam(moduleIndex: Int, paramIndex: Int, value: Float) {
+            params += paramIndex to value
+        }
         override fun onParamCommit(moduleIndex: Int, paramIndex: Int) = Unit
         override fun onFoot(foot: FootDef) {
             feet += foot.moduleId ?: foot.id
@@ -72,8 +76,6 @@ class LayoutTest {
     private val menuX = 615f
     private val pageX = 1418f
     private val rowY = listOf(77f, 177f, 277f, 377f)
-    private val gateKnobX = listOf(1608f, 1723f, 1838f)
-    private val gateKnobY = 332f
     /** The two faders of the left block; each track runs y 93..346. */
     private val outputFaderX = 366f
     private val gainFaderX = 430f
@@ -89,6 +91,20 @@ class LayoutTest {
         )
         view.layout(0, 0, 1920, 1080)
         return view to recorder
+    }
+
+    /** Press at (x, y), move by [dy] design units and release: a pot drag. */
+    private fun drag(view: PanelView, x: Float, y: Float, dy: Float) {
+        val now = SystemClock.uptimeMillis()
+        val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0)
+        val move = MotionEvent.obtain(now, now + 16, MotionEvent.ACTION_MOVE, x, y + dy, 0)
+        val up = MotionEvent.obtain(now, now + 32, MotionEvent.ACTION_UP, x, y + dy, 0)
+        view.dispatchTouchEvent(down)
+        view.dispatchTouchEvent(move)
+        view.dispatchTouchEvent(up)
+        down.recycle()
+        move.recycle()
+        up.recycle()
     }
 
     private fun tap(view: PanelView, x: Float, y: Float) {
@@ -256,7 +272,7 @@ class LayoutTest {
         tap(view, 130f, 340f)
         assertEquals(emptyList<String>(), recorder.navs)
 
-        // The volume keys are gone: the right cluster is gate pots and the meter only.
+        // The volume keys are gone: the right cluster is the gate bay and the meter only.
         listOf(1813f, 1848f, 1884f).forEach { x -> tap(view, x, 351f) }
         assertEquals("no key may reach the volume from the right cluster", emptyList<String>(), recorder.navs)
     }
@@ -265,9 +281,69 @@ class LayoutTest {
     fun gateChevronOpensTheConsoleBesideItsPots() {
         val (view, recorder) = panel()
         // The gear chip sits in the gate deck's header rail, on the far side of the pots:
-        // the finger slop around a knob must not swallow it.
-        tap(view, 1876f, 255f)
+        // the corner of its hit box reaches into the last pot's finger radius, so a key
+        // must win over a knob.
+        val gear = view.keyCentre("settings:gate") ?: error("the gate console chip is missing")
+        tap(view, gear.x, gear.y)
         assertEquals(listOf("gate"), recorder.settings)
+    }
+
+    /**
+     * Seven pots, four on the first row and three centred under them: the owner's layout.
+     * The row is checked from the real hit centres, so the drawing and the touch map can
+     * never drift apart.
+     */
+    @Test
+    fun theGateBayHoldsSevenPotsInFourOverThree() {
+        val (view, _) = panel()
+        val centres = (0 until 7).map { view.gatePotCentre(it) ?: error("gate pot $it is missing") }
+        assertNull("there is no eighth gate pot", view.gatePotCentre(7))
+
+        val top = centres.take(4)
+        val bottom = centres.drop(4)
+        assertEquals("four pots share the top row", 1, top.map { it.y }.distinct().size)
+        assertEquals("three pots share the second row", 1, bottom.map { it.y }.distinct().size)
+        assertTrue("the second row sits under the first", bottom[0].y > top[0].y + 60f)
+        assertTrue("the top row runs left to right", top.zipWithNext().all { (a, b) -> b.x > a.x })
+        assertTrue("the second row runs left to right", bottom.zipWithNext().all { (a, b) -> b.x > a.x })
+        // The three are centred on the four: the middle one is the mirror of the two ends.
+        assertEquals("the second row is centred", (top.first().x + top.last().x) / 2f, bottom[1].x, 1f)
+        assertEquals(bottom[1].x - bottom[0].x, bottom[2].x - bottom[1].x, 1f)
+
+        // Big enough to touch, far enough apart to tell apart: a 58-unit pot with at
+        // least 20 units of air between neighbours.
+        val gaps = (top.zipWithNext() + bottom.zipWithNext()).map { (a, b) -> b.x - a.x }
+        assertTrue("pots are at least 80 units apart: $gaps", gaps.all { it >= 80f })
+        assertTrue("the second row clears the first", bottom[0].y - top[0].y >= 80f)
+    }
+
+    /**
+     * All seven pots write their own parameter, in the order the panel prints them. A pot
+     * wired to the wrong index would move its neighbour instead.
+     */
+    @Test
+    fun everyGatePotWritesItsOwnParameter() {
+        val (view, recorder) = panel()
+        val gate = Modules.byId(Modules.ALWAYS_ON_ID)
+        val order = listOf("threshold", "decay", "attack", "hold", "depth", "sens", "hysteresis")
+        order.forEachIndexed { slot, id ->
+            val index = gate.params.indexOfFirst { it.id == id }
+            assertTrue("$id is not a gate knob", index >= 0)
+            val before = gate.params.map { view.preset.value(gate.id, gate.params.indexOf(it)) }
+            val centre = view.gatePotCentre(slot)!!
+            // RANGE ships at its maximum, so a pot with no headroom is dragged down.
+            val up = before[index] < gate.params[index].max - 1e-3f
+            recorder.params.clear()
+            drag(view, centre.x, centre.y, if (up) -40f else 40f)
+            assertEquals("pot $slot ($id) must report one parameter", listOf(index), recorder.params.map { it.first }.distinct())
+            val after = gate.params.map { view.preset.value(gate.id, gate.params.indexOf(it)) }
+            val moved = before.indices.filter { before[it] != after[it] }
+            assertEquals("pot $slot ($id) moved the wrong knob", listOf(index), moved)
+            assertTrue(
+                "pot $slot ($id) moved the wrong way",
+                if (up) after[index] > before[index] else after[index] < before[index],
+            )
+        }
     }
 
     /** Header of pedal (row, col) on the bank: ten columns, two rows. */

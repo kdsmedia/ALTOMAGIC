@@ -10,6 +10,7 @@ import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
+import android.graphics.PointF
 import android.graphics.PorterDuffColorFilter
 import android.graphics.RadialGradient
 import android.graphics.RectF
@@ -144,6 +145,8 @@ class PanelView @JvmOverloads constructor(
         val cx: Float,
         val cy: Float,
         val r: Float,
+        /** Finger radius; 0 means "the drawn radius plus the usual slop". */
+        val hitR: Float = 0f,
     )
 
     private class FootHit(val foot: FootDef, val cx: Float, val cy: Float, val rect: RectF)
@@ -174,6 +177,17 @@ class PanelView @JvmOverloads constructor(
     /** Deck index used by knobs that belong to the gate strip instead of a deck plate. */
     private val GATE_DECK = -1
 
+    /** The seven gate pots, in the order the panel prints them (four, then three). */
+    private val GATE_POT_ORDER = listOf(
+        "threshold", "decay", "attack", "hold", "depth", "sens", "hysteresis",
+    )
+
+    /** Drawn radius of a gate pot, and the two row baselines inside the bay. */
+    private val GATE_POT_R = 29f
+    private val GATE_ROW_1 = 64f
+    private val GATE_ROW_2 = 152f
+    private val GATE_RAIL_H = 30f
+
     private val DECK_COLS = 10
     private val TWO_PI = (2.0 * Math.PI).toFloat()
     private val DECK_SLOTS = DECK_COLS * 2
@@ -190,6 +204,15 @@ class PanelView @JvmOverloads constructor(
     private val meterRect = RectF()
     private val inMeterRect = RectF()
     private val gateRect = RectF()
+    /** Centre of each gate pot, in panel order, so a test can touch the real targets. */
+    private val gatePots = ArrayList<PointF>()
+
+    /** Where the gate pot [slot] sits; null before the first layout. */
+    internal fun gatePotCentre(slot: Int): PointF? = gatePots.getOrNull(slot)
+
+    /** Centre of the key [action], so a test can press the real target. */
+    internal fun keyCentre(action: String): PointF? =
+        navs.firstOrNull { it.action == action }?.let { PointF(it.rect.centerX(), it.rect.centerY()) }
     private val spectrumRect = RectF()
 
     /** Width of the dB scale gutter on the left of the graph; no bar enters it. */
@@ -486,33 +509,37 @@ class PanelView @JvmOverloads constructor(
         // gate deck. The gutters keep the ladders clear of their labels and values.
         val masterLeft = brandRect.left + 14f
         val masterRight = brandRect.right - 14f
-        inMeterRect.set(masterLeft + 28f, 146f, masterRight - 48f, 166f)
-        meterRect.set(masterLeft + 28f, 180f, masterRight - 48f, 200f)
+        inMeterRect.set(masterLeft + 28f, 138f, masterRight - 48f, 156f)
+        meterRect.set(masterLeft + 28f, 168f, masterRight - 48f, 186f)
 
-        // The gate is the one always-on pedal a player reaches for mid-song, so its three
-        // pots get the biggest targets on the panel.
-        gateRect.set(masterLeft, 236f, masterRight, 430f)
+        // The gate is the one always-on pedal a player reaches for mid-song, so its pots
+        // get the biggest targets on the panel: seven of them, four on the top row and
+        // three centred under them. The bay grew down to 442 to hold the second row; the
+        // meter above it and the board below it did not move.
+        gateRect.set(masterLeft, 204f, masterRight, 438f)
         val gate = Modules.byId(Modules.ALWAYS_ON_ID)
         val gateIndex = Modules.indexOf(gate.id)
         navs.add(
             NavHit(
                 "settings:${gate.id}",
-                RectF(gateRect.right - 31f, gateRect.top + 6f, gateRect.right - 9f, gateRect.top + 32f),
+                RectF(gateRect.right - 31f, gateRect.top + 5f, gateRect.right - 9f, gateRect.top + 29f),
             ),
         )
-        val gateKnobs = gate.primaryParams
-        val gateStep = gateRect.width() / gateKnobs.size
-        gateKnobs.forEachIndexed { pi, _ ->
-            knobs.add(
-                KnobHit(
-                    GATE_DECK,
-                    gateIndex,
-                    pi,
-                    gateRect.left + gateStep * (pi + 0.5f),
-                    gateRect.top + 96f,
-                    30f,
-                ),
-            )
+        val gateStep = gateRect.width() / 4f
+        // A pot's finger area stops half a step short of its neighbour: four pots on a
+        // 346-unit bay sit 86 apart, and the 24-unit slop would otherwise reach into the
+        // next one and answer the wrong parameter.
+        val gateHit = minOf(GATE_POT_R + 24f, gateStep * 0.5f - 2f)
+        gatePots.clear()
+        GATE_POT_ORDER.forEachIndexed { slot, paramId ->
+            val row = if (slot < 4) 0 else 1
+            val inRow = if (row == 0) slot else slot - 4
+            val cx = gateRect.left + gateStep * (if (row == 0) inRow + 0.5f else inRow + 1f)
+            val cy = gateRect.top + if (row == 0) GATE_ROW_1 else GATE_ROW_2
+            val paramIndex = gate.params.indexOfFirst { it.id == paramId }
+            if (paramIndex < 0) return@forEachIndexed
+            gatePots.add(PointF(cx, cy))
+            knobs.add(KnobHit(GATE_DECK, gateIndex, paramIndex, cx, cy, GATE_POT_R, gateHit))
         }
 
         // The left block carries the live spectrum and the volume fader; the pedal
@@ -1605,7 +1632,7 @@ class PanelView @JvmOverloads constructor(
 
     /** MASTER LEVEL's furniture: the two bays, their gutter labels and the dB scale. */
     private fun drawMeterFrame(c: Canvas) {
-        drawText(c, "MASTER LEVEL", brandRect.left + 14f, 138f, 9.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "MASTER LEVEL", brandRect.left + 14f, 130f, 9.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.14f)
         listOf(inMeterRect to "IN", meterRect to "OUT").forEach { (bay, name) ->
             drawWell(c, bay, 4f)
             drawText(c, name, bay.left - 6f, bay.centerY() + 3f, 7.5f, Palette.LABEL_DIM, Paint.Align.RIGHT, spacing = 0.08f)
@@ -1613,7 +1640,7 @@ class PanelView @JvmOverloads constructor(
         val labels = listOf("-60", "-48", "-36", "-24", "-12", "0")
         labels.forEachIndexed { i, label ->
             val x = meterRect.left + (meterRect.width() - 2f) * (i / (labels.size - 1f))
-            drawText(c, label, x, meterRect.bottom + 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
+            drawText(c, label, x, meterRect.bottom + 12f, 7.5f, Palette.LABEL_DIM, Paint.Align.CENTER, mono = true)
         }
     }
 
@@ -2029,53 +2056,43 @@ class PanelView @JvmOverloads constructor(
         val r = gateRect
         drawWell(c, r, 12f)
         fill.shader = LinearGradient(
-            r.left, r.top, r.left, r.top + 36f,
+            r.left, r.top, r.left, r.top + GATE_RAIL_H,
             intArrayOf(0xFF0F2A3E.toInt(), 0x00122E42),
             null,
             Shader.TileMode.CLAMP,
         )
-        c.drawRoundRect(RectF(r.left + 1.5f, r.top + 1.5f, r.right - 1.5f, r.top + 36f), 10f, 10f, fill)
+        c.drawRoundRect(
+            RectF(r.left + 1.5f, r.top + 1.5f, r.right - 1.5f, r.top + GATE_RAIL_H),
+            10f,
+            10f,
+            fill,
+        )
         fill.shader = null
-        drawText(c, "NOISE GATE", r.left + 13f, r.top + 18f, 9.5f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.14f)
+        drawText(c, "NOISE GATE", r.left + 13f, r.top + 15f, 10f, Palette.LABEL, Paint.Align.LEFT, spacing = 0.14f)
         drawText(
             c,
             "ALWAYS IN THE CHAIN",
             r.left + 13f,
-            r.top + 30f,
-            6.5f,
+            r.top + 26f,
+            7f,
             Palette.LABEL_DIM,
             Paint.Align.LEFT,
             spacing = 0.08f,
         )
         // the status pill's socket; the dynamic layer fills it
-        rect.set(r.right - 106f, r.top + 9f, r.right - 38f, r.top + 29f)
+        rect.set(r.right - 106f, r.top + 6f, r.right - 38f, r.top + 26f)
         fill.color = 0xFF061019.toInt()
         c.drawRoundRect(rect, 10f, 10f, fill)
         stroke.color = Palette.EDGE_DIM
         stroke.strokeWidth = 1f
         c.drawRoundRect(rect, 10f, 10f, stroke)
-        drawSettingsButton(c, r, Modules.byId(Modules.ALWAYS_ON_ID), r.right - 20f, r.top + 19f)
-
-        val gate = Modules.byId(Modules.ALWAYS_ON_ID)
-        knobs.filter { it.deckIndex == GATE_DECK }.forEach { knob ->
-            val param = gate.params.getOrNull(knob.paramIndex) ?: return@forEach
-            drawText(
-                c,
-                param.label,
-                knob.cx,
-                knob.cy + knob.r + 19f,
-                8.5f,
-                Palette.LABEL_DIM,
-                Paint.Align.CENTER,
-                spacing = 0.08f,
-            )
-        }
+        drawSettingsButton(c, r, Modules.byId(Modules.ALWAYS_ON_ID), r.right - 20f, r.top + 16f)
 
         // gain-reduction rail along the bottom of the bay
-        rect.set(r.left + 36f, r.bottom - 24f, r.right - 13f, r.bottom - 12f)
+        rect.set(r.left + 36f, r.bottom - 22f, r.right - 13f, r.bottom - 12f)
         fill.color = 0xFF061019.toInt()
         c.drawRoundRect(rect, 3f, 3f, fill)
-        drawText(c, "GR", r.left + 13f, r.bottom - 14f, 7.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.08f)
+        drawText(c, "GR", r.left + 13f, r.bottom - 13f, 7.5f, Palette.LABEL_DIM, Paint.Align.LEFT, spacing = 0.08f)
     }
 
     /** The gate's live face: knob values, the OPEN/CLOSED pill and the reduction bar. */
@@ -2085,12 +2102,24 @@ class PanelView @JvmOverloads constructor(
         knobs.filter { it.deckIndex == GATE_DECK }.forEach { knob ->
             val param = gate.params.getOrNull(knob.paramIndex) ?: return@forEach
             drawKnob(c, knob, param.toNorm(preset.value(gate.id, knob.paramIndex)), true, Palette.CYAN)
+            // The name and the value are painted here, not in the cached layer: the knob's
+            // glow reaches 22 units past its rim and would wash them out.
+            drawText(
+                c,
+                param.label,
+                knob.cx,
+                knob.cy + knob.r + 11f,
+                9f,
+                Palette.LABEL_DIM,
+                Paint.Align.CENTER,
+                spacing = 0.06f,
+            )
             drawText(
                 c,
                 param.format(preset.value(gate.id, knob.paramIndex)),
                 knob.cx,
-                knob.cy + knob.r + 34f,
-                10f,
+                knob.cy + knob.r + 24f,
+                10.5f,
                 Palette.LABEL,
                 Paint.Align.CENTER,
                 mono = true,
@@ -2099,7 +2128,7 @@ class PanelView @JvmOverloads constructor(
 
         val open = gateOpenPreview ?: AudioEngine.gateOpen
         val ink = if (open) Palette.GREEN else Palette.RED
-        val pill = RectF(r.right - 106f, r.top + 9f, r.right - 38f, r.top + 29f)
+        val pill = RectF(r.right - 106f, r.top + 6f, r.right - 38f, r.top + 26f)
         fill.shader = LinearGradient(
             pill.left, pill.top, pill.left, pill.bottom,
             intArrayOf(Palette.withAlpha(ink, 70), Palette.withAlpha(ink, 16)),
@@ -2866,14 +2895,19 @@ class PanelView @JvmOverloads constructor(
                     setFaderAt(fader, y)
                     return true
                 }
-                // Inside an explicit key only the knob's own radius counts: the gate
-                // chevron sits 31 px from its last pot, and the 24 px finger slop used
-                // to swallow it.
+                // A key always wins over a pot. The gate chevron sits in the rail beside
+                // the last pot of the top row, and the corner of its hit box falls inside
+                // that pot's finger radius: without this rule the chip could never open
+                // the console.
                 val onKey = navs.any { it.rect.contains(x, y) }
-                val slop = if (onKey) 0f else 24f
-                val knob = knobs.firstOrNull { hit ->
-                    if (!preset.isOn(Modules.ALL[hit.moduleIndex].id)) return@firstOrNull false
-                    hypot(x - hit.cx, y - hit.cy) <= hit.r + slop
+                val knob = if (onKey) {
+                    null
+                } else {
+                    knobs.firstOrNull { hit ->
+                        if (!preset.isOn(Modules.ALL[hit.moduleIndex].id)) return@firstOrNull false
+                        val reach = if (hit.hitR > 0f) hit.hitR else hit.r + 24f
+                        hypot(x - hit.cx, y - hit.cy) <= reach
+                    }
                 }
                 if (knob != null) {
                     val module = Modules.ALL[knob.moduleIndex]

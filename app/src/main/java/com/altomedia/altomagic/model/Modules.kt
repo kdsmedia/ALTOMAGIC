@@ -121,15 +121,20 @@ object Modules {
         ModuleDef(
             // Always in the chain and always on, so its potentiometers live in the
             // strip under POWER instead of taking a deck plate.
-            id = "gate", title = "NOISE GATE", short = "GATE", code = "NG-9", accent = AMBER, cols = 3,
+            id = "gate", title = "NOISE GATE", short = "GATE", code = "NG-9", accent = AMBER, cols = 4,
             weight = 0.86f, alwaysOn = true,
+            // Seven pots, in the order the panel prints them: threshold, release,
+            // attack, hold on the first row; range, sensitivity, hysteresis under them.
+            // The list order is the storage order and must stay in step with the
+            // Gate* block of dsp/Params.h, so the panel carries its own display order.
             params = listOf(
                 p("threshold", "THRESHOLD", -70f, -20f, -55f, "dB"),
-                p("decay", "DECAY", 10f, 500f, 120f, "ms", log = true),
-                p("sens", "SENS", 0f, 100f, 55f, "%"),
-                p("attack", "ATTACK", 0.2f, 50f, 5f, "ms", log = true, decimals = 1, primary = false),
-                p("hold", "HOLD", 0f, 400f, 60f, "ms", primary = false),
-                p("depth", "DEPTH", 0f, 100f, 100f, "%", primary = false),
+                p("decay", "RELEASE", 10f, 500f, 120f, "ms", log = true),
+                p("sens", "SENSITIVITY", 0f, 100f, 55f, "%"),
+                p("attack", "ATTACK", 0.2f, 50f, 5f, "ms", log = true, decimals = 1),
+                p("hold", "HOLD", 0f, 400f, 60f, "ms"),
+                p("depth", "RANGE", 0f, 100f, 100f, "%"),
+                p("hysteresis", "HYSTERESIS", 0f, 24f, 5f, "dB", decimals = 1),
             ),
         ),
         ModuleDef(

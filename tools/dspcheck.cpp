@@ -1357,6 +1357,179 @@ static void humGatePass() {
  * touching the note. A 220 Hz note with three harmonics must keep its fundamental and its
  * harmonics while the 8-16 kHz hiss under it drops.
  */
+/**
+ * The seven knobs of NG-9, each one on the class that runs them.
+ *
+ * Every knob must do what its label says, and the defaults must reproduce the fixed
+ * behaviour the gate shipped with before the knobs existed: 5 dB of hysteresis is the
+ * 0.55 factor of 1.5.57, so an old preset sounds the same.
+ */
+static void gateKnobsPass() {
+  const float sr = 48000.0f;
+  const int block = 512;
+
+  // ---- RANGE: how far the closed gate ducks. 100 % mutes, 0 % is transparent.
+  auto closedLevel = [&](float depthPct) {
+    am::Gate g;
+    g.prepare(sr);
+    std::vector<float> b(block);
+    unsigned seed = 7;
+    float peak = 0.0f;
+    for (int rep = 0; rep < 24; ++rep) {
+      for (int i = 0; i < block; ++i) {
+        seed = seed * 1664525u + 1013904223u;
+        b[i] = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.01f;
+      }
+      // Threshold well above the noise, so the gate stays shut and only RANGE acts.
+      g.process(b.data(), block, -20.0f, 0.12f, 0.55f, 5.0f, 60.0f, depthPct / 100.0f, 5.0f);
+      if (rep >= 20) for (float v : b) peak = std::max(peak, std::fabs(v));
+    }
+    return peak;
+  };
+  const float muteRange = closedLevel(100.0f);
+  const float openRange = closedLevel(0.0f);
+  std::printf("gate RANGE: 100 %% leaves %.5f, 0 %% leaves %.5f of a 0.01 noise floor\n",
+              muteRange, openRange);
+  check(openRange > 0.006f, "RANGE 0 % must not duck the signal");
+  check(muteRange < openRange * 0.02f, "RANGE 100 % must mute a closed gate");
+
+  // ---- THRESHOLD: a note under the threshold is gated, one over it passes.
+  auto noteLevel = [&](float thresholdDb, float noteAmp) {
+    am::Gate g;
+    g.prepare(sr);
+    std::vector<float> b(block);
+    double ph = 0.0;
+    float peak = 0.0f;
+    for (int rep = 0; rep < 40; ++rep) {
+      for (int i = 0; i < block; ++i) {
+        b[i] = (float)(noteAmp * std::sin(2.0 * M_PI * 220.0 * ph / sr));
+        ph += 1.0;
+      }
+      g.process(b.data(), block, thresholdDb, 0.12f, 0.55f, 5.0f, 60.0f, 1.0f, 5.0f);
+      if (rep >= 34) for (float v : b) peak = std::max(peak, std::fabs(v));
+    }
+    return peak;
+  };
+  const float below = noteLevel(-20.0f, 0.01f);   // -40 dBFS note, threshold -20 dB
+  const float above = noteLevel(-60.0f, 0.01f);
+  std::printf("gate THRESHOLD: note under it %.5f, over it %.5f\n", below, above);
+  check(below < above * 0.1f, "a note under the threshold must be gated");
+  check(above > 0.008f, "a note over the threshold must pass");
+
+  // ---- RELEASE and HOLD: how long the gate keeps passing a quiet probe after the
+  // note stops. The probe sits far under the threshold, so it cannot hold the gate open
+  // by itself - its level in the output is the gate's own gain. The window opens at
+  // 400 ms, which is past the close of the 40 ms setting and well inside the 400 ms one.
+  auto afterNote = [&](float releaseMs, float holdMs) {
+    am::Gate g;
+    g.prepare(sr);
+    std::vector<float> b(block);
+    double ph = 0.0, probePh = 0.0;
+    double energy = 0.0;
+    int counted = 0;
+    for (int rep = 0; rep < 60; ++rep) {
+      const double t0 = rep * block / (double)sr;
+      for (int i = 0; i < block; ++i) {
+        const double t = t0 + i / (double)sr;
+        const float note = t < 0.15 ? (float)(0.05 * std::sin(2.0 * M_PI * 220.0 * ph / sr)) : 0.0f;
+        const float probe = (float)(0.0008 * std::sin(2.0 * M_PI * 5000.0 * probePh / sr));
+        b[i] = note + probe;
+        ph += 1.0;
+        probePh += 1.0;
+      }
+      g.process(b.data(), block, -40.0f, releaseMs * 0.001f, 0.55f, 5.0f, holdMs, 1.0f, 5.0f);
+      for (int i = 0; i < block; ++i) {
+        const double t = t0 + i / (double)sr;
+        if (t >= 0.40 && t < 0.55) { energy += b[i] * b[i]; ++counted; }
+      }
+    }
+    return counted ? std::sqrt(energy / counted) : 0.0;
+  };
+  const double fastRelease = afterNote(40.0f, 0.0f);
+  const double slowRelease = afterNote(400.0f, 0.0f);
+  const double longHold = afterNote(40.0f, 300.0f);
+  std::printf("gate RELEASE: 40 ms leaves %.5f, 400 ms %.5f | HOLD 300 ms leaves %.5f\n",
+              fastRelease, slowRelease, longHold);
+  check(slowRelease > fastRelease * 2.0, "RELEASE does not stretch the close");
+  check(longHold > fastRelease * 2.0, "HOLD does not keep the gate open");
+
+  // ---- ATTACK: how fast the gate opens on a pick.
+  auto attackEnergy = [&](float attackMs) {
+    am::Gate g;
+    g.prepare(sr);
+    std::vector<float> b(block);
+    double ph = 0.0;
+    double energy = 0.0;
+    for (int rep = 0; rep < 4; ++rep) {
+      for (int i = 0; i < block; ++i) {
+        b[i] = (float)(0.05 * std::sin(2.0 * M_PI * 220.0 * ph / sr));
+        ph += 1.0;
+      }
+      g.process(b.data(), block, -40.0f, 0.12f, 0.55f, attackMs, 60.0f, 1.0f, 5.0f);
+      for (int i = 0; i < block; ++i) energy += b[i] * b[i];
+    }
+    return std::sqrt(energy / (4.0 * block));
+  };
+  const double fastAttack = attackEnergy(0.2f);
+  const double slowAttack = attackEnergy(50.0f);
+  std::printf("gate ATTACK: 0.2 ms opens to %.5f, 50 ms to %.5f\n", fastAttack, slowAttack);
+  check(fastAttack > slowAttack * 1.5, "ATTACK does not slow the open");
+
+  // ---- SENSITIVITY: how much detector gain the threshold is judged against.
+  auto sensLevel = [&](float sensPct) {
+    am::Gate g;
+    g.prepare(sr);
+    std::vector<float> b(block);
+    double ph = 0.0;
+    float peak = 0.0f;
+    for (int rep = 0; rep < 40; ++rep) {
+      for (int i = 0; i < block; ++i) {
+        b[i] = (float)(0.005 * std::sin(2.0 * M_PI * 220.0 * ph / sr));
+        ph += 1.0;
+      }
+      g.process(b.data(), block, -45.0f, 0.12f, sensPct / 100.0f, 5.0f, 60.0f, 1.0f, 5.0f);
+      if (rep >= 34) for (float v : b) peak = std::max(peak, std::fabs(v));
+    }
+    return peak;
+  };
+  const float lowSens = sensLevel(0.0f);
+  const float highSens = sensLevel(100.0f);
+  std::printf("gate SENSITIVITY: 0 %% leaves %.5f of a marginal note, 100 %% %.5f\n",
+              lowSens, highSens);
+  check(highSens > lowSens * 2.0f, "SENSITIVITY does not decide a marginal note");
+
+  // ---- HYSTERESIS: a decaying note must not chatter at the threshold.
+  auto chatter = [&](float hystDb) {
+    am::Gate g;
+    g.prepare(sr);
+    double ph = 0.0;
+    int toggles = 0;
+    bool last = false;
+    float b[1];
+    unsigned seed = 19;
+    for (int i = 0; i < (int)(1.6f * sr); ++i) {
+      const double t = i / (double)sr;
+      const double env = std::exp(-t / 0.9);
+      seed = seed * 1664525u + 1013904223u;
+      const float floorNoise = (float((seed >> 8) & 0xFFFF) / 32768.0f - 1.0f) * 0.0006f;
+      // A low E, because that is where the ripple in the detector is largest and the
+      // gate used to machine-gun: six toggles with no hysteresis, one with twelve.
+      b[0] = (float)(0.05 * env * std::sin(2.0 * M_PI * 82.0 * ph / sr)) + floorNoise;
+      ph += 1.0;
+      g.process(b, 1, -38.0f, 0.08f, 0.55f, 5.0f, 0.0f, 1.0f, hystDb);
+      if (g.isOpen() != last) { ++toggles; last = g.isOpen(); }
+    }
+    return toggles;
+  };
+  const int noHyst = chatter(0.0f);
+  const int someHyst = chatter(12.0f);
+  std::printf("gate HYSTERESIS: 0 dB toggles %d times on a decay, 12 dB %d times\n",
+              noHyst, someHyst);
+  check(noHyst >= 4, "0 dB of hysteresis should chatter on a decaying low E");
+  check(noHyst > someHyst, "HYSTERESIS does not stop the chatter");
+  check(someHyst <= 2, "12 dB of hysteresis still chatters");
+}
+
 static void denoisePass() {
   struct Res { double note, h2, hf, hfIn; };
   auto run = [](int mode) {
@@ -1458,6 +1631,7 @@ int main() {
   windPass();
   quietNotePass();
   humGatePass();
+  gateKnobsPass();
   denoisePass();
 
   std::printf("== input ring resampler\n");

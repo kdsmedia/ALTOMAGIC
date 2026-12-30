@@ -72,7 +72,7 @@ enum TypeSlot : int {
 // shows. ParamId order equals the module order so kDefaults stays readable.
 enum ParamId : int {
   // gate
-  GateThreshold, GateDecay, GateSens, GateAttack, GateHold, GateDepth,
+  GateThreshold, GateDecay, GateSens, GateAttack, GateHold, GateDepth, GateHysteresis,
   // comp
   CompThreshold, CompRatio, CompAttack, CompRelease, CompLevel, CompMix, CompKnee,
   // wah
@@ -144,7 +144,7 @@ constexpr int kBase[kModuleCount] = {
 };
 
 constexpr int kParamCount[kModuleCount] = {
-    6,  // gate
+    7,  // gate
     7,  // comp
     6,  // wah
     5,  // swell
@@ -256,7 +256,7 @@ struct ParamStore {
       for (int i = 0; i < kModuleCount; ++i) order[lane][i] = kDefaultChainOrder[i];
     }
     static const float kDefaults[ParamCount] = {
-        -55.0f, 120.0f, 55.0f, 5.0f, 60.0f, 100.0f,  // gate
+        -55.0f, 120.0f, 55.0f, 5.0f, 60.0f, 100.0f, 5.0f,  // gate
         -24.0f, 4.0f, 8.0f, 180.0f, 50.0f, 100.0f, 0.0f,  // comp
         55.0f, 12.0f, 220.0f, 600.0f, 4.5f, 100.0f,  // wah
         55.0f, 120.0f, 40.0f, 60.0f, 100.0f,  // swell

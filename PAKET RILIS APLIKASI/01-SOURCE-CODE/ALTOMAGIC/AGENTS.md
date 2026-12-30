@@ -1069,6 +1069,50 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.5.58 release: NG-9 is a seven-knob gate on the main panel (2026-12-31)
+
+Owner spec: "Lakukan perubahan khusus pada modul NOISE GATE yang berada di PANEL UTAMA...
+Tambahkan 7 kontrol potensio" - THRESHOLD, RELEASE, ATTACK, HOLD, RANGE, SENSITIVITY,
+HYSTERESIS, four on the first row and three centred under them, no popup, no layout
+overhaul, all seven wired to the DSP.
+
+* The gate had six knobs and only three of them were reachable from the panel
+  (`primaryParams`), because ATTACK, HOLD and DEPTH were console-only. All seven are
+  primary now, and `PanelView.GATE_POT_ORDER` fixes the printed order - the model list
+  stays in storage order, which must keep matching the `Gate*` block of `Params.h`.
+* `GateHysteresis` is new: `kParamCount[kGate]` 6 -> 7, default 5 dB, and
+  `Gate::process` computes `closeThr = openThr * dbToLin(-hyst)`. Five dB is the 0.55
+  factor the class hard-coded before, so an old preset sounds identical; 0 dB lets the
+  gate chatter, 12 dB closes once and stays shut (host check: 6 toggles -> 1).
+* Labels follow the owner's names: DECAY prints RELEASE, SENS prints SENSITIVITY, DEPTH
+  prints RANGE. The ids did not move, so preset arrays keep their meaning.
+* Geometry: the bay is `(masterLeft, 204) - (masterRight, 438)`, 234 tall instead of 194.
+  Row 1 at `top + 64`, row 2 at `top + 152`, pots r 29, 4 across a 346-unit bay (86.5
+  apart) and 3 centred on the same step. The master ladders moved up 8-12 units to pay
+  for it (`MASTER LEVEL` 130, IN 138-156, OUT 168-186, scale at 198); the card, the keys
+  and the board did not move.
+* `KnobHit` grew `hitR`: four pots 86 apart would otherwise share the 24-unit slop and
+  answer the neighbour's parameter, so a gate pot's finger radius is
+  `min(r + 24, step / 2 - 2)` = 41.
+* A key now wins over a pot outright (`onKey` skips the knob search). The console chip in
+  the rail sits inside the top row's finger radius, and before this rule the chip could
+  never be tapped.
+* The pot names and values moved from the cached static layer to the live one: the knob's
+  glow reaches 22 units past its rim and washed the 9 px label out.
+* `PanelView.gatePotCentre(slot)` and `keyCentre(action)` expose the real hit centres so
+  tests stop carrying hard-coded coordinates.
+* Host checks (`tools/dspcheck.cpp` `gateKnobsPass()`): RANGE 100 % mutes / 0 % passes,
+  THRESHOLD gates a note under it, RELEASE and HOLD keep a quiet probe alive past 400 ms,
+  ATTACK opens 4x faster, SENSITIVITY decides a marginal note, HYSTERESIS kills the
+  chatter. Guards: `LayoutTest.theGateBayHoldsSevenPotsInFourOverThree`,
+  `everyGatePotWritesItsOwnParameter` (each pot moves exactly its own knob, both
+  directions), `PanelRenderTest.allSevenGatePotsArePainted`.
+* versionCode 79, 8,380,481 bytes, sha256
+  `12d227d6430199efb8f05e815214c2bc76e9897a8d38f55c96ac56a5bf3708a5`, AAB 7,199,356 bytes
+  sha256 `5b507f2bcd094beaa00839356742f6bef65c668f0f4957eb36208c39aab4fef5`. 205 tests,
+  203 pass; the two live OTA downloads time out in this sandbox (TLS), unchanged by this
+  release.
+
 ## 1.5.57 release: the drive pedals no longer leave their own noise (2026-12-31)
 
 Owner report: "Hilangkan suara grounding yang berisik di (fuzz, dist, dan lainnya)" - after a

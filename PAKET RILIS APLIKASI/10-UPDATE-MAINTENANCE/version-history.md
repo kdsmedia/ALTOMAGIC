@@ -7,6 +7,7 @@ Riwayat lengkap versi yang pernah dirilis, dengan fokus teknis masing-masing.
 
 | Versi | Version code | Tanggal | Fokus utama |
 |---|---|---|---|
+| 1.5.58 | 79 | 31 Des 2026 | NOISE GATE panel utama menjadi tujuh potensio (threshold, release, attack, hold, range, sensitivity, hysteresis) tersusun 4 + 3, HYSTERESIS baru dan ketujuhnya tersambung ke DSP |
 | 1.5.57 | 78 | 31 Des 2026 | derau grounding di fuzz, dist, drive dan preamp dimatikan setelah pedal: ekor dengung/desis turun dari -46 dBFS ke bawah -200 dBFS, nada dan peluruhan tidak berubah |
 | 1.5.56 | 77 | 31 Des 2026 | unit hanya menyala dengan headset terpasang: popup HUBUNGKAN HEADSET saat jack kosong, popup menutup sendiri saat jack masuk, cabut jack menjatuhkan unit ke standby |
 | 1.5.55 | 76 | 31 Des 2026 | keterangan pustaka preset dirapikan: 13 patch amplifier dalam dua bank, sebutan 200 preset dihapus dari toko, situs, dan dokumen |

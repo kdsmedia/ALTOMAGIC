@@ -29,10 +29,12 @@ class Gate {
   }
 
   void process(float* b, int n, float thresholdDb, float releaseSeconds, float sensNorm,
-               float attackMs, float holdMs, float depthNorm) {
+               float attackMs, float holdMs, float depthNorm, float hysteresisDb) {
     const float openThr = dbToLin(thresholdDb);
-    // Wide hysteresis: the gate must not re-open on the noise it just closed over.
-    const float closeThr = openThr * 0.55f;
+    // Hysteresis is the gap between the open and the close threshold, in dB, so the gate
+    // cannot re-open on the noise it just closed over and chatter at the boundary. It is
+    // a knob now: 5 dB reproduces the fixed 0.55 factor this stage shipped with.
+    const float closeThr = openThr * dbToLin(-clampf(hysteresisDb, 0.0f, 24.0f));
     const float release = std::max(0.03f, releaseSeconds);
     const float relCoef = std::exp(-1.0f / (release * sr_));
     const float attack = std::max(0.0002f, attackMs * 0.001f);
@@ -58,8 +60,6 @@ class Gate {
         open_ = true;
         hold_ = holdSamples;
       } else if (open_) {
-        // Hysteresis: closing needs the envelope to fall to 55 % of the open
-        // threshold, so a decaying note cannot chatter the gate at the boundary.
         if (env_ > closeThr) hold_ = holdSamples;
         else if (--hold_ <= 0) open_ = false;
       }

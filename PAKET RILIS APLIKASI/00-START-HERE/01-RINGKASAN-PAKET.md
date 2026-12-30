@@ -26,11 +26,11 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 |---|---|
 | Nama | ALTOMAGIC - Gitar Multi-FX |
 | Package | `com.altomedia.altomagic` |
-| Versi | 1.5.57 (78) |
+| Versi | 1.5.58 (79) |
 | Minimum Android | 26 (Android 8.0 Oreo) |
 | Target Android | 36 (Android 16) |
-| Ukuran APK | 8.380.177 byte |
-| Ukuran AAB | 7.198.767 byte |
+| Ukuran APK | 8.380.481 byte |
+| Ukuran AAB | 7.199.356 byte |
 | Izin | 9 izin, semuanya dijelaskan |
 | Iklan | tidak ada |
 | Akun | tidak diperlukan |
@@ -39,7 +39,7 @@ Paket ini berisi seluruh bahan yang diperlukan untuk mempublikasikan, mempromosi
 ## Cara memakai paket ini
 
 1. **Ingin merilis ke Play Store?** Baca `08-TUTORIAL-PUBLIKASI/panduan-publikasi-google-play.pdf`, lalu salin nilai dari `07-PLAY-CONSOLE`.
-2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.57-release.apk`.
+2. **Ingin memasang dan menguji?** Pakai `02-BUILD/ALTOMAGIC-1.5.58-release.apk`.
 3. **Ingin mengembangkan?** Buka `01-SOURCE-CODE/ALTOMAGIC` dan ikuti `CARA-BUILD-SOURCE.md`.
 4. **Ingin mengisi blog?** Salin isi `09-WEBSITE-BLOG/artikel/*.txt` (polos, siap tempel) beserta gambarnya dari `aset/`.
 5. **Ingin mempublikasikan situs contoh?** Unggah isi `09-WEBSITE-BLOG` (`index.html` di akar).

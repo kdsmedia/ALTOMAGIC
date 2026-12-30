@@ -2,6 +2,7 @@ package com.altomedia.altomagic
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.view.View
 import androidx.test.core.app.ApplicationProvider
 import com.altomedia.altomagic.model.Modules
@@ -30,10 +31,6 @@ class PanelRenderTest {
      * Pots inside the ACTIVE PEDAL MIXER: three columns in the block and 108 units per
      * row, the first block starting under the panel header at y 91.
      */
-
-    /** The gate cluster in the brand block: three pots on one row. */
-    private val gatePotX = listOf(1608f, 1723f, 1838f)
-    private val gatePotY = 332f
 
     @Test
     fun presetBankLoadsEverySlot() {
@@ -90,8 +87,8 @@ class PanelRenderTest {
 
         // The cluster sits in the brand block, clear of the meter above it and of the
         // TUNING keys beside it.
-        val knobX = gatePotX[0]
-        val knobY = gatePotY
+        val knobX = view.gatePotCentre(0)!!.x
+        val knobY = view.gatePotCentre(0)!!.y
         assertTrue("the gate cluster belongs on the right half", knobX > 960f)
         val now = android.os.SystemClock.uptimeMillis()
         val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, knobX, knobY, 0)
@@ -109,6 +106,40 @@ class PanelRenderTest {
         down.recycle()
         move.recycle()
         up.recycle()
+    }
+
+    /**
+     * Seven pots, four over three, all painted. The chassis behind them is near black, so
+     * a pot that is not drawn leaves a dark hole where its chrome face should be.
+     */
+    @Test
+    fun allSevenGatePotsArePainted() {
+        val repo = PresetRepository(context)
+        val view = PanelView(context)
+        view.preset = repo.preset(1, 0).copy()
+        view.powered = true
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        )
+        view.layout(0, 0, 1920, 1080)
+        val bitmap = Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        FileOutputStream("/tmp/panel-gate.png").use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+        (0 until 7).forEach { slot ->
+            val centre = view.gatePotCentre(slot) ?: error("gate pot $slot is missing")
+            var lit = 0
+            for (dx in -22..22) {
+                for (dy in -22..22) {
+                    if (dx * dx + dy * dy > 22 * 22) continue
+                    val p = bitmap.getPixel((centre.x + dx).toInt(), (centre.y + dy).toInt())
+                    val lum = (Color.red(p) * 0.299 + Color.green(p) * 0.587 + Color.blue(p) * 0.114).toInt()
+                    if (lum > 90) lit++
+                }
+            }
+            assertTrue("gate pot $slot is not painted (lit=$lit)", lit > 400)
+        }
     }
 
     /**
