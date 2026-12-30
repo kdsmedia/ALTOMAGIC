@@ -225,6 +225,9 @@ fade-in. Peredam kini menahan nilainya 150 ms setelah soft reset diminta; tanpa 
 | 4 | Chorus/flanger/harmonist/ringmod masih 1,2-2,5 dB di bawah | empat pedal terasa lebih pelan | make-up dinaikkan | `modulelevel` |
 | 5 | Pemetaan TONE chorus 1200..1330 Hz dan pitch 900..960 Hz | dua pedal gelap dan pelan | rentang diperlebar | `modulelevel` |
 | 6 | `UpdateManager` tidak menangani kegagalan `startUpdateFlow` | tidak ada umpan balik saat alur gagal | penangan kegagalan ditambahkan | lint bersih |
+| 7 | Peredam pita membersihkan selubung di `reset()` | setiap ganti preset semua pita menutup lalu membuka: terdengar sebagai klik | `reset()` dibiarkan kosong karena tahap ini tanpa ekor | `clickPass` turun ke 0,012 setelah `reset()` dikosongkan |
+| 8 | Langkah 60 ms dari DC blocker dan bank notch dibaca peredam sebagai sinyal | semua pita terbuka selama fade-in, klik 0,027 | keempat pita menahan nilainya 150 ms setelah soft reset | `clickPass` 0,027 -> 0,012 (ambang 0,02) |
+| 9 | Satu ekspander pita lebar tidak bisa membedakan nada dari desis, karena keduanya masuk ke detektor yang sama | desis lolos setiap kali nada berbunyi (keluhan pemilik) | pemisahan empat pita dengan ambang buka 9/9/12/15 dB dan waktu buka 8/30/80/150 ms | desis turun 16-20 dB saat nada berbunyi, harmonik bergeser 1 dB |
 
 ## 7. Keterbatasan pengujian (jujur)
 
@@ -248,7 +251,7 @@ fade-in. Peredam kini menahan nilainya 150 ms setelah soft reset diminta; tanpa 
 ## 8. Daftar periksa sebelum unggah ke Play Store
 
 - [x] APK dan AAB dibangun dari source yang sama
-- [x] Versi dan versionCode benar (1.5.53 / 74)
+- [x] Versi dan versionCode benar (1.5.54 / 75)
 - [x] Tanda tangan sah (v2, sertifikat ALTOMEDIA)
 - [x] 196 tes dijalankan, 196 lulus
 - [x] Lint 0 error

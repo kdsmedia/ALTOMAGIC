@@ -9,8 +9,8 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Jumlah berkas dalam paket | **427** |
-| Ukuran total | **44.2 MB** |
+| Jumlah berkas dalam paket | **436** |
+| Ukuran total | **44.6 MB** |
 | Berkas kosong | **0** |
 | Placeholder teks yang belum diisi | **0** |
 | Tautan HTML rusak | **0** |
@@ -25,18 +25,18 @@ Lokasi paket: `PAKET RILIS APLIKASI/`
 
 | Folder | Berkas |
 |---|---|
-| `00-START-HERE` | 4 |
-| `01-SOURCE-CODE` | 4 |
-| `02-BUILD` | 4 |
-| `03-PLAY-STORE-ASSETS` | 4 |
-| `04-LEGAL` | 4 |
-| `05-DOKUMENTASI-TEKNIS` | 4 |
-| `06-TESTING` | 4 |
-| `07-PLAY-CONSOLE` | 4 |
-| `08-TUTORIAL-PUBLIKASI` | 4 |
-| `09-WEBSITE-BLOG` | 4 |
-| `10-UPDATE-MAINTENANCE` | 4 |
-| `11-BACKUP-ARSIP` | 4 |
+| `00-START-HERE` | 12 |
+| `01-SOURCE-CODE` | 197 |
+| `02-BUILD` | 12 |
+| `03-PLAY-STORE-ASSETS` | 26 |
+| `04-LEGAL` | 36 |
+| `05-DOKUMENTASI-TEKNIS` | 48 |
+| `06-TESTING` | 11 |
+| `07-PLAY-CONSOLE` | 15 |
+| `08-TUTORIAL-PUBLIKASI` | 15 |
+| `09-WEBSITE-BLOG` | 40 |
+| `10-UPDATE-MAINTENANCE` | 15 |
+| `11-BACKUP-ARSIP` | 9 |
 
 ## 3. Rincian masalah
 

@@ -1,37 +1,37 @@
-Laporan tes unit ALTOMAGIC 1.5.53 (versionCode 74)
+Laporan tes unit ALTOMAGIC 1.5.54 (versionCode 75)
 Perintah: ./gradlew :app:testDebugUnitTest
 
 Kelas uji                                     tes  gagal  lewati   detik
-ActivitySmokeTest                              11      0       0    6.19
-ApkDownloadTest                                 6      0       0    4.53
-ApkUpdaterTest                                  5      0       0    1.54
-AudioRouteTest                                  5      0       0    0.00
-AudioSettingsTest                               5      0       0    0.16
-BrandingTest                                    6      0       0    0.44
-ChainOrderTest                                  5      0       0    0.10
-CrashLogTest                                    2      0       0    0.03
-CrashProbeTest                                  2      0       0    3.93
-DialogProbeTest                                 5      0       0    2.32
-LatencyReadoutTest                              2      0       0    0.00
-LayoutTest                                     20      0       0    1.04
-ModulePresetTest                                4      0       0    0.10
-ModuleSheetFitTest                              3      0       0    1.11
-ModulesTest                                     9      0       0    0.15
-NativeContractTest                              5      0       0    0.01
-NoiseModeSettingsTest                           3      0       0    0.06
-OtaDownloadLiveTest                             4      0       0    2.54
-OtaManifestTest                                 8      0       0    0.12
-OtaSheetFitTest                                 4      0       0    0.39
-OtaTest                                         9      0       0    0.81
-PackInstallerTest                               5      0       0    0.21
-PanelPerfTest                                   7      0       0    2.34
-PanelRenderTest                                23      0       0    5.93
-PresetBankTest                                  9      0       0    0.03
-PresetDumpTest                                  1      0       0    0.01
-SettingsSheetLayoutTest                         5      0       0    1.44
-SheetsSmokeTest                                 8      0       0    1.71
-UpdateManagerTest                               5      0       0    0.31
-ViewSizeAuditTest                               1      0       0    0.02
-WavFileTest                                     9      0       0    0.00
+ActivitySmokeTest                            11      0      0    6.13
+ApkDownloadTest                               6      0      0    4.56
+ApkUpdaterTest                                5      0      0    1.52
+AudioRouteTest                                5      0      0    0.00
+AudioSettingsTest                             5      0      0    0.20
+BrandingTest                                  6      0      0    0.50
+ChainOrderTest                                5      0      0    0.11
+CrashLogTest                                  2      0      0    0.04
+CrashProbeTest                                2      0      0    2.35
+DialogProbeTest                               5      0      0    3.34
+LatencyReadoutTest                            2      0      0    0.00
+LayoutTest                                   20      0      0    1.03
+ModulePresetTest                              4      0      0    0.09
+ModuleSheetFitTest                            3      0      0    0.97
+ModulesTest                                   9      0      0    0.14
+NativeContractTest                            5      0      0    0.01
+NoiseModeSettingsTest                         3      0      0    0.05
+OtaDownloadLiveTest                           4      0      0    1.61
+OtaManifestTest                               8      0      0    0.17
+OtaSheetFitTest                               4      0      0    0.48
+OtaTest                                       9      0      0    0.75
+PackInstallerTest                             5      0      0    0.21
+PanelPerfTest                                 7      0      0    2.55
+PanelRenderTest                              23      0      0    5.70
+PresetBankTest                                9      0      0    0.03
+PresetDumpTest                                1      0      0    0.00
+SettingsSheetLayoutTest                       5      0      0    1.42
+SheetsSmokeTest                               8      0      0    1.77
+UpdateManagerTest                             5      0      0    0.32
+ViewSizeAuditTest                             1      0      0    0.02
+WavFileTest                                   9      0      0    0.00
 
 TOTAL 196 tes, 0 gagal, 0 dilewati, 31 kelas
