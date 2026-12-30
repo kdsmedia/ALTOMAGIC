@@ -34,7 +34,9 @@ class AudioSettingsTest {
         assertTrue(settings.outputLimiter)
         assertEquals(AudioSettings.Route.AUTO, settings.inputRoute)
         assertEquals(AudioSettings.Route.AUTO, settings.outputRoute)
-        assertEquals(AudioSettings.Buffer.SAFE, settings.buffer)
+        // LOW is the shipped buffer: AMAN doubles the device burst, and the owner hears
+        // that burst as a guitar that answers late.
+        assertEquals(AudioSettings.Buffer.LOW, settings.buffer)
         assertEquals(0, settings.sampleRate)
     }
 

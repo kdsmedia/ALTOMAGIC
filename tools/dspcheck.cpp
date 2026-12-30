@@ -223,6 +223,58 @@ static void humPass() {
   check(humOut < -60.0, "mains hum above -60 dBFS at the output");
 }
 
+
+/**
+ * A pinned mains frequency.
+ *
+ * The owner reported "grounding": a buzz the notch did not remove. Two faults: the notch
+ * bank waited for the detector to be sure, and the detector needs a quiet passage a player
+ * holding a chord never gives it; and a pinned 50 Hz was overridden by the detector's own
+ * estimate. A pure 100 Hz buzz isolates the bank - the fixed 75 Hz high-pass passes it and
+ * the 50/60 Hz detector has nothing to confirm - so auto leaves it and a pin removes it.
+ */
+static void humPinnedPass() {
+  const int n = 256;
+  const int blocks = 160;
+  auto run = [&](bool enabled, bool pinned) {
+    am::ParamStore p;
+    am::Chain chain;
+    chain.params_ = &p;
+    chain.prepare(48000.0f, n);
+    p.value[am::MixBlend].store(100.0f);
+    p.value[am::MasterVol].store(72.0f);
+    p.humNotch.store(enabled);
+    p.humFreq.store(50.0f);
+    p.humDepth.store(1.0f);
+    p.humPinned.store(pinned);
+    std::vector<float> in(n), l(n), r(n), tail;
+    // Bin-exact frequencies (8192 samples at 48 kHz is 5.859 Hz a bin): the note at bin 40
+    // keeps the denoise open, the buzz at bin 17 is far enough away that the note's
+    // leakage lands 60 dB down, and the notch at 100 Hz covers bin 17.
+    const double noteHz = 40.0 * 48000.0 / 8192.0;
+    const double buzzHz = 17.0 * 48000.0 / 8192.0;
+    double phN = 0.0, phB = 0.0;
+    for (int b = 0; b < blocks; ++b) {
+      for (int i = 0; i < n; ++i) {
+        in[i] = 0.00316f * static_cast<float>(std::sin(phB)) +   // -50 dBFS of buzz
+                0.2f * static_cast<float>(std::sin(phN));        // -14 dBFS of note
+        phB += 2.0 * M_PI * buzzHz / 48000.0;
+        phN += 2.0 * M_PI * noteHz / 48000.0;
+      }
+      chain.process(in.data(), n, l.data(), r.data());
+      if (b >= 120) for (int i = 0; i < n; ++i) tail.push_back(l[i]);
+    }
+    return goertzelDb(tail, buzzHz, 8192);
+  };
+  const double offDb = run(false, false);
+  const double autoDb = run(true, false);
+  const double pinnedDb = run(true, true);
+  std::printf("hum 100 Hz: notch off %6.1f, auto %6.1f, pinned %6.1f dBFS\n", offDb, autoDb,
+              pinnedDb);
+  check(pinnedDb < offDb - 12.0, "a pinned mains frequency is not notched");
+  check(autoDb > offDb - 6.0, "auto notches a frequency the detector never confirmed");
+}
+
 /**
  * Clicks and pops.
  *
@@ -1869,6 +1921,7 @@ int main() {
 
   std::printf("== hum, DC and self-noise\n");
   humPass();
+  humPinnedPass();
   humAutoPass();
   jackClickPass();
   hissPass();

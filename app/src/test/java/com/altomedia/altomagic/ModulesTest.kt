@@ -109,6 +109,24 @@ class ModulesTest {
         }
     }
 
+    /**
+     * The gate ships with the settings that keep it from chattering on pickup hiss.
+     *
+     * The owner reported "kretek-kretek" on quiet passages: at 5 dB of hysteresis the gate
+     * re-opened on its own hiss between phrases, and every re-open is a step in the
+     * waveform. Nine dB and a 90 ms hold make it open once and stay open.
+     */
+    @Test
+    fun theGateShipsWithAntiChatterSettings() {
+        val gate = Modules.byId("gate")
+        val hysteresis = gate.params.first { it.id == "hysteresis" }.default
+        val hold = gate.params.first { it.id == "hold" }.default
+        val threshold = gate.params.first { it.id == "threshold" }.default
+        assertTrue("hysteresis $hysteresis dB is too tight to stop chatter", hysteresis >= 8f)
+        assertTrue("hold $hold ms is shorter than a note's decay", hold >= 60f)
+        assertTrue("threshold $threshold dB leaves the pickup hiss open", threshold <= -50f)
+    }
+
     @Test
     fun pedalListCarriesEveryRequestedModel() {
         // The "PILIH PEDAL" list must show exactly these pedals with these codes.

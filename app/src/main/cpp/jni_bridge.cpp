@@ -119,12 +119,14 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSof
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetHum(
-    JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq, jfloat depth) {
+    JNIEnv*, jobject, jlong handle, jboolean enabled, jfloat freq, jfloat depth,
+    jboolean pinned) {
   AudioEngine* e = engine(handle);
   if (e == nullptr) return;
   e->params.humNotch.store(enabled == JNI_TRUE);
   e->params.humFreq.store(freq);
   e->params.humDepth.store(depth);
+  e->params.humPinned.store(pinned == JNI_TRUE);
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetRumble(

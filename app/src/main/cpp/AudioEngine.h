@@ -164,6 +164,8 @@ class AudioEngine {
   std::atomic<int32_t> sampleRate_{48000};
   std::atomic<int32_t> xruns_{0};
   int32_t lastXruns_ = 0;
+  /** Pump ticks since the last xrun; the grown buffer is returned after this many. */
+  int calmBlocks_ = 0;
   int latencyTicks_ = 0;
   /** One warning per start when the ring ceiling has to drop audio; a field trace. */
   bool ceilingLogged_ = false;

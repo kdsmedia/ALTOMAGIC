@@ -1069,6 +1069,48 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.4 release: the audio path is cleaner, quieter and quicker (2026-12-31)
+
+Owner report: "Audio kurang jernih. Nois. Desis. Berekor. Grounding. Telat dengan gitar."
+Six complaints, and each one had a named cause.
+
+* **Telat (latency).** The shipped buffer was `SAFE`, i.e. twice the device burst, and it
+  was the single largest term in the round trip. `AudioSettings.buffer` now defaults to
+  `LOW` behind a `bufferV2` flag, so an install that never touched the setting moves with
+  the new default while a deliberate `SAFE` choice survives. The streams also stop asking
+  for 48 kHz: `start(0, ...)` keeps 0 meaning AUTO, `openOutput` only calls `setSampleRate`
+  when the player pinned 44.1/48, and the callback runs at the codec's own rate with no
+  conversion stage. `SampleRateConversionQuality` went Medium -> High for the cases where a
+  conversion is unavoidable. The input ring target is `numFrames + burst_` and a buffer
+  grown by xruns is capped at four bursts and handed back to two after ten calm seconds
+  (`calmBlocks_`, `kCalmBlocks = 300` ticks at ~30 Hz).
+* **Kretek-kretek (crackle).** Two causes. The gate shipped 5 dB of hysteresis, so it
+  re-opened on its own hiss between phrases; it is now 9 dB with a 90 ms hold and a -52 dB
+  threshold, and `ModulesTest.theGateShipsWithAntiChatterSettings` pins all three. The ring
+  reader stays on the Hermite interpolator - an integer read would tick once every thousand
+  samples at the drift limit, which is a crackle of its own; `dspcheck`'s `ringPass` already
+  proves cubic is 50x cleaner than linear.
+* **Berekor (a tail on every pick).** The two top denoise bands opened in 80 and 150 ms and
+  ducked 40 dB: a pick attack was heard through a closed band and then bloomed back. They
+  now open in 45 and 30 ms with 34 and 26 dB of duck and a 10 dB open threshold
+  (`Denoise.h` `kOpenMs` / `kDuckDb` / `kOpenDb`).
+* **Grounding (mains hum).** Two real faults. The notch bank waited for the detector to
+  confirm the mains, and the detector needs a quiet passage a player never gives it; and
+  `detectedHz()` overrode the frequency the player pinned, so a unit set to 50 Hz could
+  notch 60. `Params.h` gains `humPinned`, set by `nativeSetHum(enabled, freq, depth,
+  pinned)` from `AudioSettings.applyTo` (`humMode == HZ50 || HZ60`); `Chain.h` notches on a
+  pin without evidence and lets the pin win over the estimate. Auto also became more
+  sensitive: level threshold 0.0012 -> 0.0006 (-60 dBFS) and margin 4 -> 3 dB.
+* **Desis / nois.** The gate and the multiband denoise were already removing a -59.7 dBFS
+  hiss completely (`dspcheck` hiss pass), so the audible floor was the dulled attack and
+  the missed notch, both fixed above. `noiseMode` still defaults to 1 (gentle).
+* Guards: `dspcheck` gains `humPinnedPass` - a bin-exact note plus a -50 dBFS 100 Hz buzz,
+  asserting the notch-off, auto and pinned runs (auto -60.9, pinned -79.3 dBFS at the buzz
+  bin) so a pin that stops notching fails the build. 212 unit tests pass; every host check
+  passes, cost 9.3 % of one core.
+* versionCode 84, 8,445,961 bytes, sha256
+  `75ed0f69b0e9a5eb37e851ff2895690381229bbbc5fccb20a8f5a90a8009f209`.
+
 ## 1.6.3 release: the pedal mixer popup is the owner's artwork (2026-12-31)
 
 Owner instruction, with the reference image attached: "Tampilan popup mixer pedal wajib sama

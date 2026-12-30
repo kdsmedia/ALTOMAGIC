@@ -63,6 +63,7 @@ object AudioEngine {
     private var humEnabled = true
     private var humFreq = 50f
     private var humDepth = 1f
+    private var humPinned = false
     private var rumble = true
     private var noiseMode = 2
     private var windMode = 1
@@ -121,7 +122,7 @@ object AudioEngine {
         running = result == 0
         if (running) {
             settings?.applyTo(this)
-            NativeEngine.nativeSetHum(handle, humEnabled, humFreq, humDepth)
+            NativeEngine.nativeSetHum(handle, humEnabled, humFreq, humDepth, humPinned)
             NativeEngine.nativeSetRumble(handle, rumble)
             NativeEngine.nativeSetNoiseMode(handle, noiseMode)
             NativeEngine.nativeSetWindMode(handle, windMode)
@@ -324,12 +325,18 @@ object AudioEngine {
         NativeEngine.nativeSetMute(handle, value)
     }
 
-    fun setHumNotch(enabled: Boolean, freq: Float = humFreq, depth: Float = humDepth) {
+    fun setHumNotch(
+        enabled: Boolean,
+        freq: Float = humFreq,
+        depth: Float = humDepth,
+        pinned: Boolean = false,
+    ) {
         humEnabled = enabled
         humFreq = freq
         humDepth = depth.coerceIn(0f, 1f)
+        humPinned = pinned
         if (handle == 0L) return
-        NativeEngine.nativeSetHum(handle, enabled, freq, humDepth)
+        NativeEngine.nativeSetHum(handle, enabled, freq, humDepth, pinned)
     }
 
     /** Installs a cabinet impulse; false when the engine is closed or the file is unusable. */

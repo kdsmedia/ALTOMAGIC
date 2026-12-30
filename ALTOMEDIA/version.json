@@ -1,24 +1,24 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.6.3",
-  "version_code": 83,
+  "version_name": "1.6.4",
+  "version_code": 84,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "b9316169401c8078bf99259910851a8e7dafe3aced7735010c3a5f9185bb6fa8",
-  "size_bytes": 8445966,
+  "sha256": "75ed0f69b0e9a5eb37e851ff2895690381229bbbc5fccb20a8f5a90a8009f209",
+  "size_bytes": 8445961,
   "release_date": "2026-12-30",
-  "title": "ALTOMAGIC 1.6.3 - Popup mixer pedal persis artwork",
-  "description": "Popup mixer pedal digambar ulang mengikuti gambar acuan: header DIST | DISTORTION dengan RESET/ON/X, empat karakter selebar baris, grid sel pot 5 kolom, angka batas putih, jendela nilai penuh, dan tanpa footer. Urutan pot semua pedal kini sama dengan spesifikasi.",
+  "title": "ALTOMAGIC 1.6.4 - Audio lebih jernih, latensi turun, hum hilang",
+  "description": "Perbaikan kualitas audio: latensi lebih rendah (buffer LOW, laju asli perangkat), notch hum 50/60 Hz selalu aktif saat dipilih, detektor hum lebih peka, denoise tidak lagi meredam serangan pick, dan gate tidak lagi berkretek di atas desis.",
   "changelog": [
-    "Popup mixer pedal sekarang persis seperti artwork: DIST | DISTORTION, tombol RESET / ON / X di kanan atas, empat karakter sebaris penuh, lalu grid 5 kolom.",
-    "Setiap pot dicetak dalam sel berbingkai: label di atas, knop chrome dengan cincin cyan ke magenta, angka batas kiri/kanan berwarna putih besar, dan jendela nilai lebar di bawahnya.",
-    "Karakter terpilih diisi gradasi biru dengan tulisan putih, karakter lain navy dengan bingkai biru, seperti gambar acuan.",
-    "Tanpa footer: X di header menutup popup, jadi grid pot mendapat seluruh ruang.",
-    "Nilai persen dicetak tanpa spasi (65%), dan pedal DIST kini bernama DISTORTION.",
-    "Urutan pot seluruh pedal mengikuti spesifikasi: COMP, WAH, BOOSTER, DRIVE, DIST, FUZZ, PREAMP, CAB, EQ, CHORUS, FLANGER, PHASER, TREMOLO, ZENM.",
-    "Konsol melebar 86% layar dan setinggi 900 dp, jadi 10-12 pot muat tanpa terpotong di tablet maupun ponsel landscape."
+    "Latensi turun: buffer bawaan sekarang LOW (AMAN menggandakan burst perangkat), dan stream dibuka pada laju asli perangkat sehingga tidak ada konversi laju yang menambah tunda.",
+    "Gitar lebih responsif: buffer yang membesar karena xrun dikembalikan ke dua burst setelah 10 detik tanpa xrun, dengan batas atas empat burst.",
+    "Hum grounding: frekuensi 50/60 Hz yang Anda pilih kini selalu di-notch (tidak menunggu detektor), dan detektor tidak lagi menimpa pilihan itu dengan tebakannya sendiri.",
+    "Detektor hum lebih peka: ambang -60 dBFS (dulu -58) dan margin 3 dB (dulu 4), jadi buzz yang terdengar tidak lagi lolos.",
+    "Serangan pick tidak lagi keredam: band atas denoise membuka 30-45 ms (dulu 80-150 ms) dengan duck lebih dangkal, jadi tidak ada lagi suara yang 'berekor' setelah petikan.",
+    "Kretek-kretek: gate kini 9 dB hysteresis (dulu 5), hold 90 ms (dulu 60), ambang -52 dB, sehingga gate tidak membuka-tutup sendiri di atas desis pickup.",
+    "Kualitas konversi laju dinaikkan ke High bila perangkat memaksa konversi."
   ],
   "packs": [
     {
@@ -32,15 +32,15 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.6.3",
+  "latest": "1.6.4",
   "notes": [
-    "Popup mixer pedal sekarang persis seperti artwork: DIST | DISTORTION, tombol RESET / ON / X di kanan atas, empat karakter sebaris penuh, lalu grid 5 kolom.",
-    "Setiap pot dicetak dalam sel berbingkai: label di atas, knop chrome dengan cincin cyan ke magenta, angka batas kiri/kanan berwarna putih besar, dan jendela nilai lebar di bawahnya.",
-    "Karakter terpilih diisi gradasi biru dengan tulisan putih, karakter lain navy dengan bingkai biru, seperti gambar acuan.",
-    "Tanpa footer: X di header menutup popup, jadi grid pot mendapat seluruh ruang.",
-    "Nilai persen dicetak tanpa spasi (65%), dan pedal DIST kini bernama DISTORTION.",
-    "Urutan pot seluruh pedal mengikuti spesifikasi: COMP, WAH, BOOSTER, DRIVE, DIST, FUZZ, PREAMP, CAB, EQ, CHORUS, FLANGER, PHASER, TREMOLO, ZENM.",
-    "Konsol melebar 86% layar dan setinggi 900 dp, jadi 10-12 pot muat tanpa terpotong di tablet maupun ponsel landscape."
+    "Latensi turun: buffer bawaan sekarang LOW (AMAN menggandakan burst perangkat), dan stream dibuka pada laju asli perangkat sehingga tidak ada konversi laju yang menambah tunda.",
+    "Gitar lebih responsif: buffer yang membesar karena xrun dikembalikan ke dua burst setelah 10 detik tanpa xrun, dengan batas atas empat burst.",
+    "Hum grounding: frekuensi 50/60 Hz yang Anda pilih kini selalu di-notch (tidak menunggu detektor), dan detektor tidak lagi menimpa pilihan itu dengan tebakannya sendiri.",
+    "Detektor hum lebih peka: ambang -60 dBFS (dulu -58) dan margin 3 dB (dulu 4), jadi buzz yang terdengar tidak lagi lolos.",
+    "Serangan pick tidak lagi keredam: band atas denoise membuka 30-45 ms (dulu 80-150 ms) dengan duck lebih dangkal, jadi tidak ada lagi suara yang 'berekor' setelah petikan.",
+    "Kretek-kretek: gate kini 9 dB hysteresis (dulu 5), hold 90 ms (dulu 60), ambang -52 dB, sehingga gate tidak membuka-tutup sendiri di atas desis pickup.",
+    "Kualitas konversi laju dinaikkan ke High bila perangkat memaksa konversi."
   ],
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk"

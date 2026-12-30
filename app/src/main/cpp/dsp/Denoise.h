@@ -89,19 +89,23 @@ class MultibandDenoise {
   static constexpr float kCorner[3] = {500.0f, 2000.0f, 6000.0f};
   // The top band carries hiss and almost no guitar, so it may dig the hardest; the bottom
   // band is the note's own body and is left with the least.
-  static constexpr float kDuckDb[kBands] = {24.0f, 30.0f, 40.0f, 40.0f};
+  static constexpr float kDuckDb[kBands] = {24.0f, 30.0f, 34.0f, 26.0f};
   // Ceilings: the bottom bands must not mistake a quiet low note for room noise, so their
   // floor may not rise above -50 dBFS. The top bands may, because a phone preamp hiss at
   // -45 dBFS is exactly the case this stage exists for.
   static constexpr float kCeilingDb[kBands] = {-50.0f, -50.0f, -45.0f, -40.0f};
   // How far above the tracked floor a band must sit to be left alone. Nine dB is right
   // where the note lives; the top bands ask for more, because anything there is hiss.
-  static constexpr float kOpenDb[kBands] = {9.0f, 9.0f, 12.0f, 15.0f};
+  static constexpr float kOpenDb[kBands] = {9.0f, 9.0f, 10.0f, 10.0f};
   // A band may take a while to let go: a click repair or a preset change puts a
   // broadband step into every band at once, and a band that answers it in 8 ms
   // modulates the next 100 ms of audio. The bottom bands open at once because
   // they hold the note.
-  static constexpr float kOpenMs[kBands] = {0.008f, 0.030f, 0.080f, 0.150f};
+  // The top two bands used to open in 80 and 150 ms: a pick attack was heard through a
+  // closed band for a tenth of a second and then bloomed back, which is the dull attack
+  // and the "tail" the owner reported. 45 and 30 ms open with the pick, and the duck is
+  // shallower so the bloom is smaller.
+  static constexpr float kOpenMs[kBands] = {0.008f, 0.030f, 0.045f, 0.030f};
 
   float sr_ = 48000.0f;
   bool active_ = false;

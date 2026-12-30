@@ -85,9 +85,19 @@ class AudioSettings(private val prefs: SharedPreferences) {
         set(value) = prefs.edit { putInt("sampleRate", value) }
 
     var buffer: Buffer
-        get() = runCatching { Buffer.valueOf(prefs.getString("buffer", Buffer.SAFE.name)!!) }
-            .getOrDefault(Buffer.SAFE)
-        set(value) = prefs.edit { putString("buffer", value.name) }
+        // LOW is the shipped default: SAFE doubles the device burst, and that burst is
+        // the difference between a guitar that answers and one that drags. An install
+        // from before this default keeps asking for SAFE until the player touches it,
+        // which is why the choice is remembered behind its own flag.
+        get() {
+            if (!prefs.getBoolean("bufferV2", false)) return Buffer.LOW
+            return runCatching { Buffer.valueOf(prefs.getString("buffer", Buffer.LOW.name)!!) }
+                .getOrDefault(Buffer.LOW)
+        }
+        set(value) = prefs.edit {
+            putString("buffer", value.name)
+            putBoolean("bufferV2", true)
+        }
 
     /** Hum frequency the notch runs at; AUTO follows the mains frequency of the region. */
     fun resolvedHumHz(): Float = when (humMode) {
@@ -108,7 +118,12 @@ class AudioSettings(private val prefs: SharedPreferences) {
 
     /** Push every stored value into the live engine. */
     fun applyTo(engine: AudioEngine = AudioEngine) {
-        engine.setHumNotch(humEnabled(), resolvedHumHz(), notchDepth)
+        engine.setHumNotch(
+            humEnabled(),
+            resolvedHumHz(),
+            notchDepth,
+            pinned = humMode == HumMode.HZ50 || humMode == HumMode.HZ60,
+        )
         engine.setRumbleFilter(rumbleFilter)
         engine.setNoiseMode(noiseMode)
         engine.setWindMode(windMode)

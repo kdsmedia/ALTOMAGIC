@@ -35,9 +35,11 @@ constexpr int kStarveFade = 256;  // cosine ramp after the ring ran dry or re-al
  *  late, so the read pointer is pulled back to the newest samples instead. */
 constexpr double kMaxRingMs = 120.0;
 /** Largest read-rate correction: 0.2 % is ~3.5 cents, below what a guitar shows. */
-constexpr double kMaxDrift = 0.002;
+constexpr double kMaxDrift = 0.001;
 /** Slow enough that the correction itself is sub-audio: it used to chase every block. */
 constexpr double kDriftGain = 0.02;
+/** Pump ticks (about 30 a second) without an xrun before the grown buffer is returned. */
+constexpr int kCalmBlocks = 300;
 }  // namespace
 
 AudioEngine::AudioEngine() {
@@ -84,7 +86,10 @@ void AudioEngine::restartLoop() {
 int32_t AudioEngine::start(int32_t sampleRate, int32_t framesPerBurst, bool wantInput) {
   std::lock_guard<std::mutex> lock(mutex_);
   closeStreams();
-  requestedSampleRate_ = sampleRate > 0 ? sampleRate : 48000;
+  // 0 means AUTO: the stream is opened at the device's own rate, so nothing is
+  // resampled. Forcing 48 kHz on a 44.1 kHz codec cost a conversion stage in the
+  // callback and a few milliseconds of latency for no audible gain.
+  requestedSampleRate_ = sampleRate > 0 ? sampleRate : 0;
   requestedFramesPerBurst_ = framesPerBurst > 0 ? framesPerBurst : 192;
   wantInput_ = wantInput;
 
@@ -123,12 +128,12 @@ bool AudioEngine::openOutput() {
       ->setPerformanceMode(oboe::PerformanceMode::LowLatency)
       ->setSharingMode(oboe::SharingMode::Exclusive)
       ->setFormat(oboe::AudioFormat::Float)
-      ->setSampleRate(requestedSampleRate_)
-      ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::Medium)
+      ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::High)
       ->setChannelCount(oboe::ChannelCount::Stereo)
       ->setFramesPerDataCallback(requestedFramesPerBurst_)
       ->setDataCallback(&outputCallback_)
       ->setErrorCallback(&errorCallback_);
+  if (requestedSampleRate_ > 0) builder.setSampleRate(requestedSampleRate_);
   // A device id pins the stream to one endpoint, which is how the jack wins over a
   // paired Bluetooth speaker: A2DP buffers 0.2-2 s, a guitar played through it answers
   // late. Verified after opening, because the device may refuse the request.
@@ -148,7 +153,9 @@ bool AudioEngine::openOutput() {
   burst_ = std::max(1, burst);
   outputStream_->setBufferSizeInFrames(burst * 2);
   float rate = static_cast<float>(outputStream_->getSampleRate());
-  if (!std::isfinite(rate) || rate < 8000.0f) rate = static_cast<float>(requestedSampleRate_);
+  if (!std::isfinite(rate) || rate < 8000.0f) {
+    rate = requestedSampleRate_ > 0 ? static_cast<float>(requestedSampleRate_) : 48000.0f;
+  }
   if (!std::isfinite(rate) || rate < 8000.0f) rate = 48000.0f;
   sampleRate_.store(static_cast<int32_t>(rate));
   // The buffers belong to the object, not to this stream: reallocating them here would
@@ -178,7 +185,7 @@ bool AudioEngine::openInput() {
       ->setSharingMode(oboe::SharingMode::Exclusive)
       ->setFormat(oboe::AudioFormat::Float)
       ->setSampleRate(sampleRate_.load())
-      ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::Medium)
+      ->setSampleRateConversionQuality(oboe::SampleRateConversionQuality::High)
       ->setChannelCount(oboe::ChannelCount::Mono)
       ->setFramesPerDataCallback(std::max(1, requestedFramesPerBurst_))
       ->setInputPreset(oboe::InputPreset::Unprocessed)
@@ -282,9 +289,10 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   if (numFrames > capacity_) numFrames = capacity_;
   float* mono = monoBuffer_.get();
 
-  // Occupancy is the input latency. Hold it at two bursts: any more is stale audio
-  // that only adds delay, any less risks running dry mid-block.
-  const int target = std::max<int>(numFrames, burst_) * 2;
+  // Occupancy is the input latency. One callback plus one burst is the least that
+  // cannot run dry mid-block; holding two full callbacks added a whole buffer of delay
+  // the player hears as a guitar that answers late.
+  const int target = numFrames + burst_;
   const float rate = static_cast<float>(sampleRate_.load());
   // Never let the ring hold more than 120 ms of audio: a slow capture clock must not turn
   // into a late guitar. Below that the drift controller keeps the occupancy pinned.
@@ -315,6 +323,8 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
   double pos = readPos_;
   const double end = static_cast<double>(w) - 2.0;
   for (; got < numFrames && pos <= end; ++got, pos += readRate_) {
+    // Hermite, not a nearest-neighbour slip: an integer read ticks once every thousand
+    // samples, and that tick is the "kretek" the owner hears on a clean patch.
     mono[got] = ring_.sampleAt(pos);
   }
   if (got < numFrames) {
@@ -389,7 +399,9 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
       if (xruns.value() > lastXruns_ + 2 && !growingBuffer_) {
         lastXruns_ = xruns.value();
         const int current = outputStream_->getBufferSizeInFrames();
-        const int cap = burst_ * 8;
+        // Four bursts is the ceiling: past that the guitar answers late enough to be
+        // unplayable, and a quieter patch is better than a buffer the player can hear.
+        const int cap = burst_ * 4;
         if (current < cap) {
           growingBuffer_ = true;
           const int want = std::min(cap, current + burst_ * 2);
@@ -397,7 +409,19 @@ void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels)
           growingBuffer_ = false;
           if (grown) {
             LOGW("xruns=%d, buffer %d -> %d frames", lastXruns_, current, grown.value());
+            calmBlocks_ = 0;
           }
+        }
+      }
+    } else if (calmBlocks_ < kCalmBlocks) {
+      // No new xrun for ten seconds: hand the latency back to the player.
+      if (++calmBlocks_ == kCalmBlocks) {
+        const int current = outputStream_->getBufferSizeInFrames();
+        const int floorFrames = burst_ * 2;
+        if (current > floorFrames) {
+          outputStream_->setBufferSizeInFrames(floorFrames);
+          lastXruns_ = 0;
+          LOGI("buffer %d -> %d frames after a calm stretch", current, floorFrames);
         }
       }
     }

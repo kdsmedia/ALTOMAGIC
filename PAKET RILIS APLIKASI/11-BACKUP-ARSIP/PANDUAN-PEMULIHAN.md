@@ -4,15 +4,15 @@
 
 | Skenario | Arsip yang dipakai |
 |---|---|
-| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.6.3.zip` + `ALTOMAGIC-konfigurasi-1.6.3.zip` |
-| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.6.3.zip` |
+| Komputer baru, ingin melanjutkan pengembangan | `ALTOMAGIC-source-1.6.4.zip` + `ALTOMAGIC-konfigurasi-1.6.4.zip` |
+| Dokumen dan aset hilang | `ALTOMAGIC-aset-dokumen-1.6.4.zip` |
 | Ingin membangun ulang APK yang sama | source + konfigurasi + keystore (terpisah) |
-| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.6.3.zip` bagian `09-WEBSITE-BLOG` |
+| Situs perlu dipulihkan | `ALTOMAGIC-aset-dokumen-1.6.4.zip` bagian `09-WEBSITE-BLOG` |
 
 ## 2. Langkah pemulihan lengkap
 
-1. Ekstrak `ALTOMAGIC-source-1.6.3.zip` sehingga terbentuk folder `ALTOMAGIC/`.
-2. Ekstrak `ALTOMAGIC-konfigurasi-1.6.3.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
+1. Ekstrak `ALTOMAGIC-source-1.6.4.zip` sehingga terbentuk folder `ALTOMAGIC/`.
+2. Ekstrak `ALTOMAGIC-konfigurasi-1.6.4.zip` ke dalam folder yang sama (menimpa berkas konfigurasi).
 3. Pasang JDK 21, Android SDK platform 36, build-tools 36.0.0, NDK 27.0.12077973, CMake 3.22.1.
 4. Set `ANDROID_HOME` dan `JAVA_HOME`.
 5. Pulihkan keystore dari cadangan terenkripsi, letakkan di `ALTOMEDIA/ALTOMAGIC-keystore.jks`.
@@ -44,8 +44,8 @@ Lakukan sekali per kuartal. Pemulihan yang belum pernah diuji tidak dapat dianda
 
 ```bash
 sha256sum -c <<'EOF'
-c52f2956cd3239c8ae54987e0fc0a5ae676abf5813d0b8bc355053ddae19a3f3  ALTOMAGIC-source-1.6.3.zip
-4bcbe3c1bcf5d8f28c31e968c0badea1a65696863d40c14d6432f66ee565d877  ALTOMAGIC-aset-dokumen-1.6.3.zip
-49ca4a5e578c9249de50f1e0353251c6ba31439ae6cbe37cf3326657518892ba  ALTOMAGIC-konfigurasi-1.6.3.zip
+c52f2956cd3239c8ae54987e0fc0a5ae676abf5813d0b8bc355053ddae19a3f3  ALTOMAGIC-source-1.6.4.zip
+786f6a871f877d7bb19471704ef306ada973cb629f9d8bd4f47bec819fc02dba  ALTOMAGIC-aset-dokumen-1.6.4.zip
+49ca4a5e578c9249de50f1e0353251c6ba31439ae6cbe37cf3326657518892ba  ALTOMAGIC-konfigurasi-1.6.4.zip
 EOF
 ```

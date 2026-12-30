@@ -221,6 +221,8 @@ struct ParamStore {
   std::atomic<float> humFreq{50.0f};
   /** 0..1 how much of the notch path replaces the dry signal. */
   std::atomic<float> humDepth{1.0f};
+  /** The player pinned 50 or 60 Hz: the notch runs even when the detector hears nothing. */
+  std::atomic<bool> humPinned{false};
   std::atomic<bool> rumble{true};
   // 0 OFF, 1 LIGHT, 2 NORMAL, 3 STRONG - the expander depth the player asked for.
   std::atomic<int> noiseMode{1};

@@ -345,7 +345,10 @@ class Chain {
     // AUTO follows the room, not the region: a phone set to Indonesia plugged into a
     // 60 Hz supply used to notch 50 Hz and leave the buzz untouched.
     const float detected = humDetect_.detectedHz();
-    const float humFreq = detected > 0.0f ? detected : humParam;
+    const bool humPinned = params_->humPinned.load(std::memory_order_relaxed);
+    // A pinned 50/60 Hz is an instruction, not a guess: the detector used to override it
+    // with its own estimate, which is how a unit set to 50 Hz notched 60 Hz instead.
+    const float humFreq = (humPinned || detected <= 0.0f) ? humParam : detected;
     // A notch rings for as long as its Q says: twelve of them at Q 24 kept a 200 Hz
     // ring audible for a third of a second after an abruptly stopped note, which is
     // heard as a tail that will not die. The bank is therefore only engaged while the
@@ -355,7 +358,11 @@ class Chain {
     // that masks the detector cannot switch the notches off mid-phrase. Two bins that
     // differ by 4 dB mean one mains frequency dominates, which a hiss never does.
     const float humLevel = humDetect_.humLevel();
-    const bool humSign = hum && humLevel > 0.0012f && humDetect_.marginDb() > 4.0f;
+    // A pinned frequency is the player telling us the mains is there: notch it without
+    // waiting for the detector, which needs a quiet passage to be sure. Auto still asks
+    // for evidence, but at -60 dBFS instead of -58: a buzz you can hear was passing.
+    const bool humSign = hum &&
+        (humPinned || (humLevel > 0.0006f && humDetect_.marginDb() > 3.0f));
     if (humSign) {
       humHold_ = static_cast<int>(5.0f * sr_);
     } else if (humHold_ > 0) {

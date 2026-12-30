@@ -19,7 +19,7 @@ internal object NativeEngine {
     external fun nativeSetMute(handle: Long, muted: Boolean)
     external fun nativeSetPresetTrim(handle: Long, db: Float)
     external fun nativeSoftReset(handle: Long)
-    external fun nativeSetHum(handle: Long, enabled: Boolean, freq: Float, depth: Float)
+    external fun nativeSetHum(handle: Long, enabled: Boolean, freq: Float, depth: Float, pinned: Boolean)
     external fun nativeSetRumble(handle: Long, enabled: Boolean)
 
     /** 0 OFF, 1 LIGHT, 2 NORMAL, 3 STRONG: how hard the input expander holds the room. */

@@ -159,13 +159,16 @@ object Modules {
             // The list order is the storage order and must stay in step with the
             // Gate* block of dsp/Params.h, so the panel carries its own display order.
             params = listOf(
-                p("threshold", "THRESHOLD", -70f, -20f, -55f, "dB"),
+                // -52 dB with 9 dB of hysteresis and a 90 ms hold: at 5 dB the gate
+                // re-opened on its own hiss between phrases, which is heard as a
+                // crackle rather than as a gate.
+                p("threshold", "THRESHOLD", -70f, -20f, -52f, "dB"),
                 p("decay", "RELEASE", 10f, 500f, 120f, "ms", log = true),
                 p("sens", "SENSITIVITY", 0f, 100f, 55f, "%"),
                 p("attack", "ATTACK", 0.2f, 50f, 5f, "ms", log = true, decimals = 1),
-                p("hold", "HOLD", 0f, 400f, 60f, "ms"),
+                p("hold", "HOLD", 0f, 400f, 90f, "ms"),
                 p("depth", "RANGE", 0f, 100f, 100f, "%"),
-                p("hysteresis", "HYSTERESIS", 0f, 24f, 5f, "dB", decimals = 1),
+                p("hysteresis", "HYSTERESIS", 0f, 24f, 9f, "dB", decimals = 1),
             ),
         ),
         ModuleDef(
