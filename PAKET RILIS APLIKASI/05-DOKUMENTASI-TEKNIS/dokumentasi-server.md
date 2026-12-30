@@ -32,7 +32,7 @@ Semua host ada dalam daftar putih `OtaManifest.ALLOWED_HOSTS`; manifes yang menu
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "ad55579f9367385c9b6504b30ace25baed9b2e1c71d1291b19b89747ee58110b",
+  "sha256": "d4d9c58e2839b871d6620e3d4154e6099d30f20e6fd7cf295366a1c6a39d99a9",
   "size_bytes": 8282297,
   "changelog": ["..."],
   "packs": [

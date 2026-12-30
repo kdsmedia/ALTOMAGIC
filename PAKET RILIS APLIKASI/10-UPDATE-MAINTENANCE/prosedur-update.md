@@ -144,9 +144,9 @@ kuota API habis.
 ### 5.2 Bukti verifikasi rilis 1.5.49
 
 Diperiksa 30 Desember 2026 dari jaringan publik: ketiga host (`api.github.com`, `raw`,
-`cdn.jsdelivr.net`) menyajikan `version.json` dan `ota/manifest.json` dengan 1.5.49 / 69,
-dan paket yang benar-benar terunduh dari ketiganya berukuran 8.299.487 byte dengan sha256
-`ad55579f...` - sama dengan nilai di manifes. Paket preset `preset-metal-lead-vol1` juga
+`cdn.jsdelivr.net`) menyajikan `version.json` dan `ota/manifest.json` dengan 1.5.49 / 70,
+dan paket yang benar-benar terunduh dari ketiganya berukuran 8.298.954 byte dengan sha256
+`d4d9c58e...` - sama dengan nilai di manifes. Paket preset `preset-metal-lead-vol1` juga
 cocok (`1cb01b37...`). Keluaran lengkapnya ada di `06-TESTING/log/verifikasi-ota-live.txt`.
 
 ## 6. Prosedur pencadangan

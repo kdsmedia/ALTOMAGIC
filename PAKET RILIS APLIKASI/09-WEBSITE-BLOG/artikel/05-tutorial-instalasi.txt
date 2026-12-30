@@ -14,8 +14,8 @@ Ringkasan berkas yang tersedia
 
 Berkas | Untuk siapa | Ukuran | SHA-256 (16 karakter pertama)
 ------ | ----------- | ------ | -----------------------------
-ALTOMAGIC-1.5.49-release.apk | pemasangan manual | 8.299.487 byte | ad55579f9367385c
-ALTOMAGIC-1.5.49-release.aab | unggah ke Play Console | 7.091.767 byte | eef5fc11ebc3f065
+ALTOMAGIC-1.5.49-release.apk | pemasangan manual | 8.298.954 byte | d4d9c58e2839b871
+ALTOMAGIC-1.5.49-release.aab | unggah ke Play Console | 7.091.310 byte | eef5fc11ebc3f065
 
 APK dan AAB dibangun dari kode yang sama. AAB hanya untuk Play Store, tidak dapat dipasang langsung di ponsel.
 

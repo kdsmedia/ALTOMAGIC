@@ -8,7 +8,7 @@ Tutorial ini memandu Anda mempublikasikan ALTOMAGIC - prosesor gitar multi-efek 
 
 ### Yang harus tersedia sebelum mulai
 
-- Berkas AAB: `02-BUILD/ALTOMAGIC-1.5.49-release.aab` (7.091.767 byte).
+- Berkas AAB: `02-BUILD/ALTOMAGIC-1.5.49-release.aab` (7.091.310 byte).
 - APK uji: `02-BUILD/ALTOMAGIC-1.5.49-release.apk` untuk memasang sendiri sebelum unggah.
 - Ikon 512x512, grafik fitur 1024x500, dan 8 tangkapan layar 1920x1080 di folder `03-PLAY-STORE-ASSETS`.
 - Teks listing di `07-PLAY-CONSOLE/store-listing.md`.
@@ -26,8 +26,8 @@ Tutorial ini memandu Anda mempublikasikan ALTOMAGIC - prosesor gitar multi-efek 
 | Versi yang diunggah | 1.5.49 (versionCode 70) |
 | targetSdk | 36 (Android 16) - syarat wajib Play untuk unggahan baru |
 | minSdk | 26 (Android 8.0 Oreo) |
-| Ukuran AAB | 7.091.767 byte |
-| Ukuran APK | 8.299.487 byte |
+| Ukuran AAB | 7.091.310 byte |
+| Ukuran APK | 8.298.954 byte |
 | Kategori | Musik & Audio |
 | Harga | Gratis, tanpa iklan, tanpa pembelian dalam aplikasi |
 | Login | Tidak ada |
