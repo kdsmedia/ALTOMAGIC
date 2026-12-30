@@ -25,6 +25,23 @@ class Distortion {
     tone_.reset();
     bite_.reset();
     dcX_ = dcY_ = 0.0f;
+    low_.reset();
+    mid_.reset();
+    high_.reset();
+    pres_.reset();
+    env_ = 0.0f;
+    gateGain_ = 1.0f;
+  }
+
+  // All six controls are neutral at zero, so older presets sound the same.
+  void updateExtra(float bassDb, float midDb, float trebleDb, float presence,
+                   float sustain, float gate) {
+    low_.setLowShelf(sr_, 150.0f, bassDb);
+    mid_.setPeaking(sr_, 750.0f, 0.8f, midDb);
+    high_.setHighShelf(sr_, 2500.0f, trebleDb);
+    pres_.setPeaking(sr_, 4200.0f, 0.9f, presence * 9.0f);
+    boost_ = 1.0f + 3.0f * sustain;
+    gateThr_ = gate * gate * 0.08f;
   }
 
   void updateTone(float toneNorm, float biteNorm) {
@@ -41,10 +58,16 @@ class Distortion {
     for (int i = 0; i < n; ++i) {
       const float dry = b[i];
       const float x = bite_.process(dry);
-      const float y = os_.process(x, [&](float u) { return shape(u * gain, type); });
+      const float y = os_.process(x, [&](float u) { return shape(u * gain * boost_, type); });
       dcY_ = y - dcX_ + 0.9994f * dcY_;
       dcX_ = y;
-      float out = tone_.process(dcY_) * level;
+      float out = pres_.process(high_.process(mid_.process(low_.process(tone_.process(dcY_))))) * level;
+      // Gate follows the dry input: fast to open, slow to close.
+      const float a = std::fabs(dry);
+      env_ = a > env_ ? a : env_ * 0.999f;
+      const float target = (gateThr_ > 0.0f && env_ < gateThr_) ? 0.0f : 1.0f;
+      gateGain_ += (target - gateGain_) * 0.005f;
+      out *= gateGain_;
       out = out / (1.0f + 0.25f * std::fabs(out));
       b[i] = dry * (1.0f - mix) + out * mix;
     }
@@ -64,6 +87,8 @@ class Distortion {
     }
   }
 
+  Biquad low_, mid_, high_, pres_;
+  float boost_ = 1.0f, gateThr_ = 0.0f, env_ = 0.0f, gateGain_ = 1.0f;
   float sr_ = 48000.0f;
   float dcX_ = 0.0f, dcY_ = 0.0f;
   Oversample4 os_;

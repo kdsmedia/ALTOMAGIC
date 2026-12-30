@@ -87,6 +87,7 @@ enum ParamId : int {
   DriveMix,
   // dist
   DistGain, DistTone, DistBite, DistLevel, DistMix,
+  DistBass, DistMid, DistTreble, DistPresence, DistSustain, DistGate,
   // fuzz
   FuzzGain, FuzzBias, FuzzTone, FuzzLevel, FuzzMix,
   // preamp
@@ -158,7 +159,7 @@ constexpr int kParamCount[kModuleCount] = {
     5,  // swell
     4,  // booster
     7,  // drive
-    5,  // dist
+    11,  // dist
     5,  // fuzz
     6,  // preamp
     11, // cab
@@ -271,6 +272,7 @@ struct ParamStore {
         12.0f, 50.0f, 60.0f, 100.0f,  // booster
         45.0f, 50.0f, 52.0f, 55.0f, 40.0f, 60.0f, 100.0f,  // drive
         60.0f, 55.0f, 45.0f, 55.0f, 100.0f,  // dist
+        0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,  // dist: bass, mid, treble, presence, sustain, gate
         62.0f, 45.0f, 55.0f, 50.0f, 100.0f,  // fuzz
         48.0f, 50.0f, 50.0f, 55.0f, 62.0f, 100.0f,  // preamp
         80.0f, 6500.0f, 45.0f, 40.0f, 35.0f, 55.0f, 100.0f,  // cab

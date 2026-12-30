@@ -528,6 +528,9 @@ class Chain {
         case kDist:
           runMono(kDist, [&](float* buf) {
       dist_.updateTone(params_->get(DistTone), params_->get(DistBite));
+      dist_.updateExtra(params_->get(DistBass), params_->get(DistMid), params_->get(DistTreble),
+                        params_->get(DistPresence) / 100.0f, params_->get(DistSustain) / 100.0f,
+                        params_->get(DistGate) / 100.0f);
       dist_.process(buf, n, params_->getType(kTypeDist), params_->get(DistGain) / 100.0f,
                     params_->get(DistLevel) / 100.0f, params_->get(DistMix) / 100.0f);
           });

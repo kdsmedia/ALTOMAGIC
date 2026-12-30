@@ -77,7 +77,7 @@ class MixerSpecTest {
     @Test
     fun thePendingPedalsAreNamed() {
         val pending = listOf(
-            "swell", "booster", "drive", "dist", "fuzz", "preamp",
+            "swell", "booster", "drive", "fuzz", "preamp",
             "pitch", "harmonist", "delay", "tapeecho", "reverb",
         )
         assertTrue("the shipped set and the pending set must not overlap", pending.none { shipped.containsKey(it) })
