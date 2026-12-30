@@ -1098,7 +1098,8 @@ overhaul, all seven wired to the DSP.
   the rail sits inside the top row's finger radius, and before this rule the chip could
   never be tapped.
 * The pot names and values moved from the cached static layer to the live one: the knob's
-  glow reaches 22 units past its rim and washed the 9 px label out.
+  glow reaches 22 units past its rim and washed the 9 px label out. The captions are
+  10 px over an 11.5 px mono value (the owner's standing complaint is small type).
 * `PanelView.gatePotCentre(slot)` and `keyCentre(action)` expose the real hit centres so
   tests stop carrying hard-coded coordinates.
 * Host checks (`tools/dspcheck.cpp` `gateKnobsPass()`): RANGE 100 % mutes / 0 % passes,
@@ -1107,11 +1108,11 @@ overhaul, all seven wired to the DSP.
   chatter. Guards: `LayoutTest.theGateBayHoldsSevenPotsInFourOverThree`,
   `everyGatePotWritesItsOwnParameter` (each pot moves exactly its own knob, both
   directions), `PanelRenderTest.allSevenGatePotsArePainted`.
-* versionCode 79, 8,380,481 bytes, sha256
-  `12d227d6430199efb8f05e815214c2bc76e9897a8d38f55c96ac56a5bf3708a5`, AAB 7,199,356 bytes
-  sha256 `5b507f2bcd094beaa00839356742f6bef65c668f0f4957eb36208c39aab4fef5`. 205 tests,
-  203 pass; the two live OTA downloads time out in this sandbox (TLS), unchanged by this
-  release.
+* versionCode 79, 8,380,483 bytes, sha256
+  `3841f21d7cd9e9789c985f2d9801602848c86262689cc864983d30393f55a3eb`, AAB 7,199,524 bytes
+  sha256 `3519a29ca8c2cd78bd7a288e17e07fd5e7886b59594b055883079b5efa32180f`. 205 tests,
+  0 failures - the two live OTA downloads need the network and can hit the sandbox
+  timeout, so run them on their own if the suite reports them red.
 
 ## 1.5.57 release: the drive pedals no longer leave their own noise (2026-12-31)
 

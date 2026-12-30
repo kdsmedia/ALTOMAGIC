@@ -4,9 +4,9 @@ Arsip dibuat 30 Desember 2026 dari proyek ALTOMAGIC versi 1.5.58 (version code 7
 
 | Arsip | Ukuran | SHA-256 | Isi |
 |---|---|---|---|
-| `ALTOMAGIC-source-1.5.58.zip` | 2.8 MB | `80144569070f7947a4877c34e62af0b051a0d5ca0ef813052eecfd89d9e8ce01` | source code proyek (tanpa build, .git, keystore, APK/AAB) |
-| `ALTOMAGIC-aset-dokumen-1.5.58.zip` | 10.9 MB | `bf0b69347713cc185d2ac0f2521c68555b6453b2e30fc3364f38fc753ed51b11` | aset Play Store, dokumen legal, teknis, testing, tutorial, situs, pemeliharaan |
-| `ALTOMAGIC-konfigurasi-1.5.58.zip` | 0.0 MB | `7766dcdfea923c338fe337abbd8df648fa26faa1d675df1a8b15089253c8b285` | konfigurasi build, gradle wrapper, manifest, CMake, contoh keystore.properties |
+| `ALTOMAGIC-source-1.5.58.zip` | 2.8 MB | `59f8e35866cc697509263ca07e0500df9713e7efe58bcb37d52f977c2cdced5b` | source code proyek (tanpa build, .git, keystore, APK/AAB) |
+| `ALTOMAGIC-aset-dokumen-1.5.58.zip` | 10.9 MB | `d6b1e49ea5d2a9d2e15f5f34518fb7382fca33ada79918cd21646423f082d236` | aset Play Store, dokumen legal, teknis, testing, tutorial, situs, pemeliharaan |
+| `ALTOMAGIC-konfigurasi-1.5.58.zip` | 0.0 MB | `2a4f175854dbc519b908485940cebee57527978e73c261e08706c3fc4c9c27b9` | konfigurasi build, gradle wrapper, manifest, CMake, contoh keystore.properties |
 
 ## Pemeriksaan isi arsip
 

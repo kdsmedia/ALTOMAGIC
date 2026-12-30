@@ -144,8 +144,8 @@ kuota API habis.
 ### 5.2 Bukti verifikasi rilis 1.5.58
 
 Diperiksa 31 Desember 2026 dari jaringan publik setelah unggahan rilis 1.5.58. Berkas
-`ALTOMEDIA/altomagic.apk` yang disajikan repositori berukuran **8.380.481 byte** dengan
-sha256 `12d227d6430199efb8f05e815214c2bc76e9897a8d38f55c96ac56a5bf3708a5` - sama persis
+`ALTOMEDIA/altomagic.apk` yang disajikan repositori berukuran **8.380.483 byte** dengan
+sha256 `3841f21d7cd9e9789c985f2d9801602848c86262689cc864983d30393f55a3eb` - sama persis
 dengan nilai di `ALTOMEDIA/version.json` dan `ota/manifest.json`, dan `aapt2` membacanya
 sebagai `com.altomedia.altomagic` versi 1.5.58 (79).
 

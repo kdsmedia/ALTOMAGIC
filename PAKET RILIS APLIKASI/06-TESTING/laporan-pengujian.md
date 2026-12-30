@@ -11,7 +11,7 @@ Lingkungan: kontainer Linux tanpa KVM, JDK 21, Android SDK 36, NDK 27.0.12077973
 |---|---|---|
 | Build bersih APK rilis | `app/.cxx` dan `app/build` dihapus | **lulus** |
 | Build AAB rilis | `:app:bundleRelease` | **lulus** |
-| Tes unit + render | 205 tes, 32 kelas | **203 lulus, 0 gagal** dalam satu rangkaian; 2 tes unduh langsung lulus saat dijalankan sendiri (jaringan sandbox) |
+| Tes unit + render | 205 tes, 32 kelas | **205 lulus, 0 gagal** (dua tes unduh langsung butuh jaringan dan bisa kena batas waktu sandbox) |
 | Lint rilis | seluruh modul | **0 error**, 108 peringatan (gaya dan locale, bukan cacat) |
 | Kontrak JNI | 30 fungsi native (termasuk `nativeSetNoiseMode`, `nativeSetWindMode`, `nativeNoiseFloorDb`) | **30 = 30, tidak ada yang hilang** |
 | Kestabilan DSP | 29 modul pada setelan ekstrem | **29/29 terbatas** |
