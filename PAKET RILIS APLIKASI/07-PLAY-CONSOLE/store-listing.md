@@ -68,15 +68,15 @@ Panjang: sekitar 2.300 karakter (batas 4.000).
 ## 4. Yang baru di versi ini (maksimal 500 karakter)
 
 ```
-1.5.47
-- Pustaka preset diganti: 12 patch amplifier hasil konversi, semuanya -16,0 dBFS dengan puncak di bawah 0,49.
-- Pedal ikut tersimpan di dalam patch, bukan hanya amplifier.
-- Ambang noise gate kini memakai dBFS yang benar, jadi tidak lagi menutup terlalu awal.
-- Wah, drive, dan phaser dipertajam.
+1.5.48
+- Preamp AP-5 kini dua tabung 12AX7 sungguhan: harmonisa genap muncul saat digeber, seperti amplifier tabung.
+- Tiga tipe preamp memakai rangkaian berbeda: VINTAGE, CLEAN, dan HOT.
+- Suplai tabung mengempis saat nada keras, jadi serangan nada terasa terkompresi.
+- Muat preset tidak lagi meninggalkan bunyi thump.
 - 179 pengujian otomatis lulus.
 ```
 
-Panjang: 348 karakter.
+Panjang: 352 karakter.
 
 ## 5. Kategori dan tag
 

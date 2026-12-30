@@ -1871,3 +1871,21 @@ After a sandbox reset, `~/.git-credentials` is gone and all three injected token
 so `git push origin main` fails with "Invalid username or token. Password authentication is not
 supported". The 1.5.43 release-package commit (`c0063e7`) is therefore local only. Do not delete
 or rewrite the stored credential config; restore a working PAT and push.
+
+## Push blocker (2026-12-30)
+
+1.5.47 and 1.5.48 are committed locally but **not on `origin/main`** (remote still sits at
+1.5.46, `47c0841`). Every credential in this sandbox belongs to the GitHub account
+`altomediaindonesia`, which has only `pull` on `kdsmedia/ALTOMAGIC`:
+
+```
+remote: Permission to kdsmedia/ALTOMAGIC.git denied to altomediaindonesia.
+fatal: unable to access 'https://github.com/kdsmedia/ALTOMAGIC.git/': The requested URL returned error: 403
+```
+
+Tried: `store` helper with the PAT (no `~/.git-credentials` after the reset),
+`GITHUB_TOKEN` inline, and `~/.openhands/git-credential-helper github-2` - all three answer
+as `altomediaindonesia`. To publish, the owner must add that account as a collaborator with
+write access (or supply a PAT for an account that has push rights). Until then the OTA
+channel still advertises the 1.5.46 build, because `ALTOMEDIA/version.json` is read from
+`main`.
