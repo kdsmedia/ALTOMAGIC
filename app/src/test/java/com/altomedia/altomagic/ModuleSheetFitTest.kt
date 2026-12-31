@@ -138,7 +138,10 @@ class ModuleSheetFitTest {
             fun walk(v: View) {
                 // Scrolled content is allowed to extend past its viewport; everything
                 // else has to sit inside the sheet.
-                if (v !== view && v !== panel && !insideScroll(v, panel)) {
+                // FitBox content is scaled; its on-screen size is checked in its own test below.
+                if (v !== view && v !== panel && !insideScroll(v, panel) &&
+                    generateSequence(v.parent) { it.parent }.none { it is com.altomedia.altomagic.ui.FitBox }
+                ) {
                     val right = rightInRoot(view, v)
                     assertTrue(
                         "$id: ${v.javaClass.simpleName} reaches ${right}px, past the sheet at ${panel.right}px",
@@ -159,9 +162,16 @@ class ModuleSheetFitTest {
     }
 
     @Test
-    fun theKnobBodyScrollsInsteadOfClippingTheFooter() {
-        val view = render("eq7")
-        assertTrue("the console body must scroll", countScrolls(view) >= 1)
-        assertTrue("the phone render is written", File("/tmp/console-phone-eq7.png").length() > 10_000)
+    fun everyKnobShowsAtOnceWithoutScrolling() {
+        for (id in listOf("eq", "dist", "comp")) {
+            val view = render(id)
+            fun find(v: View): com.altomedia.altomagic.ui.FitBox? =
+                v as? com.altomedia.altomagic.ui.FitBox
+                    ?: (v as? ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it)) } }
+            val box = requireNotNull(find(view)) { "$id: the console has no FitBox" }
+            val body = box.getChildAt(0)
+            assertTrue("$id: too tall", body.height * body.scaleY <= box.height + 2)
+            assertTrue("$id: too wide", body.width * body.scaleX <= box.width + 2)
+        }
     }
 }
