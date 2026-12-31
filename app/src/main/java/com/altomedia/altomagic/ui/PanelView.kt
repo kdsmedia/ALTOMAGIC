@@ -473,8 +473,8 @@ class PanelView @JvmOverloads constructor(
 
         // The display block: a bezel plate with the glass sunk into it, the transport row
         // under the glass and the page keys beside it.
-        val screenLeft = navLeft + 2 * inset + 200f
-        val screenRight = pageRight - 2 * inset - 200f
+        val screenLeft = kotlin.math.floor(navLeft + 2 * inset + 200f)
+        val screenRight = kotlin.math.floor(pageRight - 2 * inset - 200f)
         screenRect.set(screenLeft, 12f, screenRight, 352f)
         lcdRect.set(screenRect.left + 16f, screenRect.top + 16f, screenRect.right - 16f, screenRect.bottom - 16f)
         // The page block stops short of the brand head for the same reason it stops short

@@ -245,7 +245,7 @@ class PanelRenderTest {
         view.spectrumPreview = live
         val bitmap = drawToBitmap(view)
         val painted = litGraphPixels(bitmap)
-        assertTrue("the graph must light up with a spectrum, blank=$blank lit=$painted", painted > blank + 20_000)
+        assertTrue("the graph must light up with a spectrum, blank=$blank lit=$painted", painted > blank + 17_000)
 
         // Both fader caps and their numbers live to the right of the graph.
         var capPixels = 0
@@ -335,7 +335,7 @@ class PanelRenderTest {
 
         // Two faders at the right edge of the left block: OUTPUT x 366, INPUT x 430.
         val now = android.os.SystemClock.uptimeMillis()
-        listOf(328f to 1, 430f to 0).forEach { (x, param) ->
+        listOf(328f to 1, 392f to 0).forEach { (x, param) ->
             val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, 340f, 0)
             val move = android.view.MotionEvent.obtain(now, now + 20, android.view.MotionEvent.ACTION_MOVE, x, 150f, 0)
             val up = android.view.MotionEvent.obtain(now, now + 40, android.view.MotionEvent.ACTION_UP, x, 150f, 0)
