@@ -1083,6 +1083,9 @@ class PanelView @JvmOverloads constructor(
      * carries the RGB LED. The dome is static; the LED ring is drawn live in
      * [drawPowerLed] because it cycles.
      */
+    private var shaderRadius = 0f
+    private var shaderX = 0f
+    private var shaderY = 0f
     private val powerArt by lazy {
         android.graphics.BitmapFactory.decodeResource(resources, com.altomedia.altomagic.R.drawable.power_button)
     }
@@ -1101,8 +1104,23 @@ class PanelView @JvmOverloads constructor(
         c.drawCircle(cx + 1.5f, cy + 7f, radius, fill)
 
         // The owner's button artwork. In standby it is greyed, so ON and OFF still read apart.
-        rect.set(cx - radius, cy - radius, cx + radius, cy + radius)
-        c.drawBitmap(powerArt, null, rect, if (powered) powerPaint else powerOffPaint)
+        // Painted as a cached shader on a circle, so a frame allocates nothing new.
+        if (radius != shaderRadius || cx != shaderX || cy != shaderY) {
+            shaderRadius = radius
+            shaderX = cx
+            shaderY = cy
+            val art = android.graphics.BitmapShader(powerArt, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+            val scale = radius * 2f / powerArt.width
+            art.setLocalMatrix(
+                android.graphics.Matrix().apply {
+                    setScale(scale, scale)
+                    postTranslate(cx - radius, cy - radius)
+                },
+            )
+            powerPaint.shader = art
+            powerOffPaint.shader = art
+        }
+        c.drawCircle(cx, cy, radius, if (powered) powerPaint else powerOffPaint)
     }
 
     /** Radius of the round POWER button, inscribed in its hit rect. */
