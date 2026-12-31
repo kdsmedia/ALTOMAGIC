@@ -239,8 +239,8 @@ class HeadsetGuardTest {
 
     /** The sheet's console frame, in view coordinates (the tree is laid out by hand here). */
     private fun View.findFrame(ox: Int = 0, oy: Int = 0): android.graphics.Rect? {
-        val x = ox + left
-        val y = oy + top
+        val x = ox + left + translationX.toInt()
+        val y = oy + top + translationY.toInt()
         if (background is ConsoleFrameDrawable) {
             return android.graphics.Rect(x, y, x + width, y + height)
         }
