@@ -73,7 +73,8 @@ class NativeContractTest {
         val counts = ints("kParamCount")
         assertEquals("kParamCount covers every module", Modules.ALL.size, counts.size)
         Modules.ALL.forEachIndexed { index, module ->
-            assertEquals("${module.id} knob count", module.params.size, counts[index])
+            val own = module.params.count { !it.id.startsWith("strip") }
+            assertEquals("${module.id} knob count", own, counts[index])
         }
     }
 

@@ -211,6 +211,8 @@ inline constexpr int kDefaultChainOrder[kModuleCount] = {
 struct ParamStore {
   std::atomic<float> value[ParamCount];
   std::atomic<bool> enabled[kModuleCount];
+  // Studio strip knobs (PedalStrip.h), all neutral at zero.
+  std::atomic<float> strip[kModuleCount][8]{};
   std::atomic<int> type[kTypeCount];
   std::atomic<float> tempo{96.0f};
   std::atomic<bool> muted{false};

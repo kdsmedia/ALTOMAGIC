@@ -346,13 +346,18 @@ object UiKit {
                     (0 until p.childCount).firstNotNullOfOrNull { p.getChildAt(it) as? FitBox }?.designSize()
                 }
                 if (design != null && design.second > 0 && width > 0 && height > 0) {
+                    // The console may use almost the whole screen.
+                    val margin = (4 * resources.displayMetrics.density).toInt()
+                    setPadding(margin, margin, margin, margin)
+                    val fullW = MeasureSpec.getSize(widthMeasureSpec) - 2 * margin
+                    val fullH = MeasureSpec.getSize(heightMeasureSpec) - 2 * margin
                     val box = (0 until panel.childCount).map { panel.getChildAt(it) }.first { it is FitBox }
                     val edgeX = panel.paddingLeft + panel.paddingRight
                     val edgeY = panel.paddingTop + panel.paddingBottom +
                         (box.layoutParams as MarginLayoutParams).topMargin
                     val scale = minOf(
-                        (width - edgeX) / design.first.toFloat(),
-                        (height - edgeY) / design.second.toFloat(),
+                        (fullW - edgeX) / design.first.toFloat(),
+                        (fullH - edgeY) / design.second.toFloat(),
                         2.5f,
                     )
                     targetWidth = kotlin.math.ceil(design.first * scale).toInt() + edgeX

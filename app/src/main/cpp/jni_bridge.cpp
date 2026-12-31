@@ -55,7 +55,12 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
     JNIEnv*, jobject, jlong handle, jint module, jint param, jfloat value) {
   AudioEngine* e = engine(handle);
   const int id = paramIdFor(module, param);
-  if (e != nullptr && id >= 0) e->params.value[id].store(value, std::memory_order_relaxed);
+  if (e != nullptr && id >= 0) {
+    e->params.value[id].store(value, std::memory_order_relaxed);
+  } else if (e != nullptr && module >= 0 && module < am::kModuleCount) {
+    const int extra = param - am::kParamCount[module];
+    if (extra >= 0 && extra < 8) e->params.strip[module][extra].store(value, std::memory_order_relaxed);
+  }
 }
 
 JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetEnabled(

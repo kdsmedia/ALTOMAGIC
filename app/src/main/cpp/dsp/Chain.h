@@ -8,6 +8,7 @@
 
 #include <atomic>
 
+#include "PedalStrip.h"
 #include "Color.h"
 #include "Common.h"
 #include "Dirt.h"
@@ -763,15 +764,27 @@ class Chain {
                    params_->get(DelayTime), params_->get(DelayFeedback) / 100.0f,
                    params_->get(DelayTone) / 100.0f, params_->get(DelayMod) / 100.0f,
                    mixDelay_, dlyL_.data(), dlyR_.data());
+    if (params_->isOn(kDelay)) {
+      strip_[kDelay][0].process(dlyL_.data(), n, sr_, kDelay, params_->strip[kDelay]);
+      strip_[kDelay][1].process(dlyR_.data(), n, sr_, kDelay, params_->strip[kDelay]);
+    }
 
     tape_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeTape),
                   params_->get(TapeTime), params_->get(TapeFlutter) / 100.0f,
                   params_->get(TapeFeedback) / 100.0f, mixTape_);
+    if (params_->isOn(kTapeEcho)) {
+      strip_[kTapeEcho][0].process(dlyL_.data(), n, sr_, kTapeEcho, params_->strip[kTapeEcho]);
+      strip_[kTapeEcho][1].process(dlyR_.data(), n, sr_, kTapeEcho, params_->strip[kTapeEcho]);
+    }
 
     reverb_.process(dlyL_.data(), dlyR_.data(), n, params_->getType(kTypeReverb),
                     params_->get(ReverbDecay), params_->get(ReverbPreDelay),
                     params_->get(ReverbTone) / 100.0f, mixReverb_, modL_.data(),
                     modR_.data());
+    if (params_->isOn(kReverb)) {
+      strip_[kReverb][0].process(modL_.data(), n, sr_, kReverb, params_->strip[kReverb]);
+      strip_[kReverb][1].process(modR_.data(), n, sr_, kReverb, params_->strip[kReverb]);
+    }
 
     // ---- output maximizer (LM-1), linked stereo, ahead of the master volume
     bypass_[kMaximizer].setTarget(params_->isOn(kMaximizer) ? 1.0f : 0.0f, 0.02f, sr_);
@@ -952,6 +965,7 @@ class Chain {
     const float target = on ? 1.0f : 0.0f;
     std::copy(a_.begin(), a_.begin() + curN_, b_.begin());
     fn(b_.data());
+    if (on) strip_[module][0].process(b_.data(), curN_, sr_, module, params_->strip[module]);
     SmoothedValue& g = bypass_[module];
     if (g.value() == target && g.target() == target) {
       if (target >= 0.999f) std::copy(b_.begin(), b_.begin() + curN_, a_.begin());
@@ -972,6 +986,7 @@ class Chain {
   std::vector<float> srDryL_, srDryR_;
 
   Gate gate_;
+  PedalStrip strip_[kModuleCount][2];
   AdaptiveFloor floor_;
   // Wind, breath and handling noise live under the guitar. The band below 150 Hz is
   // expanded on its own so a rumble is buried while a low E (82 Hz) passes untouched.

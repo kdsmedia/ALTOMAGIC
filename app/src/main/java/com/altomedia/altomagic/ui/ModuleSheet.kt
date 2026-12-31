@@ -82,7 +82,7 @@ class KnobView @JvmOverloads constructor(
         val cx = width / 2f
         val cy = height / 2f
         // The ring needs room for its min/max labels under the travel.
-        val r = minOf(width, height) * 0.28f
+        val r = minOf(width, height) * 0.30f
         val norm = param.toNorm(value).coerceIn(0f, 1f)
         val ringR = r * 1.30f
 
@@ -98,36 +98,31 @@ class KnobView @JvmOverloads constructor(
             body.shader = null
         }
 
-        // ---- travel ring: a dark socket, then a cyan -> magenta light pipe
+        // ---- travel ring as in the reference: cyan up to the value, magenta for the rest
         rect.set(cx - ringR, cy - ringR, cx + ringR, cy + ringR)
+        arc.shader = null
         arc.strokeCap = Paint.Cap.ROUND
-        arc.strokeWidth = 8f
-        arc.shader = null
-        arc.color = 0xFF101B28.toInt()
-        canvas.drawArc(rect, 135f, 270f, false, arc)
-        arc.shader = LinearGradient(
-            cx - ringR, cy + ringR, cx + ringR, cy - ringR,
-            intArrayOf(ConsoleSkin.CYAN, 0xFF3FA9FF.toInt(), ConsoleSkin.VIOLET, ConsoleSkin.MAGENTA),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        arc.alpha = 255
-        canvas.drawArc(rect, 135f, 270f * norm, false, arc)
-        arc.shader = null
-        arc.alpha = 92
-        arc.color = 0xFFFFFFFF.toInt()
-        arc.strokeWidth = 1.4f
-        canvas.drawArc(rect, 135f, 270f * norm, false, arc)
+        val split = 270f * norm
+        for ((thick, a) in listOf(r * 0.38f to 60, r * 0.22f to 255)) {
+            arc.strokeWidth = thick
+            arc.color = alpha(ConsoleSkin.MAGENTA, a)
+            canvas.drawArc(rect, 135f + split, 270f - split, false, arc)
+            arc.color = alpha(ConsoleSkin.CYAN, a)
+            canvas.drawArc(rect, 135f, split, false, arc)
+        }
         arc.alpha = 255
 
         // ---- the knob itself: a turned aluminium dome in a dark collar
         body.color = 0xFF060A10.toInt()
         canvas.drawCircle(cx, cy, r * 1.06f, body)
-        body.shader = RadialGradient(
-            cx - r * 0.34f, cy - r * 0.42f, (r * 1.65f).coerceAtLeast(1f),
-            intArrayOf(0xFFFBFDFF.toInt(), 0xFFC8D2DC.toInt(), 0xFF7C8894.toInt(), 0xFF2B323A.toInt()),
-            floatArrayOf(0f, 0.36f, 0.72f, 1f),
-            Shader.TileMode.CLAMP,
+        // brushed silver: the light sweeps round the face
+        body.shader = android.graphics.SweepGradient(
+            cx, cy,
+            intArrayOf(
+                0xFFE9EDF1.toInt(), 0xFF8D949C.toInt(), 0xFFF7F9FB.toInt(), 0xFF9AA1A9.toInt(),
+                0xFFFFFFFF.toInt(), 0xFF8D949C.toInt(), 0xFFE9EDF1.toInt(),
+            ),
+            null,
         )
         body.alpha = 255
         canvas.drawCircle(cx, cy, r, body)
@@ -157,7 +152,7 @@ class KnobView @JvmOverloads constructor(
 
         // ---- cyan pointer
         val angle = Math.toRadians((135f + 270f * norm).toDouble())
-        arc.strokeWidth = 3.4f
+        arc.strokeWidth = r * 0.14f
         arc.strokeCap = Paint.Cap.ROUND
         arc.color = ConsoleSkin.CYAN
         canvas.drawLine(
@@ -574,8 +569,12 @@ class ModuleSheet(
                         bold = true,
                     ).apply {
                         gravity = Gravity.CENTER
-                        letterSpacing = 0.08f
+                        letterSpacing = 0.04f
                         maxLines = 1
+                        setPadding(0, UiKit.dp(context, 3f), 0, UiKit.dp(context, 3f))
+                        background = UiKit.rounded(
+                            0xFF0B1A33.toInt(), UiKit.dp(context, 8f).toFloat(), 0xFF2A5C9C.toInt(), 2f,
+                        )
                     },
                     LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
@@ -598,7 +597,9 @@ class ModuleSheet(
                         UiKit.dp(context, 10f), UiKit.dp(context, 4f),
                         UiKit.dp(context, 10f), UiKit.dp(context, 4f),
                     )
-                    background = ConsoleValueChip(context)
+                    background = UiKit.rounded(
+                        0xFF04101F.toInt(), UiKit.dp(context, 10f).toFloat(), ConsoleSkin.CYAN, 3f,
+                    )
                 }
                 cell.addView(
                     valueChip,
@@ -607,8 +608,8 @@ class ModuleSheet(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                     ).apply {
                         topMargin = UiKit.dp(context, 2f)
-                        marginStart = UiKit.dp(context, 6f)
-                        marginEnd = UiKit.dp(context, 6f)
+                        marginStart = UiKit.dp(context, 20f)
+                        marginEnd = UiKit.dp(context, 20f)
                     },
                 )
                 // Precision track under the chip: same parameter, 1000 steps.
