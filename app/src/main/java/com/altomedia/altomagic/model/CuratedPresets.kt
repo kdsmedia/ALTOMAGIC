@@ -224,7 +224,7 @@ object CuratedPresets {
             trimDb = PresetLevels.trimDb(bank, slot),
         )
         Modules.ALL.forEach { module ->
-            preset.values[module.id] = FloatArray(module.params.size) { module.params[it].default }
+            preset.values[module.id] = FloatArray(module.slotCount) { module.defaultAt(it) }
             preset.on[module.id] = false
             preset.types[module.id] = 0
         }

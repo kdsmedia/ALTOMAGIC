@@ -33,15 +33,19 @@ class Preset(
     fun setValue(moduleId: String, index: Int, value: Float) {
         val def = Modules.byId(moduleId)
         val stored = values[moduleId]
-        val arr = if (stored == null || stored.size < def.params.size) {
-            // Presets saved before a module gained parameters keep working: pad with
-            // the defaults instead of dropping writes to the new knobs.
-            FloatArray(def.params.size) { i -> stored?.getOrNull(i) ?: def.params[i].default }
+        val arr = if (stored == null || stored.size < def.slotCount) {
+            // Presets saved before a module gained parameters - or before the console
+            // carried the studio strip - keep working: pad with the factory values
+            // instead of dropping writes to the new knobs.
+            FloatArray(def.slotCount) { i -> stored?.getOrNull(i) ?: def.defaultAt(i) }
                 .also { values[moduleId] = it }
         } else {
             stored
         }
-        if (index in arr.indices) arr[index] = value.coerceIn(def.params[index].min, def.params[index].max)
+        val param = def.params.getOrNull(index)
+            ?: def.stripParams.getOrNull(index - def.params.size)
+            ?: return
+        if (index in arr.indices) arr[index] = value.coerceIn(param.min, param.max)
     }
 
     /** The global block and the noise gate are always in the chain. */
@@ -144,7 +148,7 @@ class Preset(
         fun blank(bank: Int = 1, slot: Int = 0, name: String = "INIT PATCH"): Preset {
             val preset = Preset(bank, slot, name, genre = "User", tags = listOf("init"))
             Modules.ALL.forEach { m ->
-                preset.values[m.id] = FloatArray(m.params.size) { m.params[it].default }
+                preset.values[m.id] = FloatArray(m.slotCount) { m.defaultAt(it) }
                 preset.on[m.id] = m.alwaysOn || m.id in setOf("gate", "preamp", "cab", "reverb")
                 preset.types[m.id] = 0
             }
@@ -164,7 +168,7 @@ class Preset(
             // Every module starts at its factory values so presets written before a
             // module (or a new knob) existed still load with a complete value map.
             Modules.ALL.forEach { m ->
-                preset.values[m.id] = FloatArray(m.params.size) { m.params[it].default }
+                preset.values[m.id] = FloatArray(m.slotCount) { m.defaultAt(it) }
             }
             obj.optJSONArray("tags")?.let { arr ->
                 preset.tags = (0 until arr.length()).map { arr.optString(it) }
@@ -173,12 +177,12 @@ class Preset(
                 Modules.ALL.forEach { m ->
                     val node = params.opt(m.id) ?: m.legacyIds.firstNotNullOfOrNull { params.opt(it) }
                     when (node) {
-                        is JSONArray -> preset.values[m.id] = FloatArray(m.params.size) { i ->
-                            if (i < node.length()) node.optDouble(i).toFloat() else m.params[i].default
+                        is JSONArray -> preset.values[m.id] = FloatArray(m.slotCount) { i ->
+                            if (i < node.length()) node.optDouble(i).toFloat() else m.defaultAt(i)
                         }
-                        is JSONObject -> preset.values[m.id] = FloatArray(m.params.size) { i ->
-                            val def = m.params[i]
-                            node.optDouble(def.id, def.default.toDouble()).toFloat()
+                        is JSONObject -> preset.values[m.id] = FloatArray(m.slotCount) { i ->
+                            val own = m.params.getOrNull(i) ?: return@FloatArray m.defaultAt(i)
+                            node.optDouble(own.id, own.default.toDouble()).toFloat()
                         }
                         else -> Unit
                     }

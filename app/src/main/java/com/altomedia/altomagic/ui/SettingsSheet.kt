@@ -49,6 +49,8 @@ class SettingsSheet(
         fun onCrosstalk(enabled: Boolean)
         fun onBackgroundAudio(enabled: Boolean)
         fun onCalibration()
+        /** The information page: the pedal and potentiometer document, read only. */
+        fun onPedalDoc()
         fun onCheckUpdates()
         fun onExportPresets()
         fun onImportPresets()
@@ -521,6 +523,11 @@ class SettingsSheet(
                     12f,
                     UiKit.MUTED,
                 ).apply { setPadding(0, UiKit.dp(ctx, 8f), 0, UiKit.dp(ctx, 10f)) },
+            )
+            card.addView(
+                UiKit.button(ctx, "\u2139 INFORMASI PEDAL & POTENSIO").apply {
+                    setOnClickListener { callback.onPedalDoc() }
+                },
             )
             card.addView(
                 UiKit.button(ctx, "PILIH PEDAL").apply {

@@ -98,20 +98,57 @@ data class ModuleDef(
     val mixIds: List<String> = emptyList(),
 ) {
     /** The pots in the order the console prints them; storage keeps [params] order. */
-    val ordered: List<ParamDef>
-        get() = if (params.none { it.order >= 0 }) {
+    /**
+     * The console of this pedal: its own pots in printed order, then the studio strip that
+     * `PedalStrip.h` runs after it, so every console is [Modules.CONSOLE_POTS] working
+     * potentiometers - never an empty socket.
+     */
+    val ordered: List<ParamDef> by lazy(LazyThreadSafetyMode.NONE) {
+        val own = if (params.none { it.order >= 0 }) {
             params
         } else {
             params.withIndex()
                 .sortedBy { (i, p) -> if (p.order >= 0) p.order.toFloat() else 1000f + i }
                 .map { it.value }
         }
+        (own + stripParams).take(Modules.CONSOLE_POTS)
+    }
+
+    /** The strip bands this pedal runs, in the order PedalStrip.h indexes them. */
+    val stripParams: List<ParamDef> by lazy(LazyThreadSafetyMode.NONE) {
+        Modules.stripBands(id).mapIndexed { slot, band ->
+            val spec = Modules.STRIP_BANDS[band]
+            ParamDef(
+                id = "strip$slot",
+                label = spec.label,
+                min = spec.min,
+                max = spec.max,
+                default = spec.default,
+                unit = spec.unit,
+                log = spec.log,
+                decimals = if (spec.unit == "dB") 1 else 0,
+                primary = false,
+            )
+        }
+    }
+
+    /** Preset slots of a console: the pedal's own parameters, then the strip. */
+    val slotCount: Int get() = params.size + stripParams.size
+
+    /** Factory value of console slot [index]. */
+    fun defaultAt(index: Int): Float =
+        params.getOrNull(index)?.default ?: stripParams.getOrNull(index - params.size)?.default ?: 0f
 
     val primaryParams: List<ParamDef> get() = ordered.filter { it.primary }
     val mixIndex: Int get() = params.indexOfFirst { it.id == "mix" }
     val mixParams: List<ParamDef> get() = ordered.filter { it.id in mixIds }
     val otherParams: List<ParamDef> get() = ordered.filter { it.id !in mixIds }
-    fun indexOfParam(param: ParamDef): Int = params.indexOf(param)
+    fun indexOfParam(param: ParamDef): Int {
+        val own = params.indexOf(param)
+        if (own >= 0) return own
+        val strip = stripParams.indexOfFirst { it.id == param.id }
+        return if (strip >= 0) params.size + strip else -1
+    }
 }
 
 enum class FootKind { BANK_DOWN, BANK_UP, TUNER, TAP, SCENE, CTRL, FX, PRESET, PRESET_PREV, PRESET_OFF, PRESET_NEXT }
@@ -125,6 +162,59 @@ data class FootDef(
 )
 
 object Modules {
+    /** Every console prints this many potentiometers. */
+    const val CONSOLE_POTS = 12
+
+    /** One strip band: the label of the filter `PedalStrip.h` builds for that code. */
+    data class StripBand(val label: String, val min: Float, val max: Float, val default: Float, val unit: String, val log: Boolean = false)
+
+    private fun band(label: String, unit: String = "dB", log: Boolean = false) =
+        StripBand(label, -18f, 18f, 0f, unit, log)
+
+    /**
+     * Band code -> knob, exactly the `switch` in `PedalStrip::process`. Codes 0-2 are the
+     * gain and the two cuts, 3-10 are the shelves and peaks.
+     */
+    val STRIP_BANDS: List<StripBand> = listOf(
+        StripBand("GAIN", -18f, 18f, 0f, "dB"),
+        StripBand("LOW CUT", 20f, 820f, 0f, "Hz", log = true),
+        StripBand("HIGH CUT", 0f, 100f, 0f, "%"),
+        band("BASS"),
+        band("MID"),
+        band("TREBLE"),
+        band("PRESENCE"),
+        band("AIR"),
+        band("BODY"),
+        band("LOW MID"),
+        band("UPPER MID"),
+    )
+
+    /** `stripTable()` of PedalStrip.h, per module id, in slot order. */
+    private val STRIP_TABLE: Map<String, List<Int>> = mapOf(
+        "comp" to listOf(0, 1, 2, 3),
+        "wah" to listOf(0, 1, 2, 3),
+        "swell" to listOf(0, 1, 2, 3, 4, 5, 6),
+        "booster" to listOf(0, 1, 2, 4, 6, 7),
+        "drive" to listOf(0, 1, 2, 7, 8),
+        "fuzz" to listOf(0, 1),
+        "preamp" to listOf(0, 1, 2, 7),
+        "cab" to listOf(0),
+        "eq" to listOf(1),
+        "pitch" to listOf(0, 1, 2, 3, 4, 5, 6),
+        "harmonist" to listOf(0, 1, 2, 3, 4, 5, 6, 7),
+        "chorus" to listOf(0, 1, 2, 3),
+        "flanger" to listOf(0, 1, 2),
+        "phaser" to listOf(0, 1, 2),
+        "ringmod" to listOf(0, 1, 2, 3, 4),
+        "tremolo" to listOf(0, 1, 2, 3),
+        "tapeecho" to listOf(0, 1, 2, 3, 4, 5, 6, 7),
+        "reverb" to listOf(0, 1, 2, 3, 4, 5, 6, 7),
+        "delay" to listOf(0, 1, 2, 3, 4, 5, 6),
+    )
+
+    /** The strip slots a pedal runs; a module without a row in the table runs none. */
+    fun stripBands(moduleId: String): List<Int> = STRIP_TABLE[moduleId] ?: emptyList()
+
     private const val AMBER = 0xFFFFD166.toInt()
     private const val ORANGE = 0xFFFF7B00.toInt()
     private const val GREEN = 0xFF5CFF8A.toInt()

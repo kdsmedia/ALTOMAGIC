@@ -12,6 +12,8 @@ internal object NativeEngine {
     external fun nativeStart(handle: Long, sampleRate: Int, framesPerBurst: Int, wantInput: Boolean): Int
     external fun nativeStop(handle: Long)
     external fun nativeSetParam(handle: Long, module: Int, param: Int, value: Float)
+
+    external fun nativeSetStrip(handle: Long, module: Int, slot: Int, value: Float)
     external fun nativeSetEnabled(handle: Long, module: Int, enabled: Boolean)
     external fun nativeSetType(handle: Long, slot: Int, type: Int)
     external fun nativeSetTempo(handle: Long, bpm: Float)

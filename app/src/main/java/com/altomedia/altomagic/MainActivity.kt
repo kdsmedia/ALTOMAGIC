@@ -51,6 +51,7 @@ import com.altomedia.altomagic.ui.OtaSheet
 import com.altomedia.altomagic.ui.HeadsetSheet
 import com.altomedia.altomagic.ui.PanelView
 import com.altomedia.altomagic.ui.PedalPickerSheet
+import com.altomedia.altomagic.ui.PedalDocSheet
 import com.altomedia.altomagic.ui.SettingsSheet
 import com.altomedia.altomagic.ui.SplashView
 import com.altomedia.altomagic.ui.TunerView
@@ -1030,6 +1031,10 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
                         toast("KALIBRASI DITERAPKAN · GATE %.0f dB".format(gateThreshold))
                     }
                 }).show()
+            }
+
+            override fun onPedalDoc() {
+                showSheet(PedalDocSheet(this@MainActivity).dialog { })
             }
 
             override fun onCheckUpdates() {

@@ -265,6 +265,11 @@ object AudioEngine {
             module.params.forEachIndexed { i, _ ->
                 NativeEngine.nativeSetParam(handle, index, i, preset.value(module.id, i))
             }
+            module.stripParams.forEachIndexed { s, _ ->
+                NativeEngine.nativeSetStrip(
+                    handle, index, s, preset.value(module.id, module.params.size + s),
+                )
+            }
             NativeEngine.nativeSetEnabled(handle, index, preset.isOn(module.id))
             module.typeSlot?.let { slot ->
                 NativeEngine.nativeSetType(handle, slot, preset.type(module.id))
@@ -277,7 +282,13 @@ object AudioEngine {
 
     fun setParam(moduleIndex: Int, paramIndex: Int, value: Float) {
         if (handle == 0L) return
-        NativeEngine.nativeSetParam(handle, moduleIndex, paramIndex, value)
+        // A console index past the pedal's own pots is a studio strip knob.
+        val own = Modules.ALL.getOrNull(moduleIndex)?.params?.size ?: 0
+        if (paramIndex < own) {
+            NativeEngine.nativeSetParam(handle, moduleIndex, paramIndex, value)
+        } else {
+            NativeEngine.nativeSetStrip(handle, moduleIndex, paramIndex - own, value)
+        }
     }
 
     fun setEnabled(moduleIndex: Int, enabled: Boolean) {

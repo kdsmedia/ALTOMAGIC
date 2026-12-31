@@ -67,7 +67,8 @@ class PresetBankTest {
             for (module in Modules.ALL) {
                 assertEquals(
                     "${preset.slotLabel} ${module.id}",
-                    module.params.size,
+                    // Every console stores its own pots and the studio strip that fills it.
+                    module.slotCount,
                     preset.values.getValue(module.id).size,
                 )
             }

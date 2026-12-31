@@ -7,6 +7,7 @@
 namespace am {
 
 constexpr int kStripSlots = 8;
+static_assert(kStripSlots == 8, "ParamStore::strip is declared with eight slots");
 
 struct StripTable {
   int band[kModuleCount][kStripSlots];

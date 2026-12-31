@@ -1,7 +1,7 @@
 # Verifikasi Build Rilis
 
-Berkas: `ALTOMAGIC-1.5.58-release.apk` dan `ALTOMAGIC-1.5.58-release.aab`
-Tanggal verifikasi: 2026-12-30
+Berkas: `ALTOMAGIC-1.6.20-release.apk` dan `ALTOMAGIC-1.6.20-release.aab`
+Tanggal verifikasi: 2026-12-31
 Alat: Android SDK build-tools 36.0.0, `aapt2`, `apksigner`, `zipalign`, `llvm-nm`, `llvm-readelf`
 
 Setiap angka di bawah dibaca langsung dari berkas yang dirilis oleh
@@ -10,8 +10,8 @@ Setiap angka di bawah dibaca langsung dari berkas yang dirilis oleh
 ## 1. Identitas paket
 
 ```
-$ aapt2 dump badging ALTOMAGIC-1.5.58-release.apk
-package: name='com.altomedia.altomagic' versionCode='76' versionName='1.5.56' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+$ aapt2 dump badging ALTOMAGIC-1.6.20-release.apk
+package: name='com.altomedia.altomagic' versionCode='100' versionName='1.6.20' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
@@ -42,7 +42,7 @@ pemasangan pembaruan memakai layar "instal aplikasi tak dikenal" milik sistem.
 ## 3. Tanda tangan
 
 ```
-$ apksigner verify --print-certs ALTOMAGIC-1.5.58-release.apk
+$ apksigner verify --print-certs ALTOMAGIC-1.6.20-release.apk
 Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
 Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
 Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
@@ -57,13 +57,13 @@ atas versi sebelumnya.
 ## 4. Hash dan ukuran
 
 ```
-$ sha256sum ALTOMAGIC-1.5.58-release.apk ALTOMAGIC-1.5.58-release.aab
-539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf  ALTOMAGIC-1.5.58-release.apk
-c25735beb45dcb4630c180c4b578f6c2f0420c56fd6d837ec9cef09669e181da  ALTOMAGIC-1.5.58-release.aab
+$ sha256sum ALTOMAGIC-1.6.20-release.apk ALTOMAGIC-1.6.20-release.aab
+be2076f7cc7a400bdceb75ae782a14504921a26eb69fa2504930a3b8abc7a549  ALTOMAGIC-1.6.20-release.apk
+f51ca7f19f468e25070e3309fd635c7ee3b32d6dbf4591bbc34a69327aa29b49  ALTOMAGIC-1.6.20-release.aab
 
-$ stat -c '%n %s byte' ALTOMAGIC-1.5.58-release.apk ALTOMAGIC-1.5.58-release.aab
-ALTOMAGIC-1.5.58-release.apk 8380179 byte
-ALTOMAGIC-1.5.58-release.aab 7193968 byte
+$ stat -c '%n %s byte' ALTOMAGIC-1.6.20-release.apk ALTOMAGIC-1.6.20-release.aab
+ALTOMAGIC-1.6.20-release.apk 8623705 byte
+ALTOMAGIC-1.6.20-release.aab 7435256 byte
 ```
 
 `ALTOMEDIA/altomagic.apk` dan `ALTOMEDIA/ALTOMAGIC-release.apk` adalah berkas yang sama
@@ -93,21 +93,21 @@ self-signed - itu normal untuk kunci pengembang.
 ## 6. Kontrak JNI di dalam APK
 
 ```
-KONTRAK JNI ALTOMAGIC 1.5.58
+KONTRAK JNI ALTOMAGIC 1.6.20
 
-external fun di NativeEngine.kt                : 30
-simbol Java_..._NativeEngine_ di libaltomagic.so : 30
+external fun di NativeEngine.kt                : 31
+simbol Java_..._NativeEngine_ di libaltomagic.so : 31
 ```
 
-30 fungsi `external fun` di Kotlin berpasangan dengan 30 simbol
-`Java_com_altomedia_altomagic_audio_NativeEngine_*` di `libaltomagic.so` (29 di `jni_bridge.cpp`, 1 di `CrashHandler.cpp`).
+31 fungsi `external fun` di Kotlin berpasangan dengan 31 simbol
+`Java_com_altomedia_altomagic_audio_NativeEngine_*` di `libaltomagic.so` (30 di `jni_bridge.cpp`, 1 di `CrashHandler.cpp`).
 Tidak ada yang hilang dan tidak ada yang berlebih; `NativeContractTest` memeriksa
 pasangan ini setiap build.
 
 ## 7. Halaman native 16 KB (syarat Google Play)
 
 ```
-$ zipalign -c -P 16 4 ALTOMAGIC-1.5.58-release.apk
+$ zipalign -c -P 16 4 ALTOMAGIC-1.6.20-release.apk
 exit 0   (zipalign tidak mencetak apa pun bila berkas sah)
 
 $ llvm-readelf -lW lib/<abi>/libaltomagic.so | grep LOAD
@@ -123,11 +123,11 @@ perangkat berpengalamat halaman 16 KB (Android 15+ pada sebagian perangkat).
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.5.56 | 76 | `539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf` |
-| `ota/manifest.json` | 1.5.56 | 76 | `539fa4f76bd91b0a68d76d7417adc8e56f857312f9a6b9133f6d15b2fe3372cf` |
-| `app/src/main/assets/ota_manifest.json` | 1.5.56 | 76 | kosong (memang harus kosong) |
+| `ALTOMEDIA/version.json` | 1.6.20 | 100 | `be2076f7cc7a400bdceb75ae782a14504921a26eb69fa2504930a3b8abc7a549` |
+| `ota/manifest.json` | 1.6.20 | 100 | `be2076f7cc7a400bdceb75ae782a14504921a26eb69fa2504930a3b8abc7a549` |
+| `app/src/main/assets/ota_manifest.json` | 1.6.20 | 100 | kosong (memang harus kosong) |
 
-Ketiganya sesuai dengan build 1.5.58 (79), dan hash di kedua manifes
+Ketiganya sesuai dengan build 1.6.20 (100), dan hash di kedua manifes
 luar sama dengan hash APK di atas. Manifes bawaan tidak boleh memuat hash karena ia
 berada di dalam APK yang akan di-hash.
 

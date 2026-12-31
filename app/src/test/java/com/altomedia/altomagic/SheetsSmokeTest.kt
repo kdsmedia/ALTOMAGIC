@@ -96,6 +96,7 @@ class SheetsSmokeTest {
         override fun onCrosstalk(enabled: Boolean) = Unit
         override fun onBackgroundAudio(enabled: Boolean) = Unit
         override fun onCalibration() = Unit
+        override fun onPedalDoc() = Unit
         override fun onCheckUpdates() = Unit
         override fun onExportPresets() = Unit
         override fun onImportPresets() = Unit

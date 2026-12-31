@@ -5,6 +5,7 @@
 
 #include "AudioEngine.h"
 #include "dsp/Params.h"
+#include "dsp/PedalStrip.h"
 
 using am::AudioEngine;
 
@@ -60,6 +61,15 @@ JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSet
   } else if (e != nullptr && module >= 0 && module < am::kModuleCount) {
     const int extra = param - am::kParamCount[module];
     if (extra >= 0 && extra < 8) e->params.strip[module][extra].store(value, std::memory_order_relaxed);
+  }
+}
+
+JNIEXPORT void JNICALL Java_com_altomedia_altomagic_audio_NativeEngine_nativeSetStrip(
+    JNIEnv*, jobject, jlong handle, jint module, jint slot, jfloat value) {
+  AudioEngine* e = engine(handle);
+  if (e != nullptr && module >= 0 && module < am::kModuleCount && slot >= 0 &&
+      slot < am::kStripSlots) {
+    e->params.strip[module][slot].store(value, std::memory_order_relaxed);
   }
 }
 
