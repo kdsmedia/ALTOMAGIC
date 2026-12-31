@@ -385,7 +385,11 @@ class ModuleSheet(
             // three keys the reference prints: RESET, ON/OFF and CLOSE.
             val hero = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, UiKit.dp(context, 2f), 0, UiKit.dp(context, 8f))
+                // The header sits on its own raised bar, as in the reference.
+                background = UiKit.rounded(
+                    0xFF0A1C38.toInt(), UiKit.dp(context, 10f).toFloat(), 0xFF1E5AA8.toInt(), 2f,
+                )
+                setPadding(UiKit.dp(context, 18f), UiKit.dp(context, 5f), UiKit.dp(context, 8f), UiKit.dp(context, 5f))
             }
             // A phone sheet is ~340 dp wide, so the code and the name take one row and the
             // three keys take the next: the reference prints them on a single line, which
@@ -396,18 +400,18 @@ class ModuleSheet(
             }
             titleRow.addView(
                 MetalLabel(context).apply { label = module.short },
-                LinearLayout.LayoutParams(UiKit.dp(context, 104f), UiKit.dp(context, 40f)),
+                LinearLayout.LayoutParams(UiKit.dp(context, 138f), UiKit.dp(context, 52f)),
             )
             titleRow.addView(
                 View(context).apply { setBackgroundColor(ConsoleSkin.CYAN) },
-                LinearLayout.LayoutParams(UiKit.dp(context, 2f), UiKit.dp(context, 30f)).apply {
+                LinearLayout.LayoutParams(UiKit.dp(context, 3f), UiKit.dp(context, 46f)).apply {
                     marginStart = UiKit.dp(context, 10f)
                     marginEnd = UiKit.dp(context, 12f)
                 },
             )
             titleRow.addView(
-                UiKit.text(context, module.title, 17f, ConsoleSkin.CYAN, bold = true).apply {
-                    letterSpacing = 0.08f
+                UiKit.text(context, module.title, 28f, ConsoleSkin.CYAN, bold = true).apply {
+                    letterSpacing = 0.02f
                     maxLines = 1
                     ellipsize = android.text.TextUtils.TruncateAt.END
                     typeface = Typeface.create("sans-serif-condensed", Typeface.ITALIC or Typeface.BOLD)
@@ -434,7 +438,9 @@ class ModuleSheet(
 
             keyRow.addView(
                 GlossPill(context).apply {
-                    text = "\u21BB RESET"
+                    text = "RESET"
+                    icon = GlossPill.ICON_RESET
+                    textSize = 18f
                     style = GlossPill.Style.NEUTRAL
                     setOnClickListener {
                         resetEverything()
@@ -442,17 +448,19 @@ class ModuleSheet(
                     }
                 },
                 LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    UiKit.dp(context, 38f),
-                ).apply { marginEnd = UiKit.dp(context, 8f) },
+                    UiKit.dp(context, 130f),
+                    UiKit.dp(context, 52f),
+                ).apply { marginEnd = UiKit.dp(context, 9f) },
             )
 
             keyRow.addView(
                 GlossPill(context).apply {
                     style = if (preset.isOn(module.id)) GlossPill.Style.ON else GlossPill.Style.DANGER
-                    text = if (preset.isOn(module.id)) "\u23FB ON" else "OFF"
+                    text = if (preset.isOn(module.id)) "ON" else "OFF"
+                    icon = GlossPill.ICON_POWER
+                    textSize = 18f
                     if (Modules.isAlwaysOn(module.id)) {
-                        text = "\u23FB ON"
+                        text = "ON"
                         style = GlossPill.Style.ON
                     }
                     setOnClickListener {
@@ -463,7 +471,7 @@ class ModuleSheet(
                         val next = !preset.isOn(module.id)
                         preset.setOn(module.id, next)
                         callback.onToggle(module.id, next)
-                        text = if (next) "\u23FB ON" else "OFF"
+                        text = if (next) "ON" else "OFF"
                         style = if (next) GlossPill.Style.ON else GlossPill.Style.DANGER
                         if (!next) {
                             // A bypassed pedal has no pots on the board, so the console
@@ -472,18 +480,19 @@ class ModuleSheet(
                         }
                     }
                 },
-                LinearLayout.LayoutParams(UiKit.dp(context, 104f), UiKit.dp(context, 38f)).apply {
+                LinearLayout.LayoutParams(UiKit.dp(context, 115f), UiKit.dp(context, 52f)).apply {
                     marginEnd = UiKit.dp(context, 8f)
                 },
             )
             keyRow.addView(
                 GlossPill(context).apply {
-                    text = "✕"
-                    textSize = 16f
+                    text = ""
+                    contentDescription = "✕"
+                    icon = GlossPill.ICON_CLOSE
                     style = GlossPill.Style.DANGER
                     setOnClickListener { onClose() }
                 },
-                LinearLayout.LayoutParams(UiKit.dp(context, 52f), UiKit.dp(context, 38f)),
+                LinearLayout.LayoutParams(UiKit.dp(context, 52f), UiKit.dp(context, 52f)),
             )
             // One header line as in the reference, when the screen is wide enough for it.
             // The sheet is narrower than the screen (it is a fraction of it), so the test
@@ -514,10 +523,13 @@ class ModuleSheet(
             module.types?.let { types ->
                 val chips = LinearLayout(context).apply {
                     orientation = LinearLayout.HORIZONTAL
-                    setPadding(0, 0, 0, UiKit.dp(context, 10f))
+                    setPadding(UiKit.dp(context, 8f), UiKit.dp(context, 8f), UiKit.dp(context, 8f), UiKit.dp(context, 8f))
                 }
                 val active = preset.type(module.id)
-                types.forEachIndexed { index, name ->
+                // Same order as the reference; the stored index of each character is unchanged.
+                val order = if (module.id == "dist") listOf(1, 0, 3, 2) else types.indices.toList()
+                order.forEachIndexed { slot, index ->
+                    val name = types[index]
                     // The character key is cyan when it is in charge, whatever the pedal's
                     // own accent is: the reference lights the active key in cyan.
                     val chip = consoleChip(context, name, index == active, ConsoleSkin.CYAN)
@@ -525,13 +537,14 @@ class ModuleSheet(
                         preset.setType(module.id, index)
                         callback.onType(module.id, index)
                         for (i in 0 until chips.childCount) {
-                            paintChip(chips.getChildAt(i) as TextView, i == index, ConsoleSkin.CYAN)
+                            paintChip(chips.getChildAt(i) as TextView, order[i] == index, ConsoleSkin.CYAN)
                         }
                     }
+                    chip.textSize = 18f
                     chips.addView(
                         chip,
-                        LinearLayout.LayoutParams(0, UiKit.dp(context, 38f), 1f).apply {
-                            if (index < types.lastIndex) marginEnd = UiKit.dp(context, 8f)
+                        LinearLayout.LayoutParams(0, UiKit.dp(context, 42f), 1f).apply {
+                            if (slot < order.lastIndex) marginEnd = UiKit.dp(context, 13f)
                         },
                     )
                 }

@@ -139,6 +139,21 @@ class GlossPill @JvmOverloads constructor(
             invalidate()
         }
 
+    /** A drawn symbol: the font glyphs for reset and power show as boxes on some phones. */
+    var icon = 0
+        set(value) {
+            field = value
+            val left = if (value == ICON_RESET || value == ICON_POWER) 40f else 16f
+            setPadding(UiKit.dp(context, left), 0, UiKit.dp(context, 12f), 0)
+            invalidate()
+        }
+
+    private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        color = 0xFFFFFFFF.toInt()
+    }
+
     private val face = Paint(Paint.ANTI_ALIAS_FLAG)
     private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val gloss = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -193,6 +208,37 @@ class GlossPill @JvmOverloads constructor(
         rim.color = if (style == Style.NEUTRAL) 0xFF2F6FA8.toInt() else 0xCCFFFFFF.toInt()
         canvas.drawRoundRect(rect, radius, radius, rim)
         super.onDraw(canvas)
+        drawIcon(canvas)
+    }
+
+    private fun drawIcon(canvas: Canvas) {
+        if (icon == 0) return
+        val r = height * 0.19f
+        val cy = height / 2f
+        val cx = if (icon == ICON_CLOSE) width / 2f else height * 0.55f
+        mark.strokeWidth = height * 0.085f
+        val oval = RectF(cx - r, cy - r, cx + r, cy + r)
+        when (icon) {
+            ICON_CLOSE -> {
+                canvas.drawLine(cx - r, cy - r, cx + r, cy + r, mark)
+                canvas.drawLine(cx - r, cy + r, cx + r, cy - r, mark)
+            }
+            ICON_POWER -> {
+                canvas.drawArc(oval, -55f, 290f, false, mark)
+                canvas.drawLine(cx, cy - r * 1.3f, cx, cy - r * 0.15f, mark)
+            }
+            else -> {
+                canvas.drawArc(oval, -150f, 300f, false, mark)
+                canvas.drawLine(cx - r * 0.87f, cy - r * 0.5f, cx - r * 1.35f, cy - r * 0.95f, mark)
+                canvas.drawLine(cx - r * 0.87f, cy - r * 0.5f, cx - r * 0.25f, cy - r * 0.6f, mark)
+            }
+        }
+    }
+
+    companion object {
+        const val ICON_RESET = 1
+        const val ICON_POWER = 2
+        const val ICON_CLOSE = 3
     }
 }
 
