@@ -294,7 +294,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
     override fun onStop() {
         super.onStop()
         Trail.line("stop")
-        CrashLog.sessionBackgrounded(this)
         // Holding the microphone without a foreground service is what invites the system
         // to end the process, so the streams are closed as soon as the screen goes away.
         if (started && !prefs.getBoolean("backgroundAudio", false)) {
@@ -324,7 +323,6 @@ class MainActivity : AppCompatActivity(), PanelView.Listener, TunerView.Listener
             (getSystemService(Context.AUDIO_SERVICE) as AudioManager).unregisterAudioDeviceCallback(audioDevices)
         }
         if (isFinishing) {
-            CrashLog.sessionEnded(this)
             AudioEngine.setTunerActive(false)
             AudioEngine.release()
             AudioService.stop(this)

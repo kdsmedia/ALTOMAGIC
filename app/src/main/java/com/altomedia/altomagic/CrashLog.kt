@@ -8,14 +8,18 @@ import java.io.StringWriter
 /**
  * Keeps the stack trace of the last fatal crash so the next launch can show it. On a
  * phone there is no console to read, and a silent force close leaves nothing to fix.
+ *
+ * Only evidence of a real crash raises the report: `last_crash.txt` from the JVM handler,
+ * or `native_crash.txt` from the signal handler in the NDK. A session that simply vanished
+ * is not a crash - Android ends processes for its own reasons (swipe from recents, force
+ * stop, memory pressure), and treating every one of those as a crash popped a
+ * "kemungkinan crash native" dialog on the next launch, again and again.
  */
 object CrashLog {
     private const val FILE = "last_crash.txt"
     private const val SOFT_FILE = "soft_errors.txt"
-    private const val SESSION_FILE = "session.txt"
     private const val NATIVE_FILE = "native_crash.txt"
-    private const val BACKGROUNDED = "backgrounded"
-    private const val BACKGROUND_NOTE = "berada di latar belakang (bukan crash)"
+    private const val SHOWN_FILE = "report_shown.txt"
 
     fun install(context: Context) {
         val app = context.applicationContext
@@ -26,34 +30,19 @@ object CrashLog {
                 File(app.filesDir, NATIVE_FILE).absolutePath,
             )
         }
-        // A session marker that outlives the process tells a Java crash (a stack was
-        // stored) from a native one (the process simply vanished).
-        val marker = File(app.filesDir, SESSION_FILE)
-        if (marker.exists() && !File(app.filesDir, FILE).exists() &&
-            !File(app.filesDir, NATIVE_FILE).exists()
-        ) {
-            // A session the system ended while the app sat in the background is not a
-            // crash; only a session that ended on screen needs a stack to explain it.
-            val backgrounded = runCatching { marker.readText().contains(BACKGROUNDED) }.getOrDefault(false)
-            record(
-                app,
-                if (backgrounded) "latar belakang" else "sesi sebelumnya",
-                IllegalStateException(
-                    if (backgrounded) {
-                        "aplikasi dihentikan sistem saat berada di latar belakang (bukan crash)"
-                    } else {
-                        "aplikasi berhenti tanpa stack Java saat di depan layar: kemungkinan crash native"
-                    },
-                ),
-            )
-        }
+        // Older builds wrote a session marker and, worse, turned a vanished session into a
+        // "kemungkinan crash native" block. Neither is evidence, and neither may pop once
+        // more after the update, so both are swept away here.
+        runCatching { File(app.filesDir, "session.txt").delete() }
         runCatching {
-            marker.writeText(
-                "ALTOMAGIC ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
-                    android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL +
-                    " / Android " + android.os.Build.VERSION.RELEASE +
-                    " / ABI " + android.os.Build.SUPPORTED_ABIS.joinToString() + "\n",
-            )
+            val soft = File(app.filesDir, SOFT_FILE)
+            if (soft.exists()) {
+                val blocks = soft.readText().split("--- ").filter { it.isNotBlank() }
+                val legacy = blocks.isNotEmpty() && blocks.all {
+                    it.startsWith("sesi sebelumnya") || it.startsWith("latar belakang")
+                }
+                if (legacy) soft.delete()
+            }
         }
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, error ->
@@ -85,20 +74,11 @@ object CrashLog {
         }
     }
 
-    /** The activity went to the background: whatever ends this process now is the system. */
-    fun sessionBackgrounded(context: Context) {
-        runCatching {
-            val marker = File(context.filesDir, SESSION_FILE)
-            if (marker.exists()) marker.appendText("\n$BACKGROUNDED\n")
-        }
-    }
-
-    /** Called when the activity finishes normally, so the marker is not a false alarm. */
-    fun sessionEnded(context: Context) {
-        runCatching { File(context.filesDir, SESSION_FILE).delete() }
-    }
-
-    /** Reads the stored trace once: the report is shown and then forgotten. */
+    /**
+     * Reads the stored trace once: the report is shown and then forgotten. The same text is
+     * never shown twice, so a fault that repeats on every launch cannot turn the report
+     * into a permanent popup.
+     */
     fun take(context: Context): String? {
         val native = File(context.filesDir, NATIVE_FILE)
         val fatal = File(context.filesDir, FILE)
@@ -111,12 +91,28 @@ object CrashLog {
         if (!file.exists()) return null
         val text = runCatching { file.readText() }.getOrNull()
         file.delete()
-        // Being stopped in the background is ordinary Android behaviour, not a fault: the
-        // trail keeps the note, the user is not asked to send a report for it.
-        if (text != null && text.contains(BACKGROUND_NOTE) && !native.exists() && !fatal.exists()) {
-            Trail.line(BACKGROUND_NOTE)
-            return null
-        }
+        if (text.isNullOrBlank()) return null
+        val fingerprint = fingerprint(text)
+        val shown = File(context.filesDir, SHOWN_FILE)
+        val last = runCatching { shown.readText() }.getOrNull()
+        if (fingerprint == last) return null
+        runCatching { shown.writeText(fingerprint) }
         return text
+    }
+
+    /**
+     * Where the fault happened, what it was and its top frame. Line numbers further down
+     * the trace move with every build, so they are not part of the identity: a fault that
+     * repeats on each launch keeps the same fingerprint and stays off the screen.
+     */
+    private fun fingerprint(text: String): String {
+        val lines = text.lines().filter { it.isNotBlank() }
+        val parts = ArrayList<String>(4)
+        parts.addAll(lines.take(2))
+        lines.firstOrNull { it.contains("Exception") || it.contains("Error") }?.let { parts.add(it) }
+        lines.firstOrNull { it.trimStart().startsWith("at ") }?.let { parts.add(it) }
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(parts.joinToString("\n").toByteArray())
+        return digest.joinToString("") { "%02x".format(it) }
     }
 }

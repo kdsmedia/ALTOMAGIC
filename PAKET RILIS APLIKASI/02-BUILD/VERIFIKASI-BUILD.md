@@ -1,6 +1,6 @@
 # Verifikasi Build Rilis
 
-Berkas: `ALTOMAGIC-1.6.21-release.apk` dan `ALTOMAGIC-1.6.21-release.aab`
+Berkas: `ALTOMAGIC-1.6.22-release.apk` dan `ALTOMAGIC-1.6.22-release.aab`
 Tanggal verifikasi: 2026-12-31
 Alat: Android SDK build-tools 36.0.0, `aapt2`, `apksigner`, `zipalign`, `llvm-nm`, `llvm-readelf`
 
@@ -10,8 +10,8 @@ Setiap angka di bawah dibaca langsung dari berkas yang dirilis oleh
 ## 1. Identitas paket
 
 ```
-$ aapt2 dump badging ALTOMAGIC-1.6.21-release.apk
-package: name='com.altomedia.altomagic' versionCode='101' versionName='1.6.21' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+$ aapt2 dump badging ALTOMAGIC-1.6.22-release.apk
+package: name='com.altomedia.altomagic' versionCode='102' versionName='1.6.22' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
 minSdkVersion:'26'
 targetSdkVersion:'36'
 uses-permission: name='android.permission.RECORD_AUDIO'
@@ -42,7 +42,7 @@ pemasangan pembaruan memakai layar "instal aplikasi tak dikenal" milik sistem.
 ## 3. Tanda tangan
 
 ```
-$ apksigner verify --print-certs ALTOMAGIC-1.6.21-release.apk
+$ apksigner verify --print-certs ALTOMAGIC-1.6.22-release.apk
 Signer #1 certificate DN: CN=ALTOMEDIA, OU=Developer, O=ALTOMEDIA, L=Karawang, ST=Jawa Barat, C=ID
 Signer #1 certificate SHA-256 digest: a06e4f3b78a2dd16af69cae2b1750389c8d48ec50b75578aa18e9eb662da1830
 Signer #1 certificate SHA-1 digest: 30cd93d95ac8d5b1795aad6d6e59f08875a9ea66
@@ -57,13 +57,13 @@ atas versi sebelumnya.
 ## 4. Hash dan ukuran
 
 ```
-$ sha256sum ALTOMAGIC-1.6.21-release.apk ALTOMAGIC-1.6.21-release.aab
-db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7  ALTOMAGIC-1.6.21-release.apk
-0e803cd577aa85e8ea15777d4e6c8ebbaeb88a6121547d70a3a585b22728ce02  ALTOMAGIC-1.6.21-release.aab
+$ sha256sum ALTOMAGIC-1.6.22-release.apk ALTOMAGIC-1.6.22-release.aab
+05c535409e63a2e206dc586e2b84874f97e3935157bd127dc1b2f79e9a79a9fb  ALTOMAGIC-1.6.22-release.apk
+38e7898ae2312b264858f029e4b621ed21bc7c357a4da2cf76d14d175a0ed594  ALTOMAGIC-1.6.22-release.aab
 
-$ stat -c '%n %s byte' ALTOMAGIC-1.6.21-release.apk ALTOMAGIC-1.6.21-release.aab
-ALTOMAGIC-1.6.21-release.apk 8623699 byte
-ALTOMAGIC-1.6.21-release.aab 7435605 byte
+$ stat -c '%n %s byte' ALTOMAGIC-1.6.22-release.apk ALTOMAGIC-1.6.22-release.aab
+ALTOMAGIC-1.6.22-release.apk 8623715 byte
+ALTOMAGIC-1.6.22-release.aab 7435764 byte
 ```
 
 `ALTOMEDIA/altomagic.apk` dan `ALTOMEDIA/ALTOMAGIC-release.apk` adalah berkas yang sama
@@ -93,7 +93,7 @@ self-signed - itu normal untuk kunci pengembang.
 ## 6. Kontrak JNI di dalam APK
 
 ```
-KONTRAK JNI ALTOMAGIC 1.6.21
+KONTRAK JNI ALTOMAGIC 1.6.22
 
 external fun di NativeEngine.kt                : 31
 simbol Java_..._NativeEngine_ di libaltomagic.so : 31
@@ -107,7 +107,7 @@ pasangan ini setiap build.
 ## 7. Halaman native 16 KB (syarat Google Play)
 
 ```
-$ zipalign -c -P 16 4 ALTOMAGIC-1.6.21-release.apk
+$ zipalign -c -P 16 4 ALTOMAGIC-1.6.22-release.apk
 exit 0   (zipalign tidak mencetak apa pun bila berkas sah)
 
 $ llvm-readelf -lW lib/<abi>/libaltomagic.so | grep LOAD
@@ -123,11 +123,11 @@ perangkat berpengalamat halaman 16 KB (Android 15+ pada sebagian perangkat).
 
 | Berkas | version_name | version_code | sha256 |
 |---|---|---|---|
-| `ALTOMEDIA/version.json` | 1.6.21 | 101 | `db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7` |
-| `ota/manifest.json` | 1.6.21 | 101 | `db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7` |
-| `app/src/main/assets/ota_manifest.json` | 1.6.21 | 101 | kosong (memang harus kosong) |
+| `ALTOMEDIA/version.json` | 1.6.22 | 102 | `05c535409e63a2e206dc586e2b84874f97e3935157bd127dc1b2f79e9a79a9fb` |
+| `ota/manifest.json` | 1.6.22 | 102 | `05c535409e63a2e206dc586e2b84874f97e3935157bd127dc1b2f79e9a79a9fb` |
+| `app/src/main/assets/ota_manifest.json` | 1.6.22 | 102 | kosong (memang harus kosong) |
 
-Ketiganya sesuai dengan build 1.6.21 (101), dan hash di kedua manifes
+Ketiganya sesuai dengan build 1.6.22 (102), dan hash di kedua manifes
 luar sama dengan hash APK di atas. Manifes bawaan tidak boleh memuat hash karena ia
 berada di dalam APK yang akan di-hash.
 

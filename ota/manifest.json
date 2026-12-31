@@ -1,16 +1,16 @@
 {
   "channel": "stable",
-  "latest": "1.6.21",
+  "latest": "1.6.22",
   "mode": "flexible",
-  "version_name": "1.6.21",
-  "version_code": 101,
+  "version_name": "1.6.22",
+  "version_code": 102,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7",
-  "title": "ALTOMAGIC 1.6.21 - pembaruan mixer pedal",
+  "sha256": "05c535409e63a2e206dc586e2b84874f97e3935157bd127dc1b2f79e9a79a9fb",
+  "title": "ALTOMAGIC 1.6.22 - pembaruan mixer pedal",
   "description": "Pembaruan mixer pedal dan popup Seting.",
   "notes": [
     "Kode mati dibersihkan: kelas DSP Amp, Doubler, Exciter dan NoiseFloor dihapus (tidak dipakai sejak 1.4.0).",
@@ -38,6 +38,6 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "size_bytes": 8623699,
+  "size_bytes": 8623715,
   "release_date": "2026-12-31"
 }

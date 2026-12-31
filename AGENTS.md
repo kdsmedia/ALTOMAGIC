@@ -2601,3 +2601,36 @@ pots for every pedal, all of them real.
 * 1.6.21, versionCode 101, APK 8,623,699 byte, sha256
   `db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7`; AAB 7,435,605
   byte, sha256 `0e803cd577aa85e8ea15777d4e6c8ebbaeb88a6121547d70a3a585b22728ce02`.
+
+## 1.6.22 the crash-report popup that came back on every launch (2026-12-27)
+
+Owner report, with a screenshot of the dialog: "Mengapa selalu muncul popup ini? Tolong
+hilangkan." The dialog was `Laporan · tertulis oleh v1.6.21 · terpasang v1.6.21` and its
+body held one block, `--- sesi sebelumnya · 1.6.21 (101)` with
+`IllegalStateException: aplikasi berhenti tanpa stack Java saat di depan layar`.
+
+* **Cause.** `CrashLog.install` wrote `filesDir/session.txt` on every launch and, when the
+  marker survived to the next launch with no stack file, it *fabricated* an
+  `IllegalStateException` into `soft_errors.txt`. `take()` then had something to show, and
+  `install` rewrote the marker, so the next launch fabricated it again - forever. The
+  marker survives any exit that is not `isFinishing` (swipe from recents, force stop, the
+  system reclaiming the process), which on a phone is the normal way an app goes away.
+* **Fix.** A vanished session is not a crash. `install` no longer reads the marker and no
+  longer writes one; `sessionBackgrounded` / `sessionEnded` and the `BACKGROUND_NOTE`
+  suppression are gone with it (`MainActivity.onStop` / `onDestroy` no longer call them).
+  The report now comes only from evidence: `native_crash.txt` (signal handler) or
+  `last_crash.txt` (uncaught Java exception), with `soft_errors.txt` as the last resort.
+* **Never twice.** `take()` fingerprints the fault - the header, the exception line and
+  the top `at` frame - into `report_shown.txt` and returns null when the same fingerprint
+  comes back. A fault that repeats on every launch is reported once and then stays off the
+  screen, so no future bug can turn the dialog into a permanent popup.
+* **Update sweep.** `install` deletes a legacy `session.txt` and any `soft_errors.txt`
+  whose blocks are all `sesi sebelumnya` / `latar belakang` fabrications, so the old false
+  alarm cannot pop one last time after the update. Real soft faults written by an older
+  build are kept and still reported.
+* Guards in `CrashLogTest`: `aSessionThatVanishedIsNotACrash` (two installs with a marker,
+  no report), `theSameReportIsNeverShownTwice`, `aLegacySessionBlockIsSweptAwayByTheUpdate`,
+  `aLegacySoftFaultIsStillReported`, `theNativeTraceWinsOverTheJavaOne`. 226 tests pass.
+* 1.6.22, versionCode 102, APK 8,623,715 byte, sha256
+  `05c535409e63a2e206dc586e2b84874f97e3935157bd127dc1b2f79e9a79a9fb`; AAB 7,435,764
+  byte, sha256 `38e7898ae2312b264858f029e4b621ed21bc7c357a4da2cf76d14d175a0ed594`.
