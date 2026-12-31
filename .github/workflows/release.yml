@@ -21,7 +21,12 @@ jobs:
       - name: Tes, lalu build
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest :app:assembleRelease :app:bundleRelease
+          ./gradlew --no-daemon testDebugUnitTest :app:assembleRelease :app:bundleRelease > build.log 2>&1 && exit 0
+          tail -80 build.log
+          # Tampilkan penyebab gagal sebagai anotasi, agar terbaca tanpa mengunduh log.
+          MSG=$(grep -E "^e: |error:|FAILED$|tests completed|AssertionError|What went wrong" -A1 build.log | head -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+          echo "::error title=Build gagal::$MSG"
+          exit 1
       - name: Perbarui OTA
         run: RELEASE_DATE=$(TZ=Asia/Jakarta date +%F) python3 tools/publish_release.py
       - name: Commit hasil rilis
