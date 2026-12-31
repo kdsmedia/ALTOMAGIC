@@ -334,11 +334,29 @@ object UiKit {
             if (sheet != null) {
                 val width = MeasureSpec.getSize(widthMeasureSpec) - paddingLeft - paddingRight
                 val height = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom
-                val targetWidth = (width * widthFraction).toInt()
-                val targetHeight = if (wrapHeight) {
+                var targetWidth = (width * widthFraction).toInt()
+                var targetHeight = if (wrapHeight) {
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 } else {
                     (height * heightFraction).toInt()
+                }
+                // A designed console: the neon frame hugs the content, with no empty margins.
+                val panel = sheet as? ViewGroup
+                val design = panel?.let { p ->
+                    (0 until p.childCount).firstNotNullOfOrNull { p.getChildAt(it) as? FitBox }?.designSize()
+                }
+                if (design != null && design.second > 0 && width > 0 && height > 0) {
+                    val box = (0 until panel.childCount).map { panel.getChildAt(it) }.first { it is FitBox }
+                    val edgeX = panel.paddingLeft + panel.paddingRight
+                    val edgeY = panel.paddingTop + panel.paddingBottom +
+                        (box.layoutParams as MarginLayoutParams).topMargin
+                    val scale = minOf(
+                        (width - edgeX) / design.first.toFloat(),
+                        (height - edgeY) / design.second.toFloat(),
+                        2.5f,
+                    )
+                    targetWidth = kotlin.math.ceil(design.first * scale).toInt() + edgeX
+                    targetHeight = kotlin.math.ceil(design.second * scale).toInt() + edgeY
                 }
                 val params = sheet.layoutParams
                 if (width > 0 && height > 0 && (params.width != targetWidth || params.height != targetHeight)) {

@@ -19,6 +19,17 @@ internal class FitBox(
         addView(body)
     }
 
+    /** Size of a designed body before scaling, or null when this box only shrinks. */
+    fun designSize(): Pair<Int, Int>? {
+        if (designDp <= 0f) return null
+        val width = (designDp * resources.displayMetrics.density).toInt()
+        body.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+        )
+        return width to body.measuredHeight
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val w = MeasureSpec.getSize(widthMeasureSpec)
         val h = MeasureSpec.getSize(heightMeasureSpec)
