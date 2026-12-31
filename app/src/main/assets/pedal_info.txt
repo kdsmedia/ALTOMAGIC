@@ -1,0 +1,257 @@
+# COMP – COMPRESSOR
+SUSTAIN|Mengatur panjang ketahanan suara.
+THRESHOLD|Menentukan batas kompresi.
+RATIO|Mengatur rasio kompresi.
+ATTACK|Mengatur kecepatan kompresi bekerja.
+RELEASE|Mengatur waktu pelepasan kompresi.
+KNEE|Mengatur kelembutan transisi kompresi.
+INPUT|Mengatur level sinyal masuk.
+OUTPUT|Mengatur level sinyal keluar.
+TONE|Mengatur karakter tonal.
+BLEND|Mengatur campuran sinyal dry dan wet.
+MIX|Mengatur persentase sinyal efek.
+# WAH – WAH WAH
+POSITION|Mengatur posisi frekuensi wah.
+RANGE|Mengatur rentang sapuan frekuensi.
+RESONANCE|Mengatur resonansi filter.
+Q FACTOR|Mengatur lebar puncak frekuensi.
+ATTACK|Mengatur respons awal filter.
+RELEASE|Mengatur respons pelepasan filter.
+SENSITIVITY|Mengatur sensitivitas respons.
+DEPTH|Mengatur kedalaman efek wah.
+TONE|Mengatur karakter tonal.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# SHELL – DRIVE EFFECT
+DRIVE|Mengatur tingkat penguatan dan saturasi.
+TONE|Mengatur karakter tonal.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+PRESENCE|Mengatur kejernihan suara.
+BODY|Mengatur kepadatan karakter suara.
+EDGE|Mengatur ketajaman karakter suara.
+DYNAMICS|Mengatur respons dinamika petikan.
+# BORVE – CUSTOM EFFECT
+DRIVE|Mengatur intensitas pemrosesan.
+BODY|Mengatur kepadatan suara.
+TONE|Mengatur karakter tonal.
+RESONANCE|Mengatur resonansi.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+ATTACK|Mengatur respons serangan suara.
+DYNAMICS|Mengatur respons dinamika.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# DRST – CUSTOM EFFECT
+DRIVE|Mengatur intensitas efek.
+GAIN|Mengatur penguatan sinyal.
+TONE|Mengatur karakter tonal.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+PRESENCE|Mengatur kejernihan suara.
+ATTACK|Mengatur karakter serangan suara.
+SUSTAIN|Mengatur ketahanan suara.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# DIST – DISTORTION
+GAIN|Mengatur penguatan sinyal.
+TONE|Mengatur karakter tonal.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+PRESENCE|Mengatur kejernihan dan artikulasi.
+SUSTAIN|Mengatur ketahanan suara.
+GATE|Mengurangi noise dan desisan.
+LEVEL|Mengatur volume output.
+BITE|Mengatur ketajaman dan agresivitas suara.
+MIX|Mengatur campuran dry dan wet.
+# FUZZ – FUZZ
+FUZZ|Mengatur intensitas karakter fuzz.
+GAIN|Mengatur penguatan sinyal.
+TONE|Mengatur karakter tonal.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+BIAS|Mengatur karakter saturasi transistor.
+GATE|Mengatur pemotongan noise.
+SUSTAIN|Mengatur ketahanan suara.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# PREAMP – PREAMPLIFIER
+INPUT|Mengatur level sinyal masuk.
+GAIN|Mengatur penguatan preamp.
+DRIVE|Mengatur saturasi preamp.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+PRESENCE|Mengatur detail frekuensi tinggi.
+DEPTH|Mengatur karakter low-end.
+BRIGHT|Mengatur karakter kecerahan suara.
+MASTER|Mengatur volume keseluruhan.
+MIX|Mengatur campuran dry dan wet.
+# CAB – CABINET SIMULATOR
+CAB SIZE|Mengatur karakter ukuran kabinet.
+MIC POSITION|Mengatur posisi mikrofon virtual.
+MIC DISTANCE|Mengatur jarak mikrofon.
+MIC ANGLE|Mengatur sudut mikrofon.
+LOW CUT|Mengatur pemotongan frekuensi rendah.
+HIGH CUT|Mengatur pemotongan frekuensi tinggi.
+RESONANCE|Mengatur resonansi kabinet.
+AIR|Mengatur karakter udara frekuensi tinggi.
+ROOM|Mengatur karakter pantulan ruangan.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# EQ – EQUALIZER
+LOW|Mengatur frekuensi bass rendah.
+LOW MID|Mengatur frekuensi low-mid.
+MID|Mengatur frekuensi menengah.
+HIGH MID|Mengatur frekuensi high-mid.
+HIGH|Mengatur frekuensi treble.
+LOW FREQ|Memilih titik frekuensi rendah.
+MID FREQ|Memilih titik frekuensi menengah.
+HIGH FREQ|Memilih titik frekuensi tinggi.
+Q FACTOR|Mengatur lebar pita frekuensi.
+OUTPUT|Mengatur level keluaran EQ.
+MIX|Mengatur campuran dry dan wet.
+# PITCH – PITCH SHIFTER
+PITCH|Mengatur pergeseran nada.
+FINE|Mengatur penyetelan nada halus.
+DETUNE|Mengatur pergeseran nada mikro.
+OCTAVE UP|Mengatur suara oktaf atas.
+OCTAVE DOWN|Mengatur suara oktaf bawah.
+FORMANT|Mengatur karakter formant.
+TRACKING|Mengatur respons pelacakan nada.
+GLIDE|Mengatur transisi perpindahan nada.
+ATTACK|Mengatur respons awal efek.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# HARM – HARMONIZER
+HARMONY|Mengatur interval harmoni.
+KEY|Memilih nada dasar.
+SCALE|Memilih tangga nada.
+VOICE 1|Mengatur level suara harmoni pertama.
+VOICE 2|Mengatur level suara harmoni kedua.
+VOICE 3|Mengatur level suara harmoni ketiga.
+DETUNE|Mengatur perbedaan tuning suara.
+PAN|Mengatur posisi stereo.
+TRACKING|Mengatur pelacakan nada input.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# CHORUS – CHORUS
+RATE|Mengatur kecepatan modulasi.
+DEPTH|Mengatur kedalaman modulasi.
+DELAY|Mengatur waktu delay modulasi.
+WIDTH|Mengatur lebar stereo.
+DETUNE|Mengatur perbedaan tuning.
+FEEDBACK|Mengatur umpan balik modulasi.
+WAVEFORM|Mengatur bentuk gelombang modulasi.
+TONE|Mengatur karakter tonal.
+PRE-DELAY|Mengatur jeda awal efek.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# FLANGER – FLANGER
+RATE|Mengatur kecepatan modulasi.
+DEPTH|Mengatur kedalaman flanger.
+MANUAL|Mengatur posisi delay dasar.
+FEEDBACK|Mengatur intensitas umpan balik.
+DELAY|Mengatur waktu delay dasar.
+RESONANCE|Mengatur resonansi efek.
+WIDTH|Mengatur rentang sapuan frekuensi.
+PHASE|Mengatur fase modulasi.
+STEREO|Mengatur lebar stereo.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# PHASER – PHASER
+RATE|Mengatur kecepatan modulasi.
+DEPTH|Mengatur kedalaman phaser.
+STAGES|Mengatur jumlah tahap fase.
+FEEDBACK|Mengatur intensitas umpan balik.
+RESONANCE|Mengatur puncak resonansi.
+CENTER|Mengatur titik tengah sapuan.
+WIDTH|Mengatur rentang sapuan.
+SPREAD|Mengatur penyebaran frekuensi.
+STEREO|Mengatur karakter stereo.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# ZENM – CUSTOM EFFECT
+ZEN PARAMETER|Mengatur karakter utama efek ZENM.
+DRIVE|Mengatur intensitas saturasi.
+TONE|Mengatur karakter tonal.
+BODY|Mengatur kepadatan suara.
+BASS|Mengatur frekuensi rendah.
+MID|Mengatur frekuensi menengah.
+TREBLE|Mengatur frekuensi tinggi.
+PRESENCE|Mengatur kejernihan suara.
+DYNAMICS|Mengatur respons dinamika.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# TREM – TREMOLO
+RATE|Mengatur kecepatan tremolo.
+DEPTH|Mengatur kedalaman perubahan volume.
+SHAPE|Mengatur bentuk gelombang modulasi.
+SYMMETRY|Mengatur keseimbangan gelombang.
+SKEW|Mengatur ketidaksimetrisan modulasi.
+PHASE|Mengatur fase modulasi.
+PAN|Mengatur gerakan stereo.
+SMOOTH|Mengatur kehalusan transisi modulasi.
+ATTACK|Mengatur respons awal modulasi.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# TAPE – TAPE EFFECT
+SATURATION|Mengatur saturasi pita.
+WOW|Mengatur variasi pitch lambat.
+FLUTTER|Mengatur variasi pitch cepat.
+TAPE AGE|Mengatur karakter usia pita.
+HEADROOM|Mengatur ruang dinamis.
+TAPE SPEED|Mengatur kecepatan pita.
+BIAS|Mengatur karakter bias pita.
+TONE|Mengatur karakter frekuensi.
+NOISE|Mengatur noise pita.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# REV – REVERB
+DECAY|Mengatur panjang gema.
+PRE-DELAY|Mengatur jeda sebelum gema.
+SIZE|Mengatur ukuran ruang virtual.
+DAMPING|Mengatur peredaman frekuensi tinggi.
+DIFFUSION|Mengatur penyebaran pantulan.
+EARLY REFLECTION|Mengatur pantulan awal.
+MODULATION|Mengatur modulasi gema.
+TONE|Mengatur karakter tonal gema.
+WIDTH|Mengatur lebar stereo.
+LEVEL|Mengatur volume output.
+MIX|Mengatur campuran dry dan wet.
+# DELAY – DELAY
+TIME|Mengatur waktu pengulangan.
+FEEDBACK|Mengatur jumlah pengulangan.
+LEVEL|Mengatur volume output delay.
+MIX|Mengatur campuran dry dan wet.
+TONE|Mengatur karakter tonal pengulangan.
+MODULATION|Mengatur modulasi pengulangan.
+WIDTH|Mengatur lebar stereo.
+PING PONG|Mengatur pantulan kiri-kanan.
+DIFFUSION|Mengatur penyebaran pantulan delay.
+HIGH CUT|Mengatur pemotongan frekuensi tinggi.
+LOW CUT|Mengatur pemotongan frekuensi rendah.
+@MASTER
+MASTER SPECIFICATION
+TOTAL PEDAL       : 20
+POTENSIO PER PEDAL: 11
+TOTAL POTENSIO    : 220
+KETENTUAN:
+- Setiap pedal wajib memiliki 11 potensio.
+- Semua potensio wajib aktif dan berfungsi.
+- Semua parameter harus terhubung ke DSP audio.
+- Perubahan nilai harus memengaruhi suara secara real-time.
+- Setiap pedal memiliki pengaturan mixer independen.
+- Setiap pedal memiliki penyimpanan preset sendiri.
+- Tidak boleh ada potensio dummy.
+- Tidak boleh ada parameter ganda tanpa alasan DSP.
+- Semua kontrol harus memiliki rentang nilai yang jelas.
+- Semua kontrol harus bekerja pada sinyal audio sebenarnya.
+END OF SPEC

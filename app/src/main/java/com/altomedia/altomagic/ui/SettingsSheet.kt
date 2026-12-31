@@ -126,6 +126,15 @@ class SettingsSheet(
             block(0, "Level meter", meterCard(ctx))
             block(1, "Noise & hum control", noiseCard(ctx, prefs, settings, callback))
             block(4, "Panduan koneksi", guideCard(ctx))
+            block(
+                4, "Informasi pedal",
+                UiKit.text(ctx, "ℹ️  INFORMASI PEDAL & POTENSIO", 13f, ConsoleSkin.CYAN, bold = true).apply {
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(0, UiKit.dp(ctx, 12f), 0, UiKit.dp(ctx, 12f))
+                    background = UiKit.rounded(UiKit.BG, UiKit.dp(ctx, 10f).toFloat(), ConsoleSkin.CYAN, 2f)
+                    setOnClickListener { PedalInfo.show(ctx) }
+                },
+            )
             block(4, "Tentang aplikasi", aboutAppCard(ctx, callback))
             block(2, "Control", controlCard(ctx, prefs, callback))
             block(2, "Hardware & calibration", hardwareCard(ctx, callback, onClose))
