@@ -283,7 +283,22 @@ void AudioEngine::onInputAudio(const float* data, int32_t numFrames) {
   ring_.writeBlock(data, std::min(numFrames, kRingSize));
 }
 
+// Fading reverb and filter tails decay into denormal numbers, which some cores compute many
+// times slower; that spike is heard as crackle. Flush them to zero on the audio thread.
+static inline void flushToZero() {
+#if defined(__aarch64__)
+  uint64_t fpcr;
+  __asm__ __volatile__("mrs %0, fpcr" : "=r"(fpcr));
+  __asm__ __volatile__("msr fpcr, %0" : : "r"(fpcr | (1ULL << 24)));
+#elif defined(__arm__) && defined(__ARM_FP)
+  uint32_t fpscr;
+  __asm__ __volatile__("vmrs %0, fpscr" : "=r"(fpscr));
+  __asm__ __volatile__("vmsr fpscr, %0" : : "r"(fpscr | (1u << 24)));
+#endif
+}
+
 void AudioEngine::onOutputAudio(float* out, int32_t numFrames, int32_t channels) {
+  flushToZero();
   if (out == nullptr || numFrames <= 0) return;
   CallbackScope scope(activeCallbacks_);
   if (numFrames > capacity_) numFrames = capacity_;
