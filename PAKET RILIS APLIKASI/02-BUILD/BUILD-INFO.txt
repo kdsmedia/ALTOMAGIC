@@ -3,9 +3,9 @@ ALTOMAGIC - INFORMASI BUILD
 
 Nama aplikasi      : ALTOMAGIC - Gitar Multi-FX
 Package name       : com.altomedia.altomagic
-Version name       : 1.6.20
-Version code       : 100
-Tanggal build      : 31 Desember 2026
+Version name       : 1.6.21
+Version code       : 101
+Tanggal build      : 1 Januari 2027
 compileSdk         : 36 (Android 16)
 targetSdk          : 36 (Android 16)
 minSdk             : 26 (Android 8.0 Oreo)
@@ -13,15 +13,15 @@ ABI                : arm64-v8a, armeabi-v7a, x86_64
 
 BERKAS
 ------
-ALTOMAGIC-1.6.20-release.apk
-  ukuran  : 8,623,705 byte
-  sha256  : be2076f7cc7a400bdceb75ae782a14504921a26eb69fa2504930a3b8abc7a549
+ALTOMAGIC-1.6.21-release.apk
+  ukuran  : 8,623,700 byte
+  sha256  : 844fe10e81afce7006eda362e47dcae899e759ce91ab10accb33699dce218d80
   tanda tangan : v2, sertifikat ALTOMEDIA
   halaman : 16 KB (zipalign -c -P 16 sah, LOAD align 0x4000)
 
-ALTOMAGIC-1.6.20-release.aab
-  ukuran  : 7,435,256 byte
-  sha256  : f51ca7f19f468e25070e3309fd635c7ee3b32d6dbf4591bbc34a69327aa29b49
+ALTOMAGIC-1.6.21-release.aab
+  ukuran  : 7,435,250 byte
+  sha256  : eaeb84e089abe88c48d214d0355024da3e04efaad42274631c445d0b0ea89639
   tanda tangan : JAR signing, sertifikat ALTOMEDIA
   salinan di repo : ALTOMEDIA/ALTOMAGIC-release.aab (berkas yang diunggah ke Play Console)
 
