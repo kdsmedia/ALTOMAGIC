@@ -2568,3 +2568,36 @@ If a reset wipes the file, re-create it from the owner's PAT and re-run
 `git config --global --unset-all credential.https://github.com.helper` +
 `--add credential.https://github.com.helper store`; do not fall back to `GITHUB_TOKEN`,
 it cannot push this repository.
+
+## 1.6.21 every pedal console prints twelve potentiometers (2026-12-27)
+
+Owner instruction: "AUDIT FULL. FIX BUG. FIX EROR." plus the console must show twelve
+pots for every pedal, all of them real.
+
+* **The gap.** `dsp/PedalStrip.h` runs a studio strip (output trim, low/high cut, bass,
+  mid, treble, presence, air) after a pedal's own block, and `Modules.kt` already declared
+  it as `strip0..stripN` parameters for thirteen pedals - but seven pedals had **no row in
+  the table at all**, so their console printed 4-8 pots: spring 4, bitcrush 4, eq7 8,
+  maximizer 4, vibrato 5, rotary 7, acoustic 7.
+* `PedalStrip.h` gained rows for those seven (bands 0..7, 0..7, {0,3,4,7}, 0..7, 0..6,
+  0..4, 0..4) and `Modules.kt` gained the 45 matching `stripN` pots with the same labels
+  and ranges the other pedals use (OUTPUT -12..12 dB, LOW CUT / HIGH CUT 0..100 %,
+  BASS..AIR -12..12 dB), every one of them flat at 0 so no shipped preset changes.
+* `Chain::runStereo` now runs the strip on both channels: vibrato and rotary are stereo
+  pedals, and their strip knobs used to be silent.
+* Console totals: 200 pots the pedals own + 136 strip knobs = 336; `kParamCount` still
+  describes only the own pots, and `nativeSetParam` routes `index >= kParamCount[module]`
+  into `ParamStore::strip[module][extra]`. Do not add a second JNI entry for the strip -
+  that path already exists.
+* `StripContractTest` parses `PedalStrip.h` and fails the build when a pedal is not
+  twelve pots, when the number of `stripN` pots differs from the number of bands, when a
+  label disagrees with its band code, or when a band has no label. `ModulesTest` pins
+  200 / 336.
+* `tools/modcheck.cpp` was fixed to the current `Wah`/`Phaser` signatures; it had not
+  compiled since those blocks were rewritten. It now passes all of its checks.
+* The INFORMASI PEDAL & POTENSIO sheet keeps the spec's own numbers (20 pedals, 11 pots,
+  220 total) because the owner asked for that text verbatim - it documents the mixer
+  spec, not the console's twelve pots.
+* 1.6.21, versionCode 101, APK 8,623,699 byte, sha256
+  `db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7`; AAB 7,435,605
+  byte, sha256 `0e803cd577aa85e8ea15777d4e6c8ebbaeb88a6121547d70a3a585b22728ce02`.
