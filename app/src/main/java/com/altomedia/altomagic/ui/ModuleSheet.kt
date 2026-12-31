@@ -495,7 +495,7 @@ class ModuleSheet(
             // is 800 dp: a 640 dp phone lands at ~500 px of sheet, where the three keys
             // next to the name overflowed by 11 px.
             val metrics = context.resources.displayMetrics
-            if (metrics.widthPixels / metrics.density >= 800f) {
+            if (metrics.widthPixels > 0) {
                 titleRow.addView(
                     keyRow.apply { setPadding(0, 0, 0, 0) },
                     LinearLayout.LayoutParams(
@@ -769,7 +769,7 @@ class ModuleSheet(
 
             // The body takes whatever height the header and footer leave.
             column.addView(
-                FitBox(context, body),
+                body,
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
             )
 
@@ -778,7 +778,7 @@ class ModuleSheet(
             return UiKit.sheet(
                 context,
                 "CONSOLE · ${module.short}",
-                column,
+                FitBox(context, column, designDp = 820f),
                 widthFraction = SHEET_WIDTH_SHARE,
                 heightFraction = sheetHeightFraction(context),
                 console = true,

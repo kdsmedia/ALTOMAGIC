@@ -3,21 +3,15 @@ package com.altomedia.altomagic.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.LinearGradient
 import android.graphics.Paint
-import android.graphics.RadialGradient
 import android.graphics.RectF
-import android.graphics.Shader
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import com.altomedia.altomagic.audio.AudioEngine
 import kotlin.math.abs
-import kotlin.math.cos
-import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.math.sin
 
 /** Chromatic tuner overlay: pitch tracking, cents gauge and string guide. */
 class TunerView @JvmOverloads constructor(
@@ -47,10 +41,10 @@ class TunerView @JvmOverloads constructor(
     private var offX = 0f
     private var offY = 0f
 
-    private val panel = RectF(430f, 250f, 1490f, 830f)
-    private val closeRect = RectF(1400f, 268f, 1470f, 310f)
-    private val minusRect = RectF(560f, 700f, 650f, 748f)
-    private val plusRect = RectF(840f, 700f, 930f, 748f)
+    private val panel = RectF(330f, 90f, 1590f, 990f)
+    private val closeRect = RectF(1480f, 120f, 1560f, 184f)
+    private val minusRect = RectF(520f, 880f, 700f, 950f)
+    private val plusRect = RectF(1220f, 880f, 1400f, 950f)
 
     private val strings = listOf("E2" to 82.41f, "A2" to 110f, "D3" to 146.83f, "G3" to 196f, "B3" to 246.94f, "E4" to 329.63f)
 
@@ -86,137 +80,73 @@ class TunerView @JvmOverloads constructor(
         canvas.translate(offX, offY)
         canvas.scale(scale, scale)
 
-        // The tuner wears the same frame as the display and every popup.
+        // A stand-alone digital tuner: LED row on top, lit display, the six strings below.
         frame.setBounds(panel.left.toInt(), panel.top.toInt(), panel.right.toInt(), panel.bottom.toInt())
         frame.draw(canvas)
-
-        drawText(canvas, "TUNER · CHROMATIC", panel.left + 34f, panel.top + 48f, 20f, ConsoleSkin.CYAN, spacing = 0.18f)
-        drawText(canvas, "AUTO-MUTE ACTIVE", panel.centerX(), panel.top + 48f, 14f, Palette.AMBER, Paint.Align.CENTER, spacing = 0.16f)
-        drawText(canvas, "✕", closeRect.centerX(), closeRect.centerY() + 8f, 24f, Palette.LABEL, Paint.Align.CENTER)
+        val cx = panel.centerX()
+        drawText(canvas, "TUNER GITAR", 390f, 166f, 38f, ConsoleSkin.CYAN, spacing = 0.16f)
+        drawText(canvas, "OTOMATIS · SUARA DIBISUKAN", cx + 120f, 163f, 24f, Palette.AMBER, Paint.Align.CENTER)
+        drawText(canvas, "✕", closeRect.centerX(), closeRect.centerY() + 16f, 46f, Palette.LABEL, Paint.Align.CENTER)
 
         val freq = AudioEngine.pitchHz
-        val confidence = AudioEngine.pitchConfidence
-        val hasPitch = freq > 30f && confidence > 0.25f
-        val (note, octave) = if (hasPitch) AudioEngine.noteName(freq, a4) else "-" to 0
-        val target = if (hasPitch) {
-            val midi = Math.round(69.0 + 12.0 * kotlin.math.ln((freq / a4).toDouble()) / kotlin.math.ln(2.0)).toInt()
-            AudioEngine.midiToFreq(midi, a4)
-        } else a4
+        val hasPitch = freq > 30f && AudioEngine.pitchConfidence > 0.25f
+        val ratio = a4 / 440f
+        // Which string is being tuned: the nearest one, if it is within a few semitones.
+        val nearest = if (hasPitch) strings.indices.minByOrNull { abs(AudioEngine.cents(freq, strings[it].second * ratio)) } else null
+        val string = nearest?.takeIf { abs(AudioEngine.cents(freq, strings[it].second * ratio)) < 250f }
+        val target = when {
+            string != null -> strings[string].second * ratio
+            hasPitch -> AudioEngine.midiToFreq(Math.round(69.0 + 12.0 * kotlin.math.ln((freq / a4).toDouble()) / kotlin.math.ln(2.0)).toInt(), a4)
+            else -> a4
+        }
         val cents = if (hasPitch) AudioEngine.cents(freq, target) else 0f
-        val inTune = hasPitch && abs(cents) < 5f
+        val inTune = hasPitch && abs(cents) < 4f
+        val (note, octave) = if (hasPitch) AudioEngine.noteName(target, a4) else "–" to 0
 
-        // note dial
-        val dialX = panel.centerX()
-        val dialY = panel.top + 210f
-        fill.shader = RadialGradient(
-            dialX, dialY - 20f, 150f,
-            intArrayOf(0x3300E5FF, 0x00000000),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        canvas.drawCircle(dialX, dialY, 150f, fill)
-        fill.shader = null
-        stroke.color = if (inTune) Palette.GREEN else Palette.withAlpha(Palette.CYAN, 140)
-        stroke.strokeWidth = 2.4f
-        canvas.drawCircle(dialX, dialY, 118f, stroke)
-        stroke.color = Palette.withAlpha(Palette.CYAN, 60)
-        stroke.strokeWidth = 1.2f
-        canvas.drawCircle(dialX, dialY, 104f, stroke)
-
-        drawText(
-            canvas,
-            note,
-            dialX,
-            dialY + 26f,
-            92f,
-            if (inTune) Palette.GREEN else Palette.LCD_BRIGHT,
-            Paint.Align.CENTER,
-            spacing = 0.02f,
-        )
-        drawText(canvas, if (hasPitch) octave.toString() else "", dialX + 74f, dialY + 26f, 26f, Palette.LCD_TEXT, Paint.Align.CENTER)
-
-        // cents gauge
-        val gaugeLeft = panel.left + 90f
-        val gaugeRight = panel.right - 90f
-        val gaugeY = panel.top + 400f
-        fill.color = 0xFF0B1A22.toInt()
-        rect.set(gaugeLeft, gaugeY - 26f, gaugeRight, gaugeY + 26f)
-        canvas.drawRoundRect(rect, 10f, 10f, fill)
-        stroke.color = 0xFF1D3A46.toInt()
-        stroke.strokeWidth = 1.4f
-        canvas.drawRoundRect(rect, 10f, 10f, stroke)
-        for (i in -5..5) {
-            val x = gaugeLeft + (gaugeRight - gaugeLeft) * ((i + 5) / 10f)
-            val tall = i == 0
-            stroke.color = if (tall) Palette.CYAN else Palette.withAlpha(Palette.CYAN, 90)
-            stroke.strokeWidth = if (tall) 2f else 1f
-            canvas.drawLine(x, gaugeY - if (tall) 22f else 12f, x, gaugeY + if (tall) 22f else 12f, stroke)
-        }
-        val needleX = gaugeLeft + (gaugeRight - gaugeLeft) * ((cents.coerceIn(-50f, 50f) + 50f) / 100f)
-        fill.color = if (inTune) Palette.GREEN else Palette.AMBER
-        rect.set(needleX - 3f, gaugeY - 30f, needleX + 3f, gaugeY + 30f)
-        canvas.drawRoundRect(rect, 3f, 3f, fill)
-
-        drawText(
-            canvas,
-            if (hasPitch) "%+.0f cent".format(cents) else "— cent",
-            panel.centerX(),
-            gaugeY + 78f,
-            26f,
-            if (inTune) Palette.GREEN else Palette.LCD_BRIGHT,
-            Paint.Align.CENTER,
-            mono = true,
-        )
-        drawText(
-            canvas,
-            if (hasPitch) "%.2f Hz".format(freq) else "— Hz",
-            panel.centerX(),
-            gaugeY + 104f,
-            14f,
-            Palette.LCD_TEXT,
-            Paint.Align.CENTER,
-            mono = true,
-        )
-
-        // string guide
-        val stringY = panel.bottom - 150f
-        val spacing = 96f
-        val startX = panel.centerX() - spacing * (strings.size - 1) / 2f
-        strings.forEachIndexed { i, (name, freqTarget) ->
-            val x = startX + spacing * i
-            val active = hasPitch && abs(AudioEngine.cents(freq, freqTarget)) < 60f
-            rect.set(x - 34f, stringY - 26f, x + 34f, stringY + 26f)
-            fill.color = if (active) Palette.CYAN else 0xFF131A20.toInt()
+        // LED meter: 21 lamps, one per 5 cents; the middle one is green.
+        val lit = if (hasPitch) Math.round(cents.coerceIn(-50f, 50f) / 5f) else 99
+        for (i in -10..10) {
+            val x = cx + i * 52f
+            val on = i == lit || (i == 0 && inTune)
+            val color = if (i == 0) Palette.GREEN else if (abs(i) <= 3) Palette.AMBER else 0xFFFF3B45.toInt()
+            fill.color = if (on) color else Palette.withAlpha(color, 45)
+            rect.set(x - 18f, if (i == 0) 212f else 228f, x + 18f, 292f)
             canvas.drawRoundRect(rect, 8f, 8f, fill)
-            stroke.color = if (active) Palette.CYAN else 0xFF26303A.toInt()
-            stroke.strokeWidth = 1.2f
-            canvas.drawRoundRect(rect, 8f, 8f, stroke)
-            drawText(
-                canvas,
-                name,
-                x,
-                stringY + 6f,
-                14f,
-                if (active) 0xFF04141C.toInt() else Palette.LABEL,
-                Paint.Align.CENTER,
-                mono = true,
-            )
+        }
+        drawText(canvas, "♭ −50", cx - 520f, 334f, 26f, Palette.LABEL, Paint.Align.CENTER)
+        drawText(canvas, "0", cx, 334f, 26f, Palette.LABEL, Paint.Align.CENTER)
+        drawText(canvas, "+50 ♯", cx + 520f, 334f, 26f, Palette.LABEL, Paint.Align.CENTER)
+
+        fill.color = 0xFF04141C.toInt()
+        rect.set(390f, 354f, 1530f, 700f)
+        canvas.drawRoundRect(rect, 22f, 22f, fill)
+        val ink = if (inTune) Palette.GREEN else Palette.LCD_BRIGHT
+        drawText(canvas, note, cx, 558f, 200f, ink, Paint.Align.CENTER)
+        if (hasPitch) drawText(canvas, octave.toString(), cx + 200f, 558f, 60f, Palette.LCD_TEXT, Paint.Align.CENTER)
+        drawText(canvas, if (string != null) "SENAR ${6 - string}" else "PETIK SATU SENAR", 420f, 408f, 32f, Palette.LCD_TEXT)
+        drawText(canvas, if (hasPitch) "%.1f Hz".format(freq) else "— Hz", 1500f, 408f, 32f, Palette.LCD_TEXT, Paint.Align.RIGHT, mono = true)
+        val advice = when {
+            !hasPitch -> "MENUNGGU SINYAL"
+            inTune -> "PAS"
+            cents < 0f -> "KENCANGKAN  ▲  %+.0f cent".format(cents)
+            else -> "KENDURKAN  ▼  %+.0f cent".format(cents)
+        }
+        drawText(canvas, advice, cx, 664f, 44f, ink, Paint.Align.CENTER)
+
+        strings.forEachIndexed { i, (name, _) ->
+            val x = cx + (i - 2.5f) * 190f
+            val active = i == string
+            fill.color = if (active) (if (inTune) Palette.GREEN else Palette.CYAN) else 0xFF131A20.toInt()
+            rect.set(x - 82f, 730f, x + 82f, 850f)
+            canvas.drawRoundRect(rect, 18f, 18f, fill)
+            val c = if (active) 0xFF04141C.toInt() else Palette.LABEL
+            drawText(canvas, name, x, 796f, 52f, c, Paint.Align.CENTER)
+            drawText(canvas, "senar ${6 - i}", x, 834f, 22f, c, Paint.Align.CENTER)
         }
 
-        // reference
         drawButton(canvas, minusRect, "A4 −")
         drawButton(canvas, plusRect, "A4 +")
-        drawText(canvas, "A4 = %.0f Hz".format(a4), panel.centerX(), minusRect.centerY() + 8f, 18f, Palette.LCD_BRIGHT, Paint.Align.CENTER, mono = true)
-        drawText(
-            canvas,
-            "PETIK SENAR · DETEKSI PITCH AUTOKORELASI · ENGINE DIMUTE SELAMA TUNING",
-            panel.centerX(),
-            panel.bottom - 42f,
-            11f,
-            Palette.LABEL_DIM,
-            Paint.Align.CENTER,
-            spacing = 0.10f,
-        )
+        drawText(canvas, "A4 = %.0f Hz".format(a4), cx, 928f, 34f, Palette.LCD_BRIGHT, Paint.Align.CENTER, mono = true)
 
         canvas.restore()
     }
@@ -227,7 +157,7 @@ class TunerView @JvmOverloads constructor(
         stroke.color = 0xFF2A333C.toInt()
         stroke.strokeWidth = 1.2f
         canvas.drawRoundRect(r, 8f, 8f, stroke)
-        drawText(canvas, label, r.centerX(), r.centerY() + 6f, 15f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
+        drawText(canvas, label, r.centerX(), r.centerY() + 11f, 32f, Palette.LABEL, Paint.Align.CENTER, spacing = 0.10f)
     }
 
     @SuppressLint("ClickableViewAccessibility")

@@ -8,7 +8,12 @@ import android.widget.FrameLayout
  * Shrinks the whole console until it fits, so every pot is on screen without scrolling.
  * Android maps touches through the scale, so the knobs drag as before.
  */
-internal class FitBox(context: Context, private val body: View) : FrameLayout(context) {
+internal class FitBox(
+    context: Context,
+    private val body: View,
+    /** When set, lay out at this width and scale up or down, keeping the reference proportions. */
+    private val designDp: Float = 0f,
+) : FrameLayout(context) {
 
     init {
         addView(body)
@@ -19,6 +24,11 @@ internal class FitBox(context: Context, private val body: View) : FrameLayout(co
         val h = MeasureSpec.getSize(heightMeasureSpec)
         val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         fun fit(width: Int) = body.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), free)
+        if (designDp > 0f) {
+            fit((designDp * resources.displayMetrics.density).toInt())
+            setMeasuredDimension(w, if (h > 0) h else body.measuredHeight)
+            return
+        }
         fit(w)
         // Too tall: lay it out wider first, so the shrunk result still fills the popup.
         if (h > 0 && body.measuredHeight > h) fit((w * minOf(1.6f, body.measuredHeight / h.toFloat())).toInt())
@@ -30,7 +40,7 @@ internal class FitBox(context: Context, private val body: View) : FrameLayout(co
         val bh = body.measuredHeight
         body.layout(0, 0, bw, bh)
         if (bw == 0 || bh == 0) return
-        val scale = minOf(1f, (r - l) / bw.toFloat(), (b - t) / bh.toFloat())
+        val scale = minOf(if (designDp > 0f) 2.5f else 1f, (r - l) / bw.toFloat(), (b - t) / bh.toFloat())
         body.pivotX = 0f
         body.pivotY = 0f
         body.scaleX = scale
