@@ -463,23 +463,25 @@ class PanelView @JvmOverloads constructor(
         // phone widens the picture instead of stretching it: pedal plate, menu stack,
         // display with its transport, page stack, brand and output cluster.
         val w = designW
-        plateRect.set(w * 0.005f, 5f, w * 0.250f, 446f)
-        brandRect.set(w * 0.800f, 5f, w - 10f, 446f)
-        val navLeft = w * 0.257f
-        val navRight = w * 0.384f
-        val pageRight = w * 0.796f
+        // Spectrum and gate blocks are mirror images: same width, same outer margin.
+        plateRect.set(w * 0.005f, 5f, w * 0.230f, 446f)
+        brandRect.set(w * 0.770f, 5f, w * 0.995f, 446f)
+        val navLeft = plateRect.right + 8f
+        val pageRight = brandRect.left - 8f
+        // Clear space between a key and the neon rail beside it.
+        val inset = 24f
 
         // The display block: a bezel plate with the glass sunk into it, the transport row
         // under the glass and the page keys beside it.
-        val screenLeft = w * 0.387f
-        val screenRight = w * 0.679f
+        val screenLeft = navLeft + 2 * inset + 200f
+        val screenRight = pageRight - 2 * inset - 200f
         screenRect.set(screenLeft, 12f, screenRight, 352f)
         lcdRect.set(screenRect.left + 16f, screenRect.top + 16f, screenRect.right - 16f, screenRect.bottom - 16f)
         // The page block stops short of the brand head for the same reason it stops short
         // of the menu block: eight units of chassis keep both neon rails legible.
         // One middle block carries the display and the keys on both sides of it, so the
         // top row reads as three blocks - left, centre, right - not four.
-        pageRect.set(navLeft - 6f, 5f, brandRect.left - 8f, 446f)
+        pageRect.set(navLeft, 5f, pageRight, 446f)
 
         // One key size for both stacks and the transport row: every button on the panel
         // is the same part, only its label changes.
@@ -500,14 +502,14 @@ class PanelView @JvmOverloads constructor(
         // right - the switch sits at the top of the column, where a hardware unit puts it.
         // SAVE and PEDAL are gone by the owner's instruction, so rows 2 and 3 of the left
         // stack and row 3 of the right stack are held empty.
-        val menuCx = (navLeft + navRight) / 2f
-        val pageEdge = pageRight - 10f
+        val menuCx = navLeft + inset + keyW / 2f
+        val pageEdge = pageRight - inset
         listOf(0 to "tuner", 1 to "menu").forEach { (row, action) ->
-            val top = 40f + row * (keyH + keyGap)
+            val top = 52f + row * (keyH + keyGap)
             navs.add(NavHit(action, RectF(menuCx - keyW / 2f, top, menuCx + keyW / 2f, top + keyH)))
         }
         listOf(0 to "power", 1 to "deckStep").forEach { (row, action) ->
-            val top = 40f + row * (keyH + keyGap)
+            val top = 52f + row * (keyH + keyGap)
             // The mains switch is the one key that is bigger than a key: it stands proud
             // of its row by POWER_OVERHANG on both sides, and its hit rect follows.
             val over = if (action == "power") POWER_OVERHANG else 0f
