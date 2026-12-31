@@ -449,26 +449,13 @@ class PanelRenderTest {
     }
 
     /** Red and green pixels inside the ON/OFF key under the display. */
-    private fun keyTint(bitmap: Bitmap): Pair<Int, Int> {
-        var red = 0
-        var green = 0
-        // The middle transport key inside the display block (x 885..1033, y 382..430).
-        for (x in 888 until 1032 step 2) {
-            for (y in 386 until 426 step 2) {
-                val c = bitmap.getPixel(x, y)
-                val r = (c shr 16) and 0xFF
-                val g = (c shr 8) and 0xFF
-                val b = c and 0xFF
-                if (r > g + 40 && r > b + 40) red++
-                if (g > r + 40 && g > b + 40) green++
-            }
-        }
-        return red to green
-    }
+    /** Pixels of the middle transport key under the display. */
+    private fun keyInk(bitmap: Bitmap): List<Int> =
+        (888 until 1032 step 2).flatMap { x -> (386 until 426 step 2).map { y -> bitmap.getPixel(x, y) } }
 
     /**
-     * The middle transport key must follow the preset: green ON while a preset drives the
-     * chain, red OFF in manual mode. It used to be baked into the cached layer, so it kept
+     * The middle transport key must follow the preset: ON while a preset drives the
+     * chain, OFF in manual mode. It used to be baked into the cached layer, so it kept
      * whatever colour it had when the panel was first laid out.
      */
     @Test
@@ -486,13 +473,11 @@ class PanelRenderTest {
         )
         view.layout(0, 0, 1920, 1080)
 
-        val (onRed, onGreen) = keyTint(frame(view))
-        assertTrue("a live preset must show a green ON key, red=$onRed green=$onGreen", onGreen > onRed)
-
+        // The key has no lamp: its lettering alone says ON or OFF, so the pixels must differ.
+        val on = keyInk(frame(view))
         view.presetActive = false
-        val (offRed, offGreen) = keyTint(frame(view))
-        assertTrue("manual mode must show a red OFF key, red=$offRed green=$offGreen", offRed > offGreen)
-        assertTrue("the key really changed colour", offRed > onRed)
+        val off = keyInk(frame(view))
+        assertTrue("the ON/OFF lettering must follow the preset", on != off)
     }
 
     private fun render(view: PanelView, name: String, w: Int = 1920, h: Int = 1080) {

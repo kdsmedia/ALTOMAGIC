@@ -1325,17 +1325,6 @@ class PanelView @JvmOverloads constructor(
         fill.shader = null
         c.restore()
 
-        if (accent != null) {
-            fill.alpha = 255
-            fill.shader = RadialGradient(
-                r.left + 22f, r.centerY(), 28f,
-                intArrayOf(Palette.withAlpha(accent, 70), Palette.withAlpha(accent, 0)),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawPath(cap, fill)
-            fill.shader = null
-        }
 
         // Bevel: light along the top and left of the cap, shadow along the bottom.
         stroke.color = Palette.withAlpha(0xFFFFFFFF.toInt(), 220)
@@ -1348,25 +1337,9 @@ class PanelView @JvmOverloads constructor(
         stroke.strokeWidth = 1.2f
         c.drawPath(cap, stroke)
 
-        if (accent != null) {
-            val lx = r.left + 22f
-            fill.alpha = 255
-            fill.shader = RadialGradient(
-                lx, r.centerY(), 13f,
-                intArrayOf(Palette.withAlpha(accent, 190), Palette.withAlpha(accent, 0)),
-                null,
-                Shader.TileMode.CLAMP,
-            )
-            c.drawCircle(lx, r.centerY(), 13f, fill)
-            fill.shader = null
-            fill.color = accent
-            c.drawCircle(lx, r.centerY(), 4.2f, fill)
-            fill.color = 0xB3FFFFFF.toInt()
-            c.drawCircle(lx - 1.3f, r.centerY() - 1.3f, 1.5f, fill)
-        }
 
         // Engraved lettering: dark ink with a light lip under it, as on machined metal.
-        val cx = if (accent != null) r.centerX() + 10f else r.centerX()
+        val cx = r.centerX() // No key lamp: the lettering sits centred.
         val baseline = r.centerY() + textSize * 0.36f
         drawText(c, label, cx, baseline + 1.2f, textSize, 0x66FFFFFF, Paint.Align.CENTER, spacing = 0.14f)
         drawText(c, label, cx, baseline, textSize, Palette.ENGRAVE, Paint.Align.CENTER, spacing = 0.14f)
