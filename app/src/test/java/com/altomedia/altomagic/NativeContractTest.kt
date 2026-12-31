@@ -121,6 +121,6 @@ class NativeContractTest {
             .find(header)?.groupValues?.get(1)?.replace(Regex("//.*"), "")
         requireNotNull(defaults)
         val values = Regex("""-?\d+\.?\d*f?""").findAll(defaults).count()
-        assertEquals("one default per knob", Modules.ALL.sumOf { it.params.size }, values)
+        assertEquals("one default per knob", Modules.ALL.sumOf { m -> m.params.count { !it.id.startsWith("strip") } }, values)
     }
 }

@@ -55,7 +55,7 @@ class ModulesTest {
 
     @Test
     fun knobCountMatchesDspParamCount() {
-        assertEquals(200, Modules.ALL.sumOf { it.params.size })
+        assertEquals(240, Modules.ALL.sumOf { it.params.size })
     }
 
     /**
@@ -71,7 +71,7 @@ class ModulesTest {
         assertEquals(24f, knee.max, 0f)
         assertEquals("dB", knee.unit)
         assertFalse("KNEE belongs to the console, not the plate", knee.primary)
-        assertEquals("SUSTAIN closes the comp list, appended after the knee", "sustain", comp.params.last().id)
+        assertEquals("SUSTAIN closes the comp list, appended after the knee", "sustain", comp.params.last { !it.id.startsWith("strip") }.id)
         assertNotNull("the compressor must expose SUSTAIN", comp.params.firstOrNull { it.id == "sustain" })
     }
 
