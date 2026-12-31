@@ -26,6 +26,8 @@ jobs:
           # Tampilkan penyebab gagal sebagai anotasi, agar terbaca tanpa mengunduh log.
           MSG=$(grep -E "^e: |error:|FAILED$|tests completed|AssertionError|What went wrong" -A1 build.log | head -40 | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
           echo "::error title=Build gagal::$MSG"
+          DETAIL=$( (grep -A8 -E "went wrong|Exception" build.log | head -30) | sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g')
+          echo "::error title=Detail::$DETAIL"
           exit 1
       - name: Perbarui OTA
         run: RELEASE_DATE=$(TZ=Asia/Jakarta date +%F) python3 tools/publish_release.py
