@@ -77,8 +77,8 @@ class LayoutTest {
     private val pageX = 1418f
     private val rowY = listOf(77f, 177f, 277f, 377f)
     /** The two faders of the left block; each track runs y 93..346. */
-    private val outputFaderX = 366f
-    private val gainFaderX = 430f
+    private val outputFaderX = 328f
+    private val gainFaderX = 392f
 
     private fun panel(): Pair<PanelView, Recorder> {
         val view = PanelView(org.robolectric.RuntimeEnvironment.getApplication())

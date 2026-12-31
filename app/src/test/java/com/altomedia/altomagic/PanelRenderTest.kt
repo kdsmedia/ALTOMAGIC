@@ -209,7 +209,7 @@ class PanelRenderTest {
     private fun litGraphPixels(bitmap: android.graphics.Bitmap): Int {
         var lit = 0
         for (y in 80 until 396) {
-            for (x in 30 until 370) {
+            for (x in 30 until 332) {
                 val c = bitmap.getPixel(x, y)
                 val r = android.graphics.Color.red(c)
                 val g = android.graphics.Color.green(c)
@@ -250,7 +250,7 @@ class PanelRenderTest {
         // Both fader caps and their numbers live to the right of the graph.
         var capPixels = 0
         for (y in 90 until 380) {
-            for (x in 336 until 470) {
+            for (x in 298 until 432) {
                 val c = bitmap.getPixel(x, y)
                 if (android.graphics.Color.red(c) > 170 && android.graphics.Color.green(c) > 170) capPixels++
             }
@@ -335,7 +335,7 @@ class PanelRenderTest {
 
         // Two faders at the right edge of the left block: OUTPUT x 366, INPUT x 430.
         val now = android.os.SystemClock.uptimeMillis()
-        listOf(366f to 1, 430f to 0).forEach { (x, param) ->
+        listOf(328f to 1, 430f to 0).forEach { (x, param) ->
             val down = android.view.MotionEvent.obtain(now, now, android.view.MotionEvent.ACTION_DOWN, x, 340f, 0)
             val move = android.view.MotionEvent.obtain(now, now + 20, android.view.MotionEvent.ACTION_MOVE, x, 150f, 0)
             val up = android.view.MotionEvent.obtain(now, now + 40, android.view.MotionEvent.ACTION_UP, x, 150f, 0)
@@ -452,8 +452,8 @@ class PanelRenderTest {
     private fun keyTint(bitmap: Bitmap): Pair<Int, Int> {
         var red = 0
         var green = 0
-        // The middle transport key inside the display block (x 946..1100, y 382..430).
-        for (x in 950 until 1096 step 2) {
+        // The middle transport key inside the display block (x 885..1033, y 382..430).
+        for (x in 888 until 1032 step 2) {
             for (y in 386 until 426 step 2) {
                 val c = bitmap.getPixel(x, y)
                 val r = (c shr 16) and 0xFF
