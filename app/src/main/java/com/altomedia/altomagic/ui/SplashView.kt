@@ -79,21 +79,8 @@ class SplashView @JvmOverloads constructor(
         )
         canvas.drawCircle(cx, cy, 150f, fill)
         fill.shader = null
-        stroke.color = 0xFF3F4853.toInt()
-        stroke.strokeWidth = 2f
-        canvas.drawCircle(cx, cy, 96f, stroke)
-        stroke.color = Palette.AMBER
-        stroke.strokeWidth = 3f
         rect.set(cx - 96f, cy - 96f, cx + 96f, cy + 96f)
-        canvas.drawArc(rect, 130f, 250f, false, stroke)
-
-        fill.color = 0xFF242C35.toInt()
-        canvas.drawCircle(cx, cy, 86f, fill)
-
-        text.textSize = 26f
-        text.letterSpacing = 0.18f
-        text.color = 0xFFFFFFFF.toInt()
-        canvas.drawText("POWER ON", cx, cy + 10f, text)
+        canvas.drawBitmap(powerArt, null, rect, powerPaint)
 
         text.textSize = 15f
         text.letterSpacing = 0.06f
@@ -119,6 +106,13 @@ class SplashView @JvmOverloads constructor(
 
         canvas.restore()
     }
+
+    private val powerArt by lazy {
+        android.graphics.BitmapFactory.decodeResource(resources, com.altomedia.altomagic.R.drawable.power_button)
+    }
+    private val powerPaint = android.graphics.Paint(
+        android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG,
+    )
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {

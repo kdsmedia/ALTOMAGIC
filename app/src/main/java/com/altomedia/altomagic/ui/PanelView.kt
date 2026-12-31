@@ -1083,6 +1083,16 @@ class PanelView @JvmOverloads constructor(
      * carries the RGB LED. The dome is static; the LED ring is drawn live in
      * [drawPowerLed] because it cycles.
      */
+    private val powerArt by lazy {
+        android.graphics.BitmapFactory.decodeResource(resources, com.altomedia.altomagic.R.drawable.power_button)
+    }
+    private val powerPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    private val powerOffPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        colorFilter = android.graphics.ColorMatrixColorFilter(
+            android.graphics.ColorMatrix().apply { setSaturation(0.15f) },
+        )
+    }
+
     private fun drawPowerKey(c: Canvas, r: RectF) {
         val cx = r.centerX()
         val cy = r.centerY()
@@ -1090,61 +1100,9 @@ class PanelView @JvmOverloads constructor(
         fill.color = 0x8C000000.toInt()
         c.drawCircle(cx + 1.5f, cy + 7f, radius, fill)
 
-        // The wall the button stands on: it is a push button, so it sits proud of the panel.
-        fill.alpha = 255
-        fill.shader = LinearGradient(
-            0f, cy - radius, 0f, cy + radius + 6f,
-            intArrayOf(Palette.SILVER_SIDE, 0xFF2B323A.toInt()),
-            null,
-            Shader.TileMode.CLAMP,
-        )
-        c.drawCircle(cx, cy + 5f, radius, fill)
-        fill.shader = null
-
-        // The dome: turned aluminium, lit from the top left.
-        fill.shader = RadialGradient(
-            cx - radius * 0.38f, cy - radius * 0.42f, radius * 1.55f,
-            intArrayOf(Palette.SILVER_HI, Palette.SILVER, Palette.SILVER_LO, Palette.SILVER_SEAT),
-            floatArrayOf(0f, 0.34f, 0.74f, 1f),
-            Shader.TileMode.CLAMP,
-        )
-        c.drawCircle(cx, cy, radius, fill)
-        fill.shader = null
-
-        // Spun-metal turns: concentric passes, which is what makes it read as turned metal.
-        var turn = radius - 2f
-        var light = true
-        while (turn > 6f) {
-            stroke.color = if (light) 0x14FFFFFF else 0x14101620
-            stroke.strokeWidth = 1f
-            c.drawCircle(cx, cy, turn, stroke)
-            turn -= 2.4f
-            light = !light
-        }
-        stroke.color = Palette.SILVER_EDGE
-        stroke.strokeWidth = 1.4f
-        c.drawCircle(cx, cy, radius, stroke)
-
-        // The LED channel around the rim, sunk so the light sits inside the metal.
-        stroke.color = 0xFF1A2128.toInt()
-        stroke.strokeWidth = 6f
-        c.drawCircle(cx, cy, radius - 4.5f, stroke)
-        stroke.color = 0x66000000.toInt()
-        stroke.strokeWidth = 1.2f
-        c.drawCircle(cx, cy, radius - 1.6f, stroke)
-
-        // Engraved glyph, centred in the dome: dark ink with a light lip under it. No
-        // caption - the switch is the symbol, the way a hardware power button is.
-        val glyph = radius * 0.33f
-        stroke.color = 0x66FFFFFF
-        stroke.strokeWidth = 3.4f
-        rect.set(cx - glyph, cy - glyph * 0.86f, cx + glyph, cy + glyph * 1.14f)
-        c.drawArc(rect, -62f, 304f, false, stroke)
-        c.drawLine(cx, cy - glyph * 1.28f, cx, cy - glyph * 0.06f, stroke)
-        stroke.color = Palette.ENGRAVE
-        rect.set(cx - glyph, cy - glyph * 0.92f, cx + glyph, cy + glyph * 1.08f)
-        c.drawArc(rect, -62f, 304f, false, stroke)
-        c.drawLine(cx, cy - glyph * 1.34f, cx, cy - glyph * 0.12f, stroke)
+        // The owner's button artwork. In standby it is greyed, so ON and OFF still read apart.
+        rect.set(cx - radius, cy - radius, cx + radius, cy + radius)
+        c.drawBitmap(powerArt, null, rect, if (powered) powerPaint else powerOffPaint)
     }
 
     /** Radius of the round POWER button, inscribed in its hit rect. */
