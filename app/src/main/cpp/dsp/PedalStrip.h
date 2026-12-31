@@ -39,6 +39,14 @@ inline const StripTable& stripTable() {
     add(kTapeEcho, {0, 1, 2, 3, 4, 5, 6, 7});
     add(kReverb, {0, 1, 2, 3, 4, 5, 6, 7});
     add(kDelay, {0, 1, 2, 3, 4, 5, 6});
+    // The pedals whose own console is shorter than twelve: these bands fill the rest.
+    add(kSpring, {0, 1, 2, 3, 4, 5, 6, 7});
+    add(kBitcrush, {0, 1, 2, 3, 4, 5, 6, 7});
+    add(kGraphicEq, {0, 3, 4, 7});
+    add(kMaximizer, {0, 1, 2, 3, 4, 5, 6, 7});
+    add(kVibrato, {0, 1, 2, 3, 4, 5, 6});
+    add(kRotary, {0, 1, 2, 3, 4});
+    add(kAcoustic, {0, 1, 2, 3, 4});
     return t;
   }();
   return table;

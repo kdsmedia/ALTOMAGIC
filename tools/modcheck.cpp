@@ -85,7 +85,7 @@ void wahSweep() {
   auto run = [&](double amp) {
     wah.prepare(kSr);
     std::vector<float> b = pluck(110.0, amp, 24000);
-    wah.process(b.data(), int(b.size()), 0.55f, 12.0f, 220.0f, 600.0f, 4.5f);
+    wah.process(b.data(), int(b.size()), 0.55f, 12.0f, 220.0f, 600.0f, 0.6f, 4.5f, 1.0f);
     // measure the settled second half, where the envelope has taken over
     std::vector<float> tail(b.begin() + 12000, b.end());
     return spectralPeak(tail);
@@ -102,7 +102,7 @@ void wahLevelAndStability() {
   am::Wah wah;
   wah.prepare(kSr);
   std::vector<float> b = sine(196.0, 0.4, 48000);
-  wah.process(b.data(), int(b.size()), 0.55f, 12.0f, 220.0f, 600.0f, 4.5f);
+  wah.process(b.data(), int(b.size()), 0.55f, 12.0f, 220.0f, 600.0f, 0.6f, 4.5f, 1.0f);
   bool finite = true;
   float peak = 0.0f;
   for (float v : b) {
@@ -119,7 +119,7 @@ void wahLevelAndStability() {
   quiet.prepare(kSr);
   std::vector<float> z(48000, 0.0f);
   z[0] = 0.8f;
-  quiet.process(z.data(), int(z.size()), 0.55f, 12.0f, 220.0f, 600.0f, 8.0f);
+  quiet.process(z.data(), int(z.size()), 0.55f, 12.0f, 220.0f, 600.0f, 0.6f, 8.0f, 1.0f);
   double tail = 0.0;
   for (size_t i = z.size() - 4800; i < z.size(); ++i) tail = std::max(tail, double(std::fabs(z[i])));
   check(tail < 1e-6, "wah tail decays to silence");
@@ -177,7 +177,7 @@ void phaserMoves() {
   ph.prepare(kSr);
   // a 1 kHz probe rides the moving notch: the envelope of the output is the sweep
   std::vector<float> b = sine(1000.0, 0.3, int(kSr * 2));
-  ph.process(b.data(), int(b.size()), 0.5f, 1.0f, 0.45f, 100.0f, 1.0f);
+  ph.process(b.data(), int(b.size()), 0.5f, 1.0f, 0.45f, 0.5f, 1.0f, 100.0f, 0.5f, 1.0f, 0.0f, 0);
   double lo = 1e9, hi = 0.0;
   for (size_t i = 2400; i + 4800 < b.size(); i += 4800) {
     double m = 0.0;
@@ -204,7 +204,7 @@ void phaserMaxFeedback() {
   ph.prepare(kSr);
   std::vector<float> b(48000, 0.0f);
   b[0] = 0.9f;  // impulse: worst case for a resonant feedback loop
-  ph.process(b.data(), int(b.size()), 0.4f, 1.0f, 1.0f, 100.0f, 1.0f);
+  ph.process(b.data(), int(b.size()), 0.4f, 1.0f, 1.0f, 0.5f, 1.0f, 100.0f, 0.5f, 1.0f, 0.0f, 0);
   double tail = 0.0;
   for (size_t i = b.size() - 4800; i < b.size(); ++i) tail = std::max(tail, double(std::fabs(b[i])));
   std::printf("phaser tail after an impulse at max feedback: %.2e\n", tail);

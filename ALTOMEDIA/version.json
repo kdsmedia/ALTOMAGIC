@@ -6,9 +6,9 @@
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "844fe10e81afce7006eda362e47dcae899e759ce91ab10accb33699dce218d80",
-  "size_bytes": 8623700,
-  "release_date": "2027-01-01",
+  "sha256": "db4e5cacc3986f4e72a1cf68bb20ba535e0dfaeff1eff7653385c1bfec1b08b7",
+  "size_bytes": 8623699,
+  "release_date": "2026-12-31",
   "title": "ALTOMAGIC 1.6.21 - pembaruan mixer pedal",
   "description": "Pembaruan mixer pedal dan popup Seting.",
   "changelog": [

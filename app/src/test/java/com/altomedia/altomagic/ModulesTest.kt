@@ -55,7 +55,11 @@ class ModulesTest {
 
     @Test
     fun knobCountMatchesDspParamCount() {
-        assertEquals(291, Modules.ALL.sumOf { it.params.size })
+        // 200 pots the pedals own, plus the 136 studio strip knobs that fill every pedal
+        // console to twelve. The native table only knows the own pots; the strip rides in
+        // ParamStore::strip (see kParamCount and nativeSetParam in jni_bridge.cpp).
+        assertEquals(200, Modules.ALL.sumOf { m -> m.params.count { !it.id.startsWith("strip") } })
+        assertEquals(336, Modules.ALL.sumOf { it.params.size })
     }
 
     /**

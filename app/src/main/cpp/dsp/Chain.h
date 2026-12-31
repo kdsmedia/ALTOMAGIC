@@ -950,6 +950,10 @@ class Chain {
     std::copy(modL_.begin(), modL_.begin() + curN_, srDryL_.begin());
     std::copy(modR_.begin(), modR_.begin() + curN_, srDryR_.begin());
     fn(modL_.data(), modR_.data());
+    if (on) {
+      strip_[module][0].process(modL_.data(), curN_, sr_, module, params_->strip[module]);
+      strip_[module][1].process(modR_.data(), curN_, sr_, module, params_->strip[module]);
+    }
     SmoothedValue& g = bypass_[module];
     for (int i = 0; i < curN_; ++i) {
       const float m = g.next();
