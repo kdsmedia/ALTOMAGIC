@@ -36,5 +36,6 @@ internal class FitBox(context: Context, private val body: View) : FrameLayout(co
         body.scaleX = scale
         body.scaleY = scale
         body.translationX = ((r - l) - bw * scale) / 2f
+        body.translationY = maxOf(0f, ((b - t) - bh * scale) / 2f)
     }
 }
