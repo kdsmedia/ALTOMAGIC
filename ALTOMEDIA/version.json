@@ -1,15 +1,15 @@
 {
   "app_name": "ALTOMAGIC",
-  "version_name": "1.6.17",
-  "version_code": 97,
+  "version_name": "1.6.18",
+  "version_code": 98,
   "minimum_version_code": 1,
   "mandatory": false,
   "apk_file": "altomagic.apk",
   "apk_url": "https://raw.githubusercontent.com/kdsmedia/ALTOMAGIC/main/ALTOMEDIA/altomagic.apk",
-  "sha256": "4dea0a085f794fba26a1f38f5bd80e3da28c515108173a0fa7697a18ec941ab8",
-  "size_bytes": 8604801,
+  "sha256": "1e6086d040be1fa91d90885952b1d8e3de27f6e07ef57e01d856bf111738d53b",
+  "size_bytes": 8607304,
   "release_date": "2027-01-01",
-  "title": "ALTOMAGIC 1.6.17 - pembaruan mixer pedal",
+  "title": "ALTOMAGIC 1.6.18 - pembaruan mixer pedal",
   "description": "Pembaruan mixer pedal dan popup Seting.",
   "changelog": [
     "Kode mati dibersihkan: kelas DSP Amp, Doubler, Exciter dan NoiseFloor dihapus (tidak dipakai sejak 1.4.0).",
@@ -30,7 +30,7 @@
       "notes": "Enam patch metal untuk lead: gain dinaikkan, siap dipakai di bank 99."
     }
   ],
-  "latest": "1.6.17",
+  "latest": "1.6.18",
   "notes": [
     "Kode mati dibersihkan: kelas DSP Amp, Doubler, Exciter dan NoiseFloor dihapus (tidak dipakai sejak 1.4.0).",
     "Fungsi gambar drawStandby dihapus; overlay STANDBY memang tidak pernah dipanggil sejak panel tetap menyala saat unit mati.",
