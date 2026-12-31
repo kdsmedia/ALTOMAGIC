@@ -173,15 +173,17 @@ landscape screen. The chassis (brushed texture, plates, labels, ticks) is cached
 bitmap; knobs, LEDs, LCD, meters and scribble strips repaint at ~30 fps.
 
 * Knobs: vertical drag, double tap resets to the default, value bubble while moving.
-* Footswitches: the 20 pedals themselves, ten to a row, each switch toggling its own
-  pedal. TUNER, TEMPO, PREV/NEXT and PEDAL sit beside the LCD.
-* POWER is a raised round switch: green while the chain runs, red in standby, and inert
-  until the jack reports a headset. The preset key
-  under the LCD is green while a preset drives the chain and red in manual mode.
-* The knob deck shows the selected pedal's console plus the pinned global block; PREV /
-  NEXT (and the PAGE keys) walk the 20 pedals.
+* Footswitches: the pedals themselves, fourteen to a row, each switch toggling its own
+  pedal; a long press opens that pedal's console. TUNER and MENU stand left of the LCD,
+  POWER and the arrow key right of it.
+* POWER is a round push switch: lit while the chain runs, red in standby, and inert
+  until the jack reports a headset. The preset key under the LCD is green while a preset
+  drives the chain and red in manual mode.
+* The arrow key (◀ ▶) steps the selected pedal: left half back, right half on, wrap-around
+  over the board. The plate header chevron opens that pedal's console.
 * LCD: page 1 shows the deck chain, pages 2-4 show per-module values; tap to cycle.
-* Nav: MENU (settings), EDIT/PAGE (LCD pages), PEDAL (module picker), SAVE, EXIT (standby).
+* Nav: TUNER, MENU (SETING), POWER and ◀ ▶. SETING also holds SIMPAN PRESET INI and PILIH
+  PEDAL; tap tempo is the TAP footswitch. There is no SAVE, PEDAL, EDIT or PAGE key.
 
 ## Features
 

@@ -1762,37 +1762,6 @@ class PanelView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * The unit powered down: the panel goes dark like real hardware, and only the switch
-     * stays lit so it can be found and pressed again. Nothing here leaves the app.
-     */
-    private fun drawStandby(c: Canvas) {
-        fill.color = 0xE604070C.toInt()
-        c.drawRect(0f, 0f, designW, DESIGN_H, fill)
-        drawPowerLed(c)
-        // The unit's own screen says what to do next, the way a dark rig does.
-        drawText(
-            c,
-            "STANDBY",
-            lcdRect.centerX(),
-            lcdRect.centerY() - 4f,
-            30f,
-            Palette.LCD_TEXT,
-            Paint.Align.CENTER,
-            spacing = 0.34f,
-        )
-        drawText(
-            c,
-            "TEKAN POWER UNTUK MENYALAKAN",
-            lcdRect.centerX(),
-            lcdRect.centerY() + 34f,
-            15f,
-            Palette.LCD_DIM,
-            Paint.Align.CENTER,
-            spacing = 0.16f,
-        )
-    }
-
     private fun drawStatusDynamic(c: Canvas) {
         val signal = AudioEngine.inLevel
         val peak = AudioEngine.peakLevel
@@ -3018,8 +2987,6 @@ class PanelView @JvmOverloads constructor(
                     when {
                         nav.action.startsWith("settings:") ->
                             listener?.onSettings(nav.action.removePrefix("settings:"))
-                        nav.action == "deckPrev" -> stepPedal(-1)
-                        nav.action == "deckNext" -> stepPedal(1)
                         nav.action == "deckStep" ->
                             stepPedal(if (x < nav.rect.centerX()) -1 else 1)
                         // A held arrow already stepped on its own.

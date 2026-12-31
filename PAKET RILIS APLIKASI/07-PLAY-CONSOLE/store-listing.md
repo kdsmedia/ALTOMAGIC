@@ -40,8 +40,9 @@ Dua bank (01-A sampai 02-C) berisi patch amplifier sungguhan: Fender Twin dan De
 KONSOL PER PEDAL
 Tekan lama footswitch untuk membuka konsol: semua potensio pedal itu, chip tipe, tombol ON/BYPASS, dan penggeser presisi. Pedal yang mati menyembunyikan potensionya supaya panel tetap bersih.
 
-TUNER DAN TEMPO
-Tuner kromatis dengan nada acuan, serta tempo untuk delay dan tremolo bertempo.
+TUNER DAN TAP TEMPO
+Tuner kromatis dengan nada acuan, serta tap tempo di footswitch TAP untuk delay dan
+tremolo bertempo. Tombol ◀ ▶ di kanan layar memilih pedal sebelumnya atau berikutnya.
 
 SPEKTRUM DAN METER
 Analyzer 48 pita dengan peak cap, meter level IN/OUT, dan indikator reduksi gate.

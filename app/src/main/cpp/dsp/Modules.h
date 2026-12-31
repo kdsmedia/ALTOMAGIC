@@ -82,50 +82,6 @@ class Gate {
   bool open_ = false;
 };
 
-/**
- * Always-on downward expander that lives right after the hum filters.
- *
- * Mains buzz, hiss and a dirty jack sit far below any note, so a gentle 2:1
- * expansion below -68 dBFS takes 20 dB off the noise floor without ever touching
- * a pick, a decay or a muted string. This is the block that makes the panel quiet
- * between notes; the noise gate module stays available for a hard mute.
- */
-class NoiseFloor {
- public:
-  void prepare(float sr) {
-    sr_ = sr;
-    env_ = 0.0f;
-    gain_ = 1.0f;
-  }
-
-  void process(float* b, int n, float thresholdDb, float ratio, float maxDuckDb) {
-    const float thr = dbToLin(thresholdDb);
-    const float atk = std::exp(-1.0f / (0.003f * sr_));
-    const float rel = std::exp(-1.0f / (0.300f * sr_));
-    const float smooth = std::exp(-1.0f / (0.015f * sr_));
-    const float floorGain = dbToLin(-maxDuckDb);
-    const float slope = 1.0f - 1.0f / std::max(1.0f, ratio);
-
-    for (int i = 0; i < n; ++i) {
-      const float x = b[i];
-      const float rect = std::fabs(x);
-      env_ = rect > env_ ? atk * env_ + (1.0f - atk) * rect : rel * env_ + (1.0f - rel) * rect;
-      float target = 1.0f;
-      if (env_ < thr && env_ > 1.0e-7f) {
-        target = clampf(dbToLin(linToDb(env_ / thr) * slope), floorGain, 1.0f);
-      }
-      gain_ = flushDenorm(target + smooth * (gain_ - target));
-      b[i] = x * gain_;
-    }
-  }
-
-  float gain() const { return gain_; }
-
- private:
-  float sr_ = 48000.0f;
-  float env_ = 0.0f, gain_ = 1.0f;
-};
-
 class Compressor {
  public:
   void prepare(float sr) {
@@ -393,65 +349,6 @@ class Drive {
   OnePole inter_, post_;
   Oversample4 os_;
   Biquad bass_, mid_, treble_, presence_;
-};
-
-class Amp {
- public:
-  enum Type { kClean = 0, kCrunch = 1, kLead = 2, kModern = 3 };
-
-  void prepare(float sr) {
-    sr_ = sr;
-    os_.prepare(sr);
-    reset();
-    updateTone(50.0f, 50.0f, 50.0f);
-  }
-
-  void reset() {
-    os_.reset();
-    dc_ = 0.0f;
-    hp_ = 0.0f;
-    env_ = 0.0f;
-  }
-
-  void updateTone(float bass, float mid, float treble) {
-    bass_.setLowShelf(sr_, 110.0f, (bass - 50.0f) * 0.30f);
-    mid_.setPeaking(sr_, 800.0f, 0.8f, (mid - 50.0f) * 0.28f);
-    treble_.setHighShelf(sr_, 3000.0f, (treble - 50.0f) * 0.30f);
-  }
-
-  void process(float* b, int n, int type, float driveNorm, float masterNorm, float sagNorm,
-               float biasNorm) {
-    const float gainBase[4] = {3.0f, 12.0f, 28.0f, 55.0f};
-    const float gain = gainBase[type] * (0.4f + driveNorm * 1.6f);
-    const float master = 0.5f + masterNorm * 1.3f;
-    const float sag = sagNorm * 0.55f;
-    const float bias = (biasNorm - 0.5f) * 0.5f;
-    // Same rule as Drive: the resting point of the shaper is the offset to remove.
-    const float biasOffset = std::tanh(bias);
-    const float envCoef = std::exp(-1.0f / (0.012f * sr_ * 4.0f));
-
-    for (int i = 0; i < n; ++i) {
-      const float x = b[i];
-      float out = os_.process(x * gain, [&](float u) {
-        env_ = std::fabs(u) + envCoef * (env_ - std::fabs(u));
-        const float supply = 1.0f - sag * clampf(env_ * 2.4f, 0.0f, 1.0f);
-        const float shaped = std::tanh(u * supply + bias) - biasOffset;
-        return shaped / (1.0f + 0.35f * std::fabs(shaped));
-      });
-      dc_ = out - hp_ + 0.9995f * dc_;
-      hp_ = out;
-      out = bass_.process(dc_);
-      out = mid_.process(out);
-      out = treble_.process(out);
-      b[i] = out * master;
-    }
-  }
-
- private:
-  float sr_ = 48000.0f;
-  float dc_ = 0.0f, hp_ = 0.0f, env_ = 0.0f;
-  Oversample4 os_;
-  Biquad bass_, mid_, treble_;
 };
 
 }  // namespace am

@@ -1069,6 +1069,33 @@ dari jalur hedset saja!". Do not re-add a speaker or built-in-mic route.
   `d905b1d130b10d78bc5c953d4f72eebdadcf1bda10c323be6cd00bb4249dee99`; AAB 7,093,549 bytes,
   sha256 `348678f5939db9b724ec29a5968e83df4bc64b9097307bd3e93c2b9a25f9b6c0`.
 
+## 1.6.7 release: the code of every removed feature is gone (2026-12-31)
+
+Owner instruction: "Hapus seluruh kode untuk fitur/fungsi yang di hapus agar tidak terjadi
+kekeliruan di masa depan." An audit of every removed key and block, so nothing of the old
+panel survives to mislead the next change. (The automation published 1.6.6 from the 1.6.5
+sources while this was in progress, so the purge ships as 1.6.7 / 87.)
+
+* **Dead DSP classes deleted**: `Amp` and `NoiseFloor` (`dsp/Modules.h`), `Exciter` and
+  `Doubler` (`dsp/Color.h`). None was instantiated since 1.4.0 - `Preamp` replaced `Amp`,
+  `MultibandDenoise` replaced `NoiseFloor`, and the exciter/doubler modules left the board.
+  A class scan of the remaining headers reports zero unreferenced classes.
+* **`PanelView.drawStandby` deleted**: the STANDBY overlay was written in 1.5.29 but never
+  called, because standby keeps the panel on screen and only the POWER tint says off. It
+  was the only Kotlin declaration with no call site.
+* **`deckPrev` / `deckNext` nav branches deleted**: no key emits them since the PAGE keys
+  went in 1.5.28; the arrow key calls `stepPedal(±1)` itself.
+* **Docs corrected**: `README.md`'s panel section still described TEMPO / PEDAL / SAVE /
+  EDIT / PAGE keys and a 20-pedal board, and the store listing still sold "TUNER DAN
+  TEMPO". Both now describe the shipped panel: TUNER and MENU left, POWER and ◀ ▶ right,
+  SETING holding SIMPAN PRESET INI and PILIH PEDAL, tap tempo on the TAP footswitch.
+* Kept on purpose: `savePreset()` and `showPedalPicker()` are alive behind the two SETING
+  buttons, so the features are reachable, not dead. `chainOrder` stays because presets
+  carry it and the engine applies it, even though its editor is gone.
+* No sound and no pixel changed. 213 tests pass, `dspcheck` passes, cost 9.3 % of a core.
+* versionCode 87, 8,445,748 bytes, sha256
+  `aaf130b2cbc23cd6c2995e88c153dbdda7d3bdcbbc18372fd0e81663ebc04f6c`.
+
 ## 1.6.5 release: SAVE and PEDAL are gone, TEMPO is the arrow pair (2026-12-31)
 
 Owner instruction: "Hapus tombol SAVE. Hapus tombol PEDAL. Ubah tombol TEMPO menjadi
