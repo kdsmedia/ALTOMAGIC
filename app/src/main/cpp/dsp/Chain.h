@@ -25,85 +25,109 @@ namespace am {
 
 class PitchDetector {
  public:
+  // YIN on a low-passed, decimated copy of the input: accurate to about a cent on
+  // guitar strings and far less prone to octave slips than plain autocorrelation.
   void prepare(float sr) {
-    sr_ = sr;
-    buffer_.assign(kWindow, 0.0f);
-    write_ = 0;
-    filled_ = 0;
-    freq_ = 0.0f;
-    confidence_ = 0.0f;
+    step_ = std::max(1, static_cast<int>(sr / 12000.0f + 0.5f));
+    rate_ = sr / step_;
+    coef_ = 1.0f - std::exp(-6.2831853f * 1500.0f / sr);
+    for (float& v : ring_) v = 0.0f;
+    lp1_ = lp2_ = 0.0f;
+    phase_ = write_ = filled_ = fresh_ = count_ = 0;
+    freq_ = confidence_ = 0.0f;
   }
 
   void push(const float* in, int n) {
     for (int i = 0; i < n; ++i) {
-      buffer_[write_] = in[i];
-      write_ = (write_ + 1) % kWindow;
-      if (filled_ < kWindow) ++filled_;
+      lp1_ += coef_ * (in[i] - lp1_);
+      lp2_ += coef_ * (lp1_ - lp2_);
+      if (++phase_ < step_) continue;
+      phase_ = 0;
+      ring_[write_] = lp2_;
+      write_ = (write_ + 1) % kSize;
+      if (filled_ < kSize) ++filled_;
+      // A new reading about 25 times a second.
+      if (++fresh_ >= 480 && filled_ == kSize) {
+        fresh_ = 0;
+        analyse();
+      }
     }
-    if (filled_ >= kWindow && (++blocks_ % 3) == 0) analyse();
   }
 
   float frequency() const { return freq_; }
   float confidence() const { return confidence_; }
 
  private:
-  static constexpr int kWindow = 2048;
+  static constexpr int kSize = 1536;  // about 128 ms: ten periods of low E
+  static constexpr int kMaxLag = 240;  // down to 50 Hz (drop tunings)
 
-  void analyse() {
-    // Copy the ring into chronological order.
-    for (int i = 0; i < kWindow; ++i) tmp_[i] = buffer_[(write_ + i) % kWindow];
-
-    float mean = 0.0f;
-    for (int i = 0; i < kWindow; ++i) mean += tmp_[i];
-    mean /= kWindow;
-    float energy = 0.0f;
-    for (int i = 0; i < kWindow; ++i) {
-      tmp_[i] -= mean;
-      energy += tmp_[i] * tmp_[i];
-    }
-    if (energy < 1e-6f) {
-      freq_ = 0.0f;
-      confidence_ = 0.0f;
-      return;
-    }
-
-    const int minLag = static_cast<int>(sr_ / 1200.0f);
-    const int maxLag = std::min(kWindow / 2, static_cast<int>(sr_ / 55.0f));
-    float best = 0.0f;
-    int bestLag = -1;
-    for (int lag = minLag; lag < maxLag; ++lag) {
-      float sum = 0.0f;
-      for (int i = 0; i < kWindow - lag; i += 2) sum += tmp_[i] * tmp_[i + lag];
-      if (sum > best) {
-        best = sum;
-        bestLag = lag;
-      }
-    }
-    if (bestLag < 0) {
-      freq_ = 0.0f;
-      confidence_ = 0.0f;
-      return;
-    }
-    // Parabolic refinement around the best lag.
-    float refined = static_cast<float>(bestLag);
-    if (bestLag > minLag && bestLag < maxLag - 1) {
-      float s0 = 0.0f, s1 = 0.0f, s2 = 0.0f;
-      for (int i = 0; i < kWindow - bestLag; i += 2) {
-        s0 += tmp_[i] * tmp_[i + bestLag - 1];
-        s1 += tmp_[i] * tmp_[i + bestLag];
-        s2 += tmp_[i] * tmp_[i + bestLag + 1];
-      }
-      const float denom = (s0 - 2.0f * s1 + s2);
-      if (std::fabs(denom) > 1e-9f) refined += 0.5f * (s0 - s2) / denom;
-    }
-    confidence_ = best / (energy * 0.5f);
-    freq_ = (confidence_ > 0.25f) ? sr_ / refined : 0.0f;
+  void silence() {
+    freq_ = confidence_ = 0.0f;
+    count_ = 0;
   }
 
-  float sr_ = 48000.0f;
-  std::vector<float> buffer_;
-  float tmp_[kWindow] = {0.0f};
-  int write_ = 0, filled_ = 0, blocks_ = 0;
+  void analyse() {
+    float x[kSize];
+    float mean = 0.0f;
+    for (int i = 0; i < kSize; ++i) {
+      x[i] = ring_[(write_ + i) % kSize];
+      mean += x[i];
+    }
+    mean /= kSize;
+    float energy = 0.0f;
+    for (int i = 0; i < kSize; ++i) {
+      x[i] -= mean;
+      energy += x[i] * x[i];
+    }
+    if (energy / kSize < 2e-6f) return silence();  // about -57 dBFS: hiss, not a string
+
+    const int minLag = std::max(2, static_cast<int>(rate_ / 1200.0f));
+    float d[kMaxLag + 1];
+    d[0] = 1.0f;
+    float running = 0.0f;
+    for (int lag = 1; lag <= kMaxLag; ++lag) {
+      float sum = 0.0f;
+      for (int i = 0; i < kSize - kMaxLag; ++i) {
+        const float diff = x[i] - x[i + lag];
+        sum += diff * diff;
+      }
+      running += sum;
+      d[lag] = running > 0.0f ? sum * lag / running : 1.0f;
+    }
+    // First clear dip, not the deepest one: that is what avoids octave errors.
+    int best = -1;
+    for (int lag = minLag; lag < kMaxLag; ++lag) {
+      if (d[lag] < 0.15f) {
+        while (lag + 1 < kMaxLag && d[lag + 1] < d[lag]) ++lag;
+        best = lag;
+        break;
+      }
+    }
+    if (best < 0) return silence();
+
+    float lag = static_cast<float>(best);
+    const float den = d[best - 1] - 2.0f * d[best] + d[best + 1];
+    if (den > 1e-9f) lag += 0.5f * (d[best - 1] - d[best + 1]) / den;
+    const float f = rate_ / lag;
+
+    // Median of the last readings steadies the needle; a new note starts over.
+    if (count_ > 0 && std::fabs(f - freq_) > freq_ * 0.03f) count_ = 0;
+    if (count_ == 5) {
+      for (int i = 0; i < 4; ++i) past_[i] = past_[i + 1];
+      count_ = 4;
+    }
+    past_[count_++] = f;
+    float sorted[5];
+    std::copy(past_, past_ + count_, sorted);
+    std::sort(sorted, sorted + count_);
+    freq_ = sorted[count_ / 2];
+    confidence_ = 1.0f - d[best];
+  }
+
+  float ring_[kSize] = {0.0f};
+  float past_[5] = {0.0f};
+  float rate_ = 12000.0f, coef_ = 0.5f, lp1_ = 0.0f, lp2_ = 0.0f;
+  int step_ = 4, phase_ = 0, write_ = 0, filled_ = 0, fresh_ = 0, count_ = 0;
   float freq_ = 0.0f, confidence_ = 0.0f;
 };
 
