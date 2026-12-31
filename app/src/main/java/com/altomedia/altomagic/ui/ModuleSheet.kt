@@ -662,7 +662,8 @@ class ModuleSheet(
                 // fixed width, so a row can never be wider than the card that holds it -
                 // the sheet is sized from the room the window gives it, which is not the
                 // same number as displayMetrics.
-                val perRow = (availableWidth() / cellWidth).coerceIn(1, params.size.coerceAtMost(5))
+                // Two rows as in the reference: 10 knobs make 5 columns, fewer make fewer.
+                val perRow = ((params.size + 1) / 2).coerceIn(3, 6)
                 params.chunked(perRow).forEach { rowParams ->
                     val row = LinearLayout(context).apply {
                         orientation = LinearLayout.HORIZONTAL
@@ -768,7 +769,7 @@ class ModuleSheet(
 
             // The body takes whatever height the header and footer leave.
             column.addView(
-                UiKit.scroll(context, body),
+                FitBox(context, body),
                 LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f),
             )
 

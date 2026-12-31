@@ -1,0 +1,40 @@
+package com.altomedia.altomagic.ui
+
+import android.content.Context
+import android.view.View
+import android.widget.FrameLayout
+
+/**
+ * Shrinks the whole console until it fits, so every pot is on screen without scrolling.
+ * Android maps touches through the scale, so the knobs drag as before.
+ */
+internal class FitBox(context: Context, private val body: View) : FrameLayout(context) {
+
+    init {
+        addView(body)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        fun fit(width: Int) = body.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), free)
+        fit(w)
+        // Too tall: lay it out wider first, so the shrunk result still fills the popup.
+        if (h > 0 && body.measuredHeight > h) fit((w * minOf(1.6f, body.measuredHeight / h.toFloat())).toInt())
+        setMeasuredDimension(w, if (h > 0) h else body.measuredHeight)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val bw = body.measuredWidth
+        val bh = body.measuredHeight
+        body.layout(0, 0, bw, bh)
+        if (bw == 0 || bh == 0) return
+        val scale = minOf(1f, (r - l) / bw.toFloat(), (b - t) / bh.toFloat())
+        body.pivotX = 0f
+        body.pivotY = 0f
+        body.scaleX = scale
+        body.scaleY = scale
+        body.translationX = ((r - l) - bw * scale) / 2f
+    }
+}
